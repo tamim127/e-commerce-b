@@ -1,0 +1,147 @@
+import { z } from "zod";
+import { SITE_CONFIG } from "@/config/site";
+import { computeTotals, STANDARD_DELIVERY_CHARGE, type ResolvedLine } from "@/lib/cart";
+import type { DeliveryMethod, Order, OrderItem, PaymentMethod } from "@/types";
+
+/** Bangladeshi mobile numbers: 11 digits starting 013–019. */
+export const BD_PHONE = /^01[3-9]\d{8}$/;
+
+export const addressSchema = z.object({
+  fullName: z.string().trim().min(2, "পূর্ণ নাম লিখুন").max(80, "নামটি অনেক লম্বা"),
+  phone: z.string().trim().regex(BD_PHONE, "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"),
+  division: z.string().min(1, "বিভাগ বেছে নিন"),
+  district: z.string().min(1, "জেলা বেছে নিন"),
+  upazila: z.string().min(1, "উপজেলা/থানা বেছে নিন"),
+  addressLine: z.string().trim().min(10, "সম্পূর্ণ ঠিকানা লিখুন (এলাকা, রাস্তা, বাড়ি নম্বর)").max(200, "ঠিকানাটি অনেক লম্বা"),
+});
+
+export type AddressFormValues = z.infer<typeof addressSchema>;
+
+export const checkoutSchema = addressSchema
+  .extend({
+    email: z.email("সঠিক ইমেইল ঠিকানা লিখুন"),
+    deliveryMethod: z.enum(["standard", "express", "pickup"]),
+    paymentMethod: z.enum(["cod", "bkash", "nagad", "card"]),
+    walletNumber: z.string().trim(),
+    cardLast4: z.string().trim(),
+    cardholderName: z.string().trim(),
+  })
+  .superRefine((values, ctx) => {
+    if (values.paymentMethod === "bkash" || values.paymentMethod === "nagad") {
+      if (!BD_PHONE.test(values.walletNumber)) {
+        ctx.addIssue({ code: "custom", path: ["walletNumber"], message: "সিমুলেশনের জন্য ওয়ালেট নম্বর লিখুন" });
+      }
+    }
+    if (values.paymentMethod === "card") {
+      if (!/^\d{4}$/.test(values.cardLast4)) {
+        ctx.addIssue({ code: "custom", path: ["cardLast4"], message: "কার্ডের শেষ ৪ সংখ্যা লিখুন" });
+      }
+      if (values.cardholderName.length < 2) {
+        ctx.addIssue({ code: "custom", path: ["cardholderName"], message: "কার্ডধারীর নাম লিখুন" });
+      }
+    }
+  });
+
+export type CheckoutValues = z.infer<typeof checkoutSchema>;
+
+export const DELIVERY_OPTIONS: Array<{ value: DeliveryMethod; label: string; description: string }> = [
+  { value: "standard", label: "স্ট্যান্ডার্ড ডেলিভারি", description: "২–৫ কার্যদিবস · ১৫০০ টাকার উপরে ফ্রি" },
+  { value: "express", label: "এক্সপ্রেস ডেলিভারি", description: "ঢাকায় ২৪ ঘণ্টা, অন্যত্র ১–২ দিন · ৳১৫০" },
+  { value: "pickup", label: "স্টোর পিকআপ", description: `${SITE_CONFIG.pickupStoreName} থেকে সংগ্রহ · বিনামূল্যে` },
+];
+
+export const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string; description: string }> = [
+  { value: "cod", label: "ক্যাশ অন ডেলিভারি", description: "পণ্য হাতে পেয়ে টাকা পরিশোধ করুন" },
+  { value: "bkash", label: "bKash", description: "সিমুলেশন — কোনো প্রকৃত লেনদেন হয় না" },
+  { value: "nagad", label: "Nagad", description: "সিমুলেশন — কোনো প্রকৃত লেনদেন হয় না" },
+  { value: "card", label: "ডেবিট / ক্রেডিট কার্ড", description: "সিমুলেশন — কার্ডের তথ্য সংরক্ষিত হয় না" },
+];
+
+export function shippingCost(method: DeliveryMethod, subtotal: number): number {
+  if (method === "pickup") return 0;
+  if (method === "express") return 150;
+  return subtotal === 0 || subtotal >= SITE_CONFIG.freeShippingThreshold ? 0 : STANDARD_DELIVERY_CHARGE;
+}
+
+export interface CheckoutTotals {
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  couponCode?: string;
+  couponError?: string;
+}
+
+/** Totals for the chosen delivery method. A delivery coupon waives shipping for any method. */
+export function checkoutTotals(lines: ResolvedLine[], couponCode: string | null, method: DeliveryMethod, now: Date): CheckoutTotals {
+  const base = computeTotals(lines, couponCode, now);
+  const waived = base.appliedCoupon?.type === "delivery";
+  const shipping = waived ? 0 : shippingCost(method, base.subtotal);
+  return {
+    subtotal: base.subtotal,
+    discount: base.discount,
+    shipping,
+    total: base.subtotal - base.discount + shipping,
+    couponCode: base.appliedCoupon?.code,
+    couponError: base.couponError,
+  };
+}
+
+function orderNumber(now: Date): string {
+  const yy = String(now.getFullYear()).slice(2);
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const rand = String(Math.floor(1000 + Math.random() * 9000));
+  return `BP-${yy}${mm}${dd}-${rand}`;
+}
+
+/** Turn checkout input and cart lines into a stored order. */
+export function buildOrder(
+  lines: ResolvedLine[],
+  values: CheckoutValues,
+  totals: CheckoutTotals,
+  customerId: string,
+  now: Date,
+): Order {
+  const items: OrderItem[] = lines
+    .filter((line) => line.quantity > 0)
+    .map((line) => ({
+      productId: line.product.id,
+      variantId: line.variant?.id ?? null,
+      name: line.product.name,
+      image: line.product.images[0],
+      unitPrice: line.unitPrice,
+      quantity: line.quantity,
+      variantLabel: line.optionLabel || undefined,
+    }));
+  const number = orderNumber(now);
+  const at = now.toISOString();
+
+  return {
+    id: number,
+    orderNumber: number,
+    customerId,
+    items,
+    shippingAddress: {
+      id: `addr-${number}`,
+      label: "ডেলিভারি",
+      fullName: values.fullName,
+      phone: values.phone,
+      division: values.division,
+      district: values.district,
+      upazila: values.upazila,
+      addressLine: values.addressLine,
+      isDefault: false,
+    },
+    paymentMethod: values.paymentMethod,
+    deliveryMethod: values.deliveryMethod,
+    status: "pending",
+    subtotal: totals.subtotal,
+    discount: totals.discount,
+    deliveryCharge: totals.shipping,
+    total: totals.total,
+    couponCode: totals.couponCode,
+    createdAt: at,
+    timeline: [{ status: "pending", at, note: "অর্ডার গ্রহণ করা হয়েছে" }],
+  };
+}

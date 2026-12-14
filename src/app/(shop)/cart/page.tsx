@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { CartView } from "@/components/cart/cart-view";
+import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { getAllProducts } from "@/services/catalog.service";
+
+export const metadata: Metadata = {
+  title: "শপিং কার্ট",
+  description: "আপনার কার্টের পণ্য, পরিমাণ ও মোট মূল্য দেখুন।",
+};
+
+export default async function CartPage() {
+  const products = await getAllProducts();
+  return (
+    <main className="container-page flex-1 py-8">
+      <Breadcrumb items={[{ label: "হোম", href: "/" }, { label: "শপিং কার্ট" }]} />
+      <h1 className="mt-3 mb-6 text-3xl font-bold tracking-tight text-ink-900">শপিং কার্ট</h1>
+      <CartView products={products} />
+    </main>
+  );
+}

@@ -1,0 +1,158 @@
+"use client";
+
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FormProvider, useForm } from "react-hook-form";
+import { z } from "zod";
+import { toast } from "sonner";
+import { MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { AddressFields } from "@/components/forms/address-fields";
+import { FormField } from "@/components/forms/form-field";
+import { EmptyState } from "@/components/shared/empty-state";
+import { SectionHeading } from "@/components/shared/section-heading";
+import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
+import { useIsHydrated } from "@/hooks/use-hydrated";
+import { addressSchema } from "@/lib/checkout";
+import { useAuthStore } from "@/stores/auth-store";
+import type { Address } from "@/types";
+
+const schema = addressSchema.extend({
+  label: z.string().trim().min(1, "ঠিকানার নাম লিখুন").max(30, "নামটি অনেক লম্বা"),
+});
+const dialogSchema = schema.extend({ isDefault: z.boolean() });
+type AddressDialogValues = z.infer<typeof dialogSchema>;
+
+const EMPTY: AddressDialogValues = {
+  label: "",
+  fullName: "",
+  phone: "",
+  division: "",
+  district: "",
+  upazila: "",
+  addressLine: "",
+  isDefault: false,
+};
+
+export function AddressesManager() {
+  const hydrated = useIsHydrated();
+  const user = useAuthStore((s) => s.user);
+  const saveAddress = useAuthStore((s) => s.saveAddress);
+  const deleteAddress = useAuthStore((s) => s.deleteAddress);
+  const setDefault = useAuthStore((s) => s.setDefaultAddress);
+  const [editing, setEditing] = useState<Address | "new" | null>(null);
+
+  if (!hydrated || !user) return <LoadingSkeleton className="h-96" />;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionHeading title="সংরক্ষিত ঠিকানা" subtitle="চেকআউটে দ্রুত ব্যবহার করতে ঠিকানা সংরক্ষণ করুন" />
+        <Button onClick={() => setEditing("new")} className="gap-2 bg-brand-600 text-white hover:bg-brand-700">
+          <Plus className="size-4" aria-hidden /> নতুন ঠিকানা
+        </Button>
+      </div>
+
+      {user.addresses.length === 0 ? (
+        <EmptyState icon={MapPin} title="কোনো ঠিকানা সংরক্ষিত নেই" description="একটি ঠিকানা যোগ করুন, পরের অর্ডারে সময় বাঁচবে।" />
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {user.addresses.map((address) => (
+            <li key={address.id} className="flex flex-col rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-ink-900">{address.label}</p>
+                {address.isDefault ? <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">ডিফল্ট</span> : null}
+              </div>
+              <p className="mt-2 text-sm font-medium text-ink-800">{address.fullName} · {address.phone}</p>
+              <p className="mt-1 text-sm text-ink-600">{address.addressLine}, {address.upazila}, {address.district}, {address.division}</p>
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-ink-100 pt-4">
+                <Button size="sm" variant="outline" onClick={() => setEditing(address)} className="gap-1.5"><Pencil className="size-3.5" aria-hidden /> সম্পাদনা</Button>
+                {!address.isDefault ? (
+                  <Button size="sm" variant="outline" onClick={() => { setDefault(address.id); toast.success("ডিফল্ট ঠিকানা পরিবর্তন হয়েছে"); }} className="gap-1.5"><Star className="size-3.5" aria-hidden /> ডিফল্ট করুন</Button>
+                ) : null}
+                <Button size="sm" variant="ghost" onClick={() => { deleteAddress(address.id); toast("ঠিকানাটি মুছে ফেলা হয়েছে"); }} className="gap-1.5 text-danger hover:text-danger"><Trash2 className="size-3.5" aria-hidden /> মুছুন</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <AddressDialog
+        open={editing !== null}
+        address={editing && editing !== "new" ? editing : null}
+        onClose={() => setEditing(null)}
+        onSave={(values, id) => {
+          saveAddress(id, values, values.isDefault);
+          toast.success(id ? "ঠিকানা হালনাগাদ হয়েছে" : "নতুন ঠিকানা যোগ হয়েছে");
+          setEditing(null);
+        }}
+      />
+    </div>
+  );
+}
+
+function AddressDialog({
+  open,
+  address,
+  onClose,
+  onSave,
+}: {
+  open: boolean;
+  address: Address | null;
+  onClose: () => void;
+  onSave: (values: AddressDialogValues, id: string | null) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogTitle>{address ? "ঠিকানা সম্পাদনা" : "নতুন ঠিকানা"}</DialogTitle>
+        <DialogDescription className="sr-only">ডেলিভারির জন্য ঠিকানার বিস্তারিত দিন</DialogDescription>
+        {/* Keyed so the form resets each time the dialog opens for a different address. */}
+        <AddressDialogForm key={address?.id ?? "new"} address={address} onClose={onClose} onSave={onSave} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AddressDialogForm({
+  address,
+  onClose,
+  onSave,
+}: {
+  address: Address | null;
+  onClose: () => void;
+  onSave: (values: AddressDialogValues, id: string | null) => void;
+}) {
+  const form = useForm<AddressDialogValues>({
+    resolver: zodResolver(dialogSchema),
+    defaultValues: address
+      ? { ...address, isDefault: address.isDefault }
+      : { ...EMPTY, isDefault: false },
+  });
+  const errors = form.formState.errors;
+
+  return (
+    <FormProvider {...form}>
+      <form
+        noValidate
+        onSubmit={form.handleSubmit((values) => onSave(values, address?.id ?? null))}
+        className="mt-4 space-y-5"
+      >
+        <FormField id="label" label="ঠিকানার নাম" required error={errors.label?.message} hint="যেমন: বাসা, অফিস">
+          <Input id="label" aria-invalid={Boolean(errors.label)} {...form.register("label")} />
+        </FormField>
+        <AddressFields />
+        <label className="flex items-center gap-2 text-sm text-ink-700">
+          <input type="checkbox" className="size-4 accent-brand-600" {...form.register("isDefault")} />
+          এটি আমার ডিফল্ট ঠিকানা
+        </label>
+        <DialogFooter className="gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>বাতিল</Button>
+          <Button type="submit" className="bg-brand-600 text-white hover:bg-brand-700">সংরক্ষণ করুন</Button>
+        </DialogFooter>
+      </form>
+    </FormProvider>
+  );
+}

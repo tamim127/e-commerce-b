@@ -1,0 +1,16 @@
+import type { MetadataRoute } from "next";
+import { SITE_CONFIG } from "@/config/site";
+import { CATEGORIES } from "@/data/categories";
+import { PRODUCTS } from "@/data/products";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = SITE_CONFIG.url;
+  const now = new Date();
+  const staticPaths = ["/", "/categories", "/search", "/about", "/contact", "/privacy-policy", "/terms", "/return-policy", "/track-order"];
+
+  return [
+    ...staticPaths.map((path) => ({ url: `${base}${path}`, lastModified: now, changeFrequency: "weekly" as const, priority: path === "/" ? 1 : 0.6 })),
+    ...CATEGORIES.map((c) => ({ url: `${base}/category/${c.slug}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 })),
+    ...PRODUCTS.filter((p) => p.isActive).map((p) => ({ url: `${base}/product/${p.slug}`, lastModified: new Date(p.createdAt), changeFrequency: "weekly" as const, priority: 0.7 })),
+  ];
+}

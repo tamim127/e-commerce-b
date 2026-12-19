@@ -15,7 +15,7 @@ export function SpecialOffers() {
       <h2 id="offers-title" className="sr-only">বিশেষ অফারসমূহ</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {OFFERS.map(({ icon: Icon, title, code, note, href }) => (
-          <Link key={code} href={href} className="group flex items-center gap-4 rounded-2xl border border-dashed border-brand-300 bg-white p-5 transition hover:border-brand-500 hover:bg-brand-50/60">
+          <Link key={code} href={href} className="group flex items-center gap-4 rounded-2xl border border-dashed border-brand-300 bg-white/55 p-5 backdrop-blur-md transition hover:border-brand-500 hover:bg-brand-50/60">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white transition group-hover:scale-105">
               <Icon className="size-6" aria-hidden />
             </span>

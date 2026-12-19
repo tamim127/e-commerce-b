@@ -82,7 +82,7 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
         </div>
       </div>
 
-      <div className="rounded-2xl bg-ink-50 p-4">
+      <div className="rounded-2xl bg-white/50 p-4">
         <ProductPrice price={price} compareAtPrice={compareAt} size="lg" />
         <p
           className={
@@ -109,7 +109,7 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
       <div className="space-y-2">
         <p className="text-sm font-semibold text-ink-900">পরিমাণ</p>
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center rounded-xl border border-ink-200 bg-white" role="group" aria-label="পরিমাণ">
+          <div className="inline-flex items-center rounded-xl border border-ink-200 bg-white/70" role="group" aria-label="পরিমাণ">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -148,7 +148,7 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
       </div>
       <WishlistButton productId={product.id} productName={product.name} className="w-full" />
 
-      <ul className="grid gap-3 rounded-2xl border border-ink-100 bg-white p-4 text-sm text-ink-700">
+      <ul className="grid gap-3 rounded-2xl glass p-4 text-sm text-ink-700">
         <li className="flex gap-3">
           <Truck className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
           <span>

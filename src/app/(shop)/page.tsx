@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BentoPromos } from "@/components/home/bento-promos";
 import { FeaturedBrands } from "@/components/home/featured-brands";
 import { FeaturedCategories } from "@/components/home/featured-categories";
 import { FlashSaleSection } from "@/components/home/flash-sale-section";
-import { HeroBanner } from "@/components/home/hero-banner";
-import { HomeLifestyleBanner } from "@/components/home/promo-banner";
+import { HeroSection } from "@/components/home/hero-section";
 import { NewsletterForm } from "@/components/home/newsletter-form";
-import { ProductSection } from "@/components/home/product-section";
-import { ProductSectionSkeleton, BlockSkeleton } from "@/components/home/section-skeleton";
+import { ProductShowcase } from "@/components/home/product-showcase";
+import { BlockSkeleton, ProductSectionSkeleton } from "@/components/home/section-skeleton";
 import { SpecialOffers } from "@/components/home/special-offers";
 import { Testimonials } from "@/components/home/testimonials";
+import { TrustBar } from "@/components/home/trust-bar";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -20,26 +21,26 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <main className="flex-1 pb-4">
-      <HeroBanner />
+      <h1 className="sr-only">{SITE_CONFIG.name} — {SITE_CONFIG.tagline}</h1>
+      <Suspense fallback={<div className="h-[38rem] w-full animate-pulse bg-ink-200/60 sm:h-[34rem] lg:h-[36rem]" aria-hidden />}>
+        <HeroSection />
+      </Suspense>
+      <TrustBar />
       <Suspense fallback={<BlockSkeleton className="h-36 w-full" />}>
         <FeaturedCategories />
       </Suspense>
       <Suspense fallback={<ProductSectionSkeleton />}>
         <FlashSaleSection />
       </Suspense>
-      <Suspense fallback={<ProductSectionSkeleton />}>
-        <ProductSection id="trending" eyebrow="ট্রেন্ডিং" title="এখন ট্রেন্ডিং" subtitle="সবচেয়ে বেশি আলোচিত পণ্য" collection="trending" limit={10} />
+      <Suspense fallback={<ProductSectionSkeleton count={10} />}>
+        <ProductShowcase />
       </Suspense>
-      <Suspense fallback={<ProductSectionSkeleton />}>
-        <ProductSection id="best-selling" eyebrow="বেস্ট সেলার" title="সর্বাধিক বিক্রিত" collection="bestSelling" limit={5} />
-      </Suspense>
-      <Suspense fallback={<ProductSectionSkeleton />}>
-        <ProductSection id="new-arrivals" eyebrow="নতুন এসেছে" title="নতুন পণ্য" collection="newArrivals" limit={5} />
+      <Suspense fallback={<BlockSkeleton className="h-[30rem] w-full" />}>
+        <BentoPromos />
       </Suspense>
       <Suspense fallback={<BlockSkeleton className="h-32 w-full" />}>
         <FeaturedBrands />
       </Suspense>
-      <HomeLifestyleBanner />
       <SpecialOffers />
       <Testimonials />
       <NewsletterForm />

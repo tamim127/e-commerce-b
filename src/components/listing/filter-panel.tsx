@@ -103,7 +103,7 @@ export function FilterPanel({ basePath, query, facets, onApply }: FilterPanelPro
               placeholder={facets.priceMin ? formatPrice(facets.priceMin) : "৳ থেকে"}
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
-              className="h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              className="h-10 w-full rounded-lg border border-ink-200 bg-white/70 px-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
           </label>
           <span className="text-ink-400" aria-hidden>–</span>
@@ -116,7 +116,7 @@ export function FilterPanel({ basePath, query, facets, onApply }: FilterPanelPro
               placeholder={facets.priceMax ? formatPrice(facets.priceMax) : "৳ পর্যন্ত"}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              className="h-10 w-full rounded-lg border border-ink-200 bg-white/70 px-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
           </label>
         </div>
@@ -184,7 +184,7 @@ export function FilterPanel({ basePath, query, facets, onApply }: FilterPanelPro
         </fieldset>
       ))}
 
-      <div className="sticky bottom-0 -mx-1 flex gap-2 bg-white pt-2">
+      <div className="sticky bottom-0 -mx-1 flex gap-2 bg-white/80 pt-2 backdrop-blur-md">
         <Button type="submit" className="h-10 flex-1 bg-brand-600 text-white hover:bg-brand-700">
           ফিল্টার প্রয়োগ
         </Button>

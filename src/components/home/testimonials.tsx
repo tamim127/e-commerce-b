@@ -15,7 +15,7 @@ export function Testimonials() {
       <h2 id="testimonials-title" className="sr-only">গ্রাহকদের মতামত</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {TESTIMONIALS.map((item) => (
-          <figure key={item.name} className="flex flex-col rounded-2xl bg-white p-6 shadow-card">
+          <figure key={item.name} className="flex flex-col rounded-2xl glass p-6 ">
             <Quote className="size-7 text-brand-200" aria-hidden />
             <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-ink-700">{item.text}</blockquote>
             <figcaption className="mt-5 flex items-center justify-between gap-2 border-t border-ink-100 pt-4">

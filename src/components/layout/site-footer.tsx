@@ -33,10 +33,10 @@ const PAYMENTS = ["ক্যাশ অন ডেলিভারি", "bKash", "N
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 bg-ink-900 text-ink-300">
+    <footer className="mt-16 border-t border-white/10 bg-ink-900/88 text-ink-300 backdrop-blur-2xl">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <Logo />
+          <Logo inverted />
           <p className="max-w-xs text-sm leading-relaxed">{SITE_CONFIG.description}</p>
           <div className="flex gap-2">
             {SOCIALS.map(({ label, href, icon: Icon }) => (

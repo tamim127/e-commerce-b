@@ -1,3 +1,4 @@
+import { BRANDS } from "./brands";
 import type { AttributeValue, Product, ProductAttribute, ProductVariant, VariantOptionDefinition } from "@/types";
 
 type Seed = {
@@ -215,6 +216,7 @@ function toProduct(seed: Seed): Product {
     description: seed.description,
     categoryId: seed.categoryId,
     brandId: seed.brandId,
+    brandName: BRANDS.find((b) => b.id === seed.brandId)?.name ?? "",
     images,
     price: seed.price,
     compareAtPrice: seed.compareAtPrice,

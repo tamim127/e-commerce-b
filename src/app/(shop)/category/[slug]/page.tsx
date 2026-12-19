@@ -49,7 +49,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="উপ-ক্যাটাগরি">
             {subcategories.map((sub) => (
               <li key={sub.id}>
-                <Link href={`/category/${sub.slug}`} className="rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm text-ink-700 transition hover:border-brand-400 hover:text-brand-700">
+                <Link href={`/category/${sub.slug}`} className="rounded-full border border-ink-200 bg-white/70 px-3 py-1.5 text-sm text-ink-700 transition hover:border-brand-400 hover:text-brand-700">
                   {sub.name}
                 </Link>
               </li>

@@ -49,7 +49,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="space-y-4">
-        <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-card">
+        <div className="flex items-center gap-3 rounded-2xl glass p-4 ">
           <span className="flex size-11 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800">
             {user.fullName.charAt(0).toUpperCase()}
           </span>
@@ -58,7 +58,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             <p className="truncate text-xs text-ink-500">{user.email}</p>
           </div>
         </div>
-        <nav aria-label="অ্যাকাউন্ট মেনু" className="overflow-x-auto rounded-2xl bg-white p-2 shadow-card">
+        <nav aria-label="অ্যাকাউন্ট মেনু" className="overflow-x-auto rounded-2xl glass p-2 ">
           <ul className="flex gap-1 lg:flex-col">
             {NAV.map((item) => {
               const active = item.href === "/account" ? pathname === "/account" : pathname.startsWith(item.href);

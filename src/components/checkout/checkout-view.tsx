@@ -103,7 +103,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
     <FormProvider {...form}>
       <form onSubmit={onSubmit} noValidate className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
-          <section aria-labelledby="customer-title" className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card sm:p-6">
+          <section aria-labelledby="customer-title" className="rounded-2xl glass p-5 sm:p-6">
             <h2 id="customer-title" className="flex items-center gap-2 text-base font-bold text-ink-900">
               <UserRound className="size-5 text-brand-600" aria-hidden /> গ্রাহকের তথ্য
             </h2>
@@ -114,7 +114,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
             </div>
           </section>
 
-          <section aria-labelledby="address-title" className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card sm:p-6">
+          <section aria-labelledby="address-title" className="rounded-2xl glass p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="address-title" className="text-base font-bold text-ink-900">ডেলিভারি ঠিকানা</h2>
               {savedAddresses.length > 0 ? (
@@ -145,7 +145,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
             </div>
           </section>
 
-          <section aria-labelledby="delivery-title" className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card sm:p-6">
+          <section aria-labelledby="delivery-title" className="rounded-2xl glass p-5 sm:p-6">
             <h2 id="delivery-title" className="text-base font-bold text-ink-900">ডেলিভারি পদ্ধতি</h2>
             <div className="mt-4 grid gap-3" role="radiogroup" aria-label="ডেলিভারি পদ্ধতি">
               {DELIVERY_OPTIONS.map((option) => (
@@ -165,7 +165,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
             </div>
           </section>
 
-          <section aria-labelledby="payment-title" className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card sm:p-6">
+          <section aria-labelledby="payment-title" className="rounded-2xl glass p-5 sm:p-6">
             <h2 id="payment-title" className="text-base font-bold text-ink-900">পেমেন্ট পদ্ধতি</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="পেমেন্ট পদ্ধতি">
               {PAYMENT_OPTIONS.map((option) => (
@@ -182,7 +182,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
             </div>
 
             {paymentMethod === "bkash" || paymentMethod === "nagad" ? (
-              <div className="mt-5 rounded-xl bg-ink-50 p-4">
+              <div className="mt-5 rounded-xl bg-white/50 p-4">
                 <FormField id="walletNumber" label={`${paymentMethod === "bkash" ? "bKash" : "Nagad"} নম্বর`} required error={form.formState.errors.walletNumber?.message} hint="এটি শুধু সিমুলেশনের জন্য। কোনো টাকা কাটা হবে না।">
                   <Input id="walletNumber" type="tel" inputMode="tel" aria-invalid={Boolean(form.formState.errors.walletNumber)} {...form.register("walletNumber")} />
                 </FormField>
@@ -190,7 +190,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
             ) : null}
 
             {paymentMethod === "card" ? (
-              <div className="mt-5 grid gap-4 rounded-xl bg-ink-50 p-4 sm:grid-cols-2">
+              <div className="mt-5 grid gap-4 rounded-xl bg-white/50 p-4 sm:grid-cols-2">
                 <p className="text-xs text-ink-600 sm:col-span-2">
                   কার্ড পেমেন্ট শুধু সিমুলেশন। পূর্ণ কার্ড নম্বর নেওয়া বা সংরক্ষণ করা হয় না।
                 </p>
@@ -206,7 +206,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-40">
-          <section aria-labelledby="order-summary-title" className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+          <section aria-labelledby="order-summary-title" className="rounded-2xl glass p-5 ">
             <h2 id="order-summary-title" className="text-base font-bold text-ink-900">অর্ডার সারাংশ</h2>
             <ul className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
               {lines.map((line) => (
@@ -260,7 +260,7 @@ function OptionCard({ name, value, label, description, price, checked, register 
       htmlFor={id}
       className={cn(
         "flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition",
-        checked ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-ink-200 bg-white hover:border-brand-300",
+        checked ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-white/70 bg-white/55 backdrop-blur-md hover:border-brand-300",
       )}
     >
       <input id={id} type="radio" value={value} className="mt-1 size-4 accent-brand-600" {...register(name)} />

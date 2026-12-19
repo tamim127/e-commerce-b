@@ -17,7 +17,7 @@ export function ProductReviews({ reviews, average, total }: ProductReviewsProps)
 
   return (
     <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
-      <div className="rounded-2xl bg-white p-5 shadow-card">
+      <div className="rounded-2xl glass p-5 ">
         <p className="text-4xl font-bold text-ink-900">{toBengaliDigits(average.toFixed(1))}</p>
         <RatingStars rating={average} className="mt-2" />
         <p className="mt-1 text-xs text-ink-500">{formatCount(total)} টি রেটিং</p>
@@ -41,7 +41,7 @@ export function ProductReviews({ reviews, average, total }: ProductReviewsProps)
       ) : (
         <ul className="space-y-4">
           {reviews.map((review) => (
-            <li key={review.id} className="rounded-2xl border border-ink-100 bg-white p-5">
+            <li key={review.id} className="rounded-2xl glass p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <RatingStars rating={review.rating} />
                 <time dateTime={review.createdAt} className="text-xs text-ink-500">

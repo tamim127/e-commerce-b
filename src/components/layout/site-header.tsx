@@ -16,11 +16,11 @@ export async function SiteHeader() {
   }));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink-100 bg-white/95 backdrop-blur supports-backdrop-filter:bg-white/80">
+    <header className="glass-bar sticky top-0 z-50">
       <AnnouncementBar />
       <div className="container-page flex items-center gap-3 py-3 lg:gap-6">
         <MobileNavigation categories={categories} />
-        <Logo />
+        <Logo priority />
         <div className="hidden flex-1 md:block">
           <SearchBar />
         </div>
@@ -31,7 +31,7 @@ export async function SiteHeader() {
       <div className="container-page pb-3 md:hidden">
         <SearchBar />
       </div>
-      <div className="hidden border-t border-ink-100 lg:block">
+      <div className="hidden border-t border-ink-100 xl:block">
         <div className="container-page">
           <MainNavigation categories={categories} />
         </div>

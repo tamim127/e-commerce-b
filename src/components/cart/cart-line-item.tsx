@@ -17,7 +17,7 @@ export function CartLineItem({ line }: { line: ResolvedLine }) {
 
   return (
     <li className="flex gap-4 p-4 sm:gap-5 sm:p-5">
-      <Link href={`/product/${line.product.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-ink-50 sm:size-28" tabIndex={-1} aria-hidden>
+      <Link href={`/product/${line.product.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-white/50 sm:size-28" tabIndex={-1} aria-hidden>
         <Image src={line.product.images[0]} alt="" fill sizes="112px" className="object-cover" />
       </Link>
 
@@ -50,7 +50,7 @@ export function CartLineItem({ line }: { line: ResolvedLine }) {
         ) : null}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="inline-flex items-center rounded-xl border border-ink-200 bg-white" role="group" aria-label={`${name} এর পরিমাণ`}>
+          <div className="inline-flex items-center rounded-xl border border-ink-200 bg-white/70" role="group" aria-label={`${name} এর পরিমাণ`}>
             <button
               type="button"
               onClick={() => setQuantity(line.lineId, line.quantity - 1)}

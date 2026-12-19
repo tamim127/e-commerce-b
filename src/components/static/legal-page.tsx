@@ -19,7 +19,7 @@ export function LegalPage({ title, updated, intro, children }: LegalPageProps) {
         <p className="mt-2 text-sm text-ink-500">সর্বশেষ হালনাগাদ: {updated}</p>
         {intro ? <p className="mt-4 text-[15px] leading-relaxed text-ink-700">{intro}</p> : null}
       </header>
-      <article className="max-w-3xl space-y-8 rounded-2xl border border-ink-100 bg-white p-6 text-[15px] leading-relaxed text-ink-700 shadow-card sm:p-10">
+      <article className="max-w-3xl space-y-8 rounded-2xl glass p-6 text-[15px] leading-relaxed text-ink-700 sm:p-10">
         {children}
       </article>
       <p className="mt-6 max-w-3xl text-sm text-ink-500">

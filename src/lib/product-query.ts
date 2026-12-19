@@ -3,7 +3,6 @@
  * URL params are the single source of truth; the same functions can run on the
  * server (today, over mock data) or be moved behind an API later.
  */
-import { brandById } from "@/data/brands";
 import type { Product } from "@/types";
 
 export const PAGE_SIZE = 12;
@@ -99,7 +98,7 @@ export function hrefWith(basePath: string, query: Partial<ProductQuery>): string
 export function matchesText(product: Product, rawQuery: string): boolean {
   const q = rawQuery.trim().toLowerCase();
   if (!q) return true;
-  const brandName = brandById(product.brandId)?.name ?? "";
+  const brandName = product.brandName;
   return [product.name, product.description, brandName, ...product.tags].some((field) =>
     field.toLowerCase().includes(q),
   );
@@ -223,11 +222,13 @@ function findLabel(products: Product[], key: string): string {
 /** Build filter options from a set of products. Counts reflect the base set, not the active filters. */
 export function buildFacets(products: Product[], attributeKeys: string[]): ProductFacets {
   const brandCounts = new Map<string, number>();
+  const brandNames = new Map<string, string>();
   for (const product of products) {
     brandCounts.set(product.brandId, (brandCounts.get(product.brandId) ?? 0) + 1);
+    brandNames.set(product.brandId, product.brandName);
   }
   const brands = [...brandCounts.entries()]
-    .map(([id, count]) => ({ value: id, label: brandById(id)?.name ?? id, count }))
+    .map(([id, count]) => ({ value: id, label: brandNames.get(id) || id, count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 
   const attributes: AttributeFacet[] = [];

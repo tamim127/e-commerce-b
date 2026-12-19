@@ -12,7 +12,7 @@ export function SortSelect({ basePath, query }: { basePath: string; query: Produ
       <select
         value={query.sort}
         onChange={(event) => router.push(hrefWith(basePath, { ...query, sort: event.target.value as SortKey, page: 1 }))}
-        className="h-9 cursor-pointer rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-800 outline-none focus:border-brand-500"
+        className="h-9 cursor-pointer rounded-lg border border-ink-200 bg-white/70 px-3 text-sm text-ink-800 outline-none focus:border-brand-500"
       >
         {SORT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>

@@ -14,7 +14,6 @@ import { ProductGrid } from "@/components/shared/product-grid";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 import { SITE_CONFIG } from "@/config/site";
-import { brandById } from "@/data/brands";
 import { CATEGORIES } from "@/data/categories";
 import { formatCount } from "@/lib/format";
 import {
@@ -23,18 +22,18 @@ import {
   getProductReviews,
   getRelatedProducts,
 } from "@/services/catalog.service";
-import { PRODUCTS } from "@/data/products";
 import type { Product } from "@/types";
 
-export function generateStaticParams() {
-  return PRODUCTS.filter((p) => p.isActive).map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const products = await getAllProducts();
+  return products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "পণ্য পাওয়া যায়নি" };
-  const brand = brandById(product.brandId)?.name;
+  const brand = product.brandName;
   return {
     title: product.name,
     description: product.description,
@@ -50,7 +49,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
   const category = CATEGORIES.find((c) => c.id === product.categoryId);
   const parent = category?.parentId ? CATEGORIES.find((c) => c.id === category.parentId) : undefined;
-  const brand = brandById(product.brandId);
+  const brand = { name: product.brandName };
 
   const crumbs: BreadcrumbItem[] = [{ label: "হোম", href: "/" }];
   if (parent) crumbs.push({ label: parent.name, href: `/category/${parent.slug}` });
@@ -74,7 +73,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           <section id="description" aria-labelledby="description-title" className="scroll-mt-40">
             <SectionHeading title="পণ্যের বিবরণ" />
             <h2 id="description-title" className="sr-only">পণ্যের বিবরণ</h2>
-            <div className="rounded-2xl bg-white p-6 text-[15px] leading-relaxed text-ink-700 shadow-card">
+            <div className="rounded-2xl glass p-6 text-[15px] leading-relaxed text-ink-700 ">
               <p>{product.description}</p>
               {product.tags.length > 0 ? (
                 <ul className="mt-4 flex flex-wrap gap-2">
@@ -102,7 +101,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-40 lg:self-start">
-          <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+          <div className="rounded-2xl glass p-5 ">
             <p className="text-sm font-semibold text-ink-900">এক নজরে</p>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-ink-500">ক্যাটাগরি</dt><dd className="text-right font-medium">{category?.name ?? "—"}</dd></div>

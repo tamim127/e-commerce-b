@@ -40,7 +40,7 @@ export function CouponForm({ subtotal, appliedCoupon }: CouponFormProps) {
   });
 
   return (
-    <section aria-labelledby="coupon-title" className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+    <section aria-labelledby="coupon-title" className="rounded-2xl glass p-5 ">
       <h2 id="coupon-title" className="text-base font-bold text-ink-900">কুপন কোড</h2>
 
       {appliedCoupon ? (

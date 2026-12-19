@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { brandById } from "@/data/brands";
 import { CATEGORIES } from "@/data/categories";
 import type { Product } from "@/types";
 import { discountPercent, formatCount, toBengaliDigits } from "@/lib/format";
@@ -17,15 +16,15 @@ interface ProductCardProps {
 
 /** Shopping card used in every product grid. Server-rendered; interactive buttons arrive in Phase 5. */
 export function ProductCard({ product, className, priority = false }: ProductCardProps) {
-  const brand = brandById(product.brandId);
+  const brandName = product.brandName;
   const category = CATEGORIES.find((c) => c.id === product.categoryId);
   const percent = discountPercent(product.price, product.compareAtPrice);
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 5;
 
   return (
-    <article className={cn("group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink-100 bg-white p-3 shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-card-hover", className)}>
-      <Link href={`/product/${product.slug}`} className="relative block overflow-hidden rounded-xl bg-ink-50" tabIndex={-1} aria-hidden>
+    <article className={cn("group relative flex h-full flex-col rounded-2xl glass p-2.5 transition duration-300 hover:border-ink-300 hover:shadow-card-hover", className)}>
+      <Link href={`/product/${product.slug}`} className="relative block overflow-hidden rounded-xl bg-white/50" tabIndex={-1} aria-hidden>
         <div className="relative aspect-square">
           <Image
             src={product.images[0]}
@@ -47,8 +46,8 @@ export function ProductCard({ product, className, priority = false }: ProductCar
       ) : null}
 
       <div className="mt-3 flex flex-1 flex-col">
-        {brand || category ? (
-          <p className="truncate text-[11px] font-medium text-ink-500">{brand?.name ?? category?.name}</p>
+        {brandName || category ? (
+          <p className="truncate text-[11px] font-medium text-ink-500">{brandName || category?.name}</p>
         ) : null}
         <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900">
           <Link href={`/product/${product.slug}`} className="transition hover:text-brand-700 focus-visible:underline">

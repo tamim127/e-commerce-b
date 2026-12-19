@@ -26,7 +26,7 @@ export default function ContactPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)]">
         <ul className="space-y-3">
           {contacts.map(({ icon: Icon, label, value, href }) => (
-            <li key={label} className="flex gap-4 rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+            <li key={label} className="flex gap-4 rounded-2xl glass p-5 ">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-5" aria-hidden /></span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-ink-500">{label}</p>

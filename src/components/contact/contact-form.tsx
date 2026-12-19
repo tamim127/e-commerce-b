@@ -36,7 +36,7 @@ export function ContactForm() {
         toast.success("বার্তা পাঠানো হয়েছে", { description: "আমরা ২৪ ঘণ্টার মধ্যে উত্তর দেওয়ার চেষ্টা করব।" });
         form.reset();
       })}
-      className="space-y-4 rounded-2xl border border-ink-100 bg-white p-6 shadow-card sm:p-8"
+      className="space-y-4 rounded-2xl glass p-6 sm:p-8"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="name" label="আপনার নাম" required error={errors.name?.message}>

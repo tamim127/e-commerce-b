@@ -6,3 +6,6 @@ export const metadata: Metadata = { title: "আমার অ্যাকাউ�
 export default function AccountPage() {
   return <AccountDashboard />;
 }
+
+// Account data lives in the browser (persisted stores), so the first paint is a client-side render.
+export const instant = false;

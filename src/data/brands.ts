@@ -1,7 +1,7 @@
 import type { Brand } from "@/types";
 
 export const BRANDS: Brand[] = [
-  { id: "bazarplus", slug: "bazarplus", name: "BajarPlus Basics", logo: "/images/brands/bazarplus.svg", isFeatured: true },
+  { id: "bazarplus", slug: "bazarplus", name: "KroyBela Basics", logo: "/images/brands/bazarplus.svg", isFeatured: true },
   { id: "nordic-home", slug: "nordic-home", name: "Nordic Home", logo: "/images/brands/nordic-home.svg", isFeatured: true },
   { id: "techwave", slug: "techwave", name: "TechWave", logo: "/images/brands/techwave.svg", isFeatured: true },
   { id: "zenith-audio", slug: "zenith-audio", name: "Zenith Audio", logo: "/images/brands/zenith-audio.svg", isFeatured: true },

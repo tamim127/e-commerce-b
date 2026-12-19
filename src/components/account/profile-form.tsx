@@ -43,7 +43,7 @@ function ProfileFormInner({ defaults, onSave }: { defaults: ProfileValues; onSav
           form.reset(values);
           toast.success("প্রোফাইল হালনাগাদ হয়েছে");
         })}
-        className="max-w-xl space-y-4 rounded-2xl border border-ink-100 bg-white p-6 shadow-card"
+        className="max-w-xl space-y-4 rounded-2xl glass p-6 "
       >
         <FormField id="fullName" label="পূর্ণ নাম" required error={errors.fullName?.message}>
           <Input id="fullName" autoComplete="name" aria-invalid={Boolean(errors.fullName)} {...form.register("fullName")} />

@@ -23,6 +23,12 @@ export const useWishlistStore = create<WishlistState>()(
       remove: (productId) => set((state) => ({ productIds: state.productIds.filter((id) => id !== productId) })),
       clear: () => set({ productIds: [] }),
     }),
-    { name: "bajarplus-wishlist", storage: createJSONStorage(() => localStorage) },
+    {
+      name: "bajarplus-wishlist",
+      storage: createJSONStorage(() => localStorage),
+      // v1: product ids changed with the catalogue source, so older entries are dropped.
+      version: 1,
+      migrate: () => ({ productIds: [] }),
+    },
   ),
 );

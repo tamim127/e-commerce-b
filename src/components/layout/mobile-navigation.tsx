@@ -18,7 +18,7 @@ export function MobileNavigation({ categories }: { categories: CategoryTree[] })
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button variant="ghost" size="icon-lg" aria-label="মেনু খুলুন" className="lg:hidden" />
+          <Button variant="ghost" size="icon-lg" aria-label="মেনু খুলুন" className="xl:hidden" />
         }
       >
         <Menu className="size-6" aria-hidden />
@@ -53,7 +53,7 @@ export function MobileNavigation({ categories }: { categories: CategoryTree[] })
                     ) : null}
                   </div>
                   {isExpanded ? (
-                    <ul className="mb-2 ml-4 border-l-2 border-brand-100 pl-3">
+                    <ul className="mb-2 ml-4 border-l border-ink-200 pl-3">
                       {category.children.map((child) => (
                         <li key={child.id}>
                           <Link href={`/category/${child.slug}`} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-ink-600 hover:bg-brand-50 hover:text-brand-700">

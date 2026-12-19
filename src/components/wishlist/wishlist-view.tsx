@@ -10,7 +10,6 @@ import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 import { ProductPrice } from "@/components/product/product-price";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { useIsHydrated } from "@/hooks/use-hydrated";
-import { brandById } from "@/data/brands";
 import { formatCount } from "@/lib/format";
 import { useCartStore } from "@/stores/cart-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
@@ -64,10 +63,10 @@ export function WishlistView({ products }: { products: Product[] }) {
         {items.map((product) => {
           const hasOptions = product.variantOptions.length > 0;
           const outOfStock = product.stock <= 0;
-          const brand = brandById(product.brandId)?.name;
+          const brand = product.brandName;
           return (
-            <li key={product.id} className="flex flex-col overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
-              <Link href={`/product/${product.slug}`} className="relative block aspect-[4/3] bg-ink-50">
+            <li key={product.id} className="flex flex-col overflow-hidden rounded-2xl glass ">
+              <Link href={`/product/${product.slug}`} className="relative block aspect-[4/3] bg-white/50">
                 <Image src={product.images[0]} alt={product.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">

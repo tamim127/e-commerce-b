@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const POPULAR = ["পাঞ্জাবি", "পাওয়ার ব্যাংক", "বাসমতী চাল", "স্মার্টওয়াচ", "যোগা ম্যাট"];
+const LISTBOX_ID = "search-listbox";
 
 interface Suggestions {
   products: Array<{ slug: string; name: string; image: string; price: number }>;
@@ -18,10 +19,20 @@ interface Suggestions {
 
 const EMPTY: Suggestions = { products: [], categories: [] };
 
+/** One selectable row in the dropdown. Either navigates (href) or runs an action. */
+interface Option {
+  id: string;
+  group: string;
+  href?: string;
+  run?: () => void;
+  content: React.ReactNode;
+}
+
 export function SearchBar({ className, autoFocus = false }: { className?: string; autoFocus?: boolean }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
   // Results are stored with the term they belong to, so stale responses are never shown.
   const [result, setResult] = useState<{ term: string; data: Suggestions } | null>(null);
   const term = query.trim();
@@ -48,11 +59,46 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
     const trimmed = value.trim();
     if (!trimmed) return;
     setOpen(false);
+    setActive(-1);
     router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   }
 
   const current = result && result.term === term ? result.data : null;
   const loading = term.length >= 2 && !current;
+  const options = buildOptions(term, current, search, setQuery);
+
+  function activate(option: Option) {
+    setOpen(false);
+    setActive(-1);
+    if (option.href) router.push(option.href);
+    else option.run?.();
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    const key = event.key;
+    if (key === "Escape") {
+      setOpen(false);
+      setActive(-1);
+      return;
+    }
+    if (key === "ArrowDown" || key === "ArrowUp") {
+      setOpen(true);
+      if (options.length === 0) return;
+      event.preventDefault();
+      const count = options.length;
+      setActive((previous) => {
+        if (key === "ArrowDown") return previous < 0 ? 0 : (previous + 1) % count;
+        return previous <= 0 ? count - 1 : previous - 1;
+      });
+      return;
+    }
+    if (key === "Enter" && open && active >= 0 && options[active]) {
+      event.preventDefault();
+      activate(options[active]);
+    }
+  }
+
+  const activeOption = open && active >= 0 ? options[active] : undefined;
 
   return (
     <div className={cn("relative w-full", className)}>
@@ -62,7 +108,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
           event.preventDefault();
           search(query);
         }}
-        className="flex w-full items-center rounded-full border border-ink-200 bg-ink-50 p-1 pl-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-3 focus-within:ring-brand-500/20"
+        className="flex w-full items-center rounded-full border border-ink-200 bg-white/50 p-1 pl-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-3 focus-within:ring-brand-500/20"
       >
         <label htmlFor="site-search" className="sr-only">পণ্য খুঁজুন</label>
         <Search className="size-4 shrink-0 text-ink-400" aria-hidden />
@@ -71,15 +117,19 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
           type="search"
           value={query}
           autoFocus={autoFocus}
+          role="combobox"
+          aria-expanded={open && options.length > 0}
+          aria-controls={LISTBOX_ID}
+          aria-autocomplete="list"
+          aria-activedescendant={activeOption?.id}
           onChange={(e) => {
             setQuery(e.target.value);
+            setActive(-1);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 150)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
-          }}
+          onKeyDown={handleKeyDown}
           placeholder="পণ্য, ব্র্যান্ড বা ক্যাটাগরি খুঁজুন…"
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 outline-none [&::-webkit-search-cancel-button]:hidden"
@@ -90,79 +140,107 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
       </form>
 
       {open ? (
-        <div id="search-suggestions" className="absolute top-full left-0 z-50 mt-2 max-h-[70vh] w-full overflow-y-auto rounded-2xl border border-ink-100 bg-white p-3 shadow-float">
-          {term.length === 0 ? (
-            <div className="p-1">
-              <p className="mb-2 text-xs font-semibold text-ink-500">জনপ্রিয় অনুসন্ধান</p>
-              <div className="flex flex-wrap gap-2">
-                {POPULAR.map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => {
-                      setQuery(term);
-                      search(term);
-                    }}
-                    className="rounded-full bg-ink-100 px-3 py-1 text-sm text-ink-700 transition hover:bg-brand-50 hover:text-brand-700"
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
+        <div className="absolute top-full left-0 z-50 mt-2 max-h-[70vh] w-full overflow-y-auto rounded-2xl glass-strong p-3">
+          {term.length === 1 ? <p className="p-2 text-sm text-ink-500">কমপক্ষে ২টি অক্ষর লিখুন</p> : null}
+          {loading ? <p className="p-2 text-sm text-ink-500" role="status">খোঁজা হচ্ছে…</p> : null}
+
+          {options.length > 0 ? (
+            <div id={LISTBOX_ID} role="listbox" aria-label="অনুসন্ধানের পরামর্শ" className="space-y-3">
+              {options.map((option, index) => {
+                const showHeading = index === 0 || options[index - 1].group !== option.group;
+                const shared = {
+                  id: option.id,
+                  role: "option" as const,
+                  "aria-selected": index === active,
+                  onMouseEnter: () => setActive(index),
+                  onMouseDown: (e: React.MouseEvent) => e.preventDefault(),
+                  onClick: (e: React.MouseEvent) => {
+                    e.preventDefault();
+                    activate(option);
+                  },
+                  className: cn(
+                    "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-ink-800 transition",
+                    index === active ? "bg-brand-50 text-brand-800" : "hover:bg-ink-50",
+                  ),
+                };
+                return (
+                  <div key={option.id}>
+                    {showHeading && option.group ? (
+                      <p role="presentation" className="px-2 pb-1 text-xs font-semibold text-ink-500">{option.group}</p>
+                    ) : null}
+                    {option.href ? (
+                      <Link href={option.href} {...shared}>{option.content}</Link>
+                    ) : (
+                      <button type="button" {...shared}>{option.content}</button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          ) : term.length < 2 ? (
-            <p className="p-2 text-sm text-ink-500">কমপক্ষে ২টি অক্ষর লিখুন</p>
-          ) : loading ? (
-            <p className="p-2 text-sm text-ink-500" role="status">খোঁজা হচ্ছে…</p>
-          ) : current && current.products.length === 0 && current.categories.length === 0 ? (
-            <div className="p-2 text-sm text-ink-600" role="status">
-              “{term}” এর জন্য কিছু পাওয়া যায়নি।
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => search(term)} className="mt-1 block font-semibold text-brand-700 hover:underline">
-                তবু অনুসন্ধান করুন →
-              </button>
-            </div>
-          ) : current ? (
-            <div className="space-y-3">
-              {current.categories.length > 0 ? (
-                <div>
-                  <p className="px-2 pb-1 text-xs font-semibold text-ink-500">ক্যাটাগরি</p>
-                  <ul>
-                    {current.categories.map((c) => (
-                      <li key={c.slug}>
-                        <Link href={`/category/${c.slug}`} onClick={() => setOpen(false)} className="block rounded-lg px-2 py-2 text-sm text-ink-800 hover:bg-brand-50 hover:text-brand-700">
-                          {c.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {current.products.length > 0 ? (
-                <div>
-                  <p className="px-2 pb-1 text-xs font-semibold text-ink-500">পণ্য</p>
-                  <ul>
-                    {current.products.map((p) => (
-                      <li key={p.slug}>
-                        <Link href={`/product/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-ink-50">
-                          <span className="relative size-10 shrink-0 overflow-hidden rounded-md bg-ink-100">
-                            <Image src={p.image} alt="" fill sizes="40px" className="object-cover" />
-                          </span>
-                          <span className="min-w-0 flex-1 truncate text-sm text-ink-800">{p.name}</span>
-                          <span className="text-xs font-semibold text-ink-900">{formatPrice(p.price)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => search(term)} className="block w-full rounded-lg bg-brand-50 px-3 py-2 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100">
-                “{term}” এর সব ফলাফল দেখুন
-              </button>
-            </div>
+          ) : null}
+
+          {current && term.length >= 2 && current.products.length === 0 && current.categories.length === 0 ? (
+            <p className="p-2 text-sm text-ink-600" role="status">“{term}” এর জন্য কিছু পাওয়া যায়নি।</p>
           ) : null}
         </div>
       ) : null}
     </div>
   );
+}
+
+function buildOptions(
+  term: string,
+  current: Suggestions | null,
+  search: (value: string) => void,
+  setQuery: (value: string) => void,
+): Option[] {
+  if (term.length === 0) {
+    return POPULAR.map((popular) => ({
+      id: `popular-${popular}`,
+      group: "জনপ্রিয় অনুসন্ধান",
+      run: () => {
+        setQuery(popular);
+        search(popular);
+      },
+      content: popular,
+    }));
+  }
+  if (term.length < 2 || !current) return [];
+
+  const options: Option[] = [];
+  for (const category of current.categories) {
+    options.push({ id: `cat-${category.slug}`, group: "ক্যাটাগরি", href: `/category/${category.slug}`, content: category.name });
+  }
+  for (const product of current.products) {
+    options.push({
+      id: `prod-${product.slug}`,
+      group: "পণ্য",
+      href: `/product/${product.slug}`,
+      content: (
+        <>
+          <span className="relative size-10 shrink-0 overflow-hidden rounded-md bg-ink-100">
+            <Image src={product.image} alt="" fill sizes="40px" className="object-cover" />
+          </span>
+          <span className="min-w-0 flex-1 truncate">{product.name}</span>
+          <span className="text-xs font-semibold text-ink-900">{formatPrice(product.price)}</span>
+        </>
+      ),
+    });
+  }
+  if (options.length > 0) {
+    options.push({
+      id: "search-all",
+      group: "",
+      run: () => search(term),
+      content: <span className="block w-full text-center font-semibold text-brand-800">“{term}” এর সব ফলাফল দেখুন</span>,
+    });
+  } else {
+    options.push({
+      id: "search-anyway",
+      group: "",
+      run: () => search(term),
+      content: <span className="block w-full font-semibold text-brand-700">তবু অনুসন্ধান করুন →</span>,
+    });
+  }
+  return options;
 }

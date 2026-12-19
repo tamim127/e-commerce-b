@@ -52,7 +52,13 @@ export const useCartStore = create<CartState>()(
       setCoupon: (code) => set({ couponCode: code }),
       clear: () => set({ items: [], couponCode: null }),
     }),
-    { name: "bajarplus-cart", storage: createJSONStorage(() => localStorage) },
+    {
+      name: "bajarplus-cart",
+      storage: createJSONStorage(() => localStorage),
+      // v1: product ids changed when the catalogue moved to the live API, so older lines are dropped.
+      version: 1,
+      migrate: () => ({ items: [], couponCode: null }),
+    },
   ),
 );
 

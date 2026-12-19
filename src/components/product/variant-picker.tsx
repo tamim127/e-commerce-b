@@ -43,7 +43,7 @@ export function VariantPicker({ product, selection, onChange }: VariantPickerPro
                       "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500",
                       checked
                         ? "border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600"
-                        : "border-ink-200 bg-white text-ink-700 hover:border-brand-400",
+                        : "border-ink-200 bg-white/70 text-ink-700 hover:border-brand-400",
                       !available && "line-through",
                     )}
                   >

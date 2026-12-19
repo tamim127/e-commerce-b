@@ -15,7 +15,7 @@ function pageWindow(current: number, total: number): Array<number | "…"> {
   return pages;
 }
 
-const navClass = "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-ink-200 bg-white px-3 text-sm font-medium text-ink-700 transition hover:border-brand-400 hover:text-brand-700";
+const navClass = "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-ink-200 bg-white/70 px-3 text-sm font-medium text-ink-700 transition hover:border-brand-400 hover:text-brand-700";
 
 export function Pagination({ basePath, query, totalPages }: { basePath: string; query: ProductQuery; totalPages: number }) {
   if (totalPages <= 1) return null;

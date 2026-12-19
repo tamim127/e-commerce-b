@@ -60,7 +60,7 @@ export function AddressesManager() {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {user.addresses.map((address) => (
-            <li key={address.id} className="flex flex-col rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+            <li key={address.id} className="flex flex-col rounded-2xl glass p-5 ">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold text-ink-900">{address.label}</p>
                 {address.isDefault ? <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">ডিফল্ট</span> : null}

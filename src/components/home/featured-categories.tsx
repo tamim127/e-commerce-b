@@ -1,17 +1,34 @@
-import { CategoryCard } from "@/components/shared/category-card";
+import Image from "next/image";
+import Link from "next/link";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { getTopCategories } from "@/services/catalog.service";
 
+/** Every top-level category: a swipeable rail on phones, one row on wide screens. */
 export async function FeaturedCategories() {
   const categories = await getTopCategories();
   return (
-    <section aria-labelledby="featured-categories-title" className="container-page mt-12">
-      <SectionHeading eyebrow="ক্যাটাগরি" title="জনপ্রিয় ক্যাটাগরি" subtitle="আপনার প্রয়োজন অনুযায়ী বেছে নিন" />
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
-        {categories.slice(0, 6).map((category) => (
-          <CategoryCard key={category.id} category={category} />
+    <section aria-labelledby="featured-categories-title" className="container-page mt-14">
+      <SectionHeading
+        title="ক্যাটাগরি অনুযায়ী কেনাকাটা"
+        action={
+          <Link href="/categories" className="text-sm font-semibold text-brand-700 hover:underline">
+            সব ক্যাটাগরি →
+          </Link>
+        }
+      />
+      <h2 id="featured-categories-title" className="sr-only">ক্যাটাগরি</h2>
+      <ul className="scrollbar-hide -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 xl:mx-0 xl:grid xl:grid-cols-11 xl:gap-4 xl:overflow-visible xl:px-0">
+        {categories.map((category) => (
+          <li key={category.id} className="w-28 shrink-0 snap-start xl:w-auto">
+            <Link href={`/category/${category.slug}`} className="group flex flex-col items-center gap-2.5 text-center">
+              <span className="relative block aspect-square w-full overflow-hidden rounded-2xl glass transition group-hover:border-brand-300 group-hover:shadow-card-hover">
+                <Image src={category.image} alt="" fill sizes="(min-width: 1280px) 10vw, 112px" className="object-contain p-3 transition duration-500 group-hover:scale-105" />
+              </span>
+              <span className="line-clamp-2 text-[13px] leading-snug font-medium text-ink-800 group-hover:text-brand-700">{category.name}</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

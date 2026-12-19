@@ -7,3 +7,6 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const { id } = await params;
   return <OrderDetail id={id} />;
 }
+
+// Account data lives in the browser (persisted stores), so the first paint is a client-side render.
+export const instant = false;

@@ -22,11 +22,11 @@ const VALUES = [
 export default function AboutPage() {
   return (
     <main className="flex-1">
-      <section className="bg-linear-to-br from-brand-700 via-brand-600 to-brand-500 py-16 text-white">
+      <section className="glass-bar py-16 sm:py-20">
         <div className="container-page max-w-3xl">
           <Breadcrumb items={[{ label: "হোম", href: "/" }, { label: "আমাদের সম্পর্কে" }]} />
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">প্রতিদিনের প্রয়োজন, এক জায়গায়</h1>
-          <p className="mt-4 text-base leading-relaxed text-brand-50">
+          <h1 className="mt-5 text-4xl leading-tight font-bold tracking-tight text-ink-900 sm:text-5xl">প্রতিদিনের প্রয়োজন, এক জায়গায়</h1>
+          <p className="mt-5 text-lg leading-relaxed text-ink-600">
             {SITE_CONFIG.name} একটি বহু-ক্যাটাগরির অনলাইন বাজার। আমরা চাই বাংলাদেশের প্রতিটি পরিবার সহজে, নির্ভরযোগ্যভাবে ও ন্যায্য দামে প্রয়োজনীয় পণ্য কিনতে পারুক।
           </p>
         </div>
@@ -35,7 +35,7 @@ export default function AboutPage() {
       <div className="container-page py-12">
         <dl className="grid gap-4 sm:grid-cols-3">
           {SITE_CONFIG.stats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-white p-6 text-center shadow-card">
+            <div key={stat.label} className="rounded-2xl glass p-6 text-center ">
               <dt className="text-sm text-ink-500">{stat.label}</dt>
               <dd className="mt-1 text-2xl font-bold text-brand-700">{stat.value}</dd>
             </div>
@@ -47,7 +47,7 @@ export default function AboutPage() {
           <h2 id="values-title" className="sr-only">মূল্যবোধ</h2>
           <ul className="grid gap-5 sm:grid-cols-2">
             {VALUES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4 rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
+              <li key={title} className="flex gap-4 rounded-2xl glass p-6 ">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-5" aria-hidden /></span>
                 <div>
                   <h3 className="font-bold text-ink-900">{title}</h3>

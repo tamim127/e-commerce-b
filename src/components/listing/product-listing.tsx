@@ -42,7 +42,7 @@ export function ProductListing({ basePath, query, baseProducts, facets, emptyTit
   return (
     <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="hidden lg:sticky lg:top-40 lg:block lg:self-start">
-        <div className="max-h-[calc(100vh-11rem)] overflow-y-auto rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+        <div className="max-h-[calc(100vh-11rem)] overflow-y-auto rounded-2xl glass p-5 ">
           <FilterPanel key={hrefWith(basePath, query)} basePath={basePath} query={query} facets={facets} />
         </div>
       </aside>

@@ -6,7 +6,7 @@ import { formatCount } from "@/lib/format";
 
 export function CartSummary({ totals }: { totals: CartTotals }) {
   return (
-    <section aria-labelledby="summary-title" className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+    <section aria-labelledby="summary-title" className="rounded-2xl glass p-5 ">
       <h2 id="summary-title" className="text-base font-bold text-ink-900">অর্ডার সারাংশ</h2>
 
       {totals.freeDeliveryRemaining > 0 ? (

@@ -15,7 +15,7 @@ export function ProductSpecs({ product, brandName }: { product: Product; brandNa
   if (rows.length === 0) return null;
 
   return (
-    <dl className="grid overflow-hidden rounded-2xl border border-ink-100 bg-white text-sm sm:grid-cols-2">
+    <dl className="grid overflow-hidden rounded-2xl glass text-sm sm:grid-cols-2">
       {rows.map(([label, value], index) => (
         <div key={`${label}-${index}`} className="flex flex-col gap-0.5 border-b border-ink-100 px-5 py-3 sm:[&:nth-child(odd)]:border-r">
           <dt className="text-xs font-medium text-ink-500">{label}</dt>

@@ -37,7 +37,7 @@ function PopularTerms() {
   return (
     <div className="flex flex-wrap justify-center gap-2">
       {POPULAR_TERMS.map((term) => (
-        <Link key={term} href={`/search?q=${encodeURIComponent(term)}`} className="rounded-full bg-white px-3 py-1.5 text-sm text-ink-700 shadow-card transition hover:text-brand-700">
+        <Link key={term} href={`/search?q=${encodeURIComponent(term)}`} className="rounded-full border border-white/70 bg-white/60 px-3 py-1.5 text-sm text-ink-700 backdrop-blur-md shadow-card transition hover:text-brand-700">
           {term}
         </Link>
       ))}

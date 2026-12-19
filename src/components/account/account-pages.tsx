@@ -61,7 +61,7 @@ export function AccountDashboard() {
 
 function Stat({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-card">
+    <div className="flex items-center gap-4 rounded-2xl glass p-5 ">
       <span className="flex size-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-5" aria-hidden /></span>
       <div>
         <p className="text-xs text-ink-500">{label}</p>
@@ -90,7 +90,7 @@ function OrderCards({ orders }: { orders: Order[] }) {
   return (
     <ul className="space-y-4">
       {orders.map((order) => (
-        <li key={order.id} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+        <li key={order.id} className="rounded-2xl glass p-5 ">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-mono text-sm font-semibold text-ink-900">{order.orderNumber}</p>
@@ -100,7 +100,7 @@ function OrderCards({ orders }: { orders: Order[] }) {
           </div>
           <div className="mt-4 flex -space-x-3 overflow-hidden">
             {order.items.slice(0, 4).map((item) => (
-              <span key={item.productId + (item.variantId ?? "")} className="relative size-14 overflow-hidden rounded-xl border-2 border-white bg-ink-50">
+              <span key={item.productId + (item.variantId ?? "")} className="relative size-14 overflow-hidden rounded-xl border-2 border-white bg-white/50">
                 <Image src={item.image} alt={item.name} fill sizes="56px" className="object-cover" />
               </span>
             ))}
@@ -141,12 +141,12 @@ export function OrderDetail({ id }: { id: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+          <section className="rounded-2xl glass p-5 ">
             <h2 className="mb-4 font-bold text-ink-900">পণ্যসমূহ</h2>
             <ul className="divide-y divide-ink-100">
               {order.items.map((item) => (
                 <li key={item.productId + (item.variantId ?? "")} className="flex items-center gap-4 py-4">
-                  <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-ink-50">
+                  <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-white/50">
                     <Image src={item.image} alt="" fill sizes="64px" className="object-cover" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -165,20 +165,20 @@ export function OrderDetail({ id }: { id: string }) {
               <div className="flex justify-between pt-2 text-base font-bold"><dt>মোট</dt><dd>{formatPrice(order.total)}</dd></div>
             </dl>
           </section>
-          <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+          <section className="rounded-2xl glass p-5 ">
             <h2 className="mb-4 font-bold text-ink-900">অবস্থা</h2>
             <OrderTimeline order={order} />
           </section>
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card text-sm">
+          <section className="rounded-2xl glass p-5 text-sm">
             <h2 className="mb-3 font-bold text-ink-900">ডেলিভারি ঠিকানা</h2>
             <p className="font-medium text-ink-900">{order.shippingAddress.fullName}</p>
             <p className="text-ink-600">{order.shippingAddress.phone}</p>
             <p className="mt-1 text-ink-600">{order.shippingAddress.addressLine}, {order.shippingAddress.upazila}, {order.shippingAddress.district}, {order.shippingAddress.division}</p>
           </section>
-          <section className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card text-sm">
+          <section className="rounded-2xl glass p-5 text-sm">
             <h2 className="mb-3 font-bold text-ink-900">পেমেন্ট ও ডেলিভারি</h2>
             <p className="text-ink-700">পেমেন্ট: {payment}</p>
             <p className="text-ink-700">ডেলিভারি: {delivery}</p>

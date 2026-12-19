@@ -67,7 +67,7 @@ export function CartView({ products }: { products: Product[] }) {
             <Trash2 className="size-4" aria-hidden /> সব মুছুন
           </button>
         </div>
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
+        <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl glass ">
           {lines.map((line) => (
             <CartLineItem key={line.lineId} line={line} />
           ))}

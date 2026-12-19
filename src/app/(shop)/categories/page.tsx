@@ -24,10 +24,10 @@ export default async function CategoriesPage() {
         {top.map((category, index) => {
           const subs = all.filter((c) => c.parentId === category.id);
           return (
-            <section key={category.id} aria-labelledby={`cat-${category.slug}`} className="flex flex-col rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+            <section key={category.id} aria-labelledby={`cat-${category.slug}`} className="flex flex-col rounded-2xl glass p-5 ">
               <div className="flex items-center gap-4">
-                <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-brand-50">
-                  <Image src={category.image} alt="" fill sizes="64px" className="object-cover" />
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-white/50 ring-1 ring-ink-200">
+                  <Image src={category.image} alt="" fill sizes="64px" className="object-contain p-2" />
                 </span>
                 <div className="min-w-0">
                   <h2 id={`cat-${category.slug}`} className="text-lg font-bold text-ink-900">{category.name}</h2>

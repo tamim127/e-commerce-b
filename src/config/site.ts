@@ -5,8 +5,8 @@
  * real business details before launch. Nothing else in the code needs to change.
  */
 export const SITE_CONFIG = {
-  name: "বাজারপ্লাস", // placeholder brand name
-  nameEn: "BajarPlus", // placeholder brand name
+  name: "ক্রয়বেলা",
+  nameEn: "KroyBela",
   tagline: "সব পণ্য, এক জায়গায়",
   description:
     "ফ্যাশন, ইলেকট্রনিকস, হোম লিভিং, গ্রোসারি, বই ও আরও হাজারো পণ্য — ঢাকা থেকে সারা বাংলাদেশে দ্রুত ডেলিভারি।",

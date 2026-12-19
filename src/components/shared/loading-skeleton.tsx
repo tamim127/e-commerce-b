@@ -9,7 +9,7 @@ export function LoadingSkeleton({ className }: { className?: string }) {
 /** Placeholder matching the shape of a product card. */
 export function ProductCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl bg-white p-3 shadow-card" aria-hidden>
+    <div className="overflow-hidden rounded-2xl glass p-3 " aria-hidden>
       <LoadingSkeleton className="aspect-square w-full" />
       <div className="mt-3 space-y-2">
         <LoadingSkeleton className="h-4 w-4/5" />

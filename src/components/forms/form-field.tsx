@@ -31,4 +31,4 @@ export function FormField({ id, label, error, hint, required, className, childre
 
 /** Shared class for native select and textarea controls, matching the shadcn Input style. */
 export const controlClass =
-  "h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 aria-[invalid=true]:border-danger disabled:bg-ink-50 disabled:text-ink-400";
+  "h-10 w-full rounded-lg border border-ink-200 bg-white/70 px-3 text-sm text-ink-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 aria-[invalid=true]:border-danger disabled:bg-ink-50 disabled:text-ink-400";

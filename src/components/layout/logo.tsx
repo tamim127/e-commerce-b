@@ -1,17 +1,32 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-export function Logo({ className }: { className?: string }) {
+/** Intrinsic size of public/brand/kroybela-logo.png (tagline removed). */
+const LOGO_WIDTH = 1432;
+const LOGO_HEIGHT = 480;
+
+/**
+ * Site logo. The letter on the bag is cut out of the artwork, so on dark
+ * backgrounds (`inverted`) the logo sits on a white plate to stay legible.
+ */
+export function Logo({ className, inverted = false, priority = false }: { className?: string; inverted?: boolean; priority?: boolean }) {
   return (
-    <Link href="/" className={cn("group flex shrink-0 items-center gap-2", className)} aria-label={`${SITE_CONFIG.name} — হোমপেজ`}>
-      <span className="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-lg font-bold text-white shadow-sm transition group-hover:bg-brand-700">
-        ব
-      </span>
-      <span className="leading-none">
-        <span className="block text-lg font-bold tracking-tight text-ink-900">{SITE_CONFIG.name}</span>
-        <span className="mt-0.5 block text-[10px] font-medium tracking-wider text-ink-500 uppercase">{SITE_CONFIG.nameEn}</span>
-      </span>
+    <Link
+      href="/"
+      aria-label={`${SITE_CONFIG.name} — হোমপেজ`}
+      className={cn("inline-flex shrink-0 items-center", inverted && "rounded-xl bg-white px-3 py-2", className)}
+    >
+      <Image
+        src="/brand/kroybela-logo.png"
+        alt={`${SITE_CONFIG.name} (${SITE_CONFIG.nameEn})`}
+        width={LOGO_WIDTH}
+        height={LOGO_HEIGHT}
+        priority={priority}
+        sizes="(min-width: 640px) 160px, 120px"
+        className="h-9 w-auto sm:h-11"
+      />
     </Link>
   );
 }

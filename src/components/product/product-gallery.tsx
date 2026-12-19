@@ -33,7 +33,7 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
           }}
           onMouseLeave={() => setZoom(null)}
           aria-label={`${alt} — বড় করে দেখুন`}
-          className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl bg-white shadow-card"
+          className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl glass "
         >
           <Image
             src={current}
@@ -60,7 +60,7 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
                 aria-pressed={i === index}
                 aria-label={`ছবি ${i + 1}`}
                 className={cn(
-                  "relative block size-16 overflow-hidden rounded-xl border-2 bg-white transition sm:size-20",
+                  "relative block size-16 overflow-hidden rounded-xl border-2 bg-white/70 transition sm:size-20",
                   i === index ? "border-brand-600" : "border-transparent hover:border-ink-200",
                 )}
               >
@@ -74,7 +74,7 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-3xl p-3 sm:p-4">
           <DialogTitle className="sr-only">{alt}</DialogTitle>
-          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-ink-50">
+          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-white/50">
             <Image src={current} alt={alt} fill sizes="(min-width: 768px) 768px, 100vw" className="object-contain" />
           </div>
         </DialogContent>

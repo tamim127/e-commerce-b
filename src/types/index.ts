@@ -76,6 +76,8 @@ export interface Product {
   description: string;
   categoryId: ID;
   brandId: ID;
+  /** Display name of the brand, stored on the product so any source (mock or API) works. */
+  brandName: string;
   images: string[];
   price: number;
   compareAtPrice?: number;

@@ -38,7 +38,7 @@ export function TrackOrderForm() {
           );
           setResult(match ?? "not-found");
         })}
-        className="h-fit space-y-4 rounded-2xl border border-ink-100 bg-white p-6 shadow-card"
+        className="h-fit space-y-4 rounded-2xl glass p-6 "
       >
         <FormField id="orderNumber" label="অর্ডার নম্বর" required error={errors.orderNumber?.message} hint="যেমন BP-261201-1001">
           <Input id="orderNumber" className="font-mono" aria-invalid={Boolean(errors.orderNumber)} {...form.register("orderNumber")} />
@@ -55,12 +55,12 @@ export function TrackOrderForm() {
         {result === null ? (
           <p className="text-sm text-ink-500">অর্ডার নম্বর ও মোবাইল নম্বর দিয়ে আপনার অর্ডারের অবস্থা দেখুন।</p>
         ) : result === "not-found" ? (
-          <div className="rounded-2xl border border-dashed border-ink-200 bg-white p-8 text-center">
+          <div className="rounded-2xl border border-dashed border-ink-300 bg-white/50 p-8 text-center backdrop-blur-md">
             <p className="font-semibold text-ink-900">অর্ডারটি পাওয়া যায়নি</p>
             <p className="mt-1 text-sm text-ink-600">অর্ডার নম্বর ও মোবাইল নম্বর মিলিয়ে আবার চেষ্টা করুন।</p>
           </div>
         ) : (
-          <div className="space-y-5 rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
+          <div className="space-y-5 rounded-2xl glass p-6 ">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-mono font-semibold text-ink-900">{result.orderNumber}</p>

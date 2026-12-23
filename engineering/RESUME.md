@@ -6,6 +6,20 @@ Owner asked to save everything and stop. Work is paused on request. Nothing is c
 - TL: services up (Postgres 54329, Redis), dead-API build OK after A07 header change, full-stack E2E fixed locally (not committed).
 - Agents 01, 05, 06, 07, 08, 09, 10 relaunched from their status files. Owner decisions still open: SSLCommerz credentials/routing, shipping fee + VAT, BUG-043 font weight, BUG-001 Next upgrade, compose volumes.
 
+## PAUSED 2026-12-23 evening: features v2 (owner: "feature gulo save kore stop koro, pore start korbo")
+- Live (https://kroybela.dpdns.org) gets only font + photos + IPN fix: commit 74605a1 on feature/fullstack-foundation (local, not pushed; 06842a4 is the last pushed commit).
+- ALL paused v2 work is on the LOCAL branch `wip/features-v2` (commit 984077e, not pushed). It also contains the font/photos/IPN changes, so merging it later onto feature/fullstack-foundation is straightforward.
+- Plan and API contracts: engineering/FEATURES_V2.md. Exact per-agent resume points are in the WIP branch: engineering/status/agent-05.md, -06, -07, -08, -12, -13, -14 (sections "Features v2" / "PAUSED").
+- State at pause:
+  - A14 (commerce backend): migration 20261223150349_features_v2_commerce (stock_alerts, DAILY_DEAL campaign type, coupon first_order_only + is_public) applied ONLY to kb_a14 and kb_a05. #2 first-order rule enforced (WELCOME10 seed not done); #16 stock-alerts module written but not registered/wired; #10, #14, #15, #19 not started.
+  - A05 (orders): #17 cancel and #18 invoice done with e2e; #19 risk flags done except one failing e2e (likely test address). Docs/requests not written.
+  - A06 (admin): settings v2 + public /content/site fields done (tests pass); dashboard top-products done; other admin screens not started; qrcode-generator dependency added. A06 e2e wipes kb_a06 (reseed before browser checks).
+  - A07 (motion): most effects coded, none browser-checked; ViewTransition wrapper untested (remove if it hurts LCP/CLS); one countdown test fails.
+  - A08: cache-miss build warning FIXED in src/lib/api/catalog.ts (WIP branch only); getSiteInfo extended; API client for v2 done; QR encoder unverified; #15-#18 UI not started.
+  - A12: components for #1, #5, #6, #7 written but not mounted; #2, #3, #8 logic only; #4 not started.
+  - A13: #11 quick view and #12 gallery done (not browser-checked); #9, #10, #14 half; #13 gift finder not started.
+- To resume: `git switch wip/features-v2` (or merge it into feature/fullstack-foundation), restart embedded Postgres if needed, apply the A14 migration to each agent DB that runs the API, then relaunch the agents from their status files. Then A09 QA, then A11 redeploy.
+
 ## Per agent
 | Agent | State | Resume with |
 |---|---|---|

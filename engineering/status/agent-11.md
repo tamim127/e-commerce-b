@@ -160,3 +160,24 @@
 - Verified via the hostname: /product/ban-cotton-panjabi 45 and / 99 `/_next/image?url=https%3A%2F%2Fcdn.dummyjson.com...`
   URLs; sampled ones 200 image/jpeg.
 - Running: kroybela-live-cloudflared-named-1, -web-1, -api-1, -db-1, -redis-1 (quick tunnel stopped, kept as fallback).
+
+## 2026-12-23 11:31 UTC: redeploy fee8090 + uncommitted A05 IPN fix (entry restored; the committed copy predates it)
+- migrate + api + web rebuilt (web had predated fee8090's FS-008 cart fix); no pending migrations; api/web recreated.
+- IPN-only sandbox test: KB-261223-3CGBTT -> IPN POST 200, event ipn.valid, signScheme "sha256+filled:tran_date",
+  order CONFIRMED / payment PAID by the IPN alone. IPN issue closed on the live demo.
+
+## 2026-12-23 15:20 UTC: deployed commit 74605a1 (owner: "only font and images")
+- Clean tree at 74605a1 (fee8090 + Anek Bangla font + photos for all products/categories + Pexels in remotePatterns/CSP
+  + IPN fix committed). The other agents' paused work is on wip/features-v2 and was NOT deployed.
+- Backup: backups/kroybela-20261223T151248Z-before-74605a1.dump (45 tables).
+- Rebuilt migrate + api + web (BUILD_SITE_URL=https://kroybela.dpdns.org); no pending migrations; api recreated.
+  Photos applied in one psql -1 transaction generated from demo-photos.ts (aborts on an unknown slug):
+  product_images replaced for all 24 products (60 rows, 0 /images/ placeholders); categories.image_url set for 16/16
+  (0 placeholders). Nothing else touched. Web force-recreated (catalogue cache cleared). Named tunnel untouched.
+- Via https://kroybela.dpdns.org: / (dummyjson 252 + pexels 328 /_next/image refs), /categories (pexels 176),
+  /category/fashion (69), /product/ban-cotton-panjabi (67), /product/gf-gift-box (pexels 79),
+  /product/gr-basmati-rice (31); placeholders (/images/products|categories) 0 on every page; samples 200 image/jpeg
+  from both CDNs. Font: 4 Anek Bangla @font-face rules (3 with font-display:swap + the size-adjusted Fallback face),
+  no Hind rules left; woff2 200 font/woff2. Payment methods cod,sslcommerz. Admin login POST 200. smoke.sh all PASS,
+  guest COD KB-261223-CMR84X CONFIRMED.
+- Running: kroybela-live-cloudflared-named-1, -web-1, -api-1, -db-1, -redis-1.

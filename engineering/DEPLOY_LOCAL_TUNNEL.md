@@ -2,15 +2,24 @@
 
 **Public address: https://kroybela.dpdns.org** (named Cloudflare Tunnel; see "Named tunnel" below).
 
-**Deployed: commit `06842a4`** (branch feature/fullstack-foundation), 2026-12-23 11:21 UTC.
+**Deployed: commit `74605a1`** (feature/fullstack-foundation, clean working tree), 2026-12-23 15:20 UTC.
+- Anek Bangla font.
+- Photos for all 24 products and all 16 categories. They were applied to the live database images-only in one
+  transaction (`product_images` + `categories.image_url`); a backup was taken first:
+  `backups/kroybela-20261223T151248Z-before-74605a1.dump`.
+- The SSLCommerz IPN fix is committed. It is verified live: IPN accepted, signScheme `sha256+filled:tran_date`.
+- Earlier deploys: `fee8090` + uncommitted IPN fix (11:31 UTC), then `06842a4` (11:21 UTC, below).
+
+Previous: commit `06842a4` (branch feature/fullstack-foundation), 2026-12-23 11:21 UTC.
 - Images rebuilt: migrate, api, web (web with `NEXT_PUBLIC_SITE_URL=https://kroybela.dpdns.org`). No pending
   migrations.
 - 11:25 UTC: demo photos applied to the live data with `product_images` only (see "Demo photos" below).
 
 ## Demo photos (owner: "Use demo photos", 2026-12-23)
 
-- 14 of the 24 demo products show DummyJSON CDN photos (30 images, from `backend/prisma/demo-photos.ts`). The other
-  10 keep their placeholder artwork on purpose.
+- Since `74605a1`: all 24 products (60 photos from cdn.dummyjson.com and images.pexels.com) and all 16 categories have
+  photos; no placeholders are left. Both CDNs are allowed in `next.config.ts` (remotePatterns + CSP img-src). The
+  first pass (11:25 UTC) covered 14 products.
 - Applied to the live database without re-running the demo seed. One transaction replaced only those products'
   `product_images` rows (alt = product name, list order). Prices, stock and accounts were not touched.
 - A backup was taken first: `backups/kroybela-20261223T112425Z-before-demo-photos.dump`.
@@ -205,7 +214,9 @@ mounted in the db container at `/opt/kb/restore.sh`.
     validation API call, triggered by the return route.
   - `KB-261223-CZQ2SS`, Failed: order PENDING_PAYMENT, payment FAILED, not paid. The result page shows "payment
     failed" (পেমেন্ট ব্যর্থ হয়েছে).
-- **Known issue (A05):** SSLCommerz's IPN reaches the API but is rejected with `verify_sign mismatch` (400). Payments
+- **FIXED (A05; verified live 2026-12-23 11:31 UTC, committed in 74605a1):** IPNs are now accepted (signScheme
+  `sha256+filled:tran_date`). The history below is kept for reference.
+- **Former issue (A05):** SSLCommerz's IPN reaches the API but is rejected with `verify_sign mismatch` (400). Payments
   are still confirmed correctly through the browser return route and status polling, both server-validated. If the
   shopper closes the browser before returning, the payment stays pending until the order's payment status is opened
   or the payment is reconciled through the API endpoint above. Still open after A05's first fix (redeploy

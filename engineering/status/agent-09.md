@@ -83,3 +83,12 @@ Done:
 - Reports: `engineering/TEST_COVERAGE_REPORT.md` (coverage + results), `engineering/RELEASE_RECOMMENDATION.md` (NO-GO production / GO staging).
 - Cleanup: no A09 servers running; `.next-a09` and `.dist-a09` removed by teardown; `kb_test_fs002` dropped; `kb_a09` kept.
 Left: re-test FS-002/003/004/005/006/007/008 when owners fix them; remove the webkit `fixme` on J-PAY-01/02 after FS-005; full-stack run twice green on the release commit; SSLCommerz live sandbox (owner credentials).
+
+## Re-test pass 2026-12-23 17:00-17:45 (TL request)
+- Full Playwright, 4 projects, own stack (`run-2026-12-23T10-54-54-026Z`, 256 tests): 231 pass, 1 fail, 24 skip. chromium-desktop 63/0/1, chromium-mobile 57/0/7, firefox 56/0/8, webkit 55/1/8. The only failure, J-CAT-04 on webkit, is a flake: 20/20 on a 5x repeat on all projects (watch item). No `Failed to proxy` in web.log.
+- Removed the webkit `fixme` on J-PAY-01/02: they pass on all 4 projects. Reviewed A06's new admin reconcile test: sound, passes on all 4. A08's success-page headings are not asserted by the e2e specs (J-PAY-03 checks only the API status), so no change was needed.
+- New `e2e/customer/regressions.spec.ts` (FS-004/006/007/008, reproduces the original timing) and `backend/test/qa/order-sequencer.cjs` (fixed suite order, E2E_ORDER=alpha|reverse).
+- Backend e2e in two orders: 145 pass / 2 skipped each.
+- Defects: VERIFIED FS-002, FS-003, FS-004, FS-005, FS-006, FS-007. REOPENED FS-008 (lost-line variant 1/24 on Firefox; duplicate fixed). FS-101 left to the TL/A11 verification.
+- RELEASE_RECOMMENDATION.md updated: NO-GO for production (narrowly: FS-008 residual, IPN signature re-check, production TLS/Redis/backups); GO for staging/demo.
+- Cleanup: no A09 servers left (teardown); kb_test_fs002 dropped; kb_a09 kept. Did not touch kroybela-live.

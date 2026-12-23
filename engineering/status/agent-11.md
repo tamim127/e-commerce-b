@@ -134,3 +134,29 @@
 - Running: kroybela-live-cloudflared-named-1, -web-1, -api-1, -db-1, -redis-1.
 - Open: SSLCommerz IPN verify_sign (A05; api image to be rebuilt when A05 is done: `start.ps1 -Build` would rebuild
   all three images, or `compose build api migrate` + `up -d --no-deps api`).
+
+## 2026-12-23 11:21 UTC: redeploy of commit 06842a4 (TL: "host the updated version")
+- Working tree = 06842a4 except engineering/DEFECTS.md. Rebuilt migrate + api + web (BUILD_SITE_URL=https://kroybela.dpdns.org),
+  migrate "No pending migrations", recreated api and web (healthy). Named tunnel untouched (URL unchanged).
+- This PC's resolver intermittently fails for kroybela.dpdns.org (curl 000 "could not resolve"); verification used a
+  scratchpad .curlrc `resolve kroybela.dpdns.org:443:104.21.41.196` (Cloudflare IP from 1.1.1.1). Site itself fine.
+- Via https://kroybela.dpdns.org: / , /product/gf-gift-box, /api/v1/products, /admin/login 200; unknown 404; methods
+  cod,sslcommerz; font: CSS chunk has 13 Hind Siliguri @font-face rules, 12 with font-display:swap (the 13th is Next's
+  "Hind Siliguri Fallback" metric face, no display needed); woff2 files 200 font/woff2. smoke.sh all PASS, guest COD
+  KB-261223-9B8BBQ CONFIRMED.
+- IPN-only sandbox test (sandbox Success via fetch from the sandbox page, return form never executed):
+  KB-261223-8JE6FJ (sslcz-ipn-2@example.test) -> CONFIRMED / PAID during the IPN request. The signature was STILL
+  rejected (event `unverified`, verify_sign mismatch, signScheme empty); the SAFETY NET settled it (event
+  `status_fetch`, 0.2 s later, from SSLCommerz's own validation answer). IPN HTTP response 400.
+  Replay of payload.sandboxRawBody (1046 chars, stored unredacted) inside the api container with
+  matchVerifySign(parseBody(raw), store password): false = no scheme matched. -> A05 (only the scheme result printed).
+
+## 2026-12-23 11:25 UTC: demo photos on kroybela-live (owner "Use demo photos")
+- Backup first: deploy/local-tunnel/backups/kroybela-20261223T112425Z-before-demo-photos.dump.
+- One psql transaction (-1, ON_ERROR_STOP, aborts if any slug is missing) generated from backend/prisma/demo-photos.ts:
+  for 14 slugs delete product_images rows and insert the listed URLs (alt = product name, position = list order).
+  Nothing else touched (no seed-dev). product_images: 24 rows -> 40 (30 CDN + 10 placeholders); all 24 products have images.
+- Web container egress to cdn.dummyjson.com: 200 image/webp. Web recreated (--force-recreate) to drop cached catalogue data.
+- Verified via the hostname: /product/ban-cotton-panjabi 45 and / 99 `/_next/image?url=https%3A%2F%2Fcdn.dummyjson.com...`
+  URLs; sampled ones 200 image/jpeg.
+- Running: kroybela-live-cloudflared-named-1, -web-1, -api-1, -db-1, -redis-1 (quick tunnel stopped, kept as fallback).

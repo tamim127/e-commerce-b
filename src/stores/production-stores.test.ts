@@ -168,6 +168,39 @@ describe("cart store (production)", () => {
       expect(state.quantity).toBe(1);
     });
 
+    for (const committed of [false, true]) {
+      it(`an add aborted by a page change survives (request ${committed ? "committed" : "never reached the API"})`, async () => {
+        // Page 1: the add is cut off by the navigation.
+        const server = { quantity: 0, posts: 0 };
+        const abort = () => Object.assign(new Error("aborted"), { name: "AbortError" });
+        vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+          const url = String(input);
+          if (url.endsWith("/cart/items") && init.method === "POST") {
+            if (committed) server.quantity += 1;
+            throw abort();
+          }
+          return new Response(JSON.stringify(url.includes("/cart") ? cartWith(server.quantity) : {}), { status: url.includes("/cart") ? 200 : 401 });
+        }));
+        const page1 = await import("./cart-store");
+        await page1.useCartStore.getState().refreshFromServer();
+        page1.useCartStore.getState().addItem("p1", null, 1);
+        await flush();
+        await flush();
+        expect(JSON.parse(localStorage.getItem("kroybela-cart")!).state.pendingAdds).toHaveProperty("p1::base");
+
+        // Page 2 (/cart): fresh modules, same saved browser cart, the API works again.
+        vi.resetModules();
+        const { state } = serverCart(server.quantity);
+        const { useCartStore } = await import("./cart-store");
+        await Promise.all([useCartStore.getState().refreshFromServer(), useCartStore.getState().refreshFromServer()]);
+        await flush();
+        expect(state.posts).toBe(committed ? 0 : 1);
+        expect(state.quantity).toBe(1);
+        expect(useCartStore.getState().server?.lines[0]?.quantity).toBe(1);
+        expect(useCartStore.getState().pendingAdds).toEqual({});
+      });
+    }
+
     it("an add and the syncs around it reach the API in order", async () => {
       const { state } = serverCart(0);
       const { useCartStore } = await import("./cart-store");

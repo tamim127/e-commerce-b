@@ -26,6 +26,8 @@ Updated: 2026-12-23 15:30 (resumed pass done; my API/Next servers stopped, .next
 
 - Agent 09 QA defects fixed (pending retest, DEFECTS.md updated): FS-008 cart sync race (cart-store: queued/coalesced sync, hydration wait, push cached lines once with set-quantity), FS-004 wishlist removal before session known (session-events markSessionResolved/isSessionResolved, auth-store calls it, wishlist pending intents applied on sign-in), FS-006 single h1 for guest account shell. Tests +6 (production-stores 5, account-shell 1). Verified: typecheck 0, eslint clean, Vitest 25 files / 186 tests.
 
+- FS-008 re-open (lost line, 1/24 Firefox): persisted add journal (cart-store pendingAdds, written before the POST, replayed by syncs with set-quantity semantics until confirmed). Tests +2. typecheck 0, eslint clean, Vitest 25 files / 188 tests. A09 regressions spec on firefox + chromium-desktop, repeat-each 6: 48/48 pass (FS-008 12/12).
+
 ## Pending / Next (exact)
 1. Finish browser check of the success page after a sandbox payment (order KB-261223-9X5KKD on kb_a08 is PENDING; the sandbox form POST failed, see defects).
 2. (done) Docs written.

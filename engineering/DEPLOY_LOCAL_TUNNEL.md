@@ -2,6 +2,23 @@
 
 **Public address: https://kroybela.dpdns.org** (named Cloudflare Tunnel; see "Named tunnel" below).
 
+**Deployed: commit `06842a4`** (branch feature/fullstack-foundation), 2026-12-23 11:21 UTC.
+- Images rebuilt: migrate, api, web (web with `NEXT_PUBLIC_SITE_URL=https://kroybela.dpdns.org`). No pending
+  migrations.
+- 11:25 UTC: demo photos applied to the live data with `product_images` only (see "Demo photos" below).
+
+## Demo photos (owner: "Use demo photos", 2026-12-23)
+
+- 14 of the 24 demo products show DummyJSON CDN photos (30 images, from `backend/prisma/demo-photos.ts`). The other
+  10 keep their placeholder artwork on purpose.
+- Applied to the live database without re-running the demo seed. One transaction replaced only those products'
+  `product_images` rows (alt = product name, list order). Prices, stock and accounts were not touched.
+- A backup was taken first: `backups/kroybela-20261223T112425Z-before-demo-photos.dump`.
+- The web container fetches the CDN through Next's image optimizer (`/_next/image?url=https%3A%2F%2Fcdn.dummyjson.com...`,
+  allowed by `images.remotePatterns`). Visitors' browsers only talk to our own site.
+- Verified: the product page `ban-cotton-panjabi` and the home page serve those URLs, and they return 200 image/*.
+- The photos are third-party demo images: replace them with real product photos before selling.
+
 Owner: Agent 11 (deployment). Decision: owner, 2026-12-23 (DECISION_LOG D16 follow-up): no card-based cloud; the site
 runs on this Windows PC and is made public through a free Cloudflare "quick tunnel".
 

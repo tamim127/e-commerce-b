@@ -5,6 +5,17 @@
 import { PREFIX, expectErrorShape, qaClose, raw, uniqueEmail } from "./qa-client";
 
 afterAll(() => qaClose());
+// Redis-backed limiters keep counters for up to 10 minutes; start from a clean slate, but only in the QA DB 13.
+beforeAll(async () => {
+  const url = process.env.REDIS_URL;
+  if (process.env.QA_RATE_LIMITS !== "1" || !url) return;
+  if (!/\/13$/.test(url)) throw new Error(`QA rate-limit suite only flushes Redis DB 13; got ${url}`);
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Redis = require("ioredis") as new (u: string) => { flushdb(): Promise<string>; quit(): Promise<string> };
+  const client = new Redis(url);
+  await client.flushdb();
+  await client.quit();
+});
 
 async function hitUntilLimited(send: () => Promise<{ status: number; headers: Record<string, string>; body: unknown }>, max: number) {
   const statuses: number[] = [];
@@ -53,7 +64,7 @@ async function hitUntilLimited(send: () => Promise<{ status: number; headers: Re
       () => r.post(`${PREFIX}/orders/track`).send({ orderNumber: "KB-QA-000000", phone: "01712345678" }) as never,
       13,
     );
-    expect(res?.status).toBe(429);
+    expect({ limited: res?.status, statuses }).toEqual({ limited: 429, statuses: expect.any(Array) });
     expect(statuses.length).toBe(11);
   });
 });

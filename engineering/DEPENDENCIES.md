@@ -8,3 +8,6 @@ Why Nest 11 and not 12: 12.x is newer but 11.x is the established line the team 
 ## Frontend (root package.json) unchanged so far.
 
 ## Requests (append: date | agent | package@version | purpose | dev/prod)
+
+## Installed by TL 2026-12-23 (user asked for Redis)
+- backend: ioredis 6.2.0, @nest-lab/throttler-storage-redis 1.2.0 (shared rate-limit store). Local Redis: Docker container `kb-redis` on 127.0.0.1:6379 (TL-owned, started from Docker Desktop).

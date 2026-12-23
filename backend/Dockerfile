@@ -27,7 +27,15 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 FROM node:${NODE_VERSION}-bookworm-slim AS prod-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+# FS-103: @prisma/client declares the `prisma` CLI as an optional peer dependency, so `--omit=dev` (and `--omit=peer`)
+# still installs the CLI and its tooling tree (mysql2, effect, pglite, studio, ...: 4 high npm advisories, none reachable
+# at runtime). npm marks exactly that tree `devOptional` in the lockfile; remove those packages after the install.
+# `--omit=optional` is NOT used: it would also drop platform binaries such as @node-rs/argon2-linux-x64-gnu.
+# The runtime only needs the generated client (compiled into dist/) + the pg driver adapter; the CLI stays in `migrate`.
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+ && node -e "const fs=require('fs');const p=require('./package-lock.json').packages;let n=0;for(const [k,e] of Object.entries(p)){if(k&&e.devOptional&&fs.existsSync(k)){fs.rmSync(k,{recursive:true,force:true});n++}}console.log('FS-103: removed '+n+' devOptional packages (prisma CLI tree)')" \
+ && find node_modules/.bin -xtype l -delete \
+ && test ! -e node_modules/prisma
 
 # ---------- 3. build ----------
 FROM deps AS build

@@ -19,9 +19,12 @@ import {
   WebhookVerificationError,
   type PaymentProvider,
   type PaymentProviderCode,
+  type FetchStatusResult,
+  type RefundResult,
   type VerifiedWebhookEvent,
 } from "./providers/payment-provider";
 import type { SandboxPaymentProvider } from "./providers/sandbox.provider";
+import type { SslcommerzPaymentProvider } from "./providers/sslcommerz.provider";
 
 type Tx = Prisma.TransactionClient;
 
@@ -124,7 +127,11 @@ export class PaymentsService {
       await lockOrder(tx, orderId);
       const order = await tx.order.findUniqueOrThrow({
         where: { id: orderId },
-        include: { payments: { orderBy: { createdAt: "desc" }, take: 1 } },
+        include: {
+          payments: { orderBy: { createdAt: "desc" }, take: 1 },
+          addresses: { where: { type: "SHIPPING" } },
+          items: { select: { quantity: true } },
+        },
       });
       const latest = order.payments[0];
       const provider = order.paymentProvider as PaymentProviderCode;
@@ -175,6 +182,8 @@ export class PaymentsService {
         provider,
         orderNumber: order.orderNumber,
         customer: { name: order.customerName, email: order.customerEmail, phone: order.customerPhone },
+        address: order.addresses[0],
+        itemCount: order.items.reduce((n, i) => n + i.quantity, 0),
         expiresAt,
       };
     });
@@ -189,10 +198,24 @@ export class PaymentsService {
         amountPaisa: toPaisa(plan.payment.amount),
         currency: "BDT",
         customer: plan.customer,
+        attempt: plan.payment.attempt,
+        itemCount: plan.itemCount,
+        address: plan.address
+          ? {
+              fullName: plan.address.fullName,
+              phone: plan.address.phone,
+              addressLine: plan.address.addressLine,
+              upazila: plan.address.upazila,
+              district: plan.address.district,
+              division: plan.address.division,
+              postalCode: plan.address.postalCode,
+            }
+          : undefined,
       });
     } catch (err) {
       if (err instanceof ProviderUnavailableError) throw methodUnavailable(plan.provider.toLowerCase(), err.reason);
-      throw err;
+      this.logger.error({ provider: plan.provider, err: err instanceof Error ? err.message : String(err) }, "payment initiation failed");
+      throw new AppError(HttpStatus.BAD_GATEWAY, "PAYMENT_PROVIDER_ERROR", "পেমেন্ট গেটওয়েতে সংযোগ করা যায়নি। একটু পরে আবার চেষ্টা করুন।");
     }
     await this.prisma.payment.update({
       where: { id: plan.payment.id },
@@ -219,8 +242,13 @@ export class PaymentsService {
     const adapter = this.provider(code);
     let event: VerifiedWebhookEvent;
     try {
-      event = adapter.verifyWebhook(req);
+      event = await adapter.verifyWebhook(req);
     } catch (err) {
+      if (!(err instanceof WebhookVerificationError || err instanceof ProviderUnavailableError)) {
+        // Provider unreachable while confirming (e.g. validation API down): not a forgery; ask the provider to retry.
+        this.logger.error({ provider: code, err: err instanceof Error ? err.message : String(err) }, "webhook confirmation failed");
+        throw new AppError(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", "সাময়িক সমস্যা। পরে আবার চেষ্টা করুন।");
+      }
       const reason =
         err instanceof WebhookVerificationError || err instanceof ProviderUnavailableError ? err.message : "verification error";
       await this.prisma.paymentEvent
@@ -230,12 +258,22 @@ export class PaymentsService {
             providerEventId: `unverified_${randomUUID()}`,
             type: "unverified",
             signatureValid: false,
-            payload: { reason, size: req.rawBody.length } as Prisma.InputJsonValue,
+            payload: {
+              reason,
+              size: req.rawBody.length,
+              // Sandbox-only raw body (set by the adapter only in sandbox mode) for offline signature replay.
+              ...(err instanceof WebhookVerificationError && err.context.diagnosticBody !== undefined
+                ? { sandboxRawBody: err.context.diagnosticBody }
+                : {}),
+            } as Prisma.InputJsonValue,
             processingError: reason.slice(0, 1000),
           },
         })
         .catch((e: unknown) => this.logger.warn({ err: e }, "could not record rejected webhook"));
       this.logger.warn({ provider: code, reason }, "payment webhook rejected");
+      if (code === "SSLCOMMERZ" && err instanceof WebhookVerificationError && err.context.providerRef) {
+        await this.settleAfterRejectedIpn(err.context.providerRef);
+      }
       throw new AppError(HttpStatus.BAD_REQUEST, "WEBHOOK_INVALID", "অবৈধ ওয়েবহুক।");
     }
     return this.applyVerifiedEvent(code, event);
@@ -244,6 +282,8 @@ export class PaymentsService {
   async applyVerifiedEvent(
     code: PaymentProviderCode,
     event: VerifiedWebhookEvent,
+    source: PaymentTransitionSource = "WEBHOOK",
+    actorId: string | null = null,
   ): Promise<{ received: true; duplicate: boolean; status?: PaymentStatusValue }> {
     try {
       return await this.prisma.$transaction(async (tx) => {
@@ -264,7 +304,8 @@ export class PaymentsService {
           });
           return { received: true as const, duplicate: false };
         }
-        const outcome = await this.applyProviderStatus(tx, payment.id, event.status, "WEBHOOK", event.amountPaisa);
+        if (event.meta) await this.mergeProviderData(tx, payment.id, { lastProviderFacts: event.meta });
+        const outcome = await this.applyProviderStatus(tx, payment.id, event.status, source, event.amountPaisa, actorId);
         await tx.paymentEvent.update({
           where: { id: stored.id },
           data: { paymentId: payment.id, processedAt: new Date(), processingError: outcome.note ?? null },
@@ -280,17 +321,45 @@ export class PaymentsService {
     }
   }
 
+  /**
+   * The provider reference (confirmed by the provider: signed event or server-side query) is authoritative.
+   * A payment id carried alongside (e.g. SSLCommerz value_a) must agree with it, otherwise nothing is applied,
+   * so a genuine cheap transaction cannot be replayed against another payment.
+   */
   private async findPaymentForEvent(tx: Tx, code: PaymentProviderCode, event: VerifiedWebhookEvent) {
+    if (event.providerRef) {
+      const p = await tx.payment.findUnique({
+        where: { provider_providerReference: { provider: code as PaymentProviderEnum, providerReference: event.providerRef } },
+      });
+      if (!p) return null;
+      if (event.paymentId && event.paymentId !== p.id) return null;
+      return p;
+    }
     if (event.paymentId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event.paymentId)) {
       const p = await tx.payment.findUnique({ where: { id: event.paymentId } });
       if (p && p.provider === code) return p;
     }
-    if (event.providerRef) {
-      return tx.payment.findUnique({
-        where: { provider_providerReference: { provider: code as PaymentProviderEnum, providerReference: event.providerRef } },
-      });
-    }
     return null;
+  }
+
+  /** Merges non-secret provider facts into Payment.providerData (shallow). */
+  private async mergeProviderData(tx: Tx, paymentId: string, patch: Record<string, unknown>): Promise<void> {
+    const p = await tx.payment.findUniqueOrThrow({ where: { id: paymentId }, select: { providerData: true } });
+    const prev = (p.providerData && typeof p.providerData === "object" && !Array.isArray(p.providerData) ? p.providerData : {}) as Record<
+      string,
+      unknown
+    >;
+    const facts = {
+      ...((prev.lastProviderFacts as Record<string, unknown>) ?? {}),
+      ...((patch.lastProviderFacts as Record<string, unknown>) ?? {}),
+    };
+    // Keep bankTranId/valId at top level for refunds.
+    const top: Record<string, unknown> = {};
+    for (const k of ["valId", "bankTranId", "riskLevel"]) if (facts[k] !== undefined && facts[k] !== null) top[k] = facts[k];
+    await tx.payment.update({
+      where: { id: paymentId },
+      data: { providerData: { ...prev, ...patch, lastProviderFacts: facts, ...top } as Prisma.InputJsonValue },
+    });
   }
 
   /**
@@ -363,25 +432,123 @@ export class PaymentsService {
     if (!adapter.availability().enabled) return;
     try {
       const remote = await adapter.fetchStatus(payment.id, payment.providerReference);
-      if (remote.status !== "PENDING") {
-        await this.prisma.$transaction((tx) => this.applyProviderStatus(tx, payment.id, remote.status, "STATUS_FETCH", remote.amountPaisa));
-      }
+      if (remote.status !== "PENDING")
+        await this.applyFetched(payment.provider as PaymentProviderCode, payment.id, payment.providerReference, remote);
     } catch (err) {
       this.logger.warn({ paymentId, err: err instanceof Error ? err.message : String(err) }, "status fetch failed");
     }
   }
 
-  /** Admin reconciliation: compare provider and local status; store the result; apply only verified moves. */
-  async reconcile(paymentId: string, actorId: string) {
+  /** Last server-side settle attempt per tran_id after a rejected IPN (see settleAfterRejectedIpn). */
+  private readonly rejectedIpnSettles = new Map<string, number>();
+  static readonly REJECTED_IPN_SETTLE_INTERVAL_MS = 60_000;
+
+  /**
+   * Safety net for an IPN whose signature did not verify (PAYMENTS.md, Security notes). Nothing from the body is
+   * trusted except our own tran_id, used only to pick the payment. If that payment exists and is PENDING, run the same
+   * server-side confirmation as the browser return without a val_id: the transaction query by OUR tran_id, then the
+   * validation API. Throttled to one outbound check per tran_id per minute (per instance), and only for existing
+   * PENDING payments, so forged IPNs cannot cause unbounded gateway calls. Never throws.
+   */
+  async settleAfterRejectedIpn(tranId: string, now = Date.now()): Promise<"settled-check" | "throttled" | "skipped"> {
+    try {
+      if (!/^[A-Za-z0-9-]{4,30}$/.test(tranId)) return "skipped";
+      const last = this.rejectedIpnSettles.get(tranId);
+      if (last !== undefined && now - last < PaymentsService.REJECTED_IPN_SETTLE_INTERVAL_MS) return "throttled";
+      const payment = await this.prisma.payment.findUnique({
+        where: { provider_providerReference: { provider: "SSLCOMMERZ", providerReference: tranId } },
+        select: { status: true },
+      });
+      if (!payment || payment.status !== "PENDING") return "skipped";
+      if (this.rejectedIpnSettles.size > 10_000) {
+        for (const [k, t] of this.rejectedIpnSettles)
+          if (now - t >= PaymentsService.REJECTED_IPN_SETTLE_INTERVAL_MS) this.rejectedIpnSettles.delete(k);
+      }
+      this.rejectedIpnSettles.set(tranId, now);
+      await this.confirmSslcommerzReturn(tranId, undefined);
+      return "settled-check";
+    } catch (err) {
+      this.logger.warn({ tranId, err: err instanceof Error ? err.message : String(err) }, "settle after rejected IPN failed");
+      return "skipped";
+    }
+  }
+
+  /**
+   * SSLCommerz browser return (success/fail/cancel). Only `tran_id` and `val_id` are read from the POST;
+   * status/amount fields in it are ignored. Confirmation is the server-side validation API (val_id) or the
+   * transaction query (tran_id). Returns the order number to redirect to, or null for an unknown tran_id.
+   */
+  async confirmSslcommerzReturn(tranId: string, valId: string | undefined): Promise<string | null> {
+    if (!/^[A-Za-z0-9-]{4,30}$/.test(tranId)) return null;
+    const payment = await this.prisma.payment.findUnique({
+      where: { provider_providerReference: { provider: "SSLCOMMERZ", providerReference: tranId } },
+      include: { order: { select: { orderNumber: true } } },
+    });
+    if (!payment) return null;
+    if (payment.status !== "PENDING") return payment.order.orderNumber;
+    const adapter = this.provider("SSLCOMMERZ") as SslcommerzPaymentProvider;
+    try {
+      if (valId && /^[A-Za-z0-9_-]{4,100}$/.test(valId)) {
+        const v = await adapter.validate(valId, tranId);
+        await this.applyFetched("SSLCOMMERZ", payment.id, tranId, {
+          status: v.status,
+          amountPaisa: v.amountPaisa,
+          raw: v.raw,
+          meta: { ...v.meta, note: v.note ?? null },
+          // Only a confirmed outcome gets the shared id; an unconfirmed lookup must not block the later IPN.
+          eventId: v.status === "PAID" || v.status === "AUTHORIZED" ? `val:${valId}` : undefined,
+        });
+      } else {
+        await this.refreshFromProvider(payment.id);
+      }
+    } catch (err) {
+      this.logger.warn({ tranId, err: err instanceof Error ? err.message : String(err) }, "SSLCommerz return confirmation failed");
+    }
+    return payment.order.orderNumber;
+  }
+
+  /** Stores a status-fetch result as an idempotent PaymentEvent (same id as the matching IPN) and applies it. */
+  private async applyFetched(
+    code: PaymentProviderCode,
+    paymentId: string,
+    providerRef: string,
+    remote: FetchStatusResult,
+    actorId: string | null = null,
+  ) {
+    return this.applyVerifiedEvent(
+      code,
+      {
+        eventId: remote.eventId ?? `fetch:${randomUUID()}`,
+        type: "status_fetch",
+        providerRef,
+        paymentId,
+        status: remote.status,
+        amountPaisa: remote.amountPaisa,
+        payload: remote.raw ?? null,
+        meta: remote.meta,
+      },
+      "STATUS_FETCH",
+      actorId,
+    );
+  }
+
+  /**
+   * Admin reconciliation: compare provider and local status; store the result; apply only verified moves.
+   * `acceptRisk`: staff reviewed a transaction the provider flagged as risky (SSLCommerz risk_level=1) and accept it;
+   * the provider is still asked again and must report it valid with the right amount.
+   */
+  async reconcile(paymentId: string, actorId: string, opts: { acceptRisk?: boolean } = {}) {
     const payment = await this.prisma.payment.findUnique({ where: { id: paymentId } });
     if (!payment) throw new AppError(HttpStatus.NOT_FOUND, "NOT_FOUND", "পেমেন্ট পাওয়া যায়নি।");
     const adapter = this.provider(payment.provider as PaymentProviderCode);
     const checkedAt = new Date().toISOString();
     let remote: { status: PaymentStatusValue | "UNKNOWN"; amountPaisa?: number; error?: string };
+    let fetched: FetchStatusResult | null = null;
     if (payment.provider === "COD") remote = { status: "UNKNOWN", error: "COD has no remote ledger; compare with courier cash reports" };
     else {
       try {
-        const r = await adapter.fetchStatus(payment.id, payment.providerReference);
+        const r = await adapter.fetchStatus(payment.id, payment.providerReference, { acceptRisk: opts.acceptRisk });
+        fetched = r;
         remote = { status: r.status, ...(r.amountPaisa !== undefined ? { amountPaisa: r.amountPaisa } : {}) };
       } catch (err) {
         remote = { status: "UNKNOWN", error: err instanceof Error ? err.message : String(err) };
@@ -389,12 +556,21 @@ export class PaymentsService {
     }
     const local = payment.status as PaymentStatusValue;
     let applied: { status: PaymentStatusValue; changed: boolean; note?: string } | null = null;
-    if (remote.status !== "UNKNOWN" && remote.status !== local) {
-      const status = remote.status;
-      applied = await this.prisma.$transaction((tx) =>
-        this.applyProviderStatus(tx, payment.id, status, "STATUS_FETCH", remote.amountPaisa, actorId),
+    if (remote.status !== "UNKNOWN" && remote.status !== local && fetched) {
+      const r = await this.applyFetched(
+        payment.provider as PaymentProviderCode,
+        payment.id,
+        payment.providerReference ?? "",
+        {
+          ...fetched,
+          // A risk acceptance is a new staff decision: do not collapse it into the earlier (held) event.
+          eventId: opts.acceptRisk && fetched.eventId ? `${fetched.eventId}:accepted` : fetched.eventId,
+        },
+        actorId,
       );
+      applied = { status: r.status ?? local, changed: !r.duplicate && r.status !== local };
     }
+    const refunds = await this.refreshPendingRefunds(payment.id);
     const record = {
       checkedAt,
       local,
@@ -405,10 +581,13 @@ export class PaymentsService {
       },
       match: remote.status === local,
       applied,
+      ...(opts.acceptRisk ? { acceptRisk: true } : {}),
+      refunds,
       actorId,
     };
+    const fresh = await this.prisma.payment.findUniqueOrThrow({ where: { id: payment.id }, select: { providerData: true } });
     const prev = (
-      payment.providerData && typeof payment.providerData === "object" && !Array.isArray(payment.providerData) ? payment.providerData : {}
+      fresh.providerData && typeof fresh.providerData === "object" && !Array.isArray(fresh.providerData) ? fresh.providerData : {}
     ) as Record<string, unknown>;
     const history = Array.isArray(prev.reconciliations) ? (prev.reconciliations as unknown[]).slice(-19) : [];
     await this.prisma.payment.update({
@@ -477,29 +656,67 @@ export class PaymentsService {
     if (refund.status !== "PENDING") return { status: refund.status };
     const payment = refund.payment;
     const adapter = this.provider(payment.provider as PaymentProviderCode);
-    let result: { status: "SUCCEEDED" | "PENDING" | "FAILED"; providerRefundId?: string };
+    let result: RefundResult;
     try {
       result = await adapter.refund({
         paymentId: payment.id,
         providerRef: payment.providerReference,
         amountPaisa: toPaisa(refund.amount),
         reason: refund.reason,
+        refundId: refund.id,
+        providerData: payment.providerData,
       });
     } catch (err) {
       this.logger.error({ refundId, err: err instanceof Error ? err.message : String(err) }, "provider refund failed");
       result = { status: "FAILED" };
     }
+    if (result.error) this.logger.warn({ refundId, error: result.error }, "provider refund rejected");
+    return this.finalizeRefund(refundId, payment.id, toPaisa(refund.amount), result);
+  }
+
+  /** Asks the provider about refunds it accepted asynchronously (SSLCommerz). Returns their current statuses. */
+  async refreshPendingRefunds(paymentId: string): Promise<Array<{ id: string; status: string }>> {
+    const pending = await this.prisma.refund.findMany({
+      where: { paymentId, status: "PENDING", providerRefundId: { not: null } },
+      include: { payment: true },
+    });
+    const out: Array<{ id: string; status: string }> = [];
+    for (const r of pending) {
+      const adapter = this.provider(r.payment!.provider as PaymentProviderCode);
+      if (!adapter.refundStatus) continue;
+      try {
+        const res = await adapter.refundStatus(r.providerRefundId as string);
+        out.push({ id: r.id, ...(await this.finalizeRefund(r.id, paymentId, toPaisa(r.amount), res)) });
+      } catch (err) {
+        this.logger.warn({ refundId: r.id, err: err instanceof Error ? err.message : String(err) }, "refund status query failed");
+        out.push({ id: r.id, status: "PENDING" });
+      }
+    }
+    return out;
+  }
+
+  private async finalizeRefund(
+    refundId: string,
+    paymentId: string,
+    amountPaisa: number,
+    result: RefundResult,
+  ): Promise<{ status: string }> {
     if (result.status === "PENDING") {
-      await this.prisma.refund.update({ where: { id: refundId }, data: { providerRefundId: result.providerRefundId ?? null } });
+      if (result.providerRefundId)
+        await this.prisma.refund.update({ where: { id: refundId }, data: { providerRefundId: result.providerRefundId } });
       return { status: "PENDING" };
     }
     await this.prisma.$transaction(async (tx) => {
-      await lockPayment(tx, payment.id);
+      await lockPayment(tx, paymentId);
       const { count } = await tx.refund.updateMany({
         where: { id: refundId, status: "PENDING" },
-        data: { status: result.status, providerRefundId: result.providerRefundId ?? null, processedAt: new Date() },
+        data: {
+          status: result.status,
+          ...(result.providerRefundId ? { providerRefundId: result.providerRefundId } : {}),
+          processedAt: new Date(),
+        },
       });
-      if (count === 1 && result.status === "SUCCEEDED") await this.applyRefundSucceeded(tx, payment.id, toPaisa(refund.amount));
+      if (count === 1 && result.status === "SUCCEEDED") await this.applyRefundSucceeded(tx, paymentId, amountPaisa);
     });
     return { status: result.status };
   }

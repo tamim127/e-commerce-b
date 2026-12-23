@@ -4,7 +4,8 @@ import type { Request, Response } from "express";
 import { AppError, CurrentUser, OptionalAuth, Public, RequirePermissions, type AuthenticatedUser } from "../../common/contracts";
 import { hashRequest, IdempotencyService, requireIdempotencyKey } from "../../common/idempotency.service";
 import { appConfig, type AppConfig } from "../../config/app.config";
-import { FixedWindowLimiter } from "../auth/rate-limiter";
+import { RedisService } from "../../common/redis/redis.service";
+import { TrackOrderLimiter } from "./track-limiter";
 import { CreateOrderDto } from "../checkout/dto/checkout.dto";
 import {
   AdminOrderListQueryDto,
@@ -22,17 +23,25 @@ import { OrdersService } from "./orders.service";
 @ApiTags("orders")
 @Controller()
 export class OrdersController {
-  /** 10 lookups / 10 min / IP (API_CONTRACTS). Per-process; see engineering/contracts/api-orders.md. */
-  private readonly trackLimiter: FixedWindowLimiter;
+  /** 10 lookups / 10 min / IP (API_CONTRACTS). Shared via Redis when REDIS_URL is set (D11), per-process fallback otherwise. */
+  private readonly trackLimiter: TrackOrderLimiter;
 
   constructor(
     private readonly orders: OrdersService,
     private readonly idempotency: IdempotencyService,
     @Inject(ordersConfig.KEY) cfg: OrdersConfig,
     @Inject(appConfig.KEY) app: AppConfig,
+    redis: RedisService,
   ) {
     // THROTTLE_ENABLED=false (A01 AppConfig.throttle) disables it, e.g. for QA sweeps.
-    this.trackLimiter = new FixedWindowLimiter(cfg.trackOrderLimit, 10 * 60_000, Date.now, app.throttle.enabled);
+    this.trackLimiter = new TrackOrderLimiter(
+      () => (redis.client && redis.client.status === "ready" ? redis.client : null),
+      cfg.trackOrderLimit,
+      10 * 60_000,
+      app.throttle.enabled,
+      Date.now,
+      app.throttle.keyPrefix,
+    );
   }
 
   @Post("orders")
@@ -68,9 +77,9 @@ export class OrdersController {
   @Public()
   @HttpCode(200)
   @ApiOperation({ summary: "Public tracking by order number + phone (rate limited, minimal data)" })
-  track(@Body() dto: TrackOrderDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    // Counted per IP before the lookup, so failed guesses use up the budget too.
-    const retryAfter = this.trackLimiter.hit(`track:${req.ip ?? "unknown"}`);
+  async track(@Body() dto: TrackOrderDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    // Counted per IP before the lookup, so failed guesses use up the budget too. Keys are hashed (no IP stored in Redis).
+    const retryAfter = await this.trackLimiter.hit(`track:${req.ip ?? "unknown"}`);
     if (retryAfter > 0) {
       res.setHeader("Retry-After", String(retryAfter));
       throw new AppError(429, "RATE_LIMITED", "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", { details: { retryAfter } });

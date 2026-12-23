@@ -9,6 +9,7 @@ daemon is unavailable (blocker B1).
 | Storefront + admin dashboard (`/admin`) | repo root, Next.js 16 | 3000 |
 | API | `backend/`, NestJS 11 | 4000 |
 | Database | PostgreSQL 17 | 5432 (Docker) / 54329 (embedded) |
+| Rate-limit store | Redis 7.4 (D11) | internal only in compose; optional locally (in-memory fallback outside production) |
 
 Prerequisites: Node.js 24 (CI uses 24; Next 16 needs >= 20.9, Prisma 7 >= 20.19), npm 10+, Git.
 Path A additionally: Docker Engine / Desktop with Compose v2.
@@ -22,7 +23,7 @@ Path A additionally: Docker Engine / Desktop with Compose v2.
 
 ```bash
 cp .env.example .env    # optional; compose reads .env for overrides (see the variables at the top of docker-compose.yml)
-docker compose up -d --build              # db -> migrate (one-off, exits) -> api -> web
+docker compose up -d --build              # db + redis -> migrate (one-off, exits) -> api -> web
 docker compose ps                         # api and web should become "healthy"
 ```
 
@@ -90,6 +91,9 @@ SEED_STAFF_PASSWORD='<choose>' SEED_DEV_PASSWORD='<choose>' npm run db:seed:dev 
 Bengali; always use `scripts/db-create.mjs` (see `engineering/SCHEMA_READY.md`).
 
 ### 3. API
+
+Optional Redis (D11): `docker run -d --name kb-redis -p 127.0.0.1:6379:6379 redis:7.4-alpine` and `REDIS_URL=redis://localhost:6379/0` in `backend/.env`. Without `REDIS_URL` the API uses in-memory limiters (dev/test only; production refuses to start without it).
+
 
 ```bash
 cd backend

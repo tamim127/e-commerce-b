@@ -15,6 +15,15 @@ export interface CategoryTree extends Category {
   children: Category[];
 }
 
+/** True when the element shows a keyboard focus ring (`:focus-visible`); environments without support count as keyboard. */
+function isKeyboardFocus(element: Element): boolean {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
+
 /** Wait before opening or switching, so the pointer crossing the bar does not flash panels. */
 const OPEN_DELAY = 90;
 const SWITCH_DELAY = 50;
@@ -33,21 +42,51 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
   const rootRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLUListElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  // After a click or a route change the pointer usually rests on the bar: hovering must not re-open the panel over
+  // the new page until the pointer actually moves again (FS-007).
+  const hoverSuppressed = useRef(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
 
   const clearTimer = () => window.clearTimeout(timer.current);
   const later = (fn: () => void, delay: number) => {
     clearTimer();
     timer.current = window.setTimeout(fn, delay);
   };
-  const show = (id: string) =>
+  const show = (id: string) => {
+    if (hoverSuppressed.current) return;
     later(() => {
       setActiveId(id);
       setOpen(true);
     }, open ? SWITCH_DELAY : OPEN_DELAY);
+  };
   const close = () => {
     clearTimer();
     setOpen(false);
   };
+  /** Bar link clicked: close, and ignore hover until the pointer moves. */
+  const closeAfterNavigation = () => {
+    hoverSuppressed.current = true;
+    close();
+  };
+  /** First real pointer movement after a navigation re-enables hover opening. */
+  const resumeHover = (id: string) => {
+    if (!hoverSuppressed.current) return;
+    hoverSuppressed.current = false;
+    show(id);
+  };
+
+  // Route changed (link, search, back/forward): drop any pending open and suppress hover until the pointer moves.
+  const previousPathname = useRef(pathname);
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    hoverSuppressed.current = true;
+    window.clearTimeout(timer.current);
+  }, [pathname]);
 
   // Close on outside click or Escape; never leave a pending timer behind.
   useEffect(() => {
@@ -109,7 +148,11 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
               href={`/category/${category.slug}`}
               aria-current={isCurrent(category) ? "page" : undefined}
               onMouseEnter={() => show(category.id)}
-              onFocus={() => {
+              onMouseMove={() => resumeHover(category.id)}
+              onClick={closeAfterNavigation}
+              onFocus={(event) => {
+                // Keyboard focus opens the panel; the focus a mouse click gives the link does not (FS-007).
+                if (!isKeyboardFocus(event.currentTarget)) return;
                 clearTimer();
                 setActiveId(category.id);
                 setOpen(true);

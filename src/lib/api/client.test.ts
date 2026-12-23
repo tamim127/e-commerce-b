@@ -35,6 +35,22 @@ describe("apiFetch (browser)", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>bad gateway</html>", { status: 502 })));
     await expect(apiFetch("/x")).rejects.toMatchObject({ status: 502, code: "INTERNAL" });
   });
+  it("never sends X-Forwarded-For or a cookie header from the browser", async () => {
+    const fetchMock = respond(200, {});
+    vi.stubGlobal("fetch", fetchMock);
+    await apiFetch("/cart", { forwardedFor: "203.0.113.9", cookie: "kb_session=x" });
+    const sentHeaders = new Headers(fetchMock.mock.calls[0][1].headers);
+    expect(sentHeaders.has("x-forwarded-for")).toBe(false);
+    expect(sentHeaders.has("cookie")).toBe(false);
+  });
+  it("never sends X-Internal-Caller from the browser", async () => {
+    vi.stubEnv("INTERNAL_API_SECRET", "test-only-internal-secret-0000000000");
+    const fetchMock = respond(200, {});
+    vi.stubGlobal("fetch", fetchMock);
+    await apiFetch("/products", { internalCaller: true, headers: { "x-internal-caller": "forged" } });
+    expect(new Headers(fetchMock.mock.calls[0][1].headers).has("x-internal-caller")).toBe(false);
+    vi.unstubAllEnvs();
+  });
   it("notifies 401 listeners", async () => {
     vi.stubGlobal("fetch", respond(401, { code: "UNAUTHENTICATED", message: "লগইন করুন" }));
     const listener = vi.fn();

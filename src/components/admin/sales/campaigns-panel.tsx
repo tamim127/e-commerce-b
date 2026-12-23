@@ -8,6 +8,7 @@ import { apiFetch } from "@/lib/api/client";
 import { count, dateTime, fromDhakaLocalInput, taka, toDhakaLocalInput } from "@/lib/admin/format";
 import type { AdminCampaign, CampaignType, ProductPick } from "@/lib/admin/sales-types";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
+import { useDebounced } from "@/lib/admin/use-debounced";
 import { useMutation } from "@/lib/admin/use-mutation";
 import { toast } from "@/lib/toast";
 import { useCan } from "../admin-context";
@@ -367,7 +368,8 @@ function ProductRowEditor({
 function ProductPicker({ exclude, onPick }: { exclude: string[]; onPick: (p: ProductPick) => void }) {
   const [q, setQ] = useState("");
   const term = q.trim();
-  const { data, loading, error } = useApiQuery<Page<ProductPick>>(term.length >= 2 ? "/admin/products" : null, { q: term, pageSize: 8 });
+  const debouncedTerm = useDebounced(term);
+  const { data, loading, error } = useApiQuery<Page<ProductPick>>(debouncedTerm.length >= 2 ? "/admin/products" : null, { q: debouncedTerm, pageSize: 8 });
   const results = (data?.items ?? []).filter((p) => !exclude.includes(p.id));
   return (
     <div className="mt-3 rounded-lg border border-dashed border-input p-3">
@@ -375,7 +377,7 @@ function ProductPicker({ exclude, onPick }: { exclude: string[]; onPick: (p: Pro
       {term.length >= 2 ? (
         error ? (
           <p className="mt-2 text-xs text-rose-700">{error.message}</p>
-        ) : loading && !data ? (
+        ) : (loading && !data) || debouncedTerm !== term ? (
           <p className="mt-2 text-xs text-ink-500">খোঁজা হচ্ছে…</p>
         ) : results.length === 0 ? (
           <p className="mt-2 text-xs text-ink-500">কোনো পণ্য পাওয়া যায়নি।</p>

@@ -9,7 +9,7 @@ import type { CategoryTree } from "./main-navigation";
 // The drawer (dialog library included) is only fetched the first time the menu is opened.
 const MobileNavigationSheet = dynamic(() => import("./mobile-navigation-sheet").then((m) => m.MobileNavigationSheet), { ssr: false });
 
-export function MobileNavigation({ categories }: { categories: CategoryTree[] }) {
+export function MobileNavigation({ categories, supportPhone }: { categories: CategoryTree[] | Promise<CategoryTree[]>; supportPhone?: string | Promise<string> }) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -31,7 +31,7 @@ export function MobileNavigation({ categories }: { categories: CategoryTree[] })
       >
         <Menu className="size-6" aria-hidden />
       </Button>
-      {loaded ? <MobileNavigationSheet categories={categories} open={open} onOpenChange={setOpen} /> : null}
+      {loaded ? <MobileNavigationSheet categories={categories} supportPhone={supportPhone} open={open} onOpenChange={setOpen} /> : null}
     </>
   );
 }

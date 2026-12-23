@@ -6,6 +6,14 @@ import { AUTH_CONFIG, buildAuthConfig } from "./auth.config";
 import { AuthController } from "./auth.controller";
 import { AuthGuard } from "./auth.guard";
 import { AuthService } from "./auth.service";
+import { RedisService } from "@/common/redis/redis.service";
+import { AUTH_RATE_LIMIT_STORE, FallbackRateLimitStore, type RedisLike } from "./rate-limiter";
+
+/** The client only when connected: while Redis is down, commands would queue, so use memory instead. */
+export function redisClientIfReady(redis: Pick<RedisService, "client">): RedisLike | null {
+  const c = redis.client;
+  return c && c.status === "ready" ? (c as unknown as RedisLike) : null;
+}
 import { SessionService } from "./session.service";
 
 /**
@@ -18,6 +26,12 @@ import { SessionService } from "./session.service";
   controllers: [AuthController],
   providers: [
     { provide: AUTH_CONFIG, inject: [appConfig.KEY], useFactory: (core: AppConfig) => buildAuthConfig(core, process.env) },
+    // D11: shared Redis counters (kb:rl:auth:*) when RedisService has a ready client; in-memory otherwise.
+    {
+      provide: AUTH_RATE_LIMIT_STORE,
+      inject: [RedisService],
+      useFactory: (redis: RedisService) => new FallbackRateLimitStore(() => redisClientIfReady(redis)),
+    },
     SessionService,
     AuthEventsService,
     AuthService,

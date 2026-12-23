@@ -20,6 +20,8 @@ export interface CheckoutCart {
   /** Coupon code applied to the cart (if any). */
   couponCode: string | null;
   lines: CheckoutCartLine[];
+  /** Lines the cart service flagged (unavailable, variant required, out of stock, quantity reduced). Orders are refused while any exist. */
+  issues: Array<{ productId: string; variantId: string | null; issue: string; requestedQuantity: number; availableQuantity: number }>;
 }
 
 export interface StockLine {

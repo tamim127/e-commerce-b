@@ -30,7 +30,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form
+    <form method="post"
       onSubmit={form.handleSubmit(async ({ email }) => {
         try {
           await passwordResetRequest({ email });

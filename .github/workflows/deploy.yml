@@ -170,18 +170,32 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+      # Repository variables reach the shell through env, never spliced into run: lines (SECURITY_REVIEW P2-4).
       - name: Upload host scripts
+        env:
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
         run: |
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes deploy/deploy-host.sh deploy/backup.sh deploy/healthcheck.sh deploy/docker-compose.prod.yml \
-            "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}:${{ vars.DEPLOY_PATH }}/"
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
       - name: Deploy on host (backup -> migrate -> rollout -> health -> auto-rollback of containers on failure)
+        env:
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          REGISTRY: ${{ vars.REGISTRY }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          RUN_MIGRATIONS: ${{ inputs.rollback_to == '' && inputs.run_migrations }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" \
-            "cd '${{ vars.DEPLOY_PATH }}' && REGISTRY='${{ vars.REGISTRY }}' ENVIRONMENT='${{ inputs.environment }}' \
-             RUN_MIGRATIONS='${{ inputs.rollback_to == '' && inputs.run_migrations }}' \
-             sh ./deploy-host.sh '${{ needs.preflight.outputs.tag }}'"
+          # printf %q quotes each value for the remote shell, so no value can inject commands there.
+          remote="cd $(printf %q "$DEPLOY_PATH") && REGISTRY=$(printf %q "$REGISTRY") ENVIRONMENT=$(printf %q "$TARGET_ENVIRONMENT") RUN_MIGRATIONS=$(printf %q "$RUN_MIGRATIONS") sh ./deploy-host.sh $(printf %q "$RELEASE_TAG")"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "$remote"
       - name: Verify public health
-        run: sh deploy/healthcheck.sh "${{ vars.PUBLIC_URL }}"
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: sh deploy/healthcheck.sh "$PUBLIC_URL"
       - name: Summary
         if: always()
         run: |

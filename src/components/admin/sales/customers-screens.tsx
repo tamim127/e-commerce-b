@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api/client";
 import { count, dateOnly, dateTime, ORDER_STATUS, PAYMENT_STATUS, statusOf, taka, USER_STATUS } from "@/lib/admin/format";
 import type { CustomerDetail, CustomerListItem } from "@/lib/admin/sales-types";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
+import { useDebounced } from "@/lib/admin/use-debounced";
 import { toast } from "@/lib/toast";
 import { useCan } from "../admin-context";
 import { ConfirmDialog } from "../confirm-dialog";
@@ -47,7 +48,8 @@ function CustomersList() {
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState("-createdAt");
   const [page, setPage] = useState(1);
-  const { data, error, loading, reload } = useApiQuery<Page<CustomerListItem>>("/admin/customers", { q: q.trim(), status, sort, page, pageSize: 20 });
+  const debouncedQ = useDebounced(q);
+  const { data, error, loading, reload } = useApiQuery<Page<CustomerListItem>>("/admin/customers", { q: debouncedQ.trim(), status, sort, page, pageSize: 20 });
   const filtered = Boolean(q || status);
 
   return (

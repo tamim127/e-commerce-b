@@ -6,7 +6,7 @@ import { checkOrigin, parseAllowedOrigins } from "./origin.util";
 import { burnPasswordVerification, hashPassword, passwordPolicyError, strongPasswordError, verifyPassword } from "./password.util";
 import { hasAllPermissions, isAssignablePermission, permissionMatches } from "./permissions.util";
 import { maskPhone, normalizePhone } from "./phone.util";
-import { FixedWindowLimiter } from "./rate-limiter";
+import { MemoryFixedWindowLimiter } from "./rate-limiter";
 import { AuthEventsService } from "./auth-events.service";
 import { buildAuthConfig, loadAuthConfig } from "./auth.config";
 
@@ -136,10 +136,10 @@ describe("phone.util", () => {
   });
 });
 
-describe("FixedWindowLimiter", () => {
+describe("MemoryFixedWindowLimiter", () => {
   it("allows `limit` hits per window then reports seconds to wait", () => {
     let now = 1_000_000;
-    const l = new FixedWindowLimiter(5, 60_000, () => now);
+    const l = new MemoryFixedWindowLimiter(5, 60_000, () => now);
     for (let i = 0; i < 5; i++) expect(l.hit("k")).toBe(0);
     expect(l.hit("k")).toBe(60);
     expect(l.hit("other")).toBe(0);
@@ -149,7 +149,7 @@ describe("FixedWindowLimiter", () => {
     expect(l.hit("k")).toBe(0);
   });
   it("consume throws 429 RATE_LIMITED with retryAfter", () => {
-    const l = new FixedWindowLimiter(1, 60_000);
+    const l = new MemoryFixedWindowLimiter(1, 60_000);
     l.consume("k");
     try {
       l.consume("k");
@@ -161,7 +161,7 @@ describe("FixedWindowLimiter", () => {
     }
   });
   it("can be disabled", () => {
-    const l = new FixedWindowLimiter(1, 60_000, Date.now, false);
+    const l = new MemoryFixedWindowLimiter(1, 60_000, Date.now, false);
     for (let i = 0; i < 10; i++) expect(l.hit("k")).toBe(0);
   });
 });

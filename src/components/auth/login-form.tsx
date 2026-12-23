@@ -46,7 +46,7 @@ export function LoginForm() {
 
   const errors = form.formState.errors;
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form method="post" onSubmit={onSubmit} noValidate className="space-y-4">
       {sessionExpired ? (
         <p role="status" className="rounded-xl bg-promo-50 px-4 py-3 text-sm text-promo-700">আপনার সেশন শেষ হয়েছে। আবার লগইন করুন, আপনার কার্ট সংরক্ষিত আছে।</p>
       ) : null}

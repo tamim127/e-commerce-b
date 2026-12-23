@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { count, dateTime, ORDER_STATUS, PAYMENT_PROVIDER, PAYMENT_STATUS, statusOf, taka } from "@/lib/admin/format";
 import { dhakaDayEndIso, dhakaDayStartIso, ORDER_STATUSES, PAYMENT_STATUSES, type AdminOrderListItem } from "@/lib/admin/sales-types";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
+import { useDebounced } from "@/lib/admin/use-debounced";
 import { RequirePermission } from "../require-permission";
 import { Card, FilterSelect, PageHeader, Pagination, QueryBoundary, SearchBox, StatusBadge, Table, Td, Th, Toolbar } from "../ui";
 
@@ -33,11 +34,12 @@ function OrdersList() {
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
 
+  const debouncedQ = useDebounced(q);
   const rangeInvalid = Boolean(from && to && from > to);
   const { data, error, loading, reload } = useApiQuery<Page<AdminOrderListItem>>("/admin/orders", {
     status,
     paymentStatus,
-    q: q.trim(),
+    q: debouncedQ.trim(),
     from: from ? dhakaDayStartIso(from) : undefined,
     to: to && !rangeInvalid ? dhakaDayEndIso(to) : undefined,
     page,

@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, ParseUUIDPipe, Post, Query, Req, Res } from "@nestjs/common";
 import { ApiCookieAuth, ApiExcludeEndpoint, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { IsIn, IsString, MaxLength } from "class-validator";
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from "class-validator";
 import type { Request, Response } from "express";
-import { AppError, CurrentUser, Public, RequirePermissions, type AuthenticatedUser } from "../../common/contracts";
+import { AppError, CrossSiteCallback, CurrentUser, Public, RequirePermissions, type AuthenticatedUser } from "../../common/contracts";
 import { appConfig, type AppConfig } from "../../config/app.config";
 import { PrismaService } from "../../prisma/prisma.service";
 import { paisaToTaka, toPaisa } from "../checkout/domain/totals";
@@ -10,6 +10,13 @@ import { AdminPaymentListQueryDto } from "../orders/dto/orders.dto";
 import { safeEqualString } from "./domain/webhook-signature";
 import { PaymentsService } from "./payments.service";
 import { PAYMENT_PROVIDER_CODES, type PaymentProviderCode } from "./providers/payment-provider";
+
+export class ReconcileDto {
+  /** Staff reviewed a provider-flagged risky transaction (SSLCommerz risk_level=1) and accept it. */
+  @IsOptional()
+  @IsBoolean()
+  acceptRisk?: boolean;
+}
 
 export class SandboxCompleteDto {
   @IsString()
@@ -22,6 +29,17 @@ export class SandboxCompleteDto {
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+
+/**
+ * CSP for the dev-only sandbox HTML page (FS-005): as strict as helmet's default or stricter (no scripts, no images,
+ * inline <style> only, form posts to self only, no framing). `upgrade-insecure-requests` is added only when the
+ * request came over https. Every other API response keeps helmet's headers unchanged.
+ */
+export function sandboxPageCsp(secure: boolean): string {
+  const d = ["default-src 'none'", "style-src 'unsafe-inline'", "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'"];
+  if (secure) d.push("upgrade-insecure-requests");
+  return d.join("; ");
+}
 
 /** Raw request body for signature checks (needs `rawBody: true` at bootstrap; see DECISION_LOG Requests). */
 export function rawBodyOf(req: Request): string {
@@ -57,6 +75,30 @@ export class PaymentsController {
     return this.payments.handleWebhook(code, { headers: req.headers, rawBody: rawBodyOf(req) });
   }
 
+  // ───────────── SSLCommerz browser return ─────────────
+
+  /**
+   * SSLCommerz posts the shopper back here (cross-site form POST from the gateway). @CrossSiteCallback (TL-approved,
+   * this route only) skips the Origin check and the session cookie. Only tran_id and val_id are read; the payment is
+   * confirmed with SSLCommerz server-side, then the shopper is sent to the storefront status page (status from our DB).
+   */
+  @Post("sslcommerz/return/:outcome")
+  @Public()
+  @CrossSiteCallback()
+  @ApiExcludeEndpoint()
+  async sslcommerzReturn(@Param("outcome") outcome: string, @Req() req: Request, @Res() res: Response) {
+    const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
+    const tranId = typeof body.tran_id === "string" ? body.tran_id.trim() : "";
+    const valId = typeof body.val_id === "string" ? body.val_id.trim() : undefined;
+    const orderNumber =
+      ["success", "fail", "cancel"].includes(outcome) && tranId ? await this.payments.confirmSslcommerzReturn(tranId, valId) : null;
+    res.setHeader("Cache-Control", "no-store");
+    res.redirect(
+      303,
+      orderNumber ? `${this.app.appUrl}/checkout/success?order=${encodeURIComponent(orderNumber)}` : `${this.app.appUrl}/track-order`,
+    );
+  }
+
   // ───────────── sandbox (dev/test only) ─────────────
 
   private async sandboxPayment(paymentId: string, token: string | undefined) {
@@ -76,7 +118,12 @@ export class PaymentsController {
   @Get("sandbox/:paymentId")
   @Public()
   @ApiExcludeEndpoint()
-  async sandboxPage(@Param("paymentId", ParseUUIDPipe) paymentId: string, @Query("token") token: string | undefined, @Res() res: Response) {
+  async sandboxPage(
+    @Param("paymentId", ParseUUIDPipe) paymentId: string,
+    @Query("token") token: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
     const payment = await this.sandboxPayment(paymentId, token);
     const amount = paisaToTaka(toPaisa(payment.amount)).toFixed(2);
     const open = payment.status === "PENDING";
@@ -102,7 +149,12 @@ ${
 }
 </main></body></html>`;
     res.setHeader("Cache-Control", "no-store");
-    res.setHeader("Referrer-Policy", "no-referrer");
+    // "no-referrer" makes browsers send `Origin: null` on the form POST, which the CSRF origin check rejects.
+    // strict-origin sends the origin (never the token-bearing URL) on same-origin requests.
+    res.setHeader("Referrer-Policy", "strict-origin");
+    // FS-005: this page's own CSP (replaces helmet's for this response only). `upgrade-insecure-requests` only over
+    // https: on plain-http dev/CI hosts WebKit upgraded the form POST to https and the payment journey failed.
+    res.setHeader("Content-Security-Policy", sandboxPageCsp(req.secure || req.protocol === "https"));
     res.type("html").send(html);
   }
 
@@ -148,7 +200,7 @@ export class AdminPaymentsController {
   @HttpCode(200)
   @RequirePermissions("payments:read", "orders:write")
   @ApiOperation({ summary: "Compare provider status with local status and record the result" })
-  reconcile(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() user: AuthenticatedUser) {
-    return this.payments.reconcile(id, user.id);
+  reconcile(@Param("id", ParseUUIDPipe) id: string, @Body() dto: ReconcileDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.payments.reconcile(id, user.id, { acceptRisk: dto.acceptRisk === true });
   }
 }

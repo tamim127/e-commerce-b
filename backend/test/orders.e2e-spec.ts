@@ -9,6 +9,7 @@ import type TestAgent from "supertest/lib/agent";
 import { seedReference } from "../prisma/seed";
 import { signPayload } from "../src/modules/payments/domain/webhook-signature";
 import { SANDBOX_SIGNATURE_HEADER } from "../src/modules/payments/providers/sandbox.provider";
+import { SslcommerzPaymentProvider } from "../src/modules/payments/providers/sslcommerz.provider";
 import { createTestApp, truncateAll, type TestApp } from "./helpers";
 
 const API = "/api/v1";
@@ -24,6 +25,88 @@ const address = {
   addressLine: "বাড়ি ১২, রোড ৫, ধানমন্ডি",
 };
 const customer = { fullName: "রহিম উদ্দিন", phone: "01712345678", email: "guest1@example.test" };
+
+/**
+ * In-test fake of the SSLCommerz sandbox: keeps a per-tran_id record (what the gateway "knows") and answers
+ * init / validation / transaction query / refund / refund query like the real APIs do.
+ */
+class FakeSslcommerz {
+  tx = new Map<string, { amount: string; currency: string; status: string; valId?: string; risk: string; bankTranId: string }>();
+  refunds = new Map<string, string>();
+  /** Transaction queries by tran_id (outbound calls caused by our server). */
+  txQueries: string[] = [];
+  install(p: SslcommerzPaymentProvider) {
+    p.fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => this.handle(new URL(String(input)), init)) as typeof fetch;
+  }
+  /** Shopper paid on the gateway (sets what validation will report). */
+  pay(tranId: string, opts: { amount?: string; risk?: string; currency?: string } = {}) {
+    const t = this.tx.get(tranId)!;
+    Object.assign(t, {
+      status: "VALID",
+      valId: `VAL-${tranId}`,
+      ...(opts.amount ? { amount: opts.amount } : {}),
+      ...(opts.currency ? { currency: opts.currency } : {}),
+      risk: opts.risk ?? "0",
+    });
+    return t.valId as string;
+  }
+  private json(body: unknown) {
+    return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+  }
+  private handle(url: URL, init?: RequestInit) {
+    const q = url.searchParams;
+    if (url.pathname.endsWith("/gwprocess/v4/api.php")) {
+      const b = new URLSearchParams(String(init?.body));
+      if (b.get("store_passwd") !== "e2e-store-pass") return this.json({ status: "FAILED", failedreason: "Store Credential Error" });
+      this.tx.set(b.get("tran_id")!, {
+        amount: b.get("total_amount")!,
+        currency: b.get("currency")!,
+        status: "PENDING",
+        risk: "0",
+        bankTranId: `BANK-${b.get("tran_id")}`,
+      });
+      return this.json({
+        status: "SUCCESS",
+        sessionkey: "SK",
+        GatewayPageURL: `https://sandbox.sslcommerz.com/EasyCheckOut/${b.get("tran_id")}`,
+      });
+    }
+    if (url.pathname.endsWith("/validationserverAPI.php")) {
+      const hit = [...this.tx.entries()].find(([, v]) => v.valId === q.get("val_id"));
+      if (!hit) return this.json({ status: "INVALID_TRANSACTION" });
+      const [tranId, v] = hit;
+      return this.json({
+        status: "VALID",
+        tran_id: tranId,
+        val_id: v.valId,
+        amount: v.amount,
+        currency_type: v.currency,
+        currency_amount: v.amount,
+        bank_tran_id: v.bankTranId,
+        risk_level: v.risk,
+        risk_title: v.risk === "1" ? "Risky" : "Safe",
+      });
+    }
+    if (url.pathname.endsWith("/merchantTransIDvalidationAPI.php")) {
+      if (q.get("refund_ref_id"))
+        return this.json({ APIConnect: "DONE", status: this.refunds.get(q.get("refund_ref_id")!) ?? "processing" });
+      if (q.get("bank_tran_id")) {
+        const id = `RF-${this.refunds.size + 1}`;
+        this.refunds.set(id, "processing");
+        return this.json({ APIConnect: "DONE", status: "success", refund_ref_id: id, bank_tran_id: q.get("bank_tran_id") });
+      }
+      this.txQueries.push(q.get("tran_id") ?? "");
+      const v = this.tx.get(q.get("tran_id") ?? "");
+      return this.json({
+        APIConnect: "DONE",
+        no_of_trans_found: v ? 1 : 0,
+        element: v ? [{ status: v.status, tran_id: q.get("tran_id"), val_id: v.valId ?? null }] : [],
+      });
+    }
+    return new Response("not found", { status: 404 });
+  }
+}
+const gateway = new FakeSslcommerz();
 
 describe("A05 orders, checkout, payments (e2e)", () => {
   let t: TestApp;
@@ -81,7 +164,19 @@ describe("A05 orders, checkout, payments (e2e)", () => {
   const stockOf = async (id: string) => (await t.prisma.product.findUniqueOrThrow({ where: { id } })).stock;
 
   beforeAll(async () => {
-    t = await createTestApp({ env: { PAYMENT_SANDBOX_ENABLED: "true", PAYMENT_SANDBOX_SECRET: SANDBOX_SECRET } });
+    t = await createTestApp({
+      env: {
+        PAYMENT_SANDBOX_ENABLED: "true",
+        PAYMENT_SANDBOX_SECRET: SANDBOX_SECRET,
+        // Fake credentials: every SSLCommerz HTTP call goes to the in-test fake gateway below (no network).
+        SSLCOMMERZ_STORE_ID: "e2estore",
+        SSLCOMMERZ_STORE_PASSWORD: "e2e-store-pass",
+        SSLCOMMERZ_SANDBOX: "true",
+        SSLCOMMERZ_ALLOW_LIVE: "false",
+        PAYMENT_CALLBACK_BASE_URL: "https://api.example.test",
+      },
+    });
+    gateway.install(t.app.get(SslcommerzPaymentProvider));
     await truncateAll(t.prisma);
     await seedReference(t.prisma);
     categoryId = (await t.prisma.category.create({ data: { slug: "test-cat", name: "টেস্ট" } })).id;
@@ -254,6 +349,42 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     });
   });
 
+  describe("cart issues and flash sales", () => {
+    it("refuses the order with CART_INVALID when the cart has issues (no 0-quantity lines are passed on)", async () => {
+      const p = await product("issue-a", "300.00", 2);
+      const agent = await guestWith([{ productId: p.id, quantity: 2 }]);
+      await t.prisma.product.update({ where: { id: p.id }, data: { stock: 1 } });
+      const res = await place(agent, orderBody()).expect(422);
+      expect(res.body.code).toBe("CART_INVALID");
+      await t.prisma.product.update({ where: { id: p.id }, data: { status: "ARCHIVED" } });
+      expect((await place(agent, orderBody()).expect(422)).body.code).toBe("CART_INVALID");
+      expect(await stockOf(p.id)).toBe(1);
+      expect(await t.prisma.orderItem.count({ where: { productId: p.id } })).toBe(0);
+    });
+
+    it("stores the flash-sale campaign on the item and gives campaign soldCount back on cancel", async () => {
+      const p = await product("flash-a", "1000.00", 5);
+      const c = await t.prisma.campaign.create({
+        data: {
+          type: "FLASH_SALE",
+          name: "ফ্ল্যাশ",
+          startsAt: new Date(Date.now() - 60_000),
+          endsAt: new Date(Date.now() + 3_600_000),
+          products: { create: [{ productId: p.id, salePrice: "800.00", stockLimit: 10 }] },
+        },
+      });
+      const res = await place(await guestWith([{ productId: p.id, quantity: 2 }]), orderBody()).expect(201);
+      expect(res.body.items[0]).toMatchObject({ unitPrice: 800, quantity: 2 });
+      const item = await t.prisma.orderItem.findFirstOrThrow({ where: { productId: p.id } });
+      expect(item.campaignId).toBe(c.id);
+      const cp = () => t.prisma.campaignProduct.findFirstOrThrow({ where: { campaignId: c.id, productId: p.id } });
+      expect((await cp()).soldCount).toBe(2);
+      await admin.post(`${API}/admin/orders/${res.body.orderNumber}/cancel`).send({ reason: "টেস্ট" }).expect(200);
+      expect((await cp()).soldCount).toBe(0);
+      expect(await stockOf(p.id)).toBe(5);
+    });
+  });
+
   describe("customer orders", () => {
     let orderNumber: string;
     let productId: string;
@@ -332,6 +463,19 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       const page = await t.http().get(init.body.redirectUrl).expect(200);
       expect(page.text).toContain("সফল (success)");
       expect(page.text).toContain("ব্যর্থ (fail)");
+      // FS-005: own CSP on this page; no upgrade-insecure-requests over plain http (WebKit), strict otherwise.
+      const csp = String(page.headers["content-security-policy"]);
+      expect(csp).not.toContain("upgrade-insecure-requests");
+      expect(csp).toContain("default-src 'none'");
+      expect(csp).toContain("form-action 'self'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(page.headers["referrer-policy"]).toBe("strict-origin");
+      const httpsPage = await t.http().get(init.body.redirectUrl).set("X-Forwarded-Proto", "https").expect(200);
+      if (httpsPage.headers["content-security-policy"] !== csp)
+        expect(httpsPage.headers["content-security-policy"]).toContain("upgrade-insecure-requests");
+      // Other API responses keep helmet's default CSP (unchanged), including upgrade-insecure-requests.
+      const other = await t.http().get(`${API}/payments/methods`).expect(200);
+      expect(String(other.headers["content-security-policy"])).toContain("upgrade-insecure-requests");
       await t
         .http()
         .get(init.body.redirectUrl.replace(/token=[^&]+/, "token=bad"))
@@ -413,6 +557,208 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     });
   });
 
+  describe("SSLCommerz (fake sandbox gateway)", () => {
+    const GW_ORIGIN = "https://sandbox.sslcommerz.com";
+    async function sslOrder(slug: string) {
+      const p = await product(slug, "500.00", 5);
+      const o = (await place(await guestWith([{ productId: p.id, quantity: 1 }]), orderBody({ paymentMethod: "sslcommerz" })).expect(201))
+        .body as { orderNumber: string; accessToken: string };
+      const init = await t
+        .agent()
+        .post(`${API}/payments/initiate`)
+        .set("Idempotency-Key", randomUUID())
+        .set("x-order-token", o.accessToken)
+        .send({ orderNumber: o.orderNumber })
+        .expect(200);
+      expect(init.body).toMatchObject({ provider: "SSLCOMMERZ", status: "PENDING" });
+      expect(init.body.redirectUrl).toMatch(/^https:\/\/sandbox\.sslcommerz\.com\/EasyCheckOut\//);
+      const tranId = `${o.orderNumber}-A1`;
+      expect(gateway.tx.get(tranId)?.amount).toBe("560.00");
+      return { ...o, tranId, productId: p.id };
+    }
+    const status = async (o: { orderNumber: string; accessToken: string }) =>
+      await t.prisma.order.findUniqueOrThrow({ where: { orderNumber: o.orderNumber }, include: { payments: true } });
+    const returnPost = (outcome: string, body: Record<string, string>) =>
+      t.http().post(`${API}/payments/sslcommerz/return/${outcome}`).set("Origin", GW_ORIGIN).type("form").send(body);
+
+    it("is listed as an enabled, non-simulated method", async () => {
+      const res = await t.http().get(`${API}/payments/methods`).expect(200);
+      expect(res.body.find((m: { method: string }) => m.method === "sslcommerz")).toMatchObject({ enabled: true, simulated: false });
+    });
+
+    it("forged return POSTs never mark the payment paid (unknown tran_id, body status, wrong amount)", async () => {
+      const o = await sslOrder("ssl-forged");
+      // Unknown tran_id with a VALID status in the body: ignored, shopper goes to the tracking page.
+      const unknown = await returnPost("success", {
+        tran_id: "KB-000000-ZZZZZZ-A1",
+        val_id: "x1234",
+        status: "VALID",
+        amount: "560.00",
+      }).expect(303);
+      expect(unknown.headers.location).toBe("http://localhost:3000/track-order");
+      // Real tran_id, body claims VALID, but the gateway has no payment for it: stays PENDING.
+      await returnPost("success", { tran_id: o.tranId, status: "VALID", amount: "560.00", currency: "BDT" }).expect(303);
+      expect((await status(o)).paymentStatus).toBe("PENDING");
+      // Real tran_id + a val_id the gateway validates for a SMALLER amount: amount check refuses PAID.
+      const valId = gateway.pay(o.tranId, { amount: "1.00" });
+      const r = await returnPost("success", { tran_id: o.tranId, val_id: valId, amount: "560.00" }).expect(303);
+      expect(r.headers.location).toBe(`http://localhost:3000/checkout/success?order=${o.orderNumber}`);
+      const after = await status(o);
+      expect(after).toMatchObject({ status: "PENDING_PAYMENT", paymentStatus: "PENDING" });
+      expect(
+        await t.prisma.paymentEvent.count({
+          where: { paymentId: after.payments[0].id, processingError: { startsWith: "AMOUNT_MISMATCH" } },
+        }),
+      ).toBe(1);
+      // A different currency is not accepted either.
+      gateway.pay(o.tranId, { amount: "560.00", currency: "USD" });
+      await returnPost("success", { tran_id: o.tranId, val_id: valId }).expect(303);
+      expect((await status(o)).paymentStatus).toBe("PENDING");
+    });
+
+    it("a genuine payment confirmed via the return (server-side validation) is PAID; the later IPN is a duplicate", async () => {
+      const o = await sslOrder("ssl-pay");
+      const valId = gateway.pay(o.tranId);
+      await returnPost("success", { tran_id: o.tranId, val_id: valId, status: "FAILED" }).expect(303);
+      const st = await t.http().get(`${API}/orders/${o.orderNumber}/payment-status`).set("x-order-token", o.accessToken).expect(200);
+      expect(st.body).toMatchObject({ orderStatus: "CONFIRMED", paymentStatus: "PAID", provider: "SSLCOMMERZ" });
+      const ipn = await t
+        .http()
+        .post(`${API}/payments/webhooks/sslcommerz`)
+        .type("form")
+        .send({ status: "VALID", tran_id: o.tranId, val_id: valId })
+        .expect(200);
+      expect(ipn.body).toMatchObject({ received: true, duplicate: true });
+      const pay = (await status(o)).payments[0];
+      expect(pay.providerData).toMatchObject({ valId, bankTranId: `BANK-${o.tranId}` });
+      expect(JSON.stringify(pay.providerData)).not.toContain("e2e-store-pass");
+    });
+
+    it("IPN alone confirms (no browser return), and a forged IPN val_id for another tran_id is not applied", async () => {
+      const o = await sslOrder("ssl-ipn");
+      const other = await sslOrder("ssl-ipn-other");
+      const otherVal = gateway.pay(other.tranId);
+      // Genuine val_id of ANOTHER transaction presented with this tran_id: validation reports the other tran_id.
+      await t
+        .http()
+        .post(`${API}/payments/webhooks/sslcommerz`)
+        .type("form")
+        .send({ status: "VALID", tran_id: o.tranId, val_id: otherVal })
+        .expect(200);
+      expect((await status(o)).paymentStatus).toBe("PENDING");
+      // value_a pointing at a different payment is refused too.
+      const victim = (await status(o)).payments[0].id;
+      await t
+        .http()
+        .post(`${API}/payments/webhooks/sslcommerz`)
+        .type("form")
+        .send({ status: "VALID", tran_id: other.tranId, val_id: otherVal, value_a: victim })
+        .expect(200);
+      expect((await status(o)).paymentStatus).toBe("PENDING");
+      expect((await status(other)).paymentStatus).toBe("PENDING");
+      const valId = gateway.pay(o.tranId);
+      await t
+        .http()
+        .post(`${API}/payments/webhooks/sslcommerz`)
+        .type("form")
+        .send({ status: "VALID", tran_id: o.tranId, val_id: valId })
+        .expect(200);
+      expect(await status(o)).toMatchObject({ status: "CONFIRMED", paymentStatus: "PAID" });
+    });
+
+    it("rejects an IPN with a bad verify_sign", async () => {
+      const o = await sslOrder("ssl-sign");
+      const res = await t
+        .http()
+        .post(`${API}/payments/webhooks/sslcommerz`)
+        .type("form")
+        .send({ status: "VALID", tran_id: o.tranId, val_id: "V", verify_key: "status,tran_id,val_id", verify_sign: "0".repeat(32) })
+        .expect(400);
+      expect(res.body.code).toBe("WEBHOOK_INVALID");
+    });
+
+    it("rejected IPN: 400, sandbox raw body kept for replay, payment settled ONLY via our own tran_id query, throttled", async () => {
+      const o = await sslOrder("ssl-badsign-settle");
+      gateway.pay(o.tranId); // the shopper really paid 560.00 on the gateway
+      const forged = {
+        status: "VALID",
+        tran_id: o.tranId,
+        val_id: "FORGED",
+        amount: "1.00",
+        verify_key: "amount,status,tran_id,val_id",
+        verify_sign: "0".repeat(32),
+      };
+      const before = gateway.txQueries.filter((x) => x === o.tranId).length;
+      const res = await t.http().post(`${API}/payments/webhooks/sslcommerz`).type("form").send(forged).expect(400);
+      expect(res.body.code).toBe("WEBHOOK_INVALID");
+      // Settled from the gateway's own answer (560.00 VALID), not from the forged body (amount 1.00, val_id FORGED).
+      expect(await status(o)).toMatchObject({ status: "CONFIRMED", paymentStatus: "PAID" });
+      expect(gateway.txQueries.filter((x) => x === o.tranId).length).toBe(before + 1);
+      const ev = await t.prisma.paymentEvent.findFirst({
+        where: { provider: "SSLCOMMERZ", signatureValid: false, processingError: { contains: "verify_sign mismatch" } },
+        orderBy: { receivedAt: "desc" },
+      });
+      const payload = ev?.payload as { sandboxRawBody?: string; reason?: string };
+      expect(payload.sandboxRawBody).toContain(`tran_id=${o.tranId}`);
+      expect(payload.reason).toContain("missing=[]");
+      expect(JSON.stringify(ev)).not.toContain("e2e-store-pass");
+
+      // Payment is no longer PENDING: further forged IPNs cause no outbound call.
+      await t.http().post(`${API}/payments/webhooks/sslcommerz`).type("form").send(forged).expect(400);
+      expect(gateway.txQueries.filter((x) => x === o.tranId).length).toBe(before + 1);
+    });
+
+    it("rejected IPNs for a PENDING payment: at most one gateway query per tran_id per minute; unknown tran_id: none", async () => {
+      const o = await sslOrder("ssl-badsign-throttle");
+      const forged = { status: "VALID", tran_id: o.tranId, val_id: "X", verify_key: "status,tran_id,val_id", verify_sign: "0".repeat(32) };
+      const before = gateway.txQueries.length;
+      for (let i = 0; i < 3; i++) await t.http().post(`${API}/payments/webhooks/sslcommerz`).type("form").send(forged).expect(400);
+      expect(gateway.txQueries.length).toBe(before + 1);
+      expect((await status(o)).paymentStatus).toBe("PENDING");
+      await t
+        .http()
+        .post(`${API}/payments/webhooks/sslcommerz`)
+        .type("form")
+        .send({ ...forged, tran_id: "KB-000000-ZZZZZZ-A1" })
+        .expect(400);
+      expect(gateway.txQueries.length).toBe(before + 1);
+    });
+
+    it("payment-status polling confirms through the transaction query when neither IPN nor return arrived", async () => {
+      const o = await sslOrder("ssl-poll");
+      gateway.pay(o.tranId);
+      const st = await t.http().get(`${API}/orders/${o.orderNumber}/payment-status`).set("x-order-token", o.accessToken).expect(200);
+      expect(st.body).toMatchObject({ orderStatus: "CONFIRMED", paymentStatus: "PAID" });
+    });
+
+    it("risk_level=1 is held (AUTHORIZED) until staff accept it via reconcile", async () => {
+      const o = await sslOrder("ssl-risk");
+      const valId = gateway.pay(o.tranId, { risk: "1" });
+      await returnPost("success", { tran_id: o.tranId, val_id: valId }).expect(303);
+      const held = await status(o);
+      expect(held).toMatchObject({ status: "PENDING_PAYMENT", paymentStatus: "AUTHORIZED" });
+      await support.post(`${API}/admin/payments/${held.payments[0].id}/reconcile`).send({ acceptRisk: true }).expect(403);
+      const rec = await admin.post(`${API}/admin/payments/${held.payments[0].id}/reconcile`).send({ acceptRisk: true }).expect(200);
+      expect(rec.body).toMatchObject({ acceptRisk: true, remote: { status: "PAID" } });
+      expect(await status(o)).toMatchObject({ status: "CONFIRMED", paymentStatus: "PAID" });
+    });
+
+    it("cancelling a paid order refunds through SSLCommerz (pending until the refund query says refunded)", async () => {
+      const o = await sslOrder("ssl-refund");
+      const valId = gateway.pay(o.tranId);
+      await returnPost("success", { tran_id: o.tranId, val_id: valId }).expect(303);
+      const res = await admin.post(`${API}/admin/orders/${o.orderNumber}/cancel`).send({ reason: "স্টক নেই" }).expect(200);
+      expect(res.body).toMatchObject({ status: "CANCELLED", paymentStatus: "PAID" });
+      expect(res.body.refunds[0]).toMatchObject({ amount: 560, status: "PENDING", providerRefundId: "RF-1" });
+      expect(await stockOf(o.productId)).toBe(5);
+      gateway.refunds.set("RF-1", "refunded");
+      const pay = (await status(o)).payments[0];
+      const rec = await admin.post(`${API}/admin/payments/${pay.id}/reconcile`).send({}).expect(200);
+      expect(rec.body.refunds).toEqual([{ id: res.body.refunds[0].id, status: "SUCCEEDED" }]);
+      expect(await status(o)).toMatchObject({ paymentStatus: "REFUNDED" });
+    });
+  });
+
   describe("tracking", () => {
     it("returns minimal data with a masked name; wrong phone and wrong number look the same; rate limited", async () => {
       const p = await product("track-a", "100.00", 5);
@@ -423,6 +769,11 @@ describe("A05 orders, checkout, payments (e2e)", () => {
         .send({ orderNumber: o.body.orderNumber.toLowerCase(), phone: "+880 1712-345678" })
         .expect(200);
       expect(ok.body).toMatchObject({ orderNumber: o.body.orderNumber, status: "CONFIRMED", customerName: "র*** উ*****" });
+      // Tracking page shows the order total (Taka number, same as the order view) and placedAt.
+      expect(typeof ok.body.total).toBe("number");
+      expect(ok.body.total).toBe(o.body.total);
+      expect(ok.body.total).toBeGreaterThanOrEqual(100);
+      expect(ok.body.placedAt).toBe(o.body.placedAt);
       expect(JSON.stringify(ok.body)).not.toContain("01712345678");
       expect(ok.body.shippingAddress).toBeUndefined();
       const wrongPhone = await agent

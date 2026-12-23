@@ -46,13 +46,6 @@ export class StripePaymentProvider extends NotConfiguredProvider {
 }
 
 @Injectable()
-export class SslcommerzPaymentProvider extends NotConfiguredProvider {
-  readonly code = "SSLCOMMERZ" as const;
-  readonly displayName = "SSLCOMMERZ";
-  protected readonly env = ["SSLCOMMERZ_STORE_ID", "SSLCOMMERZ_STORE_PASSWORD", "SSLCOMMERZ_SANDBOX"];
-}
-
-@Injectable()
 export class BkashPaymentProvider extends NotConfiguredProvider {
   readonly code = "BKASH" as const;
   readonly displayName = "bKash";

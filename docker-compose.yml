@@ -8,7 +8,7 @@
 #   docker compose down             # stop (data kept in the `pgdata` volume); `down -v` also deletes the data
 #
 # All ports bind to 127.0.0.1 only. Credentials here are local-development defaults, never production values.
-# Status: validated with `docker compose config`; not run on the authoring machine (Docker daemon unavailable, B1).
+# Status (2026-12-23, A10, Docker Desktop): stack, `seed` profile and `test` profile run locally; see engineering/status/agent-10.md.
 
 name: kroybela
 
@@ -21,6 +21,10 @@ x-api-env: &api-env
   LOG_LEVEL: ${LOG_LEVEL:-info}
   # The API is reached through the web container (Next rewrite). See DEPLOYMENT_GUIDE "Client IP and rate limits".
   TRUST_PROXY: ${TRUST_PROXY:-false}
+  # D15: shared secret for cached catalogue GETs from the web server (raised internal bucket). Same value on api and web,
+  # 32-256 chars, empty = feature off. Server-only: never NEXT_PUBLIC_*.
+  INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-}
+  THROTTLE_INTERNAL_LIMIT: ${THROTTLE_INTERNAL_LIMIT:-3000}
   MAIL_TRANSPORT: outbox
   PAYMENT_COD_ENABLED: "true"
   PAYMENT_SANDBOX_ENABLED: ${PAYMENT_SANDBOX_ENABLED:-false}
@@ -33,6 +37,14 @@ x-api-env: &api-env
   # Optional: on-demand storefront revalidation (same secret on api and web; >= 16 chars; empty = disabled).
   STOREFRONT_REVALIDATE_URL: http://web:3000/api/revalidate
   STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+  # D11: shared store for rate limits / short-lived counters (required when NODE_ENV=production).
+  REDIS_URL: redis://redis:6379/0
+  # D12: SSLCommerz SANDBOX (test merchant from https://developer.sslcommerz.com/registration/). Disabled while empty.
+  SSLCOMMERZ_STORE_ID: ${SSLCOMMERZ_STORE_ID:-}
+  SSLCOMMERZ_STORE_PASSWORD: ${SSLCOMMERZ_STORE_PASSWORD:-}
+  SSLCOMMERZ_SANDBOX: "true"
+  # Public base URL SSLCommerz redirects/IPN-posts to. The IPN must be reachable from the internet (tunnel for local tests).
+  PAYMENT_CALLBACK_BASE_URL: ${PAYMENT_CALLBACK_BASE_URL:-http://localhost:3000}
 
 services:
   db:
@@ -56,6 +68,17 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
+
+  # Rate-limit store (D11). Ephemeral: no persistence, not published on the host (kb-redis may already use 6379).
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   # Isolated, disposable test database (data lives in RAM, gone on stop). Used by backend e2e runs from the host:
   #   DATABASE_URL=postgresql://postgres:postgres@localhost:54330/kb_test npx prisma migrate deploy && npm run test:e2e
@@ -127,6 +150,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
 
@@ -145,6 +170,8 @@ services:
     environment:
       API_INTERNAL_URL: http://api:4000
       STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+      # D15: same value as the api service (runtime only, never a build arg / NEXT_PUBLIC_*).
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-}
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
     depends_on:

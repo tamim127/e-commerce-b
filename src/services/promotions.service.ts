@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { IS_DEMO } from "@/config/app-mode";
 import { FLASH_SALE } from "@/config/promotions";
 import { flashSaleStatus } from "@/lib/flash-sale";
@@ -29,7 +30,15 @@ export async function getFlashSaleWindow(): Promise<FlashSaleWindow | null> {
   if (IS_DEMO || !api.isApiConfigured()) {
     return isFlashSaleConfigured() ? { startsAt: FLASH_SALE.startsAt!, endsAt: FLASH_SALE.endsAt! } : null;
   }
-  const { flashSale } = await api.getActiveCampaigns();
+  let flashSale: api.ActiveCampaigns["flashSale"];
+  try {
+    ({ flashSale } = await api.getActiveCampaigns());
+  } catch (error) {
+    unstable_rethrow(error);
+    // The flash sale is optional on the home page: an API outage hides the section instead of failing the page.
+    console.error("[promotions] GET /campaigns/active failed; flash sale hidden:", error instanceof Error ? error.message : error);
+    return null;
+  }
   if (!flashSale) return null;
   const status = flashSaleStatus(flashSale.startsAt, flashSale.endsAt, 0);
   return status === "none" || status === "invalid" ? null : { startsAt: flashSale.startsAt, endsAt: flashSale.endsAt };

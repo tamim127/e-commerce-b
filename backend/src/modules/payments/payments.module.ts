@@ -2,14 +2,10 @@ import { Module } from "@nestjs/common";
 import { AdminPaymentsController, PaymentsController } from "./payments.controller";
 import { PaymentsService } from "./payments.service";
 import { CodPaymentProvider } from "./providers/cod.provider";
-import {
-  BkashPaymentProvider,
-  NagadPaymentProvider,
-  SslcommerzPaymentProvider,
-  StripePaymentProvider,
-} from "./providers/disabled.providers";
+import { BkashPaymentProvider, NagadPaymentProvider, StripePaymentProvider } from "./providers/disabled.providers";
 import { PAYMENT_PROVIDERS } from "./providers/payment-provider";
 import { SandboxPaymentProvider } from "./providers/sandbox.provider";
+import { SslcommerzPaymentProvider } from "./providers/sslcommerz.provider";
 
 const adapters = [
   CodPaymentProvider,

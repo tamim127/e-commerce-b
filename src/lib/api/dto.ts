@@ -219,6 +219,8 @@ export interface CartLineDto {
   availableQuantity?: number;
   /** e.g. OUT_OF_STOCK, INSUFFICIENT_STOCK, PRICE_CHANGED, UNAVAILABLE */
   issue?: string | { code: string; message?: string } | null;
+  /** A04: Bengali text for the issue. */
+  issueMessage?: string | null;
 }
 
 export interface CartCouponDto {
@@ -238,6 +240,8 @@ export interface CartDto {
   coupon?: CartCouponDto | string | null;
   couponError?: string | null;
   itemCount: number;
+  /** A04: any line unavailable/reduced; checkout must be blocked until the shopper reviews the cart. */
+  hasIssues?: boolean;
 }
 
 export interface WishlistItemDto {
@@ -260,10 +264,19 @@ export interface ShippingMethodDto {
   price?: number | string | null;
   estimate?: string | null;
   freeAbove?: number | string | null;
+  /** A05 names */
+  baseRate?: number | string | null;
+  freeShippingThreshold?: number | string | null;
+  minDeliveryDays?: number | null;
+  maxDeliveryDays?: number | null;
 }
 
 export interface PaymentMethodDto {
-  code: string;
+  /** A05: storefront method id (cod | sandbox | card | bkash | nagad | sslcommerz). */
+  method?: string;
+  code?: string;
+  simulated?: boolean;
+  reason?: string;
   name?: string;
   label?: string;
   description?: string | null;
@@ -356,7 +369,9 @@ export interface TrackedOrderDto {
   orderNumber: string;
   status: string;
   paymentStatus?: string;
-  createdAt: string;
+  /** The API sends `placedAt`; `createdAt` is accepted for older responses. */
+  placedAt?: string;
+  createdAt?: string;
   itemCount?: number;
   total?: number | string;
   customerName?: string;
@@ -374,7 +389,10 @@ export interface PaymentInitiationDto {
 
 export interface PaymentStatusDto {
   orderNumber?: string;
-  status: string;
+  /** A05 returns paymentStatus (+ orderStatus); status kept for tolerance. */
+  paymentStatus?: string;
+  orderStatus?: string;
+  status?: string;
   provider?: string;
   paidAt?: string | null;
   amount?: number | string;

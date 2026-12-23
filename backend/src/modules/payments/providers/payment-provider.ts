@@ -29,7 +29,23 @@ export interface InitiateInput {
   amountPaisa: number;
   currency: "BDT";
   customer: { name: string; email?: string | null; phone: string };
+  /** 1-based attempt number (a retry after FAILED is a new attempt with a new provider reference). */
+  attempt?: number;
+  /** Shipping address snapshot (gateways such as SSLCommerz require customer/shipping fields). */
+  address?: {
+    fullName: string;
+    phone: string;
+    addressLine: string;
+    upazila: string;
+    district: string;
+    division: string;
+    postalCode?: string | null;
+  };
+  itemCount?: number;
 }
+
+/** Non-secret provider facts kept on Payment.providerData (e.g. SSLCommerz val_id, bank_tran_id, risk level). */
+export type ProviderMeta = Record<string, string | number | boolean | null>;
 
 export interface InitiateResult {
   status: PaymentStatusValue;
@@ -54,13 +70,23 @@ export interface VerifiedWebhookEvent {
   /** Status the provider reports for the payment. */
   status: PaymentStatusValue;
   amountPaisa?: number;
+  /** Sanitised payload to store (never secrets). */
   payload: unknown;
+  meta?: ProviderMeta;
 }
 
 export interface FetchStatusResult {
   status: PaymentStatusValue;
   amountPaisa?: number;
   raw: unknown;
+  /** Stable id for the provider-side fact (e.g. "val:<val_id>") so the same fact from IPN and status fetch is stored once. */
+  eventId?: string;
+  meta?: ProviderMeta;
+}
+
+export interface FetchStatusOptions {
+  /** Staff reviewed a transaction the provider flagged as risky and accept it (SSLCommerz risk_level=1). */
+  acceptRisk?: boolean;
 }
 
 export interface RefundInput {
@@ -68,11 +94,17 @@ export interface RefundInput {
   providerRef?: string | null;
   amountPaisa: number;
   reason?: string;
+  /** Our refund id (sent as the provider-side reference where supported). */
+  refundId?: string;
+  /** Payment.providerData (e.g. bank_tran_id needed by SSLCommerz refunds). */
+  providerData?: unknown;
 }
 
 export interface RefundResult {
   status: "SUCCEEDED" | "PENDING" | "FAILED";
   providerRefundId?: string;
+  /** Provider message for FAILED (non-secret). */
+  error?: string;
 }
 
 /**
@@ -85,13 +117,23 @@ export interface PaymentProvider {
   availability(): ProviderAvailability;
   initiate(input: InitiateInput): Promise<InitiateResult>;
   /** Throws `WebhookVerificationError` for bad signatures, stale timestamps or malformed bodies. */
-  verifyWebhook(req: WebhookRequest): VerifiedWebhookEvent;
-  fetchStatus(paymentId: string, providerRef?: string | null): Promise<FetchStatusResult>;
+  verifyWebhook(req: WebhookRequest): VerifiedWebhookEvent | Promise<VerifiedWebhookEvent>;
+  fetchStatus(paymentId: string, providerRef?: string | null, options?: FetchStatusOptions): Promise<FetchStatusResult>;
   refund(input: RefundInput): Promise<RefundResult>;
+  /** Optional: status of a refund that the provider processes asynchronously. */
+  refundStatus?(providerRefundId: string): Promise<RefundResult>;
 }
 
 export class WebhookVerificationError extends Error {
-  constructor(message: string) {
+  /**
+   * @param context.providerRef our own reference named in the rejected body (e.g. SSLCommerz tran_id). Used ONLY to
+   *   trigger a server-side status query for that payment; nothing else from the body is trusted.
+   * @param context.diagnosticBody raw body, set by a provider only in sandbox mode, for offline replay. Never in live mode.
+   */
+  constructor(
+    message: string,
+    readonly context: { providerRef?: string; diagnosticBody?: string } = {},
+  ) {
     super(message);
     this.name = "WebhookVerificationError";
   }

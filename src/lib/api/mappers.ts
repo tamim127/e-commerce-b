@@ -147,6 +147,7 @@ export function mapProduct(dto: ProductSummaryDto): Product | null {
     categoryId: dto.category?.id ?? dto.categoryId ?? "",
     brandId: dto.brand?.id ?? dto.brandId ?? "",
     brandName: dto.brand?.name ?? dto.brandName ?? "",
+    ...(dto.category?.name ? { categoryName: dto.category.name } : {}),
     images,
     price,
     ...(listed !== undefined && listed > price ? { compareAtPrice: listed } : {}),
@@ -426,6 +427,7 @@ export function mapOrder(dto: OrderDto): Order {
 
 /** The public tracking view has no address or customer data; the UI only reads number, date, items, total, status, timeline. */
 export function mapTrackedOrder(dto: TrackedOrderDto): Order {
+  const placed = dto.placedAt ?? dto.createdAt ?? "";
   const items = (dto.items ?? []).map(mapOrderItem);
   const count = items.length > 0 ? undefined : Math.max(0, Math.trunc(toNumber(dto.itemCount)));
   return {
@@ -443,8 +445,8 @@ export function mapTrackedOrder(dto: TrackedOrderDto): Order {
     discount: 0,
     deliveryCharge: 0,
     total: toNumber(dto.total),
-    createdAt: dto.createdAt,
-    timeline: mapTimeline(dto),
+    createdAt: placed,
+    timeline: mapTimeline({ ...dto, createdAt: placed }),
   };
 }
 
@@ -453,6 +455,8 @@ export function mapTrackedOrder(dto: TrackedOrderDto): Order {
 const CART_ISSUES: Record<string, string> = {
   OUT_OF_STOCK: "এই পণ্যটি এখন স্টকে নেই। সরিয়ে ফেলুন বা পরে কিনুন।",
   INSUFFICIENT_STOCK: "চাহিদা অনুযায়ী স্টক নেই, পরিমাণ সমন্বয় করা হয়েছে।",
+  QUANTITY_REDUCED: "চাহিদা অনুযায়ী স্টক নেই, পরিমাণ সমন্বয় করা হয়েছে।",
+  VARIANT_REQUIRED: "এই পণ্যের অপশন (সাইজ/রং) বেছে নিন: পণ্যটি সরিয়ে আবার যোগ করুন।",
   PRICE_CHANGED: "পণ্যটির দাম পরিবর্তন হয়েছে। নতুন দাম দেখানো হচ্ছে।",
   UNAVAILABLE: "পণ্যটি এখন বিক্রির জন্য উপলব্ধ নয়।",
   PRODUCT_UNAVAILABLE: "পণ্যটি এখন বিক্রির জন্য উপলব্ধ নয়।",
@@ -480,6 +484,8 @@ export interface ServerCart {
   couponFreeShipping: boolean;
   couponError?: string;
   itemCount: number;
+  /** Checkout is blocked while true (server flag, or any line with an issue). */
+  hasIssues: boolean;
 }
 
 /** Same id scheme as stores/cart-store makeLineId (kept in sync by a test). */
@@ -521,13 +527,13 @@ export function mapCartLine(dto: CartLineDto): ServerCartLine | null {
     ...(compareAt !== undefined && compareAt > unitPrice ? { compareAtPrice: compareAt } : {}),
     lineTotal: quantity === requested ? toNumber(dto.lineTotal, unitPrice * quantity) : unitPrice * quantity,
     optionLabel,
-    ...(cartIssueMessage(dto.issue) ? { issue: cartIssueMessage(dto.issue) } : {}),
+    ...((dto.issueMessage || cartIssueMessage(dto.issue)) ? { issue: (dto.issueMessage || cartIssueMessage(dto.issue)) as string } : {}),
     ...(issueCode ? { issueCode: issueCode.toUpperCase() } : {}),
   };
 }
 
 export function mapCart(dto: CartDto | null | undefined): ServerCart {
-  if (!dto) return { lines: [], subtotal: 0, discount: 0, couponCode: null, couponFreeShipping: false, itemCount: 0 };
+  if (!dto) return { lines: [], subtotal: 0, discount: 0, couponCode: null, couponFreeShipping: false, itemCount: 0, hasIssues: false };
   const coupon = typeof dto.coupon === "string" ? { code: dto.coupon } : dto.coupon ?? null;
   const lines = (dto.lines ?? []).map(mapCartLine).filter((l): l is ServerCartLine => l !== null);
   return {
@@ -539,6 +545,7 @@ export function mapCart(dto: CartDto | null | undefined): ServerCart {
     couponFreeShipping: Boolean(coupon && "freeShipping" in coupon && coupon.freeShipping) || (coupon && "type" in coupon ? String(coupon.type).toUpperCase().includes("SHIPPING") || String(coupon.type).toUpperCase() === "DELIVERY" : false),
     ...(dto.couponError ? { couponError: dto.couponError } : {}),
     itemCount: Math.max(0, Math.trunc(toNumber(dto.itemCount, lines.reduce((s, l) => s + l.quantity, 0)))),
+    hasIssues: Boolean(dto.hasIssues) || lines.some((l) => l.issueCode),
   };
 }
 
@@ -561,7 +568,8 @@ export interface ShippingOption {
 }
 
 export function mapShippingMethod(dto: ShippingMethodDto): ShippingOption {
-  const fee = optionalNumber(dto.fee ?? dto.price);
+  // The quote is authoritative; this is the list fee shown next to each option until the quote arrives.
+  const fee = optionalNumber(dto.fee ?? dto.price ?? dto.baseRate);
   return {
     value: dto.id,
     label: dto.name,
@@ -579,8 +587,15 @@ export interface PaymentOption {
 export function mapPaymentMethods(list: PaymentMethodDto[] | { items: PaymentMethodDto[] } | null | undefined): PaymentOption[] {
   const items = Array.isArray(list) ? list : list?.items ?? [];
   return items
-    .filter((m) => m.enabled !== false)
-    .map((m) => ({ value: m.code, label: m.label ?? m.name ?? m.code, description: m.description ?? "" }));
+    .filter((m) => m.enabled !== false && Boolean(m.method ?? m.code))
+    .map((m) => {
+      const value = (m.method ?? m.code) as string;
+      return {
+        value,
+        label: m.label ?? m.name ?? value,
+        description: m.description ?? (m.simulated ? "স্যান্ডবক্স পরীক্ষা — কোনো প্রকৃত লেনদেন হয় না" : value === "cod" ? "পণ্য হাতে পেয়ে টাকা পরিশোধ করুন" : "নিরাপদ পেমেন্ট পেজে পরিশোধ করুন"),
+      };
+    });
 }
 
 export interface CheckoutQuote {

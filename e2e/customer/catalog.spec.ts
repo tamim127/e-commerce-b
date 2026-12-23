@@ -57,7 +57,8 @@ test.describe("catalogue browsing", () => {
       ? (await api.products(request)).items[0].name
       : await main(page).getByTestId("product-card").first().locator("h3, h2").first().innerText();
     const term = sourceName.trim().split(/\s+/).sort((a, b) => b.length - a.length)[0];
-    const input = page.getByTestId("search-input").first();
+    // The header renders one search box for desktop and one for phones; only one is visible at a time.
+    const input = page.getByTestId("search-input").filter({ visible: true });
     await input.fill(term);
     await input.press("Enter");
     await expect(page).toHaveURL(/\/search\?q=/);
@@ -83,7 +84,9 @@ test.describe("catalogue browsing", () => {
     const filtered = await json<{ items: ProductSummary[]; total: number }>(await api.get(request, `/products?maxPrice=${max}&pageSize=100`), 200);
     for (const p of filtered.items) expect(p.price).toBeLessThanOrEqual(max);
 
-    await page.goto(`/search?q=&maxPrice=${max}&sort=price-asc`);
+    // Search needs a keyword (an empty one shows suggestions), so search for a product that passes the price filter.
+    const term = filtered.items[0]?.name ?? "";
+    await page.goto(`/search?q=${encodeURIComponent(term)}&maxPrice=${max}&sort=price-asc`);
     const cards = main(page).getByTestId("product-card");
     if (filtered.total > 0) {
       await expect(cards.first()).toBeVisible();

@@ -98,7 +98,10 @@ export function CartView({ products }: { products: Product[] }) {
       </section>
 
       <aside className="space-y-4 lg:sticky lg:top-40">
-        <CartSummary totals={totals} deliveryAtCheckout={!IS_DEMO} />
+        <CartSummary totals={totals} deliveryAtCheckout={!IS_DEMO} blocked={Boolean(server?.hasIssues)} />
+        {server?.hasIssues ? (
+          <p className="rounded-xl bg-promo-50 px-4 py-3 text-sm text-promo-700" role="status">কিছু পণ্যের স্টক বা অপশনে সমস্যা আছে। সমস্যাযুক্ত পণ্য সরিয়ে বা পরিমাণ ঠিক করে চেকআউট করুন।</p>
+        ) : null}
         <CouponForm subtotal={totals.subtotal} appliedCoupon={totals.appliedCoupon} />
         {totals.couponError ? (
           <p className="rounded-xl bg-promo-50 px-4 py-3 text-sm text-promo-700" role="status">

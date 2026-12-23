@@ -49,7 +49,8 @@ export function AdminLoginForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="w-full max-w-sm rounded-xl border border-border bg-white p-6 shadow-card" aria-labelledby="admin-login-title">
+    // method="post": a submit before hydration must never put the credentials in the URL (history, logs).
+    <form method="post" onSubmit={submit} noValidate className="w-full max-w-sm rounded-xl border border-border bg-white p-6 shadow-card" aria-labelledby="admin-login-title">
       <div className="mb-6 flex flex-col items-center gap-2 text-center">
         <Image src="/brand/kroybela-logo.png" alt="ক্রয়বেলা" width={140} height={40} className="h-10 w-auto object-contain" priority />
         <h1 id="admin-login-title" className="text-lg font-semibold text-ink-900">

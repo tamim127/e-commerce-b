@@ -66,7 +66,8 @@ function CategoryDialog({ category, all, open, onClose, onSaved }: { category: A
       slug: d.slug.trim(),
       parentId: d.parentId || null,
       description: d.description.trim() || undefined,
-      ...(d.image ? { image: d.image } : {}),
+      // Only a changed image is sent: unchanged legacy paths (e.g. seeded /images/...) would fail the /media or https rule.
+      ...(d.image && d.image !== category?.image ? { image: d.image } : {}),
       order: Number(d.order),
       isActive: d.isActive,
       filterableAttributes: d.filterableAttributes

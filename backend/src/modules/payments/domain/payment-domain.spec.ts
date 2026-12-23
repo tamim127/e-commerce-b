@@ -1,12 +1,7 @@
 import { canTransitionPayment, isPaidLike, sourceMayApply, statusAfterRefund } from "./payment-state-machine";
 import { safeEqualString, sandboxPageToken, signPayload, verifySignature } from "./webhook-signature";
 import { SandboxPaymentProvider, SANDBOX_SIGNATURE_HEADER } from "../providers/sandbox.provider";
-import {
-  BkashPaymentProvider,
-  NagadPaymentProvider,
-  SslcommerzPaymentProvider,
-  StripePaymentProvider,
-} from "../providers/disabled.providers";
+import { BkashPaymentProvider, NagadPaymentProvider, StripePaymentProvider } from "../providers/disabled.providers";
 import { CodPaymentProvider } from "../providers/cod.provider";
 import { ProviderUnavailableError, WebhookVerificationError } from "../providers/payment-provider";
 
@@ -137,12 +132,7 @@ describe("payment providers", () => {
   });
 
   it("real gateways report NOT_CONFIGURED with required env names and refuse to act", async () => {
-    for (const p of [
-      new StripePaymentProvider(),
-      new SslcommerzPaymentProvider(),
-      new BkashPaymentProvider(),
-      new NagadPaymentProvider(),
-    ]) {
+    for (const p of [new StripePaymentProvider(), new BkashPaymentProvider(), new NagadPaymentProvider()]) {
       const a = p.availability();
       expect(a).toMatchObject({ enabled: false, reason: "NOT_CONFIGURED" });
       expect(a.requiredEnv.length).toBeGreaterThan(0);

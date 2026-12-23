@@ -126,8 +126,17 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       NODE_ENV: test
+      # D11: shared rate-limit store (A01 RedisModule).
+      REDIS_URL: redis://localhost:6379/0
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kb_test
       DB_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
       WEB_ORIGIN: http://localhost:3000
@@ -189,8 +198,16 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       CI: "true"
+      REDIS_URL: redis://localhost:6379/1
       # e2e/support/global-setup.ts creates kb_a09 on this server, migrates, seeds, builds and starts API 4109 + web 3209.
       E2E_DB_SERVER: postgresql://postgres:postgres@localhost:5432
       DB_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres

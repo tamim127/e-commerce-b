@@ -41,7 +41,7 @@ function loadProductSlugs(origin: string): Promise<Set<string> | null> {
   return cached(
     productSlugs,
     async () => {
-      if (productionMode()) return mapSlugList(await apiFetch<unknown>("/products/slugs", { timeoutMs: 2500 }));
+      if (productionMode()) return mapSlugList(await apiFetch<unknown>("/products/slugs", { timeoutMs: 2500, internalCaller: true }));
       if (!IS_DEMO) throw new Error("no backend configured"); // production without API: fail open
       const response = await fetch(`${origin}/api/product-slugs`, { signal: AbortSignal.timeout(2500) });
       if (!response.ok) throw new Error(`product-slugs ${response.status}`);
@@ -57,7 +57,7 @@ async function loadCategorySlugs(): Promise<Set<string> | null> {
   return cached(
     categorySlugs,
     async () => {
-      const data = await apiFetch<CategoryDto[] | { items: CategoryDto[] }>("/categories", { timeoutMs: 2500 });
+      const data = await apiFetch<CategoryDto[] | { items: CategoryDto[] }>("/categories", { timeoutMs: 2500, internalCaller: true });
       return flattenCategories(Array.isArray(data) ? data : data?.items).map((c) => c.slug);
     },
     (next) => (categorySlugs = next),

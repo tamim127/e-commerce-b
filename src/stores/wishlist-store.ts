@@ -8,7 +8,7 @@ import { IS_DEMO } from "@/config/app-mode";
 import { wishlistApi } from "@/lib/api/storefront";
 import { toast } from "@/lib/toast";
 import { ApiError } from "@/types/api";
-import { isSignedIn, onSessionEvent } from "./session-events";
+import { isSessionResolved, isSignedIn, onSessionEvent } from "./session-events";
 
 interface WishlistState {
   productIds: string[];
@@ -24,8 +24,19 @@ const WISHLIST_ERROR = "উইশলিস্ট হালনাগাদ কর
  * `/me/wishlist` (optimistic; on failure the server list is re-read). On sign-in the local list is merged
  * into the account; on sign-out the browser's copy is cleared.
  */
+/**
+ * Changes made before the session check finished (FS-004): the last intent per product. On "signed-in" the removals
+ * are applied to the account (additions are covered by the merge of the local list); for a guest they are dropped.
+ */
+const pendingBeforeSession = new Map<string, boolean>();
+
 async function pushChange(productId: string, saved: boolean) {
-  if (IS_DEMO || !isSignedIn()) return;
+  if (IS_DEMO) return;
+  if (!isSessionResolved()) {
+    pendingBeforeSession.set(productId, saved);
+    return;
+  }
+  if (!isSignedIn()) return;
   try {
     if (saved) await wishlistApi.add(productId);
     else await wishlistApi.remove(productId);
@@ -47,8 +58,17 @@ async function pullFromServer() {
 /** Sign-in: add every locally saved product to the account, then adopt the account's list. */
 async function mergeIntoAccount() {
   try {
+    const removed = [...pendingBeforeSession].filter(([, saved]) => !saved).map(([id]) => id);
+    pendingBeforeSession.clear();
     const { productIds: remote } = await wishlistApi.get();
-    const missing = useWishlistStore.getState().productIds.filter((id) => !remote.includes(id));
+    const missing = useWishlistStore.getState().productIds.filter((id) => !remote.includes(id) && !removed.includes(id));
+    for (const id of removed.filter((id) => remote.includes(id))) {
+      try {
+        await wishlistApi.remove(id);
+      } catch (error) {
+        console.error("[wishlist] could not remove", id, error);
+      }
+    }
     for (const id of missing) {
       try {
         await wishlistApi.add(id);
@@ -98,7 +118,10 @@ syncAcrossTabs(STORAGE_KEYS.wishlist, useWishlistStore);
 if (!IS_DEMO && typeof window !== "undefined") {
   onSessionEvent((event) => {
     if (event === "signed-in") void mergeIntoAccount();
-    // Sign-out/expiry: the account's list stays on the account; this browser no longer shows it.
-    else useWishlistStore.setState({ productIds: [] });
+    else {
+      // Sign-out/expiry: the account's list stays on the account; this browser no longer shows it.
+      pendingBeforeSession.clear();
+      useWishlistStore.setState({ productIds: [] });
+    }
   });
 }

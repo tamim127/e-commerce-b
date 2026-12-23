@@ -1,7 +1,7 @@
 import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
-import { Camera, Mail, MapPin, Phone, Play } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
+import { FooterContactList, FooterSocials } from "@/components/contact/footer-business-info";
 import { TOP_CATEGORIES } from "@/data/categories";
 import { toBengaliDigits } from "@/lib/format";
 import { Logo } from "./logo";
@@ -14,23 +14,6 @@ const HELP_LINKS = [
   { label: "প্রাইভেসি পলিসি", href: "/privacy-policy" },
   { label: "শর্তাবলি", href: "/terms" },
 ];
-
-/** Lucide has no brand marks, so social links use neutral glyphs with accessible labels. */
-function FacebookGlyph({ className }: { className?: string }) {
-  return (
-    <span className={`${className ?? ""} flex items-center justify-center text-sm leading-none font-extrabold`} aria-hidden>
-      f
-    </span>
-  );
-}
-
-const ALL_SOCIALS = [
-  { label: "Facebook", href: SITE_CONFIG.socials.facebook, icon: FacebookGlyph },
-  { label: "Instagram", href: SITE_CONFIG.socials.instagram, icon: Camera },
-  { label: "YouTube", href: SITE_CONFIG.socials.youtube, icon: Play },
-];
-
-const SOCIALS = ALL_SOCIALS.filter((s) => Boolean(s.href));
 
 const PAYMENTS = ["ক্যাশ অন ডেলিভারি", "bKash", "Nagad", "কার্ড"];
 
@@ -48,20 +31,7 @@ export function SiteFooter() {
           <div className="col-span-2 space-y-5 lg:col-span-1">
             <Logo inverted />
             <p className="max-w-xs text-sm leading-relaxed">{SITE_CONFIG.description}</p>
-            <div className="flex gap-2">
-              {SOCIALS.map(({ label, href, icon: Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${label} পেজ`}
-                  className="flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:border-transparent hover:bg-brand-600"
-                >
-                  <Icon className="size-4" aria-hidden />
-                </a>
-              ))}
-            </div>
+            <FooterSocials />
           </div>
 
           <div className="hidden lg:block">
@@ -92,11 +62,7 @@ export function SiteFooter() {
 
           <div className="col-span-2 lg:col-span-1">
             <h2 className="mb-4 text-sm font-semibold text-white">যোগাযোগ</h2>
-            <ul className="space-y-3 text-sm">
-              {SITE_CONFIG.supportPhone ? <li className="flex gap-2.5"><Phone className="mt-0.5 size-4 shrink-0 text-brand-300" aria-hidden /><a href={`tel:${SITE_CONFIG.supportPhone.replace(/[^+\d]/g, "")}`} className="hover:text-white">{SITE_CONFIG.supportPhone}</a></li> : null}
-              {SITE_CONFIG.supportEmail ? <li className="flex gap-2.5"><Mail className="mt-0.5 size-4 shrink-0 text-brand-300" aria-hidden /><a href={`mailto:${SITE_CONFIG.supportEmail}`} className="hover:text-white">{SITE_CONFIG.supportEmail}</a></li> : null}
-              {SITE_CONFIG.address ? <li className="flex gap-2.5"><MapPin className="mt-0.5 size-4 shrink-0 text-brand-300" aria-hidden />{SITE_CONFIG.address}</li> : null}
-            </ul>
+            <FooterContactList />
             <p className="mt-6 mb-2 text-xs font-semibold text-ink-300">পেমেন্ট পদ্ধতি</p>
             <ul className="flex flex-wrap gap-1.5">
               {PAYMENTS.map((payment) => (

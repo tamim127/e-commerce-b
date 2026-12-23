@@ -17,7 +17,19 @@ export class CartAdapter implements CartPort {
     return {
       cartId: cart.cartId,
       couponCode: cart.coupon?.code ?? null,
-      lines: cart.lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity })),
+      // Requested quantities (A04 lines carry the purchasable quantity, 0 when unavailable): pricing then reports the real issue.
+      lines: cart.lines
+        .filter((l) => l.requestedQuantity > 0)
+        .map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.requestedQuantity })),
+      issues: cart.lines
+        .filter((l) => l.issue !== null)
+        .map((l) => ({
+          productId: l.productId,
+          variantId: l.variantId,
+          issue: l.issue as string,
+          requestedQuantity: l.requestedQuantity,
+          availableQuantity: l.quantity,
+        })),
     };
   }
 

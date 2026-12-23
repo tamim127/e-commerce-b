@@ -4,7 +4,7 @@ import { OrderSuccessFromParams } from "@/components/checkout/order-success-para
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 
 export const metadata: Metadata = {
-  title: "অর্ডার নিশ্চিত হয়েছে",
+  title: "অর্ডারের অবস্থা",
   description: "আপনার অর্ডারের সারসংক্ষেপ।",
   robots: { index: false, follow: false },
 };

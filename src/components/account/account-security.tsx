@@ -33,7 +33,7 @@ export function ChangePasswordForm() {
   return (
     <div className="space-y-6">
       <SectionHeading title="পাসওয়ার্ড পরিবর্তন" subtitle="নিয়মিত পাসওয়ার্ড পরিবর্তন আপনার অ্যাকাউন্ট নিরাপদ রাখে" />
-      <form
+      <form method="post"
         noValidate
         className="max-w-xl space-y-4 rounded-2xl glass p-6 "
         onSubmit={form.handleSubmit(async ({ currentPassword, newPassword }) => {

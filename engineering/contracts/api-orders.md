@@ -11,14 +11,15 @@ Base `/api/v1`. Conventions as in `engineering/API_CONTRACTS.md`. Money is in Ta
 | POST | `/orders` | optional | Header **`Idempotency-Key`** (8-128 chars, e.g. a UUID). Body below. 201 -> `OrderView & { accessToken? (guests, returned ONCE), nextAction: "PAY" | null }` |
 | GET | `/orders/:orderNumber` | owner session **or** `X-Order-Token` | `OrderView`; anyone else gets 404 |
 | GET | `/orders/:orderNumber/payment-status` | owner or token | `{orderNumber, orderStatus, paymentStatus, provider, amount, attempt, canRetry}`; for a PENDING provider payment the server asks the provider first (`fetchStatus`) |
-| POST | `/orders/track` | public | `{orderNumber, phone}` -> `{orderNumber, status, statusLabel, paymentStatus, customerName (masked), placedAt, shippingMethod, itemCount, timeline[]}`. Identical 404 for a wrong number or phone. 10 per 10 min per IP (`TRACK_ORDER_LIMIT`), then 429 with `Retry-After` |
+| POST | `/orders/track` | public | `{orderNumber, phone}` -> `{orderNumber, status, statusLabel, paymentStatus, customerName (masked), placedAt (ISO), total (Taka number, grand total incl. shipping/tax/discount; same as `OrderView.total`), shippingMethod, itemCount, timeline[]}`. No address, phone, email or item prices. Identical 404 for a wrong number or phone. 10 per 10 min per IP (`TRACK_ORDER_LIMIT`; shared via Redis when `REDIS_URL` is set, per-process memory otherwise), then 429 `RATE_LIMITED` with `Retry-After` |
 | GET | `/me/orders` | session | `Page<OrderView>`; claims eligible guest orders first (rule below) |
 | GET | `/me/orders/:orderNumber` | session | own orders only (404 otherwise) |
 | POST | `/me/orders/:orderNumber/cancel` | session | `{reason?}`; only before SHIPPED, otherwise 409 `INVALID_STATUS_TRANSITION` |
 | GET | `/payments/methods` | public | `[{method, provider, name, enabled, reason?, simulated}]` |
-| POST | `/payments/initiate` | owner or token | Header `Idempotency-Key`. `{orderNumber}` -> `{orderNumber, provider, status, redirectUrl?}`. Also used to retry after FAILED (new attempt). |
+| POST | `/payments/initiate` | owner or token | Header `Idempotency-Key`. `{orderNumber}` -> `{orderNumber, provider, status, redirectUrl?}`. Also used to retry after FAILED (new attempt). Gateway error -> 502 `PAYMENT_PROVIDER_ERROR`. |
 | POST | `/payments/webhooks/:provider` | public (signature) | see PAYMENTS.md |
 | GET/POST | `/payments/sandbox/:paymentId[/complete]` | public (page token) | dev-only hosted page (PAYMENTS.md) |
+| POST | `/payments/sslcommerz/return/:outcome` | public, cross-site (`@CrossSiteCallback`) | SSLCommerz browser return (`outcome` = success, fail, cancel). Form body: only `tran_id` and `val_id` are read; the payment is validated server-side. Always 303: `${APP_URL}/checkout/success?order=<orderNumber>`, or `${APP_URL}/track-order` for an unknown `tran_id`. Not for storefront use |
 
 ### `POST /orders` body
 
@@ -68,7 +69,7 @@ Mapping to the storefront `Order` type (A08): `status` is UPPER_SNAKE (`PENDING_
 | POST | `/admin/orders/expire-unpaid` | `orders:write` | cancels `PENDING_PAYMENT` orders older than `PAYMENT_PENDING_TTL_MINUTES` -> `{cancelled: [orderNumber]}` |
 | GET | `/admin/payments` | `payments:read` | filters `status`, `provider`, `orderNumber`, `from`, `to`, paging |
 | GET | `/admin/payments/:id/events` | `payments:read` | webhook/event log |
-| POST | `/admin/payments/:id/reconcile` | `payments:read` + `orders:write` | provider vs local status |
+| POST | `/admin/payments/:id/reconcile` | `payments:read` + `orders:write` | provider vs local status. Body `{acceptRisk?: boolean}`: `true` accepts an SSLCommerz payment held AUTHORIZED for `risk_level=1` (re-validated first). Also refreshes PENDING provider refunds -> `{..., refunds: [{id, status}]}` |
 | GET/POST/PATCH/DELETE | `/admin/shipping-methods[/:id]` | `settings:write` | CRUD; `rules` replaces the rule set (`{division?, district?, minSubtotal, maxSubtotal?, rate, priority, isActive, notes}`); DELETE is refused with 409 if any order used the method (deactivate it instead). All changes are audited |
 
 ## Order state machine
@@ -82,10 +83,11 @@ Mapping to the storefront `Order` type (A08): `status` is UPPER_SNAKE (`PENDING_
 
 ## Error codes added by this module
 
-`CART_EMPTY` 422, `CART_INVALID` 422 (`details.lines`), `SHIPPING_METHOD_UNAVAILABLE` 422, `PAYMENT_METHOD_UNAVAILABLE` 422, `PRICE_CHANGED` 422 (`details.quote`), `COUPON_INVALID` 422, `OUT_OF_STOCK` 409, `INVALID_STATUS_TRANSITION` 409 (`details.from/to`), `PAYMENT_REQUIRED` 409, `REFUND_INVALID` 422, `WEBHOOK_INVALID` 400, `SERVICE_UNAVAILABLE` 503. (TL: please add the new codes to the catalogue in API_CONTRACTS.md.)
+`CART_EMPTY` 422, `CART_INVALID` 422 (`details.lines`; also when the server cart has line issues, e.g. unavailable or out of stock), `SHIPPING_METHOD_UNAVAILABLE` 422, `PAYMENT_METHOD_UNAVAILABLE` 422, `PRICE_CHANGED` 422 (`details.quote`), `COUPON_INVALID` 422, `OUT_OF_STOCK` 409, `INVALID_STATUS_TRANSITION` 409 (`details.from/to`), `PAYMENT_REQUIRED` 409, `REFUND_INVALID` 422, `WEBHOOK_INVALID` 400, `PAYMENT_PROVIDER_ERROR` 502 (gateway refused/unreachable on initiate), `SERVICE_UNAVAILABLE` 503 (also: provider unreachable while confirming an IPN, so the gateway retries), `RATE_LIMITED` 429 (track). (TL: please add the new codes to the catalogue in API_CONTRACTS.md.)
 
 ## Known limits
 
-- The track-order limiter and A03's auth limiter are in-process (per instance). Move them to Redis before running more than one instance.
-- Flash-sale `campaignId` is passed to the stock decrement, but `OrderItem` has no `campaignId` column, so cancelling does not give back campaign `soldCount` (schema request filed).
+- Track-order limiter: Redis-backed (`orders/track-limiter.ts`, atomic INCR+PEXPIRE, SHA-256 hashed keys) when `REDIS_URL` is set and connected; falls back to per-process memory (never fails open).
+- Flash-sale `campaignId` is stored on `OrderItem` and passed on restock, so cancelling gives back campaign `soldCount`.
+- SSLCommerz is verified only with mocks/a fake gateway; the real sandbox run needs owner credentials (PAYMENTS.md). Routing of storefront `card`/`bkash`/`nagad` to SSLCommerz is an open owner decision.
 - `expire-unpaid` must be scheduled by ops.

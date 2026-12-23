@@ -2,7 +2,7 @@
 
 Collected from the code (`process.env.*` reads, the `CoreEnv` and module env classes in `backend/src/**/**.config.ts`,
 `next.config.ts`, `src/config/env.ts`, `src/app/api/**`, `backend/prisma/**`, `backend/scripts/**`, `e2e/support/**`)
-and cross-checked with `.env.example` (root, A10) and `backend/.env.example` (A01). Last scan: 2026-12-23 (end of run).
+and cross-checked with `.env.example` (root, A10) and `backend/.env.example` (A01). Last scan: 2026-12-23 (end of run). REDIS_URL and SSLCOMMERZ_* / PAYMENT_CALLBACK_BASE_URL follow D11/D12. Rescan 2026-12-23 (A10, pass 2): names confirmed against the code that reads them (`backend/src/config/app.config.ts`, `backend/src/modules/payments/providers/sslcommerz.provider.ts`); `backend/.env.example` (A05/A01) did not list the SSLCommerz block yet at the time of this rescan.
 
 Legend: **Side** web = Next.js server/build, browser = inlined into client JS, api = NestJS, tool = scripts/CLI/tests.
 **Req** R = required, O = optional (default applies), P = required in production only. **Secret** Y = treat as secret
@@ -47,6 +47,8 @@ Per-environment columns: dev = local, test = CI/e2e, stg/prod = staging/producti
 | `SWAGGER_ENABLED` | O | N | off in production | on | on | **off** (or behind auth at the proxy) | |
 | `THROTTLE_ENABLED` | O | N | true | true | true | **true** | `RATE_LIMIT_ENABLED` = deprecated alias |
 | `THROTTLE_GLOBAL_LIMIT` / `_TTL_MS` | O | N | 120 / 60000 | | may be raised for sweeps | contract | |
+| `INTERNAL_API_SECRET` (api **and** web) | O | **Y** | unset = feature off | optional, 32-256 chars | unset | generated 32-256 chars, SAME value in `api.env` and `web.env` | D15: web sends it as `X-Internal-Caller` on cached public catalogue GETs; API counts them in the internal bucket. Server-only on web: never `NEXT_PUBLIC_*`, never a build arg. Validated at boot (no whitespace) |
+| `THROTTLE_INTERNAL_LIMIT` | O | N | 3000 | | | 3000 (tune with traffic) | D15: requests per `THROTTLE_GLOBAL_TTL_MS` window per route for the shared internal-caller bucket (all web servers together) |
 | `THROTTLE_AUTH_LIMIT` / `_TTL_MS` | O | N | 5 / 60000 | | | contract | per IP+email (A03) |
 | `TRACK_ORDER_LIMIT` | O | N | 10 | | | 10 | per 10 min per IP (A05) |
 | `MAIL_TRANSPORT` | O | N | `outbox` | `outbox` | `outbox` | `smtp` only once a provider is approved (B5) | |
@@ -64,7 +66,13 @@ Per-environment columns: dev = local, test = CI/e2e, stg/prod = staging/producti
 | `PAYMENT_SANDBOX_ENABLED` | O | N | false | true (to test online flow) | true (E2E) | **false** | dev-only simulated provider |
 | `PAYMENT_SANDBOX_SECRET` | if sandbox | **Y** | - | 16+ chars local | 16+ chars | unset | |
 | `PAYMENT_PENDING_TTL_MINUTES` | O | N | 60 | | | | |
-| (future) `SSLCOMMERZ_*`, `BKASH_*`, `NAGAD_*`, `STRIPE_*` | - | **Y** | - | - | - | blocked (B2) | adapters disabled; names defined when a provider is chosen |
+| `REDIS_URL` | P | **Y** (if it carries a password) | - (in-memory fallback + startup warning in dev/test) | `redis://localhost:6379/0` (optional) | `redis://localhost:6379/0` (CI service) | managed Redis, `rediss://` with auth; **required** when `NODE_ENV=production` | D11: shared store for rate limits and short-lived counters (A01 RedisModule; A03/A05 limiters) |
+| `SSLCOMMERZ_STORE_ID` | O | N | - (gateway disabled) | sandbox test store | empty (no outbound calls in CI) | sandbox test store; live only after B2 | D12 (A05). Provider enabled only when ID and password are set |
+| `SSLCOMMERZ_STORE_PASSWORD` | O | **Y** | - | sandbox store password | empty | secret store | D12 |
+| `SSLCOMMERZ_SANDBOX` | O | N | `true` | `true` | `true` | `true` (live mode disabled, D12) | `true` = `sandbox.sslcommerz.com`; anything other than `false` counts as sandbox |
+| `SSLCOMMERZ_ALLOW_LIVE` | O | N | unset (live refused: `LIVE_NOT_ALLOWED`) | unset | unset | unset until B2 + owner go-live | second switch: live host used only when `SSLCOMMERZ_SANDBOX=false` **and** this is `true` (D12). Not passed by any compose file |
+| `PAYMENT_CALLBACK_BASE_URL` | if SSLCommerz | N | none: gateway reports `NOT_CONFIGURED` when unset or not an http(s) URL | `http://localhost:3000` (IPN needs a public tunnel) | - | public https origin | base for success/fail/cancel redirects and the IPN URL sent to SSLCommerz. Gateway enabled only when STORE_ID, STORE_PASSWORD and this are all set (confirmed in code) |
+| (future) `BKASH_*`, `NAGAD_*`, `STRIPE_*` | - | **Y** | - | - | - | blocked (B2) | adapters disabled |
 
 Backend error monitoring: there is no `ERROR_REPORT_URL`-style variable in the API. Errors are structured pino logs
 (level `error`, with `requestId`); ship stdout to the log platform and alert on them (DEPLOYMENT_GUIDE "Monitoring").
@@ -111,6 +119,6 @@ Application secrets (DB passwords, SMTP, revalidate secret) live only in owner-o
 ## Environment separation rules
 
 1. Each environment has its own database, its own roles/passwords and its own secrets; nothing is shared between staging and production.
-2. Production: `NODE_ENV=production`, `PAYMENT_SANDBOX_ENABLED=false`, `SWAGGER_ENABLED` unset/false, `THROTTLE_ENABLED=true`, `COOKIE_SECURE` unset/true, `MAIL_TRANSPORT=smtp` only after B5 is resolved, `seed-dev.ts` never run.
+2. Production: `NODE_ENV=production`, `REDIS_URL` set (shared limiter store), `PAYMENT_SANDBOX_ENABLED=false`, `SWAGGER_ENABLED` unset/false, `THROTTLE_ENABLED=true`, `COOKIE_SECURE` unset/true, `MAIL_TRANSPORT=smtp` only after B5 is resolved, `seed-dev.ts` never run.
 3. Secrets rotate on staff changes and at least yearly; rotating `STOREFRONT_REVALIDATE_SECRET` needs api + web restarted together.
 4. Never put a secret in a `NEXT_PUBLIC_*` variable or a Docker build arg (build args are visible in image history).

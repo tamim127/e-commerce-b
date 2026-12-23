@@ -4,6 +4,12 @@
 the repository can deploy as committed: `deploy.yml` stops at preflight until an owner configures a GitHub
 Environment. No infrastructure was created and nothing was deployed. This guide is the checklist to go live.
 
+**Live demo now (2026-12-23, owner decision, A11):** the site runs on the owner's own PC with Docker Compose in
+production mode and is public only through a Cloudflare quick tunnel (random `https://<words>.trycloudflare.com` URL,
+changes on every tunnel restart). Runbook: `engineering/DEPLOY_LOCAL_TUNNEL.md`; files in `deploy/local-tunnel/`
+(compose project `kroybela-live`; `TRUST_PROXY=1` verified through the tunnel). The rest of this guide stays the
+reference for a real server later.
+
 Earlier frontend-only notes: `docs/DEPLOYMENT.md` (still valid for headers/rollback of the web part).
 
 ## 1. Target topology (reference)
@@ -15,6 +21,7 @@ Internet --TLS--> reverse proxy / CDN (HSTS, TLS certs, X-Forwarded-For, request
                  web  (Next.js, kroybela-web, :3000)  -- /api/v1/*, /media/* rewrites -->  api (NestJS, :4000)
                                                                                            |
                                                      managed PostgreSQL 17 (kb_app role) <-+
+                                                     Redis 7.4 (rate limits, D11)        <-+
 one-off jobs:  migrate (kroybela-api-migrate, kb_migrator role)   backup (pg_dump, kb_backup role)
 ```
 
@@ -23,8 +30,10 @@ one-off jobs:  migrate (kroybela-api-migrate, kb_migrator role)   backup (pg_dum
   compose `db` service (profile `local-db`) is for a single-VM budget setup only.
 - Uploaded media live in the `uploads` volume (`MEDIA_ROOT=/app/uploads`). Back it up with the database
   (BACKUP_AND_RECOVERY.md) or move to object storage before running more than one API instance.
-- Scaling beyond one API instance additionally needs: shared media storage, a shared rate-limit store (Redis), and
-  sticky nothing (sessions are in the DB, so no stickiness needed).
+- Redis (D11) holds the shared rate-limit counters; it needs no persistence (`--save "" --appendonly no`). Use a managed
+  Redis with TLS + auth (`rediss://`) or the `redis` service in `docker-compose.prod.yml` (private network only).
+- Scaling beyond one API instance additionally needs shared media storage (object storage); sessions are in the DB and
+  limits in Redis, so no sticky sessions are needed.
 
 ### Client IP and rate limits (must be configured correctly)
 
@@ -36,8 +45,18 @@ hop of its own.
 - Set `TRUST_PROXY=1` on the API (trust exactly the web hop). Then `req.ip` = the address the TLS proxy wrote.
 - Never expose `web` directly to the internet with `TRUST_PROXY` enabled (clients could forge XFF).
 - With `TRUST_PROXY=false` every request appears to come from the web container: one shared rate-limit bucket for the
-  whole site (see SECURITY_REVIEW FS-A10-01). Server-side calls from Next must forward the client's
-  `x-forwarded-for` (open defect for A08).
+  whole site (see SECURITY_REVIEW / DEFECTS FS-101). Server-side calls from Next must forward the client's
+  `x-forwarded-for` (FS-101, A08 in progress).
+- Confirmed topology (D14, A10 2026-12-23): TLS proxy **appends** the client socket address to `X-Forwarded-For`
+  (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` or overwrite with `$remote_addr`),
+  Next passes it through, API `TRUST_PROXY=1` takes the right-most entry = the address the TLS proxy wrote. A client
+  cannot spoof it: any XFF it sends ends up to the left of the proxy's entry. With two proxies in front (CDN + nginx),
+  use `TRUST_PROXY=2` only if both append.
+- Internal caller (D15): cached public catalogue GETs from Next cannot forward a visitor XFF. Set the same
+  `INTERNAL_API_SECRET` (32-256 chars, generated, e.g. `openssl rand -base64 48 | tr -d '\n/+='`) in `api.env` **and**
+  `web.env` (runtime only, never a build arg or `NEXT_PUBLIC_*`); those calls then use a separate bucket of
+  `THROTTLE_INTERNAL_LIMIT` (default 3000) per window instead of the web container's IP bucket. Rotate by updating both
+  files and restarting api and web together (a mismatch only drops those calls back to the per-IP bucket).
 
 ## 2. One-time setup checklist
 
@@ -47,7 +66,7 @@ hop of its own.
    with access to Docker, firewall allowing only 80/443 (+ SSH from a restricted range).
 4. In `$DEPLOY_PATH` on the host create, `chmod 600`:
    - `api.env`: `DATABASE_URL` (kb_app), `WEB_ORIGIN=https://<domain>`, `APP_URL=https://<domain>`, `TRUST_PROXY=1`,
-     `MAIL_TRANSPORT`, `MAIL_FROM`, `SMTP_*` (when B5 is resolved; until then `outbox`), `STOREFRONT_REVALIDATE_URL=http://web:3000/api/revalidate`,
+     `REDIS_URL`, `MAIL_TRANSPORT`, `MAIL_FROM`, `SMTP_*` (when B5 is resolved; until then `outbox`), `STOREFRONT_REVALIDATE_URL=http://web:3000/api/revalidate`,
      `STOREFRONT_REVALIDATE_SECRET`, `PAYMENT_SANDBOX_ENABLED=false`, `MEDIA_ROOT=/app/uploads`. Full list: ENVIRONMENT_VARIABLES.md.
    - `migrate.env`: `DATABASE_URL` with `kb_migrator`.
    - `backup.env`: `DATABASE_URL` with `kb_backup`, `BACKUP_DIR`, `RETENTION_DAYS`, optional `BACKUP_UPLOAD_CMD`.

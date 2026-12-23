@@ -33,3 +33,53 @@ Updated: 2026-12-23 09:30
 
 ## Blockers
 - None external. Dependent on A04/A05 registration and a green frontend build.
+
+## Update 2026-12-23 11:20 (resumed after usage-limit stop)
+- Regression pipeline attempt 2 was interrupted at step `ui-metrics` (session stop); no orphan processes found; `.next-a09` removed. Will re-run after the full-stack E2E (both need :3209).
+- QA contract suite on fresh kb_a09 (seed + seed-dev): 42 passed, 4 skipped (rate limits opt-in). Evidence `qa-reports/fullstack/regression/logs/jest-qa.json`.
+- Rate limits `QA_RATE_LIMITS=1`: in-memory 4/4, Redis (REDIS_URL redis://127.0.0.1:6379/13) 4/4 x3 runs. Added beforeAll flush of Redis DB 13 only (stale counters made 004 fail on a re-run). Evidence `logs/jest-qa-rate-{memory,redis}.json`.
+- a11y specs tagged `@a11y` (CI greps it).
+- Running: full-stack Playwright, all 4 projects (`npx playwright test`).
+
+## STOPPED 2026-12-23 ~11:35 (owner asked to save and stop) - exact state for resume
+Processes: full-stack Playwright run stopped mid-way; its recorded API (PID 2988) and Next (PID 6632) were already gone; no leftover node/browser processes from A09. Deleted `.next-a09`, `backend/test/qa/.dist-a09`, state/run-id files. DB `kb_a09` kept (seeded); Redis DB 13 used only by the rate-limit suite.
+
+Suites run and results (this session):
+- Root Vitest + coverage: 95/95 pass (lines 15.2%). Backend unit + coverage: 295/295 (lines 31.8%). Backend e2e full run (morning): 81/86, 5 fail = FS-002. Coverage summaries: `node qa-reports/fullstack/coverage/summarize.cjs frontend backend-unit backend-e2e` (numbers are from the morning, modules still changing).
+- QA contract suite (kb_a09): 42 pass, 4 skipped (rate limits opt-in). Rate limits: 4/4 in-memory, 4/4 Redis (x3).
+- E2E demo mode (morning, chromium x2): 42 pass / 4 fail / 58 skipped.
+- E2E full-stack attempt 1: API build failed (A05 WIP TS error in payments.service.ts, fixed since). Attempt 2 (all 4 projects): STOPPED after 16 ok / 4 failed (chromium-desktop: A11Y signed-in account pages, A11Y checkout with cart, e2e/admin "admin moves a COD order to processing" + 1 more); failures NOT yet analysed, nothing recorded as defect from them. Partial artifacts: `qa-reports/fullstack/artifacts/run-2026-12-23T05-21-52-913Z/`.
+
+Not run: full-stack E2E in firefox/webkit/mobile; regression pipeline (attempt 2 interrupted at `ui-metrics`, 11/~70 steps; `logs/run-status.json` partial); regression comparison; final TEST_COVERAGE_REPORT numbers; FS-002 re-test.
+
+DEFECTS.md: FS-001 (Low, A07, cart link axe 2.5.3) OPEN - code unchanged; FS-002 (Medium, A03/A01, backend e2e order dependence) OPEN - CI works around it by ordering + re-seed.
+
+Resume steps (exact):
+1. `npx playwright test` (all 4 projects); analyse failures in the run folder, file defects with evidence copied to `qa-reports/fullstack/evidence/`.
+2. `cd qa-reports/fullstack/regression/tests && rm ../logs/run-status.json ../logs/fullstack-pipeline-status.json ../logs/results.json; node fullstack-pipeline.cjs` (~1 h, demo build on :3209), then `node compare-results.cjs --pw <run>/results.json --jest ../logs/jest-qa.json`.
+3. Re-run backend e2e in one run for FS-002; rerun coverage; finish `engineering/TEST_COVERAGE_REPORT.md` with release recommendation.
+
+## Update 2026-12-23 16:00 (resumed; afternoon session)
+Done:
+- FS-001 VERIFIED (a11y "checkout with a cart" passes on chromium-desktop, run-2026-12-23T08-58-44-648Z).
+- FS-002 re-tested on fresh `kb_test_fs002`: run 1 failed (commerce did not load during A01's app.module edit, so nothing re-seeded roles and auth.e2e got `roles: []`); run 2 passed 139/139 (+2 skipped) only thanks to suite order. Still OPEN, root cause unchanged (foundation truncates roles; auth/users never re-seed).
+- Coverage (afternoon): frontend Vitest 153/153, lines 18.5%; backend unit 351 pass/2 skipped, lines 48.3%; backend e2e 139 pass/2 skipped, lines 87.7% (branches 64.1%). Tables in `engineering/TEST_COVERAGE_REPORT.md`.
+- Full-stack Playwright, run 1 (all 4 projects): chromium-desktop 58 ok/4 fail/1 skip, chromium-mobile 54 ok/2 fail/7 skip; firefox hung (axe helper page), run stopped by me (its API/Next had already exited).
+  - Test fixes (A09 files): `e2e/support/fixtures.ts` axe legacy mode (default mode opens a blank helper page that hangs in Firefox and at cold start); `cart-wishlist.spec.ts` J-WISH-01 settles before the remove click; `auth.spec.ts` J-AUTH-01 checks SameSite on the Set-Cookie header (WebKit for Windows reports None for every cookie); `checkout.spec.ts` J-PAY-01/02 `test.fixme` on webkit (FS-005).
+  - Shared edit: `e2e/admin/admin.spec.ts` openNavIfCollapsed retries the menu click until the nav shows (logged in SHARED_EDITS.md; A06 to review).
+- Run 2 (firefox + webkit, after the axe fix): firefox 55 ok/0 fail/8 skip; webkit 52 ok/3 fail/8 skip (all 3 analysed: SameSite test issue + FS-005 x2).
+- Defects filed: FS-003 Medium A01 (proxy ECONNRESET -> 500), FS-004 Low A08 (wishlist removal race), FS-005 Low A05/A01 (WebKit sandbox CSP upgrade).
+- `engineering/RELEASE_RECOMMENDATION.md`: NO-GO for production, GO for staging.
+- Regression pipeline: write-retry shim `qa-reports/fullstack/regression/tests/fs-retry.cjs` (a transient Windows `UNKNOWN` open error killed attempt 3); attempt 4 running.
+
+## FINAL 2026-12-23 16:55 (A09 done for this pass)
+- Regression pipeline attempt 4 completed (all steps). Comparison: `qa-reports/fullstack/REGRESSION_COMPARISON.md` with an A09 analysis of the 58 PASS->FAIL rows (32 stale static findings, 5 soft-404 rows not reproducible, 17 guest-account SEO rows -> FS-006, 3 desktop journey rows -> FS-007, 1 = baseline BUG-064).
+- A07 request: stale `bajarplus-orders` key fixed in `qa-reports/tests/xbrowser.cjs` (baseline copy); the fullstack copy already used `kroybela-orders`; xbrowser journey passes on Chrome + Edge in the pipeline.
+- Final Playwright run (all 4 projects, `run-2026-12-23T10-33-47-402Z`): 223 pass / 3 fail / 26 skip. chromium-desktop 62/0/1, chromium-mobile 54/2/7, firefox 54/1/8, webkit 53/0/10. No `Failed to proxy` in this run.
+  - 2 failures = new FS-008 (Medium, A08: cart line duplicated/lost when navigating during add-to-cart; start-up syncs not serialized). Test helper `addCurrentProductToCart` now waits for the POST.
+  - 1 = admin mobile menu helper returned before the shell rendered; fixed (second shared edit to `e2e/admin/admin.spec.ts`, same SHARED_EDITS line).
+  - Re-check of the 5 changed tests on 4 projects: 20/20 (`run-2026-12-23T10-39-59-235Z`).
+- Defects open from A09 today: FS-002 (M), FS-003 (M), FS-004 (L), FS-005 (L), FS-006 (L), FS-007 (L), FS-008 (M). FS-001 VERIFIED.
+- Reports: `engineering/TEST_COVERAGE_REPORT.md` (coverage + results), `engineering/RELEASE_RECOMMENDATION.md` (NO-GO production / GO staging).
+- Cleanup: no A09 servers running; `.next-a09` and `.dist-a09` removed by teardown; `kb_test_fs002` dropped; `kb_a09` kept.
+Left: re-test FS-002/003/004/005/006/007/008 when owners fix them; remove the webkit `fixme` on J-PAY-01/02 after FS-005; full-stack run twice green on the release commit; SSLCommerz live sandbox (owner credentials).

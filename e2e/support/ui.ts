@@ -1,9 +1,16 @@
 import type { Page } from "@playwright/test";
+import { IS_BACKEND_MODE } from "./env";
 import { expect, main, settle } from "./fixtures";
 
 export async function addCurrentProductToCart(page: Page) {
   await settle(page);
+  // Backend mode: wait for the add to reach the API before the caller navigates away. Navigating while it is in
+  // flight aborts it and the store's start-up sync then loses or duplicates the line (FS-008).
+  const added = IS_BACKEND_MODE
+    ? page.waitForResponse((r) => r.url().includes("/api/v1/cart/items") && r.request().method() === "POST")
+    : null;
   await page.locator('[data-testid="add-to-cart"]:visible, [data-testid="add-to-cart-sticky"]:visible').first().click();
+  if (added) expect((await added).status()).toBeLessThan(300);
 }
 
 export interface CheckoutCustomer { fullName: string; email: string; phone: string }

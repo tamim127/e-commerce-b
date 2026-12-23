@@ -12,6 +12,8 @@ export const REDACT_PATHS = [
   "req.headers.cookie",
   'req.headers["x-api-key"]',
   'req.headers["idempotency-key"]',
+  'req.headers["x-internal-caller"]',
+  'headers["x-internal-caller"]',
   'res.headers["set-cookie"]',
   "headers.authorization",
   "headers.cookie",

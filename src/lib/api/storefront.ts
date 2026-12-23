@@ -256,7 +256,7 @@ export const checkoutApi = {
       ...(accessToken ? { headers: { "x-order-token": accessToken } } : {}),
       signal: opts.signal,
     });
-    return { status: mapPaymentStatus(dto.status), provider: dto.provider };
+    return { status: mapPaymentStatus(dto.paymentStatus ?? dto.status), provider: dto.provider };
   },
 };
 
@@ -273,7 +273,13 @@ export const communicationApi = {
 
 export const reviewsApi = {
   async create(slug: string, input: { rating: number; title?: string; body: string }): Promise<Review> {
-    return mapReview(await apiFetch<ReviewDto>(`/products/${encodeURIComponent(slug)}/reviews`, { method: "POST", json: input }));
+    const { body, ...rest } = input;
+    return mapReview(await apiFetch<ReviewDto>(`/products/${encodeURIComponent(slug)}/reviews`, { method: "POST", json: { ...rest, comment: body } }));
+  },
+  /** GET /products/:slug/reviews/eligibility: only verified buyers may review (reason e.g. NOT_PURCHASED, ALREADY_REVIEWED). */
+  async eligibility(slug: string, opts: Signal = {}): Promise<{ eligible: boolean; reason?: string }> {
+    const data = await apiFetch<{ eligible: boolean; reason?: string | null }>(`/products/${encodeURIComponent(slug)}/reviews/eligibility`, { signal: opts.signal });
+    return { eligible: Boolean(data?.eligible), ...(data?.reason ? { reason: data.reason } : {}) };
   },
 };
 

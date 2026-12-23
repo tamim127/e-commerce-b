@@ -8,8 +8,10 @@ const bengaliFont = Hind_Siliguri({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-bn",
-  // "optional" never swaps after first paint, so late font arrival cannot reflow the page (CLS). On a slow first visit the system Bengali font is used for that view.
-  display: "optional",
+  // "swap" always shows Hind Siliguri once it arrives. With "optional" a slow first visit (e.g. through the tunnel)
+  // kept the system Bengali font for the whole view, which looked like a different site. next/font adds a
+  // metric-matched fallback face, so the swap causes little layout shift.
+  display: "swap",
 });
 
 export const metadata: Metadata = {

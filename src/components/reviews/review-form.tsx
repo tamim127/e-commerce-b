@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
@@ -14,6 +14,7 @@ import { FormField, controlClass } from "@/components/forms/form-field";
 import { FormError } from "@/components/forms/form-error";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 import { applyFieldErrors } from "@/lib/api/form-errors";
+import { isAbortError } from "@/lib/api/client";
 import { reviewsApi } from "@/lib/api/storefront";
 import { callApi, errorMessage } from "@/services/backend.service";
 import { useAuthStore } from "@/stores/auth-store";
@@ -21,8 +22,8 @@ import { ApiError } from "@/types/api";
 
 const schema = z.object({
   rating: z.number().int().min(1, "রেটিং দিন").max(5),
-  title: z.string().trim().max(120, "শিরোনামটি অনেক লম্বা"),
-  body: z.string().trim().min(10, "রিভিউটি কমপক্ষে ১০ অক্ষরের হতে হবে").max(2000, "রিভিউটি ২০০০ অক্ষরের বেশি হতে পারবে না"),
+  title: z.string().trim().max(160, "শিরোনামটি অনেক লম্বা"),
+  body: z.string().trim().min(10, "রিভিউটি কমপক্ষে ১০ অক্ষরের হতে হবে").max(4000, "রিভিউটি ৪০০০ অক্ষরের বেশি হতে পারবে না"),
 });
 type ReviewValues = z.infer<typeof schema>;
 
@@ -35,6 +36,20 @@ export function ReviewForm({ productSlug, productName }: { productSlug: string; 
   const signedIn = useAuthStore((s) => s.status === "authenticated");
   const pathname = usePathname();
   const [submitted, setSubmitted] = useState(false);
+  const [eligibility, setEligibility] = useState<{ eligible: boolean; reason?: string } | null>(null);
+
+  useEffect(() => {
+    if (!ready || !signedIn) return;
+    const controller = new AbortController();
+    reviewsApi
+      .eligibility(productSlug, { signal: controller.signal })
+      .then(setEligibility)
+      .catch((error: unknown) => {
+        // Unknown eligibility: show the form; the API still enforces the rule on submit.
+        if (!isAbortError(error)) setEligibility({ eligible: true });
+      });
+    return () => controller.abort();
+  }, [ready, signedIn, productSlug]);
   const form = useForm<ReviewValues>({ resolver: zodResolver(schema), defaultValues: { rating: 0, title: "", body: "" } });
   const errors = form.formState.errors;
   const rating = useWatch({ control: form.control, name: "rating" });
@@ -50,6 +65,15 @@ export function ReviewForm({ productSlug, productName }: { productSlug: string; 
     );
   }
 
+  if (!eligibility) return null;
+  if (!eligibility.eligible && !submitted) {
+    return (
+      <p className="mt-6 rounded-2xl glass p-5 text-sm text-ink-700">
+        {eligibility.reason === "ALREADY_REVIEWED" ? "এই পণ্যে আপনি আগেই রিভিউ দিয়েছেন।" : "শুধু যারা পণ্যটি কিনেছেন এবং ডেলিভারি পেয়েছেন তারাই রিভিউ দিতে পারবেন।"}
+      </p>
+    );
+  }
+
   if (submitted) {
     return (
       <p role="status" className="mt-6 flex items-center gap-2 rounded-2xl glass p-5 text-sm text-ink-700">
@@ -59,7 +83,7 @@ export function ReviewForm({ productSlug, productName }: { productSlug: string; 
   }
 
   return (
-    <form
+    <form method="post"
       noValidate
       aria-labelledby="review-form-title"
       className="mt-6 space-y-4 rounded-2xl glass p-6"
@@ -74,7 +98,7 @@ export function ReviewForm({ productSlug, productName }: { productSlug: string; 
               : error instanceof ApiError && error.status === 409
                 ? "এই পণ্যে আপনি আগেই রিভিউ দিয়েছেন।"
                 : errorMessage(error);
-          if (!applyFieldErrors(error, form.setError, ["rating", "title", "body"])) form.setError("root", { message });
+          if (!applyFieldErrors(error, form.setError, ["rating", "title", "body"], { comment: "body" })) form.setError("root", { message });
         }
       })}
     >

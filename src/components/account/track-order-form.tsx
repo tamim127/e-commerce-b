@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "@/lib/zod";
@@ -29,9 +29,15 @@ export function TrackOrderForm() {
   const form = useForm<TrackValues>({ resolver: zodResolver(schema), defaultValues: { orderNumber: "", phone: "" } });
   const errors = form.formState.errors;
 
+  // /track-order?order=KB-… (link from the checkout result page): prefill the order number only.
+  useEffect(() => {
+    const order = new URLSearchParams(window.location.search).get("order")?.trim();
+    if (order && /^[A-Za-z0-9-]{6,40}$/.test(order) && !form.getValues("orderNumber")) form.setValue("orderNumber", order);
+  }, [form]);
+
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-      <form
+      <form method="post"
         noValidate
         onSubmit={form.handleSubmit(async ({ orderNumber, phone }) => {
           try {

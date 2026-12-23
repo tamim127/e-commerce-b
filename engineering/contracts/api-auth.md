@@ -33,6 +33,10 @@ For unsafe methods (POST/PUT/PATCH/DELETE):
 3. If both are absent: allowed only when the request carries no `kb_session` cookie (server-to-server calls such as payment webhooks). A cookie-bearing request without either header is rejected.
 Failure: 403 `FORBIDDEN` with `details.reason = "ORIGIN_MISMATCH"`. GET/HEAD/OPTIONS are never checked, so GET handlers must not change state. Same-origin calls through the Next rewrite send `Origin` automatically. Webhook senders must not send a foreign `Origin` header (they normally send none).
 
+### `@CrossSiteCallback()` (TL decision on A05's request)
+
+`@Public()` + `@CrossSiteCallback()` (from `@/common/contracts`) skips the Origin check and never reads the session cookie (`request.user` stays undefined). `@CrossSiteCallback()` without `@Public()` is ignored. Allowed on exactly one route: `POST /payments/sslcommerz/return/:outcome` (SSLCommerz posts the shopper back cross-site; payment is confirmed only by server-side validation). `src/modules/auth/cross-site-callback.spec.ts` enumerates every controller and fails if any other route uses it.
+
 ## 3. Endpoints
 
 `SessionUser` = `{ id, fullName, email, phone, emailVerified, roles: string[], permissions: string[] }`. No response ever contains a password, hash or token.
@@ -81,7 +85,9 @@ Role rules: system roles (customer, support, catalog_manager, order_manager, adm
 
 ## 4. Rate limiting
 
-Auth limiter (in-process fixed window), limits from A01's `AppConfig.throttle`: `THROTTLE_AUTH_LIMIT` per `THROTTLE_AUTH_TTL_MS` (default 5 per 60 000 ms), disabled with `THROTTLE_ENABLED=false`. Keys: register/login/password-reset = IP + email; verify-email and reset-confirm = IP; resend and change-password = user. 429 `RATE_LIMITED` + `Retry-After` header + `details.retryAfter`. The global `ThrottlerGuard` (120/min/IP) also applies. `@AuthThrottle()` from `common/throttle.ts` is not used because it is per-IP only (stricter than the contract). Limitation: per process; behind several API instances use a shared store (Redis) - recorded as a production item.
+Auth limiter (fixed window), limits from A01's `AppConfig.throttle`: `THROTTLE_AUTH_LIMIT` per `THROTTLE_AUTH_TTL_MS` (default 5 per 60 000 ms), disabled with `THROTTLE_ENABLED=false`. Keys: register/login/password-reset = IP + email; verify-email and reset-confirm = IP; resend and change-password = user. 429 `RATE_LIMITED` + `Retry-After` header + `details.retryAfter`. The global `ThrottlerGuard` (120/min/IP) also applies. `@AuthThrottle()` from `common/throttle.ts` is not used because it is per-IP only (stricter than the contract).
+
+Store (D11): `FallbackRateLimitStore` (`auth/rate-limiter.ts`, provider token `AUTH_RATE_LIMIT_STORE`). When A01's `RedisService.client` exists and its status is `ready`, counters live in Redis: one Lua script does `INCR` + `PEXPIRE` on the first hit (and repairs keys with no TTL), returning `[count, pttl]` atomically, so the limit is shared by every API instance. Keys: `kb:rl:auth:<login|register|reset|sensitive>:<sha256(caller key)>` (no IP/email in clear in Redis), always with a TTL. Without `REDIS_URL`, or while Redis is down or a command fails, it falls back to the per-process memory store (fails closed per instance, warning logged at most once a minute). Other modules can reuse it: `new FixedWindowLimiter(name, store, limit, windowMs, enabled)` (alias of `AuthRateLimiter`; A05 uses it for track-order); the old synchronous in-memory class is now `MemoryFixedWindowLimiter`.
 
 ## 5. MailService (for other modules)
 
@@ -122,6 +128,6 @@ No SMS gateway account or sender ID exists. Only the interface `SmsOtpProvider` 
 
 ## 10. Known limits
 
-- Limiter state is in memory (per instance).
+- Limiter is shared through Redis only when `REDIS_URL` is set and connected; otherwise per instance.
 - Account lockout is rate-based only (no permanent lock after N failures).
 - Log redaction relies on A01's pino config; A03 code never logs tokens, passwords or cookies (verified by code review, not by a log-capture test).

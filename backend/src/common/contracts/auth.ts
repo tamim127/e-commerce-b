@@ -22,6 +22,14 @@ export const OptionalAuth = () => SetMetadata(OPTIONAL_AUTH_KEY, true);
 /** Requires a session AND every listed permission (see engineering/API_CONTRACTS.md for the catalogue). */
 export const RequirePermissions = (...permissions: string[]) => SetMetadata(PERMISSIONS_KEY, permissions);
 
+export const CROSS_SITE_CALLBACK_KEY = "auth:crossSiteCallback";
+/**
+ * DECISION_LOG (A05 request, TL decided): payment-provider browser returns that arrive as a cross-site form POST.
+ * Honoured by the guard ONLY together with @Public(): skips the Origin check and never reads the session cookie.
+ * Allowed on exactly one route (POST /payments/sslcommerz/return/:outcome); a guard test enforces that.
+ */
+export const CrossSiteCallback = () => SetMetadata(CROSS_SITE_CALLBACK_KEY, true);
+
 export const CurrentUser = createParamDecorator((_data: unknown, ctx: ExecutionContext): AuthenticatedUser | undefined => {
   return ctx.switchToHttp().getRequest().user;
 });

@@ -1,5 +1,5 @@
 // Server-only module (reads request cookies); imported only from Server Components.
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { apiFetch } from "@/lib/api/client";
 import { ApiError } from "@/types/api";
 import type { AdminUser } from "./permissions";
@@ -30,7 +30,8 @@ export async function getAdminSession(): Promise<AdminSessionResult> {
     .map((c) => `${c.name}=${encodeURIComponent(c.value)}`)
     .join("; ");
   try {
-    const me = await apiFetch<MeResponse>("/auth/me", { cookie, cache: "no-store", timeoutMs: 8000 });
+    const forwardedFor = (await headers()).get("x-forwarded-for") ?? undefined; // FS-101/D14: real client IP, unchanged
+    const me = await apiFetch<MeResponse>("/auth/me", { cookie, forwardedFor, cache: "no-store", timeoutMs: 8000 });
     return {
       kind: "ok",
       user: { id: me.id, fullName: me.fullName, email: me.email, roles: me.roles ?? [], permissions: me.permissions ?? [] },

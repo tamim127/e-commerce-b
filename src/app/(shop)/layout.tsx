@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { OfflineBanner } from "@/components/layout/offline-banner";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader, SiteHeaderFallback } from "@/components/layout/site-header";
+import { SiteHeader } from "@/components/layout/site-header";
 
 export default function ShopLayout({ children }: LayoutProps<"/">) {
   return (
@@ -14,9 +14,8 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
         মূল কনটেন্টে যান
       </a>
       <OfflineBanner />
-      <Suspense fallback={<SiteHeaderFallback />}>
-        <SiteHeader />
-      </Suspense>
+      {/* Not wrapped in <Suspense>: the header must be part of the first paint (see SiteHeader). */}
+      <SiteHeader />
       <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {children}
       </div>

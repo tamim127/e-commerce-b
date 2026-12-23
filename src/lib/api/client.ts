@@ -17,11 +17,32 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   idempotencyKey?: string;
   /** Server-side only: the incoming request's Cookie header, for user-specific calls. */
   cookie?: string;
+  /**
+   * Server-side only: the incoming request's X-Forwarded-For header, sent to the API unchanged so its rate limits
+   * key on the real client (FS-101, DECISION_LOG D14). Read it with `incomingRequestHeaders()`
+   * (src/lib/api/request-context.ts). Never build it from cookies, query or body; never use it inside "use cache".
+   */
+  forwardedFor?: string;
+  /**
+   * Server-side only (DECISION_LOG D15): marks a cached public catalogue GET from the Next server. Sends
+   * `X-Internal-Caller: <INTERNAL_API_SECRET>` when that server env var is set and no `forwardedFor` is sent, so the
+   * API counts it in the internal-caller bucket instead of the Next server IP. Only for the routes in
+   * backend/src/common/internal-caller.ts; never for auth, cart, checkout, orders or payments calls.
+   */
+  internalCaller?: boolean;
   /** Milliseconds before the request is aborted (default 15 000). */
   timeoutMs?: number;
 }
 
 const isServer = typeof window === "undefined";
+
+const INTERNAL_CALLER_HEADER = "x-internal-caller";
+
+/** Server-only secret shared with the API (D15). Read at call time; never NEXT_PUBLIC_, never logged. */
+function internalCallerSecret(): string | undefined {
+  if (!isServer) return undefined;
+  return process.env.INTERNAL_API_SECRET?.trim() || undefined;
+}
 
 export function apiBaseUrl(): string {
   if (!isServer) return "/api/v1";
@@ -56,12 +77,19 @@ export function onUnauthenticated(listener: UnauthenticatedListener): () => void
 
 /** Performs a request and returns the parsed JSON body (or undefined for 204). Throws ApiError on non-2xx. */
 export async function apiFetch<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const { json, body, query, idempotencyKey, cookie, timeoutMs = 15_000, headers, signal, ...init } = options;
+  const { json, body, query, idempotencyKey, cookie, forwardedFor, internalCaller, timeoutMs = 15_000, headers, signal, ...init } = options;
   const finalHeaders = new Headers(headers);
   finalHeaders.set("accept", "application/json");
   if (json !== undefined) finalHeaders.set("content-type", "application/json");
   if (idempotencyKey) finalHeaders.set("idempotency-key", idempotencyKey);
   if (cookie && isServer) finalHeaders.set("cookie", cookie);
+  // Client IP and internal-caller headers are set only from the explicit options, never smuggled in through `headers`.
+  for (const name of ["x-forwarded-for", "x-real-ip", "forwarded", INTERNAL_CALLER_HEADER]) finalHeaders.delete(name);
+  if (forwardedFor && isServer) finalHeaders.set("x-forwarded-for", forwardedFor);
+  else if (internalCaller && isServer) {
+    const secret = internalCallerSecret();
+    if (secret) finalHeaders.set(INTERNAL_CALLER_HEADER, secret);
+  }
 
   const timeout = AbortSignal.timeout(timeoutMs);
   const response = await fetch(buildUrl(path, query), {

@@ -1,0 +1,213 @@
+# KroyBela "live demo" stack: production mode on the owner's own PC, public only through a Cloudflare Tunnel.
+# Owner: Agent 11 (deployment). Guide: engineering/DEPLOY_LOCAL_TUNNEL.md.
+#
+# Do not run this file by hand; use the scripts next to it (they pass the env files):
+#   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\new-env.ps1     # once: generates .env.live (secrets)
+#   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\start.ps1       # build/start + tunnel + print URL
+#   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\stop.ps1        # stop this project only
+#
+# Separate compose project (kroybela-live): own volumes kroybela-live_pgdata / kroybela-live_uploads, own network.
+# Nothing is published on the host except the web app on 127.0.0.1:${LIVE_LOCAL_PORT:-3390} (this PC only).
+# The ONLY public entry point is the `cloudflared` container (outbound connection to Cloudflare, no inbound port).
+#
+# Env: .env.live (secrets, generated, gitignored) + .env.live.url (PUBLIC_URL, written by start.ps1, gitignored).
+
+name: kroybela-live
+
+x-hardening: &hardening
+  init: true
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+x-db-url: &db-url "postgresql://${POSTGRES_USER:-kroybela}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing, run new-env.ps1}@db:5432/${POSTGRES_DB:-kroybela}"
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kroybela}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing}
+      POSTGRES_DB: ${POSTGRES_DB:-kroybela}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      TZ: UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # backup.ps1 runs deploy/backup.sh inside this container; dumps land in deploy/local-tunnel/backups (gitignored).
+      - ./backups:/backups
+      - ../backup.sh:/opt/kb/backup.sh:ro
+      - ../restore.sh:/opt/kb/restore.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  # Rate-limit store (D11). Ephemeral, never published on the host.
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-off: prisma migrate deploy, then exits.
+  migrate:
+    build:
+      context: ../../backend
+      target: migrate
+    image: kroybela-live-migrate:local
+    environment:
+      DATABASE_URL: *db-url
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # One-off: reference seed (roles, permissions, settings, shipping) + owner admin from ADMIN_* (idempotent; an
+  # existing admin keeps its password). With SEED_DEMO_CATALOGUE=true it also runs seed-dev (demo products, coupons and
+  # the synthetic *@example.test accounts, passwords SEED_STAFF_PASSWORD / SEED_DEV_PASSWORD from .env.live).
+  # seed-dev refuses NODE_ENV=production by design, so only that step runs with NODE_ENV=development; the API stays
+  # in production mode.
+  bootstrap:
+    image: kroybela-live-migrate:local
+    environment:
+      DATABASE_URL: *db-url
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL missing}
+      ADMIN_NAME: ${ADMIN_NAME:-Store Owner}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD missing}
+      SEED_DEMO_CATALOGUE: ${SEED_DEMO_CATALOGUE:-false}
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-}
+      SEED_DEV_PASSWORD: ${SEED_DEV_PASSWORD:-}
+    volumes:
+      - ../../src/data:/src/data:ro
+    command:
+      - sh
+      - -ec
+      - |
+        npm run --silent db:seed
+        npx tsx src/modules/users/cli/create-admin.ts
+        # seed-dev runs ONCE (first start with the flag): re-running it would reset the demo accounts' passwords and
+        # re-activate accounts the owner suspended. SEED_DEMO_CATALOGUE=force runs it again.
+        loaded=$$(node -e "const{Client}=require('pg');const c=new Client({connectionString:process.env.DATABASE_URL});c.connect().then(()=>c.query('select count(*)::int as n from users where email=\$$1',['admin@example.test'])).then(r=>{console.log(r.rows[0].n);return c.end()})")
+        if [ "$$SEED_DEMO_CATALOGUE" = "force" ] || { [ "$$SEED_DEMO_CATALOGUE" = "true" ] && [ "$$loaded" = "0" ]; }; then
+          NODE_ENV=development npm run --silent db:seed:dev
+        else
+          echo "demo catalogue: not loaded now (SEED_DEMO_CATALOGUE=$$SEED_DEMO_CATALOGUE, already loaded=$$loaded)"
+        fi
+    restart: "no"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    <<: *hardening
+    build:
+      context: ../../backend
+      target: runtime
+    image: kroybela-live-api:local
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: *db-url
+      REDIS_URL: redis://redis:6379/0
+      # Public origin (the trycloudflare / own-domain URL). start.ps1 writes PUBLIC_URL to .env.live.url and recreates
+      # only this service when it changes. The local port is accepted too so the owner can use the site on this PC.
+      WEB_ORIGIN: ${PUBLIC_URL:-http://127.0.0.1:3390},http://127.0.0.1:${LIVE_LOCAL_PORT:-3390},http://localhost:${LIVE_LOCAL_PORT:-3390}
+      APP_URL: ${PUBLIC_URL:-http://127.0.0.1:3390}
+      PAYMENT_CALLBACK_BASE_URL: ${PUBLIC_URL:-http://127.0.0.1:3390}
+      # Secure cookies: the public site is https (Cloudflare). Only the local verification run sets false.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # D14: visitor -> Cloudflare edge (writes XFF) -> cloudflared -> web (passes XFF unchanged) -> api.
+      # 1 = trust exactly one hop (web); req.ip = right-most XFF entry = the address Cloudflare appended.
+      TRUST_PROXY: "1"
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?INTERNAL_API_SECRET missing}
+      STOREFRONT_REVALIDATE_URL: http://web:3000/api/revalidate
+      STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+      LOG_LEVEL: info
+      SWAGGER_ENABLED: "false"
+      MAIL_TRANSPORT: outbox
+      MEDIA_ROOT: /app/uploads
+      PAYMENT_COD_ENABLED: "true"
+      PAYMENT_SANDBOX_ENABLED: "false"
+      # SSLCommerz SANDBOX (owner decision 2026-12-23). Enabled only when both credentials are in .env.live (copied by
+      # sslcommerz-env.ps1, never printed). Sandbox host and "no live" are hard-coded here, NOT read from .env.live,
+      # so live mode cannot be switched on by an env value. Callback base = the public tunnel URL (IPN must reach it).
+      SSLCOMMERZ_STORE_ID: ${SSLCOMMERZ_STORE_ID:-}
+      SSLCOMMERZ_STORE_PASSWORD: ${SSLCOMMERZ_STORE_PASSWORD:-}
+      SSLCOMMERZ_SANDBOX: "true"
+      SSLCOMMERZ_ALLOW_LIVE: "false"
+    tmpfs: ["/tmp"]
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
+  web:
+    <<: *hardening
+    build:
+      context: ../..
+      args:
+        # Baked at build time. Only used for metadata (canonical/OG URLs, sitemap, robots). Built once with the
+        # local address so a changing trycloudflare URL does not need a rebuild; see DEPLOY_LOCAL_TUNNEL.md.
+        NEXT_PUBLIC_SITE_URL: ${BUILD_SITE_URL:-http://127.0.0.1:3390}
+        NEXT_PUBLIC_APP_MODE: production
+        API_INTERNAL_URL: http://api:4000
+    image: kroybela-live-web:local
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?INTERNAL_API_SECRET missing}
+      STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+    tmpfs: ["/tmp"]
+    ports:
+      - "127.0.0.1:${LIVE_LOCAL_PORT:-3390}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
+  # Public entry point. Quick tunnel: no Cloudflare account, random https://<words>.trycloudflare.com that changes
+  # every time this container starts. Profile `tunnel`: started only by start.ps1 (never by a plain `up`).
+  cloudflared:
+    <<: *hardening
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://web:3000"]
+    user: "65532:65532"
+
+  # Named tunnel (owner's Cloudflare account, remotely managed): stable hostname configured in the Cloudflare dashboard
+  # (Public Hostname -> service http://web:3000). The token comes ONLY from TUNNEL_TOKEN in .env.live (environment,
+  # never the command line, never printed). Profile `named`: start.ps1 uses it when TUNNEL_TOKEN is set.
+  cloudflared-named:
+    <<: *hardening
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    profiles: ["named"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    user: "65532:65532"
+
+volumes:
+  pgdata:
+  uploads:

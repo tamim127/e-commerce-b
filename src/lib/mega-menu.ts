@@ -3,9 +3,8 @@
  * with product counts and its best-rated products. Built on the server so the
  * client menu receives only what it renders.
  */
-import { CATEGORIES } from "@/data/categories";
 import { discountPercent } from "@/lib/format";
-import { getAllProducts } from "@/services/catalog.service";
+import { getAllCategories, getAllProducts } from "@/services/catalog.service";
 import type { Category } from "@/types";
 
 export interface MegaProduct {
@@ -38,10 +37,11 @@ export interface MegaCategory {
 const PRODUCTS_PER_CATEGORY = 5;
 
 export async function getMegaMenuData(topCategories: Category[]): Promise<MegaCategory[]> {
-  const products = await getAllProducts();
+  // Subcategories come from the same source as the products (API in production, sample data in demo), so ids match.
+  const [products, allCategories] = await Promise.all([getAllProducts(), getAllCategories()]);
 
   return topCategories.map((category) => {
-    const subs = CATEGORIES.filter((c) => c.parentId === category.id);
+    const subs = allCategories.filter((c) => c.parentId === category.id);
     const familyIds = new Set([category.id, ...subs.map((s) => s.id)]);
     const members = products.filter((p) => familyIds.has(p.categoryId));
     const ranked = members

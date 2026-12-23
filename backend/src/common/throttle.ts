@@ -1,5 +1,19 @@
-import { Throttle } from "@nestjs/throttler";
-import { buildAppConfig, type AppConfig } from "../config/app.config";
+import { Inject, Injectable } from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import {
+  InjectThrottlerOptions,
+  InjectThrottlerStorage,
+  Throttle,
+  ThrottlerGuard,
+  type ThrottlerModuleOptions,
+  type ThrottlerRequest,
+  type ThrottlerStorage,
+} from "@nestjs/throttler";
+import type { Request } from "express";
+import { appConfig, buildAppConfig, type AppConfig } from "../config/app.config";
+import { clientIp } from "./client-ip";
+import { IS_PUBLIC_KEY } from "./contracts/auth";
+import { isInternalCatalogueRequest } from "./internal-caller";
 
 let snapshot: AppConfig | undefined;
 
@@ -25,3 +39,39 @@ export const AuthThrottle = () =>
       ttl: () => cfg().throttle.auth.ttlMs,
     },
   });
+
+/**
+ * Global throttler guard keyed by the client IP from `clientIp(req)` (= Express `req.ip`, which honours TRUST_PROXY;
+ * FS-101 / DECISION_LOG D14). Never reads X-Forwarded-For directly.
+ * Internal caller (D15): public catalogue GETs from the Next server with a valid `X-Internal-Caller` and no XFF are
+ * counted in a separate bucket ("internal-caller", THROTTLE_INTERNAL_LIMIT per window) instead of the server's IP.
+ */
+@Injectable()
+export class ClientIpThrottlerGuard extends ThrottlerGuard {
+  constructor(
+    @InjectThrottlerOptions() options: ThrottlerModuleOptions,
+    @InjectThrottlerStorage() storage: ThrottlerStorage,
+    reflector: Reflector,
+    @Inject(appConfig.KEY) private readonly app: AppConfig,
+  ) {
+    super(options, storage, reflector);
+  }
+
+  protected override getTracker(req: Record<string, unknown>): Promise<string> {
+    return Promise.resolve(clientIp(req as unknown as Request) ?? "unknown");
+  }
+
+  protected override handleRequest(props: ThrottlerRequest): Promise<boolean> {
+    const { context } = props;
+    const req = context.switchToHttp().getRequest<Request>();
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [context.getHandler(), context.getClass()]) === true;
+    if (isInternalCatalogueRequest(req, this.app.throttle.internal.secret, isPublic)) {
+      return super.handleRequest({
+        ...props,
+        limit: this.app.throttle.internal.limit,
+        getTracker: () => Promise.resolve("internal-caller"),
+      });
+    }
+    return super.handleRequest(props);
+  }
+}

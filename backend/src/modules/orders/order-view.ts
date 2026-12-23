@@ -213,11 +213,19 @@ export function toAdminOrderView(row: OrderRow): AdminOrderView {
   };
 }
 
-/** Public tracking view: status timeline and masked name only (no address, phone, email, items prices). */
+/** Public tracking view: status timeline, masked name and order total only (no address, phone, email, item prices). */
 export function toTrackingView(
   row: Pick<
     OrderRow,
-    "orderNumber" | "status" | "paymentStatus" | "customerName" | "placedAt" | "shippingMethodName" | "statusHistory" | "items"
+    | "orderNumber"
+    | "status"
+    | "paymentStatus"
+    | "customerName"
+    | "placedAt"
+    | "grandTotal"
+    | "shippingMethodName"
+    | "statusHistory"
+    | "items"
   >,
 ) {
   const status = row.status as OrderStatusValue;
@@ -230,6 +238,8 @@ export function toTrackingView(
     placedAt: row.placedAt.toISOString(),
     shippingMethod: row.shippingMethodName,
     itemCount: row.items.reduce((s, i) => s + i.quantity, 0),
+    /** Grand total in Taka (number); same value as OrderView.total. No line prices are exposed. */
+    total: taka(row.grandTotal),
     timeline: row.statusHistory.map((h) => ({ status: h.toStatus, at: h.createdAt.toISOString(), note: h.note })),
   };
 }

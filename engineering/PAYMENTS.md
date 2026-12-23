@@ -1,6 +1,6 @@
 # Payments (A05)
 
-Status 2026-12-23: **Cash on delivery is the only real method. The `sandbox` provider is a development/test simulation. No real gateway is connected.** No real money moves anywhere in this codebase.
+Status 2026-12-23: **Cash on delivery is the only active method. The `sandbox` provider is a development/test simulation. SSLCommerz is implemented against the SSLCommerz *sandbox* only and stays disabled until credentials are configured; the live host is refused unless explicitly allowed (see "SSLCommerz").** No real money moves anywhere in this codebase.
 
 Code: `backend/src/modules/payments/**` (providers, state machine, webhooks), `backend/src/modules/orders/**` (order side, refunds, initiate route).
 
@@ -36,7 +36,7 @@ Payment state machine (`payments/domain/payment-state-machine.ts`): `PENDING -> 
 | COD | `cod` | **active** (`PAYMENT_COD_ENABLED=true` default) | Order starts CONFIRMED, payment PENDING until DELIVERED (cash collected). Refunds are manual records (SUCCEEDED at once: staff returned the money outside the system). |
 | SANDBOX | `sandbox` | dev/test only | Needs `PAYMENT_SANDBOX_ENABLED=true` and `PAYMENT_SANDBOX_SECRET` (>= 16 chars). **Always refused when `NODE_ENV=production`.** Not listed by `GET /payments/methods` unless enabled. |
 | STRIPE | `card` | disabled, `NOT_CONFIGURED` | Adapter placeholder; refuses every operation. |
-| SSLCOMMERZ | `sslcommerz` | disabled, `NOT_CONFIGURED` | Same. |
+| SSLCOMMERZ | `sslcommerz` | **implemented (sandbox)**; disabled (`NOT_CONFIGURED`) until `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD` and `PAYMENT_CALLBACK_BASE_URL` are set; `LIVE_NOT_ALLOWED` for the live host without `SSLCOMMERZ_ALLOW_LIVE=true` | Hosted payment page (cards + MFS). See "SSLCommerz" below. |
 | BKASH | `bkash` | disabled, `NOT_CONFIGURED` | Same. |
 | NAGAD | `nagad` | disabled, `NOT_CONFIGURED` | Same. |
 
@@ -56,6 +56,69 @@ Choosing a disabled method at checkout returns `422 PAYMENT_METHOD_UNAVAILABLE` 
 7. Unpaid prepaid orders are cancelled and their stock released after `PAYMENT_PENDING_TTL_MINUTES` (default 60) via `POST /admin/orders/expire-unpaid`. **Ops must schedule this (cron); no scheduler is running yet.**
 
 The sandbox "remote ledger" used by `fetchStatus`/reconciliation is in memory and resets when the process restarts.
+
+## SSLCommerz
+
+Code: `payments/providers/sslcommerz.provider.ts` (adapter), `payments.service.ts` (`confirmSslcommerzReturn`, `refreshPendingRefunds`, `finalizeRefund`), `payments.controller.ts` (return route). Endpoints follow the official `sslcommerz/SSLCommerz-NodeJS` library (Integration v4); developer.sslcommerz.com refused automated fetches, so re-check against the merchant docs before going live.
+
+| Purpose | Request |
+|---|---|
+| Session init | `POST {host}/gwprocess/v4/api.php` (form) -> `GatewayPageURL` = `redirectUrl` |
+| Order validation | `GET {host}/validator/api/validationserverAPI.php?val_id=...` |
+| Transaction query, refund, refund query | `GET {host}/validator/api/merchantTransIDvalidationAPI.php` (`tran_id` / `bank_tran_id`+`refund_amount`+`refund_remarks`+`refe_id` / `refund_ref_id`) |
+
+Host: `https://sandbox.sslcommerz.com` when `SSLCOMMERZ_SANDBOX` is not `false`; `https://securepay.sslcommerz.com` only when `SSLCOMMERZ_SANDBOX=false` **and** `SSLCOMMERZ_ALLOW_LIVE=true` (otherwise the provider reports `LIVE_NOT_ALLOWED` and checkout returns 422 `PAYMENT_METHOD_UNAVAILABLE`).
+
+### Flow
+
+1. `POST /orders` with `paymentMethod: "sslcommerz"` -> order `PENDING_PAYMENT`, payment `PENDING`, `nextAction: "PAY"`.
+2. `POST /payments/initiate {orderNumber}` -> the adapter opens a session. `tran_id` = `<orderNumber>-A<attempt>` (the provider reference; unique per attempt). Callback URLs are built from `PAYMENT_CALLBACK_BASE_URL`:
+   - `success_url` / `fail_url` / `cancel_url`: `{base}/api/v1/payments/sslcommerz/return/{success|fail|cancel}`
+   - `ipn_url`: `{base}/api/v1/payments/webhooks/sslcommerz`
+   Gateway errors return 502 `PAYMENT_PROVIDER_ERROR` (the order stays payable; retry with a new `Idempotency-Key`).
+3. The shopper pays on the SSLCommerz hosted page (`redirectUrl`).
+4. **IPN** (server-to-server) `POST /payments/webhooks/sslcommerz`: `verify_sign` is checked when present (official PHP-library rule: md5 over the `verify_key` fields **present in the body** plus `store_passwd`=md5(password), ksorted, `k=v` joined with `&`; listed-but-absent keys such as `value_c`/`value_d` are skipped). On a mismatch only key names are recorded (`verify_key`, `missing`, `unsigned`), never values; then the payment is **always** confirmed with the validation API. A bad signature is `400 WEBHOOK_INVALID` and stored as unverified. If SSLCommerz cannot be reached during confirmation the IPN gets 503 (SSLCommerz retries) instead of being recorded as forged.
+5. **Browser return** `POST /payments/sslcommerz/return/:outcome` (`@Public()` + `@CrossSiteCallback()`, TL-approved for this route only, because the gateway posts cross-site without our cookie or Origin). Reads **only** `tran_id` and `val_id`; any `status`/`amount` in the body is ignored. It triggers the same server-side validation, then 303-redirects to `${APP_URL}/checkout/success?order=<orderNumber>`, or to `${APP_URL}/track-order` for an unknown `tran_id`.
+6. The success page reads `GET /orders/:orderNumber/payment-status`; for a PENDING SSLCommerz payment that call also asks SSLCommerz (`fetchStatus` via the transaction query). So the return + polling path confirms payments even when the IPN cannot reach the API.
+
+### Confirmation rules (security)
+
+- PAID only from the validation API: status `VALID` or `VALIDATED`, `tran_id` equal to the payment's provider reference, currency `BDT`, amount equal to the payment amount (`AMOUNT_MISMATCH` otherwise). The IPN body and the browser return are only triggers.
+- **Provider reference is authoritative**: the payment is looked up by `tran_id` (`provider + providerReference` unique). A `value_a`/payment id in the body that points at another payment is refused, and a `val_id` belonging to another transaction is refused. This blocks replaying a cheap genuine transaction against a more expensive payment.
+- `risk_level=1`: the payment is held as `AUTHORIZED` (order stays `PENDING_PAYMENT`). Staff review it and accept with `POST /admin/payments/:id/reconcile {"acceptRisk": true}`, which re-validates first and then marks it PAID.
+- Provider facts (`val_id`, `bank_tran_id`, `risk_level`, card brand/issuer country) are merged into `Payment.providerData`; status-fetch results are stored as idempotent `PaymentEvent`s with id `val:<val_id>` (the same id the IPN uses, so IPN + return do not double-apply).
+- `store_passwd` is never logged, stored or put in an error message (errors never contain request URLs).
+
+### IPN signature: security notes
+
+- **Schemes accepted** (`matchVerifySign` in `sslcommerz.provider.ts`). The primary scheme is the official PHP library rule (`SslCommerzNotification::SSLCOMMERZ_hash_verify`; the Python library is the same). Neither official library reads `verify_sign_sha2`. Real sandbox IPNs on the live demo did not match it: their `verify_key` listed `tran_date`, but the body had no `tran_date`. So these variants are also accepted:
+  - listed-but-missing keys signed as `k=`;
+  - `verify_sign_sha2` = sha256 of the same string, with `store_passwd` = md5 or sha256 of the password.
+
+  Every variant needs the store password, so accepting several does not help a forger. The matched scheme is stored on the event (`payload.signScheme`).
+- **On a mismatch** the rejected event's `processingError` and the log hold key names only: `verify_key`, `missing` (listed but absent) and `unsigned` (present but not signed). Never values, never the password.
+- **Sandbox only:** when the sandbox host is configured, the raw IPN body (max 16 KB) is also stored as `payload.sandboxRawBody` on the rejected event, for offline replay against candidate schemes. Replay it with `matchVerifySign(parseBody(raw), password)` in a local script that prints only the scheme name. An IPN body carries no credential, because SSLCommerz never sends `store_passwd`. This is never captured in live mode.
+- **Safety net:** a shopper who closes the browser must not stay PENDING because one IPN failed verification. When the signature does not verify:
+  - The caller still gets 400 `WEBHOOK_INVALID`, and nothing in the body is trusted.
+  - The only field used is our own `tran_id`, and only to look up a payment.
+  - If that payment exists and is PENDING, the server runs the same check as the browser return without a `val_id`: the transaction query by **our** `tran_id` (`merchantTransIDvalidationAPI`), then the validation API. Only that answer is applied, under the usual rules (VALID/VALIDATED, tran_id, BDT, exact amount, risk hold).
+  - A forged IPN can therefore at most make us ask SSLCommerz about one of our own pending payments. That is throttled to one query per `tran_id` per minute (per API instance), and there is no query for unknown or non-PENDING `tran_id`s, so forged IPNs cannot cause unbounded outbound calls.
+  - Covered by e2e tests: a forged amount and val_id still settle from the gateway's real answer; repeated forged IPNs cause one query; an unknown tran_id causes none.
+
+### Refunds and reconciliation
+
+- A refund calls the SSLCommerz refund API and stays `PENDING` until the refund query reports it refunded. `POST /admin/payments/:id/reconcile` refreshes pending refunds (`refreshPendingRefunds`) and finalizes them (`finalizeRefund`: payment `PARTIALLY_REFUNDED`/`REFUNDED`). A declined refund is kept as FAILED for staff.
+- Reconcile runs the transaction query and applies only verified forward transitions (same rules as above).
+
+### Local development
+
+- The IPN needs a public HTTPS URL. Locally use a tunnel and set `PAYMENT_CALLBACK_BASE_URL` to the tunnel's origin (the API, not the Next app). Without a tunnel the browser return also cannot reach `localhost` from SSLCommerz in some browsers; the payment-status polling still confirms the payment.
+- Sandbox credentials go in `backend/.env` only (owner-supplied; never commit, never log). Live sandbox check: `SSLCOMMERZ_LIVE_SANDBOX=1 npx jest --config test/jest-e2e.config.cjs test/sslcommerz-live.e2e-spec.ts` (skips without credentials). A full check also needs one manual payment on the hosted sandbox page through the tunnel (IPN, return, refund).
+- Automated tests use mocked HTTP (unit) and an in-test fake gateway (e2e, `test/orders.e2e-spec.ts`), including forged-return and forged-IPN cases.
+
+### Routing (owner decision, open)
+
+Only `paymentMethod: "sslcommerz"` reaches SSLCommerz. The storefront's `card`, `bkash` and `nagad` choices still map to the disabled STRIPE/BKASH/NAGAD adapters. Whether those choices should go through SSLCommerz (which covers cards and MFS) is a business decision; nothing is rerouted in code.
 
 ## Webhooks
 
@@ -85,16 +148,21 @@ The sandbox "remote ledger" used by `fetchStatus`/reconciliation is in memory an
 | `PAYMENT_SANDBOX_SECRET` | (none) | >= 16 chars; required when the sandbox is enabled |
 | `PAYMENT_PENDING_TTL_MINUTES` | `60` | payment window for prepaid orders |
 | `ORDER_NUMBER_PREFIX` | `KB` | business decision |
-| `TRACK_ORDER_LIMIT` | `10` | per IP per 10 minutes |
+| `TRACK_ORDER_LIMIT` | `10` | per IP per 10 minutes (Redis when `REDIS_URL` is set, per-process memory otherwise) |
+| `SSLCOMMERZ_STORE_ID` | (empty) | secret-ish; `backend/.env` only |
+| `SSLCOMMERZ_STORE_PASSWORD` | (empty) | **secret**; `backend/.env` / secret store only, never logged |
+| `SSLCOMMERZ_SANDBOX` | `true` | `false` selects the live host (also needs `SSLCOMMERZ_ALLOW_LIVE=true`) |
+| `SSLCOMMERZ_ALLOW_LIVE` | `false` | safety switch for real payments; keep `false` outside an approved production rollout |
+| `PAYMENT_CALLBACK_BASE_URL` | (empty) | public origin of the **API** that SSLCommerz calls (IPN + browser return), e.g. `https://api.example.com`; a tunnel URL in local dev |
 
-These keys need adding to `backend/.env.example` (owned by A01; requested).
+All keys are in `backend/.env.example` with empty secret values.
 
 ## What each real provider needs (blocker B2)
 
 | Provider | Merchant/business prerequisites | Env (adapter `requiredEnv`) | Integration work |
 |---|---|---|---|
 | Stripe (cards) | Stripe account in a supported country for the legal entity (Bangladesh entities usually cannot open one directly: a business decision) | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` | Checkout Session or PaymentIntent; webhook `checkout.session.completed` / `payment_intent.succeeded`, verified with `Stripe-Signature` over the raw body; refunds API |
-| SSLCOMMERZ (cards, MFS) | SSLCOMMERZ merchant agreement, store ID | `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_SANDBOX` | Session API -> GatewayPageURL; IPN plus **mandatory server-side Order Validation API** before PAID; refund API |
+| SSLCOMMERZ (cards, MFS) | SSLCOMMERZ merchant agreement, store ID | `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_SANDBOX`, `PAYMENT_CALLBACK_BASE_URL` (+ `SSLCOMMERZ_ALLOW_LIVE=true` for live) | **Done for sandbox** (see "SSLCommerz"). Remaining: real sandbox run with owner credentials, manual hosted-page payment via tunnel, live credentials + approval |
 | bKash | bKash merchant account (tokenized checkout) | `BKASH_APP_KEY`, `BKASH_APP_SECRET`, `BKASH_USERNAME`, `BKASH_PASSWORD`, `BKASH_BASE_URL` | Grant token -> create payment -> callback -> **execute + query payment server-side** (no signed webhook, so PAID comes from `fetchStatus`); refund API |
 | Nagad | Nagad merchant account, key pair exchange | `NAGAD_MERCHANT_ID`, `NAGAD_MERCHANT_PRIVATE_KEY`, `NAGAD_PG_PUBLIC_KEY`, `NAGAD_BASE_URL` | Initialize (RSA-signed) -> complete -> callback -> **verify payment server-side**; refunds per merchant agreement |
 

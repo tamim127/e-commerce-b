@@ -1,7 +1,8 @@
 import { registerAs, type ConfigType } from "@nestjs/config";
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUrl, Matches, Max, Min } from "class-validator";
+import { isIP } from "node:net";
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUrl, Matches, Max, Min, ValidateBy } from "class-validator";
 import { EnvBoolean, EnvInt, EnvList } from "./env.transforms";
-import { validateEnv } from "./validate-env";
+import { EnvValidationError, validateEnv } from "./validate-env";
 
 export const NODE_ENVS = ["development", "test", "production"] as const;
 export const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"] as const;
@@ -50,12 +51,66 @@ export class CoreEnv {
   @IsIn(MAIL_TRANSPORTS)
   MAIL_TRANSPORT: (typeof MAIL_TRANSPORTS)[number] = "outbox";
 
-  /** Express "trust proxy": false | true | hop count | comma separated IPs/CIDRs. */
+  /**
+   * Express "trust proxy" (FS-101, DECISION_LOG D14): false | true | hop count | comma separated IPs/CIDRs/presets
+   * (loopback, linklocal, uniquelocal). `req.ip` (rate limits, audit, sessions) is derived from it.
+   * Production behind TLS proxy -> Next -> API: `1`. `true` is rejected in production (it trusts a forged XFF).
+   */
   @IsString()
-  @Matches(/^(false|true|\d{1,2}|[0-9a-fA-F:.,/\s]+|loopback|linklocal|uniquelocal)$/, {
-    message: "TRUST_PROXY must be false, true, a hop count, or a list of IPs/CIDRs",
+  @ValidateBy({
+    name: "trustProxy",
+    validator: {
+      validate: (v: unknown) => typeof v === "string" && isValidTrustProxy(v),
+      defaultMessage: () =>
+        "TRUST_PROXY must be false, true, a hop count (0-10), or a comma separated list of IPs/CIDRs/loopback/linklocal/uniquelocal",
+    },
   })
   TRUST_PROXY: string = "false";
+
+  /**
+   * Redis for shared rate-limit counters (D11). Required when NODE_ENV=production; optional otherwise (without it
+   * the API logs a warning and keeps counters in memory, which is only correct for a single instance).
+   */
+  @IsOptional()
+  @Matches(/^rediss?:\/\/.+/, { message: "REDIS_URL must be a redis:// or rediss:// URL" })
+  REDIS_URL?: string;
+
+  /** Prefix for rate-limit keys in Redis (lets several environments share one Redis; tests use a random one). */
+  @Matches(/^[A-Za-z0-9:_-]{1,64}$/, { message: "THROTTLE_KEY_PREFIX must be 1-64 chars of A-Z a-z 0-9 : _ -" })
+  THROTTLE_KEY_PREFIX: string = "kb:throttle:";
+
+  /**
+   * Shared secret the Next SERVER sends in `X-Internal-Caller` on cached public catalogue GETs that carry no client IP
+   * (FS-101 follow-up, DECISION_LOG D15). Empty = feature off. >= 32 chars, no whitespace. Never NEXT_PUBLIC_*.
+   */
+  @IsOptional()
+  @IsString()
+  @Matches(/^\S{32,256}$/, { message: "INTERNAL_API_SECRET must be 32-256 characters without whitespace" })
+  INTERNAL_API_SECRET?: string;
+
+  /** Limit per THROTTLE_GLOBAL_TTL_MS for the shared internal-caller bucket (all Next servers together). */
+  @EnvInt()
+  @IsInt()
+  @Min(1)
+  THROTTLE_INTERNAL_LIMIT: number = 3000;
+
+  /**
+   * HTTP keep-alive idle timeout of the API server (FS-003). Must be LONGER than the idle-socket timeout of every
+   * proxy in front (Next rewrite proxy, load balancer), otherwise the API closes a socket the proxy is reusing
+   * and the proxy answers 500 (ECONNRESET). Node's default is 5000.
+   */
+  @EnvInt()
+  @IsInt()
+  @Min(1000)
+  @Max(600_000)
+  HTTP_KEEP_ALIVE_TIMEOUT_MS: number = 65_000;
+
+  /** Must be greater than HTTP_KEEP_ALIVE_TIMEOUT_MS (Node requirement for keep-alive to work as configured). */
+  @EnvInt()
+  @IsInt()
+  @Min(1000)
+  @Max(601_000)
+  HTTP_HEADERS_TIMEOUT_MS: number = 66_000;
 
   /** Swagger UI at /api/docs. Defaults to on outside production. */
   @IsOptional()
@@ -98,17 +153,50 @@ export class CoreEnv {
   THROTTLE_AUTH_TTL_MS: number = 60_000;
 }
 
+export const TRUST_PROXY_PRESETS = ["loopback", "linklocal", "uniquelocal"] as const;
+
+function isTrustProxyToken(token: string): boolean {
+  if ((TRUST_PROXY_PRESETS as readonly string[]).includes(token)) return true;
+  const [addr, prefix, ...rest] = token.split("/");
+  const family = isIP(addr);
+  if (!family || rest.length) return false;
+  if (prefix === undefined) return true;
+  return /^\d{1,3}$/.test(prefix) && Number(prefix) <= (family === 4 ? 32 : 128);
+}
+
+/** True for every value `parseTrustProxy` accepts (checked at boot, so Express never throws on a bad list). */
+export function isValidTrustProxy(value: string): boolean {
+  const v = value.trim();
+  if (v === "false" || v === "true") return true;
+  if (/^\d+$/.test(v)) return Number(v) <= 10;
+  return v.split(",").every((t) => t.trim() !== "" && isTrustProxyToken(t.trim()));
+}
+
 export function parseTrustProxy(value: string): boolean | number | string {
   const v = value.trim();
   if (v === "false") return false;
   if (v === "true") return true;
   if (/^\d+$/.test(v)) return Number(v);
-  return v;
+  return v
+    .split(",")
+    .map((t) => t.trim())
+    .join(",");
 }
 
 export function buildAppConfig(env: Record<string, unknown>) {
   const e = validateEnv(CoreEnv, env, "core");
   const isProduction = e.NODE_ENV === "production";
+  if (isProduction && !e.REDIS_URL) {
+    throw new EnvValidationError("core", ["REDIS_URL: REDIS_URL is required when NODE_ENV=production (shared rate limits, D11)"]);
+  }
+  if (isProduction && e.TRUST_PROXY.trim() === "true") {
+    throw new EnvValidationError("core", [
+      "TRUST_PROXY: `true` is not allowed when NODE_ENV=production (clients could forge X-Forwarded-For); use a hop count, e.g. 1 (D14)",
+    ]);
+  }
+  if (e.HTTP_HEADERS_TIMEOUT_MS <= e.HTTP_KEEP_ALIVE_TIMEOUT_MS) {
+    throw new EnvValidationError("core", ["HTTP_HEADERS_TIMEOUT_MS: must be greater than HTTP_KEEP_ALIVE_TIMEOUT_MS (FS-003)"]);
+  }
   return {
     nodeEnv: e.NODE_ENV,
     isProduction,
@@ -123,6 +211,10 @@ export function buildAppConfig(env: Record<string, unknown>) {
     mailTransport: e.MAIL_TRANSPORT,
     trustProxy: parseTrustProxy(e.TRUST_PROXY),
     swaggerEnabled: e.SWAGGER_ENABLED ?? !isProduction,
+    /** API server socket timeouts (FS-003): keep-alive longer than any proxy idle timeout. */
+    http: { keepAliveTimeoutMs: e.HTTP_KEEP_ALIVE_TIMEOUT_MS, headersTimeoutMs: e.HTTP_HEADERS_TIMEOUT_MS },
+    /** Undefined = Redis disabled (in-memory fallback, dev/test only). */
+    redisUrl: e.REDIS_URL,
     /** @deprecated use `throttle` (kept for modules written against the first config version). */
     rateLimit: {
       enabled: e.THROTTLE_ENABLED ?? e.RATE_LIMIT_ENABLED ?? true,
@@ -133,6 +225,9 @@ export function buildAppConfig(env: Record<string, unknown>) {
       enabled: e.THROTTLE_ENABLED ?? e.RATE_LIMIT_ENABLED ?? true,
       global: { limit: e.THROTTLE_GLOBAL_LIMIT, ttlMs: e.THROTTLE_GLOBAL_TTL_MS },
       auth: { limit: e.THROTTLE_AUTH_LIMIT, ttlMs: e.THROTTLE_AUTH_TTL_MS },
+      keyPrefix: e.THROTTLE_KEY_PREFIX,
+      /** Internal caller (Next server, cached catalogue GETs; D15). `secret` undefined = disabled. */
+      internal: { secret: e.INTERNAL_API_SECRET, limit: e.THROTTLE_INTERNAL_LIMIT },
     },
   };
 }

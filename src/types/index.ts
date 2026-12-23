@@ -78,6 +78,8 @@ export interface Product {
   brandId: ID;
   /** Display name of the brand, stored on the product so any source (mock or API) works. */
   brandName: string;
+  /** Display name of the category when the source sends it (API product DTOs do); cards fall back to it. */
+  categoryName?: string;
   images: string[];
   price: number;
   compareAtPrice?: number;

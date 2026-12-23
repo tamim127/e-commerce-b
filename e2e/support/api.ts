@@ -24,7 +24,7 @@ export function newCustomer(tag = "cust"): Customer {
 }
 
 export const api = {
-  get: (r: APIRequestContext, p: string) => r.get(url(p), { headers: { Origin: BASE_URL } }),
+  get: (r: APIRequestContext, p: string, extra: Record<string, string> = {}) => r.get(url(p), { headers: { Origin: BASE_URL, ...extra } }),
   post: (r: APIRequestContext, p: string, data?: unknown, extra: Record<string, string> = {}) =>
     r.post(url(p), { headers: { ...headers, ...extra }, data: data ?? {} }),
   patch: (r: APIRequestContext, p: string, data?: unknown) => r.patch(url(p), { headers, data: data ?? {} }),

@@ -33,7 +33,7 @@ export function ContactForm() {
   const errors = form.formState.errors;
 
   return (
-    <form
+    <form method="post"
       noValidate
       onSubmit={form.handleSubmit(async (values) => {
         try {

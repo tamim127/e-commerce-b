@@ -29,6 +29,12 @@ engineering
 qa-reports
 tests
 e2e
+# Unit tests next to the code (A11, 2026-12-23): their jest-dom matcher types come from tests/setup.ts (excluded above),
+# so `next build` type-checking them inside Docker fails. Tests never belong in the image.
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
 playwright.config.ts
 vitest.config.mts
 Dockerfile

@@ -15,7 +15,7 @@ import { useCan } from "../admin-context";
 import { RequirePermission } from "../require-permission";
 import { Card, FilterSelect, InlineError, PageHeader, Pagination, QueryBoundary, SearchBox, SelectField, StatusBadge, Table, Td, TextAreaField, TextField, Th, Toolbar } from "../ui";
 import type { InventoryMovement, InventoryRow } from "./types";
-import { useDebounced } from "./use-debounced";
+import { useDebounced } from "@/lib/admin/use-debounced";
 
 const ADJUST_REASONS = ["RESTOCK", "ADJUSTMENT", "DAMAGE", "RETURN"] as const;
 

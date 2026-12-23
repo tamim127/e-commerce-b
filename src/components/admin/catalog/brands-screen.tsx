@@ -36,7 +36,7 @@ function BrandDialog({ brand, onClose, onSaved }: { brand: AdminBrand | null; on
     if (!SLUG_RE.test(slug)) v.slug = "স্লাগে শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও হাইফেন চলবে।";
     setLocal(v);
     if (Object.keys(v).length) return;
-    const payload = { name: name.trim(), slug, description: description.trim() || undefined, ...(logo ? { logo } : {}), isFeatured, isActive };
+    const payload = { name: name.trim(), slug, description: description.trim() || undefined, ...(logo && logo !== brand?.logo ? { logo } : {}), isFeatured, isActive };
     const ok = await m.run(
       () => (brand ? apiFetch(`/admin/brands/${brand.id}`, { method: "PATCH", json: payload }) : apiFetch("/admin/brands", { method: "POST", json: payload })),
       brand ? "ব্র্যান্ড হালনাগাদ হয়েছে" : "ব্র্যান্ড তৈরি হয়েছে",
@@ -77,7 +77,7 @@ function BrandDialog({ brand, onClose, onSaved }: { brand: AdminBrand | null; on
             error={errors.slug}
           />
           <TextAreaField label="বিবরণ" rows={3} value={description} maxLength={5000} onChange={(e) => setDescription(e.target.value)} error={errors.description} />
-          <ImageUploadField label="লোগো" value={logo} onChange={setLogo} error={errors.logo} alt={name} />
+          <ImageUploadField label="লোগো" value={logo} onChange={setLogo} error={errors.logo} alt={name} hint={brand?.logo && !logo ? "লোগো সরালে বর্তমান লোগো অপরিবর্তিত থাকবে" : undefined} />
           <CheckboxField label="বিশেষ ব্র্যান্ড" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />
           <CheckboxField label="সক্রিয়" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
           <InlineError message={m.error} />

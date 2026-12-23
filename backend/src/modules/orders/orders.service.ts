@@ -30,8 +30,12 @@ export interface OrderCreatedView extends OrderView {
 const isOrderNumberCollision = (err: unknown) =>
   err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002" && JSON.stringify(err.meta ?? {}).includes("order_number");
 
-function stockLines(lines: Array<{ productId: string | null; variantId: string | null; quantity: number }>): StockLine[] {
-  return lines.filter((l) => l.productId).map((l) => ({ productId: l.productId as string, variantId: l.variantId, quantity: l.quantity }));
+function stockLines(
+  lines: Array<{ productId: string | null; variantId: string | null; quantity: number; campaignId?: string | null }>,
+): StockLine[] {
+  return lines
+    .filter((l) => l.productId && l.quantity > 0)
+    .map((l) => ({ productId: l.productId as string, variantId: l.variantId, quantity: l.quantity, campaignId: l.campaignId ?? null }));
 }
 
 @Injectable()
@@ -66,7 +70,12 @@ export class OrdersService {
       });
     }
     const cart = await this.cart.getCart(req);
-    if (!cart || cart.lines.length === 0) throw EMPTY_CART_ERROR();
+    if (!cart || (cart.lines.length === 0 && cart.issues.length === 0)) throw EMPTY_CART_ERROR();
+    if (cart.issues.length > 0) {
+      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "CART_INVALID", "কার্টের কিছু পণ্য এখন কেনা যাচ্ছে না। কার্ট আপডেট করুন।", {
+        details: { lines: cart.issues },
+      });
+    }
     const userId = user?.id ?? null;
     const guestToken = userId ? null : newAccessToken();
     const at = new Date();
@@ -130,6 +139,7 @@ export class OrdersService {
                     unitPrice: paisaToDecimalString(l.unitPricePaisa),
                     quantity: l.quantity,
                     lineTotal: paisaToDecimalString(l.lineTotalPaisa),
+                    campaignId: l.campaignId,
                   })),
                 },
                 addresses: {

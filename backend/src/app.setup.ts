@@ -1,11 +1,13 @@
-import { RequestMethod, type INestApplication } from "@nestjs/common";
+import { Logger as NestLogger, RequestMethod, type INestApplication } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import type { Server } from "node:http";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { Logger } from "nestjs-pino";
 import { appConfig, type AppConfig } from "./config/app.config";
 import { AllExceptionsFilter } from "./common/all-exceptions.filter";
+import { forwardedForWarningMiddleware } from "./common/client-ip";
 import { requestIdMiddleware } from "./common/request-id";
 import { createValidationPipe } from "./common/validation";
 
@@ -34,6 +36,16 @@ export function buildOpenApiDocument(app: INestApplication) {
 }
 
 /**
+ * FS-003: keep idle keep-alive sockets open longer than any proxy in front (Next rewrite proxy, load balancer),
+ * so the API never closes a socket the proxy is about to reuse (proxy -> ECONNRESET -> 500). Node defaults to 5 s.
+ * headersTimeout must exceed keepAliveTimeout. Settings on the server object apply to `listen()` later.
+ */
+export function applyServerTimeouts(server: Server, http: { keepAliveTimeoutMs: number; headersTimeoutMs: number }): void {
+  server.keepAliveTimeout = http.keepAliveTimeoutMs;
+  server.headersTimeout = http.headersTimeoutMs;
+}
+
+/**
  * Everything that must be identical in production (main.ts) and in e2e tests (test/helpers/create-test-app.ts).
  * Call BEFORE app.init()/app.listen().
  */
@@ -43,8 +55,16 @@ export function configureApp(app: NestExpressApplication): NestExpressApplicatio
   app.useLogger(app.get(Logger));
   app.set("trust proxy", cfg.trustProxy);
   app.disable("x-powered-by");
+  if (cfg.isProduction && cfg.trustProxy === false) {
+    new NestLogger("ClientIp").warn(
+      "TRUST_PROXY=false in production: behind TLS proxy -> Next -> API every client shares one rate-limit bucket (D14)",
+    );
+  }
+
+  applyServerTimeouts(app.getHttpServer() as Server, cfg.http);
 
   app.use(requestIdMiddleware);
+  app.use(forwardedForWarningMiddleware(cfg.trustProxy));
   app.use(helmet());
   app.use(cookieParser());
   app.enableCors({

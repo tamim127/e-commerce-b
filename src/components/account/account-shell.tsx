@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, MapPin, Package, Settings, UserRound, LayoutDashboard, Heart } from "lucide-react";
@@ -29,13 +30,18 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
+  // Guests are sent to sign in; the prompt below stays on screen only until the redirect completes.
+  useEffect(() => {
+    if (hydrated && !user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [hydrated, user, pathname, router]);
+
   if (!hydrated) return <LoadingSkeleton className="h-96" />;
 
   if (!user) {
     return (
-      <>
-      <h1 className="sr-only">আমার অ্যাকাউন্ট</h1>
+      // Exactly one h1 on the page (FS-006): the prompt's title is the page heading until the redirect completes.
       <EmptyState
+        headingLevel={1}
         icon={UserRound}
         title="অ্যাকাউন্টে প্রবেশ করুন"
         description="অর্ডার, ঠিকানা ও প্রোফাইল দেখতে লগইন করুন।"
@@ -46,7 +52,6 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           </div>
         }
       />
-      </>
     );
   }
 

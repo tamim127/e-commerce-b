@@ -50,6 +50,9 @@ test.describe("contact and newsletter", () => {
   test("J-FORM-03 newsletter subscription: 202, confirmation mail in outbox, confirm link works", async ({ page, request }) => {
     const email = uniqueEmail("news");
     await page.goto("/");
+    // The newsletter form mounts when its section nears the viewport, so scroll there first.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.getByTestId("newsletter-email")).toBeVisible({ timeout: 20_000 });
     await page.getByTestId("newsletter-email").scrollIntoViewIfNeeded();
     await settle(page);
     await page.getByTestId("newsletter-email").fill(email);

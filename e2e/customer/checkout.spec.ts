@@ -10,7 +10,7 @@ import { uniqueEmail, uniquePhone } from "../support/env";
 import { expect, main, requireBackend, settle, test } from "../support/fixtures";
 import { addCurrentProductToCart, choosePayment, fillCheckout, orderNumberFromSuccess } from "../support/ui";
 
-interface Order { orderNumber: string; status: string; paymentStatus?: string; payment?: { status: string }; total: number; subtotal: number; shippingTotal?: number; items?: unknown[]; lines?: unknown[] }
+interface Order { accessToken?: string; orderNumber: string; status: string; paymentStatus?: string; payment?: { status: string }; total: number; subtotal: number; shippingTotal?: number; items?: unknown[]; lines?: unknown[] }
 interface ShippingMethod { id: string; code?: string; name: string; price?: number }
 
 const address = (fullName: string, phone: string) => ({
@@ -43,6 +43,9 @@ async function placeOrderViaApi(r: APIRequestContext, paymentMethod: string, key
 }
 
 const paymentStatusOf = (o: Order) => o.paymentStatus ?? o.payment?.status;
+
+/** Guests reach payment endpoints with the token from POST /orders (X-Order-Token), never a session cookie. */
+const orderToken = (o: Order): Record<string, string> => ({ "X-Order-Token": o.accessToken ?? "" });
 
 test.describe("checkout and orders", () => {
   test.beforeEach(() => requireBackend());
@@ -92,7 +95,8 @@ test.describe("checkout and orders", () => {
 
     await page.goto("/account/orders");
     await expect(main(page).getByText(orderNumber).first()).toBeVisible();
-    await main(page).getByText(orderNumber).first().click();
+    // The order number is text; the row opens its detail through the "বিস্তারিত দেখুন" link.
+    await main(page).getByRole("link", { name: "বিস্তারিত দেখুন" }).first().click();
     await expect(page).toHaveURL(new RegExp(`/account/orders/${orderNumber}`));
     await expect(main(page).getByText(p.name).first()).toBeVisible();
   });
@@ -106,14 +110,14 @@ test.describe("checkout and orders", () => {
     await settle(page);
     await main(page).getByLabel("অর্ডার নম্বর").fill(order.orderNumber);
     await main(page).getByLabel("মোবাইল নম্বর").fill(phone);
-    await main(page).getByRole("button").filter({ hasText: /ট্র্যাক|খুঁজ/ }).first().click();
+    await main(page).getByRole("button", { name: "অবস্থা দেখুন" }).click();
     await expect(main(page).getByText(order.orderNumber).nth(0)).toBeVisible();
 
     await page.reload();
     await settle(page);
     await main(page).getByLabel("অর্ডার নম্বর").fill(order.orderNumber);
     await main(page).getByLabel("মোবাইল নম্বর").fill("01999999999");
-    await main(page).getByRole("button").filter({ hasText: /ট্র্যাক|খুঁজ/ }).first().click();
+    await main(page).getByRole("button", { name: "অবস্থা দেখুন" }).click();
     await expect(main(page).getByRole("alert").or(main(page).getByText(/পাওয়া যায়নি|খুঁজে পাওয়া/)).first()).toBeVisible();
   });
 
@@ -161,16 +165,16 @@ test.describe("checkout and orders", () => {
     const order = await json<Order>(res, [200, 201]);
     expect(order.status).toBe("PENDING_PAYMENT");
     const init = await json<{ provider: string; status: string; redirectUrl?: string }>(
-      await api.post(page.request, "/payments/initiate", { orderNumber: order.orderNumber }, { "Idempotency-Key": randomUUID() }),
+      await api.post(page.request, "/payments/initiate", { orderNumber: order.orderNumber }, { "Idempotency-Key": randomUUID(), ...orderToken(order) }),
       [200, 201],
     );
-    expect(init.provider).toBe("sandbox");
+    expect(init.provider).toBe("SANDBOX");
     expect(init.redirectUrl, "sandbox provider returns a hosted page").toBeTruthy();
     await page.goto(init.redirectUrl!);
     await settle(page);
     await page.getByRole("button", { name: /success|সফল|pay|পরিশোধ/i }).first().click();
     await expect.poll(async () => {
-      const s = await json<{ paymentStatus?: string; status?: string }>(await api.get(page.request, `/orders/${order.orderNumber}/payment-status`), 200);
+      const s = await json<{ paymentStatus?: string; status?: string }>(await api.get(page.request, `/orders/${order.orderNumber}/payment-status`, orderToken(order)), 200);
       return s.paymentStatus ?? s.status;
     }, { timeout: 20_000 }).toBe("PAID");
   });
@@ -181,17 +185,17 @@ test.describe("checkout and orders", () => {
     const { res } = await placeOrderViaApi(page.request, "sandbox");
     const order = await json<Order>(res, [200, 201]);
     const init = await json<{ redirectUrl?: string }>(
-      await api.post(page.request, "/payments/initiate", { orderNumber: order.orderNumber }, { "Idempotency-Key": randomUUID() }),
+      await api.post(page.request, "/payments/initiate", { orderNumber: order.orderNumber }, { "Idempotency-Key": randomUUID(), ...orderToken(order) }),
       [200, 201],
     );
     await page.goto(init.redirectUrl!);
     await settle(page);
     await page.getByRole("button", { name: /fail|ব্যর্থ|decline|বাতিল/i }).first().click();
     await expect.poll(async () => {
-      const s = await json<{ paymentStatus?: string; status?: string }>(await api.get(page.request, `/orders/${order.orderNumber}/payment-status`), 200);
+      const s = await json<{ paymentStatus?: string; status?: string }>(await api.get(page.request, `/orders/${order.orderNumber}/payment-status`, orderToken(order)), 200);
       return s.paymentStatus ?? s.status;
     }, { timeout: 20_000 }).toBe("FAILED");
-    const retry = await api.post(page.request, "/payments/initiate", { orderNumber: order.orderNumber }, { "Idempotency-Key": randomUUID() });
+    const retry = await api.post(page.request, "/payments/initiate", { orderNumber: order.orderNumber }, { "Idempotency-Key": randomUUID(), ...orderToken(order) });
     expect(retry.status()).toBeLessThan(300);
   });
 
@@ -201,7 +205,7 @@ test.describe("checkout and orders", () => {
     const { res } = await placeOrderViaApi(page.request, "sandbox");
     const order = await json<Order>(res, [200, 201]);
     await page.goto(`/checkout/success?order=${order.orderNumber}&status=paid&payment=success`);
-    const s = await json<{ paymentStatus?: string; status?: string }>(await api.get(page.request, `/orders/${order.orderNumber}/payment-status`), 200);
+    const s = await json<{ paymentStatus?: string; status?: string }>(await api.get(page.request, `/orders/${order.orderNumber}/payment-status`, orderToken(order)), 200);
     expect(s.paymentStatus ?? s.status).not.toBe("PAID");
   });
 });

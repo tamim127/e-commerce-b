@@ -139,6 +139,11 @@ describe("orders", () => {
     expect(o.status).toBe("shipped");
     expect(o.timeline).toHaveLength(1);
   });
+  it("reads the placement date from placedAt, the field the tracking API sends", () => {
+    const o = mapTrackedOrder({ orderNumber: "KB-2", status: "PENDING", placedAt: "2026-12-21T09:30:00Z", itemCount: 1 });
+    expect(o.createdAt).toBe("2026-12-21T09:30:00Z");
+    expect(o.timeline[0].at).toBe("2026-12-21T09:30:00Z");
+  });
 });
 
 describe("cart, wishlist, quote", () => {
@@ -179,5 +184,18 @@ describe("cart, wishlist, quote", () => {
   });
   it("maps a checkout quote", () => {
     expect(mapQuote({ subtotal: "100", discount: 10, shippingFee: "60", tax: null, total: "150", issues: [{ code: "PRICE_CHANGED" }] })).toMatchObject({ subtotal: 100, discount: 10, shipping: 60, tax: 0, total: 150, issues: [expect.any(String)] });
+  });
+});
+
+describe("payment methods", () => {
+  it("uses A05's method ids and hides disabled gateways", async () => {
+    const { mapPaymentMethods } = await import("./mappers");
+    const list = mapPaymentMethods([
+      { method: "cod", provider: "COD", name: "ক্যাশ অন ডেলিভারি", enabled: true },
+      { method: "sslcommerz", provider: "SSLCOMMERZ", name: "SSLCommerz", enabled: false, reason: "NOT_CONFIGURED" },
+      { method: "sandbox", provider: "SANDBOX", name: "Sandbox", enabled: true, simulated: true },
+    ]);
+    expect(list.map((m) => m.value)).toEqual(["cod", "sandbox"]);
+    expect(list[1].description).toContain("স্যান্ডবক্স");
   });
 });

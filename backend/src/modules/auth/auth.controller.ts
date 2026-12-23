@@ -5,13 +5,13 @@ import { AppError, CurrentUser, Public, type AuthenticatedUser } from "@/common/
 import { AuthService, type SessionUser } from "./auth.service";
 import { clientIp } from "./cookie.util";
 import { ChangePasswordDto, LoginDto, PasswordResetConfirmDto, PasswordResetRequestDto, RegisterDto, TokenDto } from "./dto/auth.dto";
-import type { FixedWindowLimiter } from "./rate-limiter";
+import type { AuthRateLimiter } from "./rate-limiter";
 import type { SessionView } from "./session.service";
 
 /** Applies a limiter and sets `Retry-After` before rethrowing 429 RATE_LIMITED. */
-export function throttle(limiter: FixedWindowLimiter, key: string, res: Response): void {
+export async function throttle(limiter: AuthRateLimiter, key: string, res: Response): Promise<void> {
   try {
-    limiter.consume(key);
+    await limiter.consume(key);
   } catch (err) {
     if (err instanceof AppError) {
       const retry = (err.details as { retryAfter?: number } | undefined)?.retryAfter;
@@ -29,16 +29,16 @@ export class AuthController {
   @Public()
   @Post("register")
   @HttpCode(201)
-  register(@Body() dto: RegisterDto, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionUser> {
-    throttle(this.auth.registerLimiter, `${clientIp(req)}|${dto.email}`, res);
+  async register(@Body() dto: RegisterDto, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionUser> {
+    await throttle(this.auth.registerLimiter, `${clientIp(req)}|${dto.email}`, res);
     return this.auth.register(dto, req, res);
   }
 
   @Public()
   @Post("login")
   @HttpCode(200)
-  login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionUser> {
-    throttle(this.auth.loginLimiter, `${clientIp(req)}|${dto.email}`, res);
+  async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionUser> {
+    await throttle(this.auth.loginLimiter, `${clientIp(req)}|${dto.email}`, res);
     return this.auth.login(dto, req, res);
   }
 
@@ -58,15 +58,19 @@ export class AuthController {
   @Public()
   @Post("verify-email")
   @HttpCode(200)
-  verifyEmail(@Body() dto: TokenDto, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<{ emailVerified: true }> {
-    throttle(this.auth.sensitiveLimiter, `verify|${clientIp(req)}`, res);
+  async verifyEmail(
+    @Body() dto: TokenDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ emailVerified: true }> {
+    await throttle(this.auth.sensitiveLimiter, `verify|${clientIp(req)}`, res);
     return this.auth.verifyEmail(dto.token);
   }
 
   @Post("verify-email/resend")
   @HttpCode(202)
   async resendVerification(@CurrentUser() user: AuthenticatedUser, @Res({ passthrough: true }) res: Response): Promise<{ accepted: true }> {
-    throttle(this.auth.sensitiveLimiter, `resend|${user.id}`, res);
+    await throttle(this.auth.sensitiveLimiter, `resend|${user.id}`, res);
     await this.auth.resendVerification(user);
     return { accepted: true };
   }
@@ -79,7 +83,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ accepted: true }> {
-    throttle(this.auth.resetLimiter, `${clientIp(req)}|${dto.email}`, res);
+    await throttle(this.auth.resetLimiter, `${clientIp(req)}|${dto.email}`, res);
     await this.auth.requestPasswordReset(dto.email, req);
     return { accepted: true };
   }
@@ -92,7 +96,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
-    throttle(this.auth.sensitiveLimiter, `reset-confirm|${clientIp(req)}`, res);
+    await throttle(this.auth.sensitiveLimiter, `reset-confirm|${clientIp(req)}`, res);
     await this.auth.confirmPasswordReset(dto);
   }
 
@@ -103,7 +107,7 @@ export class AuthController {
     @Body() dto: ChangePasswordDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
-    throttle(this.auth.sensitiveLimiter, `change|${user.id}`, res);
+    await throttle(this.auth.sensitiveLimiter, `change|${user.id}`, res);
     await this.auth.changePassword(user, dto);
   }
 

@@ -15,6 +15,7 @@ Shared working directory (no worktrees: the tree has uncommitted work that workt
 | A08 Integration | `src/lib/api/**` (new), `src/services/**`, `src/stores/**`, `src/types/**`, `src/config/**`, `src/hooks/**`, `src/proxy.ts`, `src/app/api/**`, `src/components/{auth,account,cart,checkout,contact,wishlist,reviews}/**`, all `src/app/(shop)/**/page.tsx` not listed under A07, `engineering/FRONTEND_INTEGRATION_REPORT.md`, `engineering/contracts/frontend-adapter.md` |
 | A09 QA | `tests/**` (except A07's perf tests), `e2e/**` (new Playwright suite at root), `backend/test/qa/**`, `qa-reports/fullstack/**`, `engineering/TEST_COVERAGE_REPORT.md` |
 | A10 DevOps & security | `Dockerfile`, `backend/Dockerfile`, `docker-compose*.yml`, `.dockerignore`, `backend/.dockerignore`, `.github/**`, `deploy/**`, `.env.example` (root), `engineering/{SECURITY_REVIEW,CI_CD_DOCUMENTATION,DEPLOYMENT_GUIDE,LOCAL_SETUP_GUIDE,ENVIRONMENT_VARIABLES,BACKUP_AND_RECOVERY}.md` |
+| A11 Deployment & CI/CD (from 2026-12-23) | `deploy/local-tunnel/**`, `engineering/DEPLOY_LOCAL_TUNNEL.md`, `engineering/status/agent-11.md`; deployment and CI/CD work in A10's files (`deploy/**`, `.github/**`, Dockerfiles, compose files, `.dockerignore`, `DEPLOYMENT_GUIDE.md`, `CI_CD_DOCUMENTATION.md`) now that A10's pass is done |
 
 ## Shared-edit protocol
 

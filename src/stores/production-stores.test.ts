@@ -103,6 +103,85 @@ describe("cart store (production)", () => {
     expect(useCartStore.getState().server?.lines[0]?.quantity).toBe(2);
   });
 
+  describe("FS-008 start-up sync race", () => {
+    const seed = (quantity: number) =>
+      localStorage.setItem("kroybela-cart", JSON.stringify({ state: { items: [{ lineId: "p1::base", productId: "p1", variantId: null, quantity }], couponCode: null }, version: 1 }));
+    function serverCart(initial = 0) {
+      const state = { quantity: initial, posts: 0, patches: 0 };
+      const fetchMock = mockApi((url, init) => {
+        const method = init.method ?? "GET";
+        if (url.endsWith("/cart/items") && method === "POST") {
+          state.posts += 1;
+          state.quantity += JSON.parse(String(init.body)).quantity;
+        }
+        if (url.endsWith("/cart/items/l1") && method === "PATCH") {
+          state.patches += 1;
+          state.quantity = JSON.parse(String(init.body)).quantity;
+        }
+        if (url.includes("/cart")) return { status: 200, body: cartWith(state.quantity) };
+        return { status: 401, body: { code: "UNAUTHENTICATED", message: "x" } };
+      });
+      // Slow network: every response arrives 10 ms later, so the start-up sync is still in flight when the others fire.
+      const respond = fetchMock.getMockImplementation()!;
+      fetchMock.mockImplementation(async (input, init) => {
+        const res = await respond(input, init);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        return res;
+      });
+      return { state, fetchMock };
+    }
+
+    it("concurrent start-up syncs push a cached line once (no 1 -> 3)", async () => {
+      seed(1);
+      const { state } = serverCart(0);
+      const { useCartStore } = await import("./cart-store");
+      // hydration start + session event + visibilitychange, all at once
+      await Promise.all([useCartStore.getState().refreshFromServer(), useCartStore.getState().refreshFromServer(), useCartStore.getState().refreshFromServer()]);
+      await flush();
+      expect(state.posts).toBe(1);
+      expect(state.quantity).toBe(1);
+      expect(useCartStore.getState().items).toEqual([expect.objectContaining({ lineId: "p1::base", quantity: 1 })]);
+    });
+
+    it("an add committed before the navigation is not added again", async () => {
+      seed(1);
+      const { state } = serverCart(1); // the aborted POST reached the API
+      const { useCartStore } = await import("./cart-store");
+      await Promise.all([useCartStore.getState().refreshFromServer(), useCartStore.getState().refreshFromServer()]);
+      expect(state.posts).toBe(0);
+      expect(useCartStore.getState().server?.lines[0]?.quantity).toBe(1);
+    });
+
+    it("pushes with set-quantity semantics when the server already held the line", async () => {
+      seed(1);
+      const { state, fetchMock } = serverCart(0);
+      // the GET sees an empty cart, but the lost add commits just before the push
+      fetchMock.mockImplementationOnce(async () => {
+        const res = new Response(JSON.stringify(cartWith(0)), { status: 200 });
+        state.quantity = 1;
+        return res;
+      });
+      const { useCartStore } = await import("./cart-store");
+      await useCartStore.getState().refreshFromServer();
+      await flush();
+      expect(state.patches).toBe(1);
+      expect(state.quantity).toBe(1);
+    });
+
+    it("an add and the syncs around it reach the API in order", async () => {
+      const { state } = serverCart(0);
+      const { useCartStore } = await import("./cart-store");
+      const first = useCartStore.getState().refreshFromServer();
+      useCartStore.getState().addItem("p1", null, 1);
+      const second = useCartStore.getState().refreshFromServer();
+      await Promise.all([first, second]);
+      await flush();
+      expect(state.posts).toBe(1);
+      expect(state.quantity).toBe(1);
+      expect(useCartStore.getState().server?.lines[0]?.quantity).toBe(1);
+    });
+  });
+
   it("surfaces coupon errors from the API", async () => {
     mockApi((url) => {
       if (url.endsWith("/cart/coupon")) return { status: 422, body: { code: "COUPON_INVALID", message: "কুপনটি সঠিক নয়" } };
@@ -115,6 +194,26 @@ describe("cart store (production)", () => {
 });
 
 describe("wishlist store (production)", () => {
+  it("FS-004: a removal made before the session is known is applied after sign-in", async () => {
+    localStorage.setItem("kroybela-wishlist", JSON.stringify({ state: { productIds: ["p1", "p2"] }, version: 1 }));
+    let remote = ["p1", "p2"];
+    const fetchMock = mockApi((url, init) => {
+      const method = init.method ?? "GET";
+      if (url.endsWith("/me/wishlist/p1") && method === "DELETE") remote = remote.filter((id) => id !== "p1");
+      if (url.endsWith("/me/wishlist") && method === "GET") return { status: 200, body: remote.map((productId) => ({ productId })) };
+      return { status: 204 };
+    });
+    const { useWishlistStore } = await import("./wishlist-store");
+    const events = await import("./session-events");
+    await vi.waitFor(() => expect(useWishlistStore.getState().productIds).toEqual(["p1", "p2"]));
+    useWishlistStore.getState().remove("p1"); // /auth/me has not answered yet
+    await flush();
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/v1/me/wishlist/p1", expect.anything());
+    events.emitSessionEvent("signed-in");
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/v1/me/wishlist/p1", expect.objectContaining({ method: "DELETE" })));
+    await vi.waitFor(() => expect(useWishlistStore.getState().productIds).toEqual(["p2"]));
+  });
+
   it("stays local for guests and writes through when signed in", async () => {
     const fetchMock = mockApi(() => ({ status: 204 }));
     const { useWishlistStore } = await import("./wishlist-store");

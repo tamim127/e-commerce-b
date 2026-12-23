@@ -184,7 +184,10 @@ function ProductEditor({ product, onSaved }: { product: AdminProduct | null; onS
       document.getElementById("product-form-errors")?.focus();
       return;
     }
-    const payload = toPayload(draft, creating);
+    const payload: Partial<ReturnType<typeof toPayload>> = toPayload(draft, creating);
+    // PATCH keeps the gallery when `images` is omitted. Send it only when it changed, so an untouched gallery with
+    // legacy paths (e.g. seeded /images/...) does not fail the /media or https rule.
+    if (!creating && JSON.stringify(payload.images) === JSON.stringify(toPayload(toDraft(product), false).images)) delete payload.images;
     const result = await save.run(
       () =>
         creating

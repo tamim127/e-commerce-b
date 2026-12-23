@@ -104,6 +104,9 @@ export async function startBackend(state: State): Promise<void> {
     // Local test DB only (synthetic *@example.test accounts from prisma/seed-dev.ts).
     SEED_DEV_PASSWORD: STAFF_PASSWORD,
     SEED_STAFF_PASSWORD: STAFF_PASSWORD,
+    // Simulated sandbox provider: no money moves, refused when NODE_ENV=production. Test-only secret, not a real credential.
+    PAYMENT_SANDBOX_ENABLED: "true",
+    PAYMENT_SANDBOX_SECRET: process.env.E2E_SANDBOX_SECRET ?? "e2e-only-sandbox-secret-0000",
   };
   if (process.env.E2E_KEEP_DB !== "1") {
     runStep("db-drop-create", [path.join(BACKEND, "scripts", "db-create.mjs"), DB_NAME, "--drop"], BACKEND, env);

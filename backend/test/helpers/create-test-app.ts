@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { DynamicModule, Type } from "@nestjs/common";
 import { Test, type TestingModuleBuilder } from "@nestjs/testing";
 import type { NestExpressApplication } from "@nestjs/platform-express";
@@ -53,6 +54,8 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
   for (const [k, v] of Object.entries(TEST_ENV_DEFAULTS)) if (process.env[k] === undefined) process.env[k] = v;
   // jest sets NODE_ENV=test itself; keep it explicit for the config validation.
   if (!["development", "test", "production"].includes(process.env.NODE_ENV ?? "")) process.env.NODE_ENV = "test";
+  // Isolate Redis rate-limit counters per test app (CI shares one Redis across suites).
+  process.env.THROTTLE_KEY_PREFIX = `kb:test:${randomUUID().slice(0, 8)}:`;
   Object.assign(process.env, options.env ?? {});
 
   let builder = Test.createTestingModule({ imports: [AppModule, ...(options.imports ?? [])] });

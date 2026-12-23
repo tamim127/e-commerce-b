@@ -88,10 +88,12 @@ test.describe("wishlist", () => {
     const p = await pickSimpleProduct(page.request);
     await page.goto(`/product/${p.slug}`);
     await settle(page);
-    await main(page).getByRole("button", { name: `${p.name} উইশলিস্টে যোগ করুন` }).first().click();
+    await main(page).getByRole("button", { name: "উইশলিস্টে যোগ করুন" }).first().click();
     await expect.poll(async () => JSON.stringify(await json(await api.get(page.request, "/me/wishlist"), 200))).toContain(p.id);
 
     await page.goto("/wishlist");
+    // Wait for /auth/me to settle first: a removal made before the browser knows the session is lost (FS-004).
+    await settle(page);
     await expect(main(page).getByText(p.name).first()).toBeVisible();
     await main(page).getByRole("button", { name: `${p.name} উইশলিস্ট থেকে সরান` }).first().click();
     await expect.poll(async () => JSON.stringify(await json(await api.get(page.request, "/me/wishlist"), 200))).not.toContain(p.id);

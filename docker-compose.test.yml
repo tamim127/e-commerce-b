@@ -25,17 +25,58 @@ services:
       timeout: 3s
       retries: 20
 
-  # Uses the migrate image (full dependencies, Prisma CLI, Jest) to apply migrations and run unit + e2e tests.
+  redis-test:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Uses the migrate image (full dependencies, Prisma CLI, Jest) and runs the same steps as the CI "backend-e2e" job:
+  # migrate -> drift check -> reference seed x2 -> unit -> test:db -> API e2e -> re-seed (reference + dev) -> A09 QA suites.
+  # Seed/QA passwords are generated per run inside the container (synthetic *@example.test accounts in a tmpfs DB).
+  # seed-dev.ts reads the storefront demo catalogue from ../../src/data (= /src/data), mounted read-only.
   api-e2e:
     build:
       context: ./backend
       target: migrate
+    image: kroybela-api-migrate:local
     environment:
       NODE_ENV: test
       DATABASE_URL: postgresql://postgres:postgres@db-test:5432/kb_test
+      DB_TEST_URL: postgresql://postgres:postgres@db-test:5432/kb_test
+      WEB_ORIGIN: http://localhost:3000
+      APP_URL: http://localhost:3000
+      QA_WEB_ORIGIN: http://localhost:3000
       MAIL_TRANSPORT: outbox
       LOG_LEVEL: warn
-    command: ["sh", "-c", "npx prisma migrate deploy && npm run db:seed && npm test && npm run test:db && npm run test:e2e -- --testPathIgnorePatterns test/db"]
+      REDIS_URL: redis://redis-test:6379/0
+      # Redis e2e suites default to 127.0.0.1:6379 (fine in CI, wrong inside a container); they FLUSHDB these DB numbers.
+      REDIS_TEST_URL: redis://redis-test:6379/15
+      A03_TEST_REDIS_URL: redis://redis-test:6379/14
+    volumes:
+      - ./src/data:/src/data:ro
+    command:
+      - sh
+      - -ec
+      - |
+        export SEED_STAFF_PASSWORD="t-$$(date +%s%N)-Staff"
+        export SEED_DEV_PASSWORD="t-$$(date +%s%N)-Customer"
+        export QA_STAFF_PASSWORD="$$SEED_STAFF_PASSWORD"
+        npx prisma migrate deploy
+        npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+        npm run db:seed
+        npm run db:seed
+        npm test -- --ci
+        npm run test:db -- --ci
+        npm run test:e2e -- --ci --testPathIgnorePatterns test/db test/qa
+        NODE_ENV=development npm run db:seed
+        NODE_ENV=development npm run db:seed:dev
+        npx jest -c test/qa/jest-qa.config.cjs --ci --runInBand
     depends_on:
       db-test:
+        condition: service_healthy
+      redis-test:
         condition: service_healthy

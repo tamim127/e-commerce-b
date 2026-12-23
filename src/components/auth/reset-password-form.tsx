@@ -52,7 +52,7 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form
+    <form method="post"
       noValidate
       className="space-y-4"
       onSubmit={form.handleSubmit(async ({ password }) => {

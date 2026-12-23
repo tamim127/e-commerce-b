@@ -87,7 +87,7 @@ export function CouponForm({ subtotal, appliedCoupon }: CouponFormProps) {
         </div>
       ) : null}
 
-      <form onSubmit={onSubmit} noValidate className="mt-3 space-y-2">
+      <form method="post" onSubmit={onSubmit} noValidate className="mt-3 space-y-2">
         <Label htmlFor="coupon-code" className="sr-only">কুপন কোড</Label>
         <div className="flex gap-2">
           <Input

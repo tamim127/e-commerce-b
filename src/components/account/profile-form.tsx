@@ -39,7 +39,7 @@ function ProfileFormInner({ defaults, onSave }: { defaults: ProfileValues; onSav
   return (
     <div className="space-y-6">
       <SectionHeading title="প্রোফাইল" subtitle="আপনার ব্যক্তিগত তথ্য হালনাগাদ করুন" />
-      <form
+      <form method="post"
         noValidate
         onSubmit={form.handleSubmit(async (values) => {
           try {

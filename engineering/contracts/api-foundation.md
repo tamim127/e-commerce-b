@@ -11,16 +11,18 @@ Conventions every backend module follows. Route surface and business contracts: 
 | 3 | `cookie-parser` | `req.cookies.kb_session`, `req.cookies.kb_cart` |
 | 4 | CORS | `origin = WEB_ORIGIN` (list), `credentials: true`, allowed headers `Content-Type, Accept, Idempotency-Key, X-Order-Token, X-Request-Id, X-Requested-With`, exposed `X-Request-Id, Retry-After` |
 | 5 | pino-http (nestjs-pino) | JSON logs, `requestId` on every line, health probes not auto-logged |
-| 6 | Guards | `ThrottlerGuard` (A01, global) + `AuthGuard` (A03, global default-deny) |
+| 6 | Guards | `ClientIpThrottlerGuard` (A01, global; section 8) + `AuthGuard` (A03, global default-deny) |
 | 7 | `ValidationPipe` | `whitelist`, `forbidNonWhitelisted`, `transform`. Implicit conversion is OFF |
 | 8 | `AllExceptionsFilter` | One error shape for everything (section 3) |
 
 Global prefix `api/v1`, excluded: `GET /health`, `GET /health/ready`, `ALL /media/{*path}`. Raw body is enabled (`rawBody: true`): webhook handlers read `req.rawBody` (Buffer) for signature checks.
 
+HTTP server timeouts (FS-003, `applyServerTimeouts` in `configureApp`): `server.keepAliveTimeout = HTTP_KEEP_ALIVE_TIMEOUT_MS` (default 65000) and `server.headersTimeout = HTTP_HEADERS_TIMEOUT_MS` (default 66000; must be greater, boot fails otherwise). The keep-alive timeout must be LONGER than the idle-socket timeout of every proxy in front (Next rewrite proxy, load balancer, commonly 60 s); with Node's 5 s default the API closed sockets the proxy was reusing and the proxy answered 500 (ECONNRESET). Proven by `test/server-timeouts.e2e-spec.ts` (same socket reused after 6 s idle).
+
 ## 2. Configuration (`src/config/`)
 
 - Core keys (`CoreEnv` in `app.config.ts`) are validated on boot; a bad or missing key stops the process with a list of every problem (`EnvValidationError`). Typed access: `@Inject(appConfig.KEY) cfg: AppConfig`.
-- `AppConfig`: `nodeEnv, isProduction, isTest, port, databaseUrl, webOrigins[], appUrl, cookieSecure, logLevel, logPretty, mailTransport, trustProxy, swaggerEnabled, throttle { enabled, global {limit, ttlMs}, auth {limit, ttlMs} }` (`rateLimit` is a deprecated alias).
+- `AppConfig`: `nodeEnv, isProduction, isTest, port, databaseUrl, webOrigins[], appUrl, cookieSecure, logLevel, logPretty, mailTransport, trustProxy, swaggerEnabled, redisUrl?, throttle { enabled, global {limit, ttlMs}, auth {limit, ttlMs}, keyPrefix } }` (`rateLimit` is a deprecated alias).
 - Module keys: `defineModuleConfig(namespace, EnvClass, map)` + `ConfigModule.forFeature(x)` in the module (example in `src/config/define-module-config.ts`). Env helpers: `@EnvBoolean()`, `@EnvInt()`, `@EnvList()`. Empty env strings count as "not set".
 - Every key is listed in `backend/.env.example`. Module keys are read by the owning module's own config (A03 `auth.config.ts`, A04 `commerce.config.ts`, A05 `orders.config.ts`), not by `AppConfig`.
 
@@ -116,7 +118,25 @@ Same key + same hash: stored JSON replayed (handler not run). Different hash: 40
 
 ## 8. Rate limiting
 
-Global `ThrottlerGuard`, in-memory, per IP: `THROTTLE_GLOBAL_LIMIT` per `THROTTLE_GLOBAL_TTL_MS` (120/60 s). Per route: `@Throttle({ default: { limit, ttl } })`, `@SkipThrottle()`, or `@AuthThrottle()` (`src/common/throttle.ts`, `THROTTLE_AUTH_LIMIT`/`THROTTLE_AUTH_TTL_MS`, 5/60 s). 429 -> `RATE_LIMITED` + `Retry-After`. Behind a proxy set `TRUST_PROXY` so the client IP is right. Multi-instance production needs a shared store (Redis): documented gap.
+Global `ClientIpThrottlerGuard` (ThrottlerGuard keyed on `clientIp(req)` from `src/common/client-ip.ts`), per IP: `THROTTLE_GLOBAL_LIMIT` per `THROTTLE_GLOBAL_TTL_MS` (120/60 s). Per route: `@Throttle({ default: { limit, ttl } })`, `@SkipThrottle()`, or `@AuthThrottle()` (`src/common/throttle.ts`, `THROTTLE_AUTH_LIMIT`/`THROTTLE_AUTH_TTL_MS`, 5/60 s). 429 -> `RATE_LIMITED` + `Retry-After`. Client IP (FS-101, D14): only `req.ip` + `TRUST_PROXY`, never raw X-Forwarded-For. Production (TLS proxy -> Next -> API): `TRUST_PROXY=1` (right-most XFF entry); `true` refused in production; bad IP/CIDR lists refused at boot; with `false` a one-time warning is logged when XFF arrives. Use `clientIp(req)` for any per-IP key. Internal caller (D15, `src/common/internal-caller.ts`): GET/HEAD on @Public catalogue routes with a valid `X-Internal-Caller` (= `INTERNAL_API_SECRET`, constant-time) and NO X-Forwarded-For count in bucket `internal-caller` (`THROTTLE_INTERNAL_LIMIT`, default 3000 per window per route); otherwise ignored. Header is log-redacted, not CORS-allowed. Note: guards do not run for unmatched routes, so a 404 for an unknown path is never throttled.
+
+Storage (`ResilientThrottlerStorage`): Redis when `REDIS_URL` is set (counters shared by every API instance, keys prefixed with `THROTTLE_KEY_PREFIX`); in-memory otherwise. If Redis fails mid-request, that request is counted in memory (fail-soft, per instance) and `/health/ready` turns 503 so alerting notices.
+
+## 8a. Redis (`src/common/redis`, global, D11)
+
+```ts
+constructor(private readonly redis: RedisService) {}
+if (this.redis.client) {                       // null when REDIS_URL is not set (dev/test only)
+  const n = await this.redis.client.incr(key); // key: "<module>:<purpose>:<id>", e.g. "orders:track:<ip>"
+  if (n === 1) await this.redis.client.pexpire(key, ttlMs);
+} else { /* in-memory fallback */ }
+```
+
+- `REDIS_URL` required in production (boot fails without it), optional elsewhere (warning at boot).
+- One shared ioredis client: lazy connect in the background at boot (never blocks startup), reconnect backoff 100 ms * n capped at 5 s (never gives up), `commandTimeout` 1 s, `maxRetriesPerRequest` 1, QUIT on shutdown. Do not create your own connections; do not call `quit()` on the shared client.
+- Commands can fail while Redis is down: catch and decide deliberately (fail open for counters, fail closed for security decisions).
+- Always set a TTL; prefix keys with your module name.
+- Tests: `createTestApp({ env: { REDIS_URL: "redis://127.0.0.1:6379/15" } })`; only ever FLUSHDB database 15 (`test/foundation-redis.e2e-spec.ts`). `createTestApp` gives each app a random `THROTTLE_KEY_PREFIX` so suites sharing one Redis (CI) do not see each other's rate-limit counters; your own keys need unique names per test.
 
 ## 9. Logging
 
@@ -124,7 +144,7 @@ pino JSON, level `LOG_LEVEL`. Request lines carry `requestId`, method, URL (sens
 
 ## 10. Health
 
-`GET /health` -> `{ status: "ok", uptimeSeconds }` (liveness, no dependencies). `GET /health/ready` -> `{ status: "ok", checks: { database: { status: "up", latencyMs } } }` or 503 `NOT_READY`. Both public and not throttled.
+`GET /health` -> `{ status: "ok", uptimeSeconds }` (liveness, no dependencies). `GET /health/ready` -> `{ status: "ok", checks: { database: { status: "up", latencyMs }, redis: { status: "up", latencyMs } | { status: "disabled" } } }`, or 503 `NOT_READY` with `details.checks` when the database or a configured Redis is unreachable (no error text exposed). Both public and not throttled.
 
 ## 11. Adding a module
 
@@ -143,6 +163,8 @@ beforeAll(async () => { t = await createTestApp(); await truncateAll(t.prisma, {
 afterAll(() => t.close());
 it("...", () => t.agent().post("/api/v1/auth/login").send({...}).expect(200));   // agent keeps cookies, sends Origin
 ```
+
+`truncateAll` re-seeds the system roles, permissions and grants (`ROLES`/`PERMISSIONS` from `prisma/seed.ts`, idempotent) after truncating, so suites are order-independent (FS-002); pass `{ reseedRoles: false }` for truly empty role tables. Shipping/tax/settings are not re-seeded: call `seedReference()` if needed.
 
 Options: `env` (e.g. `{ THROTTLE_GLOBAL_LIMIT: "10000" }`), `override` (provider overrides), `imports` (test-only modules). Test defaults: `NODE_ENV=test`, `LOG_LEVEL=silent`, `COOKIE_SECURE=false`, `WEB_ORIGIN=APP_URL=http://localhost:3000`, `MAIL_TRANSPORT=outbox`. `truncateAll` refuses databases not named `kb_aNN`, `kb_test` or `kb_test_*`.
 

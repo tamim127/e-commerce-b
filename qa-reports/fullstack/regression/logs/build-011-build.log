@@ -1,18 +1,18 @@
 ▲ Next.js 16.5.1 (Turbopack)
-✓ Running next.config.ts took 64ms
+✓ Running next.config.ts took 35ms
 - Cache Components enabled
 - Partial Prefetching enabled
 
   Creating an optimized production build ...
-✓ Compiled successfully in 51s
+✓ Compiled successfully in 19.5s
   Running TypeScript ...
-  Finished TypeScript in 20.6s ...
+  Finished TypeScript in 7.9s ...
   Collecting page data using 11 workers ...
-  Generating static pages using 11 workers (0/237) ...
-  Generating static pages using 11 workers (59/237) 
-  Generating static pages using 11 workers (118/237) 
-  Generating static pages using 11 workers (177/237) 
-✓ Generating static pages using 11 workers (237/237) in 22.1s
+  Generating static pages using 11 workers (0/253) ...
+  Generating static pages using 11 workers (63/253) 
+  Generating static pages using 11 workers (126/253) 
+  Generating static pages using 11 workers (189/253) 
+✓ Generating static pages using 11 workers (253/253) in 11.0s
   Finalizing page optimization ...
 
 Route (app)                                     Revalidate  Expire
@@ -26,7 +26,25 @@ Route (app)                                     Revalidate  Expire
 │ └ ◐ /account/orders/[id]                              1h      1d
 ├ ○ /account/profile                                    1h      1d
 ├ ◐ /admin                                              1h      1d
+├ ◐ /admin/administration                               1h      1d
+├ ◐ /admin/brands                                       1h      1d
+├ ◐ /admin/categories                                   1h      1d
+├ ◐ /admin/communication                                1h      1d
+├ ◐ /admin/content                                      1h      1d
+├ ◐ /admin/customers                                    1h      1d
+├   /admin/customers/[id]                               1h      1d
+│ └ ◐ /admin/customers/[id]                             1h      1d
+├ ◐ /admin/inventory                                    1h      1d
 ├ ○ /admin/login                                        1h      1d
+├ ◐ /admin/marketing                                    1h      1d
+├ ◐ /admin/orders                                       1h      1d
+├   /admin/orders/[orderNumber]                         1h      1d
+│ └ ◐ /admin/orders/[orderNumber]                       1h      1d
+├ ◐ /admin/products                                     1h      1d
+├   /admin/products/[id]                                1h      1d
+│ └ ◐ /admin/products/[id]                              1h      1d
+├ ◐ /admin/products/new                                 1h      1d
+├ ◐ /admin/settings                                     1h      1d
 ├ ○ /api/product-slugs                                  1h      1d
 ├ ƒ /api/revalidate
 ├ ƒ /api/search/suggestions
@@ -44,6 +62,7 @@ Route (app)                                     Revalidate  Expire
 ├ ○ /forgot-password                                    1h      1d
 ├ ○ /icon.png
 ├ ○ /login                                              1h      1d
+├ ○ /newsletter/confirm                                 1h      1d
 ├ ○ /privacy-policy                                     1h      1d
 ├   /product/[slug]                                     1h      1d
 │ ├ ◐ /product/[slug]                                   1h      1d

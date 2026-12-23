@@ -49,6 +49,8 @@ async function admin(): Promise<{ agent: TestAgent; id: string }> {
 beforeAll(async () => {
   t = await createTestApp({ env: { THROTTLE_GLOBAL_LIMIT: "10000", THROTTLE_AUTH_LIMIT: "50" } });
   await truncateAll(t.prisma, { except: KEEP });
+  // roles are kept (seeded reference data); drop custom roles left by earlier runs.
+  await t.prisma.role.deleteMany({ where: { isSystem: false } });
 });
 afterAll(async () => {
   await t?.close();

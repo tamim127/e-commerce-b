@@ -29,6 +29,8 @@ services:
   api:
     <<: *hardening
     image: ${REGISTRY:?REGISTRY}/kroybela-api:${IMAGE_TAG:?IMAGE_TAG}
+    # api.env (chmod 600) holds every secret, e.g. DATABASE_URL, TRUST_PROXY=1 (D14: TLS proxy -> web -> api),
+    # INTERNAL_API_SECRET (D15, 32-256 chars, same value as web.env) and optionally THROTTLE_INTERNAL_LIMIT (default 3000).
     env_file: [api.env]
     environment:
       NODE_ENV: production
@@ -36,6 +38,9 @@ services:
     tmpfs: ["/tmp"]
     volumes:
       - uploads:/app/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
     ports:
       - "127.0.0.1:4000:4000"
     deploy:
@@ -45,7 +50,8 @@ services:
   web:
     <<: *hardening
     image: ${REGISTRY:?REGISTRY}/kroybela-web:${ENVIRONMENT:?ENVIRONMENT}-${IMAGE_TAG:?IMAGE_TAG}
-    # web.env (optional, chmod 600): STOREFRONT_REVALIDATE_SECRET (same value as in api.env)
+    # web.env (optional, chmod 600): STOREFRONT_REVALIDATE_SECRET and INTERNAL_API_SECRET (D15), each the same value as
+    # in api.env. Runtime only: never a build arg, never NEXT_PUBLIC_*.
     env_file:
       - path: web.env
         required: false
@@ -61,6 +67,20 @@ services:
     deploy:
       resources:
         limits: { memory: 768m }
+
+  # Rate-limit store (D11). Ephemeral; the API refuses to start without REDIS_URL in production.
+  # api.env: REDIS_URL=redis://redis:6379/0 (or a managed Redis with TLS: rediss://user:pass@host:6380/0)
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
 
   migrate:
     image: ${REGISTRY:?REGISTRY}/kroybela-api-migrate:${IMAGE_TAG:?IMAGE_TAG}

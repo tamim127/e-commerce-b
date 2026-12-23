@@ -23,7 +23,7 @@ interface ProductCardProps {
 export function ProductCard({ product, className, priority = false, eager = false, headingLevel = 3 }: ProductCardProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const brandName = product.brandName;
-  const category = CATEGORIES.find((c) => c.id === product.categoryId);
+  const categoryName = product.categoryName ?? CATEGORIES.find((c) => c.id === product.categoryId)?.name;
   const percent = discountPercent(product.price, product.compareAtPrice);
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 5;
@@ -53,8 +53,8 @@ export function ProductCard({ product, className, priority = false, eager = fals
       ) : null}
 
       <div className="mt-3 flex flex-1 flex-col">
-        {brandName || category ? (
-          <p className="truncate text-[11px] font-medium text-ink-500">{brandName || category?.name}</p>
+        {brandName || categoryName ? (
+          <p className="truncate text-[11px] font-medium text-ink-500">{brandName || categoryName}</p>
         ) : null}
         <Heading className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900">
           <Link prefetch={false} href={`/product/${product.slug}`} className="transition hover:text-brand-700 focus-visible:underline">

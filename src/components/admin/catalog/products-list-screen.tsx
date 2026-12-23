@@ -11,7 +11,7 @@ import { useCan } from "../admin-context";
 import { RequirePermission } from "../require-permission";
 import { Card, FilterSelect, PageHeader, Pagination, QueryBoundary, SearchBox, StatusBadge, Table, Td, Th, Toolbar } from "../ui";
 import { categoryOptions, type AdminCategory, type AdminProduct } from "./types";
-import { useDebounced } from "./use-debounced";
+import { useDebounced } from "@/lib/admin/use-debounced";
 
 const PAGE_SIZE = 20;
 

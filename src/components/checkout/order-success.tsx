@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
@@ -14,7 +14,8 @@ import { isAbortError } from "@/lib/api/client";
 import { formatCount, formatPrice } from "@/lib/format";
 import { PAYMENT_OPTIONS } from "@/lib/checkout";
 import { errorMessage } from "@/services/backend.service";
-import { loadPaymentStatus, loadPlacedOrder } from "@/services/checkout.service";
+import { loadPaymentStatus, loadPlacedOrder, readOrderToken, startPayment } from "@/services/checkout.service";
+import { orderOutcome, type OutcomeTone } from "./order-outcome";
 import { useAuthStore } from "@/stores/auth-store";
 import { useOrdersStore } from "@/stores/orders-store";
 import type { Order, PaymentStatus } from "@/types";
@@ -28,6 +29,38 @@ const PAYMENT_STATUS_TEXT: Record<PaymentStatus, string> = {
   partially_refunded: "আংশিক টাকা ফেরত",
   cancelled: "পেমেন্ট বাতিল",
 };
+
+const TONE_STYLE: Record<OutcomeTone, { icon: typeof CheckCircle2; className: string }> = {
+  success: { icon: CheckCircle2, className: "bg-brand-50 text-brand-600" },
+  waiting: { icon: Clock, className: "bg-promo-50 text-promo-600" },
+  problem: { icon: XCircle, className: "bg-danger/10 text-danger" },
+};
+
+/** "Pay again" for an order that still awaits payment: a new POST /payments/initiate, then the provider redirect. */
+function RetryPaymentButton({ orderNumber }: { orderNumber: string }) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const retry = async () => {
+    setPending(true);
+    setError(null);
+    try {
+      const redirect = await startPayment(orderNumber, readOrderToken(orderNumber));
+      if (redirect) window.location.assign(redirect);
+      else window.location.reload();
+    } catch (err) {
+      setError(errorMessage(err));
+      setPending(false);
+    }
+  };
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <Button onClick={() => void retry()} disabled={pending} className="bg-brand-600 text-white hover:bg-brand-700">
+        {pending ? "অপেক্ষা করুন…" : "আবার পেমেন্ট করুন"}
+      </Button>
+      {error ? <FormError message={error} /> : null}
+    </div>
+  );
+}
 
 const POLL_MS = 3000;
 const POLL_LIMIT = 20; // about one minute
@@ -80,10 +113,23 @@ export function OrderSuccess({ orderNumber }: { orderNumber: string | null }) {
   const hydrated = useIsHydrated();
   const localOrder = useOrdersStore((s) => s.orders.find((o) => o.orderNumber === orderNumber));
   const remote = useServerOrder(orderNumber);
+  const signedIn = useAuthStore((s) => s.status === "authenticated");
   const order = IS_DEMO ? localOrder : remote.order;
 
   if (!IS_DEMO && remote.error) return <FormError message={remote.error} />;
   if (!hydrated || (!IS_DEMO && order === undefined)) return <LoadingSkeleton className="h-96" />;
+  if (!order && !IS_DEMO && orderNumber && !signedIn && !readOrderToken(orderNumber)) {
+    // Typical after a payment provider returns the shopper on another origin or in a new tab: the guest access
+    // token lives in this tab's sessionStorage only, so the order cannot be shown here. It still exists.
+    return (
+      <EmptyState
+        headingLevel={1}
+        title="এই ডিভাইসে অর্ডারের বিবরণ দেখানো যাচ্ছে না"
+        description={`অর্ডার নম্বর ${orderNumber}। পেমেন্ট ও অর্ডারের অবস্থা জানতে অর্ডার নম্বর ও মোবাইল নম্বর দিয়ে অর্ডার ট্র্যাক করুন, অথবা অ্যাকাউন্টে লগইন করুন।`}
+        action={<Button render={<Link href={`/track-order?order=${encodeURIComponent(orderNumber)}`} />} className="bg-brand-600 text-white hover:bg-brand-700">অর্ডার ট্র্যাক করুন</Button>}
+      />
+    );
+  }
   if (!order) {
     return (
       <EmptyState
@@ -98,14 +144,18 @@ export function OrderSuccess({ orderNumber }: { orderNumber: string | null }) {
   const payment = order.paymentMethodLabel ?? PAYMENT_OPTIONS.find((p) => p.value === order.paymentMethod)?.label ?? order.paymentMethod;
   const paymentState = IS_DEMO ? undefined : remote.payment;
   // Guests have no account page; they follow the order through tracking.
+  const outcome = orderOutcome({ paymentMethod: order.paymentMethod, orderStatus: order.status, payment: paymentState, demo: IS_DEMO });
+  const tone = TONE_STYLE[outcome.tone];
+  const ToneIcon = tone.icon;
   const detailsHref = IS_DEMO || order.customerId ? `/account/orders/${encodeURIComponent(order.orderNumber)}` : "/track-order";
 
   return (
     <div className="mx-auto max-w-2xl rounded-3xl glass p-6 text-center sm:p-10">
-      <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-        <CheckCircle2 className="size-9" aria-hidden />
+      <span className={`mx-auto flex size-16 items-center justify-center rounded-full ${tone.className}`}>
+        <ToneIcon className="size-9" aria-hidden />
       </span>
-      <h1 className="mt-5 text-2xl font-bold text-ink-900">আপনার অর্ডার গ্রহণ করা হয়েছে</h1>
+      <h1 className="mt-5 text-2xl font-bold text-ink-900" data-testid="order-outcome-heading">{outcome.heading}</h1>
+      <p className="mt-2 text-sm text-ink-600" role="status" aria-live="polite">{outcome.summary}</p>
       <p className="mt-2 text-sm text-ink-600">অর্ডার নম্বর <span className="font-mono font-semibold text-ink-900">{order.orderNumber}</span></p>
 
       <dl className="mt-6 grid gap-3 rounded-2xl bg-white/50 p-5 text-left text-sm sm:grid-cols-2">
@@ -114,10 +164,16 @@ export function OrderSuccess({ orderNumber }: { orderNumber: string | null }) {
         <div>
           <dt className="text-ink-500">পেমেন্ট</dt>
           <dd className="font-semibold">{payment}</dd>
-          {paymentState && order.paymentMethod !== "cod" ? <dd className="text-xs text-ink-600" role="status" aria-live="polite">{PAYMENT_STATUS_TEXT[paymentState]}</dd> : null}
+          {paymentState && order.paymentMethod !== "cod" ? <dd className="text-xs text-ink-600">{PAYMENT_STATUS_TEXT[paymentState]}</dd> : null}
         </div>
         <div><dt className="text-ink-500">ডেলিভারি ঠিকানা</dt><dd className="font-semibold">{order.shippingAddress.upazila}, {order.shippingAddress.district}</dd></div>
       </dl>
+
+      {outcome.canRetryPayment ? (
+        <div className="mt-6">
+          <RetryPaymentButton orderNumber={order.orderNumber} />
+        </div>
+      ) : null}
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Button render={<Link href={detailsHref} />} className="bg-brand-600 text-white hover:bg-brand-700">অর্ডারের বিবরণ দেখুন</Button>

@@ -189,3 +189,41 @@ export function refundableAmount(payments: OrderPayment[]): number {
     .reduce((sum, p) => sum + Math.round(p.amount * 100) - Math.round(p.refundedAmount * 100), 0);
   return Math.max(0, paisa) / 100;
 }
+
+/** `POST /admin/payments/:id/reconcile` response (A05 payments.service.ts `reconcile`). Amounts in taka. */
+export interface ReconcileResult {
+  checkedAt: string;
+  local: string;
+  remote: { status: string; amount?: number; error?: string };
+  match: boolean;
+  applied: { status: string; changed: boolean; note?: string } | null;
+  acceptRisk?: boolean;
+  refunds: { id: string; status: string }[];
+}
+
+/** Permissions the reconcile endpoint requires (both). */
+export const RECONCILE_PERMISSIONS = ["payments:read", "orders:write"] as const;
+
+/**
+ * SSLCommerz holds a risk-flagged transaction (risk_level=1) as AUTHORIZED; no other SSLCommerz path produces
+ * AUTHORIZED, so provider + status identify the hold. The API re-validates with SSLCommerz before accepting.
+ */
+export function isRiskHeld(p: Pick<OrderPayment, "provider" | "status">): boolean {
+  return p.provider === "SSLCOMMERZ" && p.status === "AUTHORIZED";
+}
+
+/** COD has no remote ledger; every other provider can be compared with its gateway. */
+export function canReconcilePayment(p: Pick<OrderPayment, "provider">): boolean {
+  return p.provider !== "COD";
+}
+
+/** One-line Bengali summary of a reconcile result, given a status -> label lookup. */
+export function describeReconcile(r: ReconcileResult, label: (status: string) => string): string {
+  if (r.remote.status === "UNKNOWN") return `গেটওয়ে থেকে অবস্থা জানা যায়নি${r.remote.error ? ` (${r.remote.error})` : ""}।`;
+  const parts = [`গেটওয়ে: ${label(r.remote.status)}`];
+  if (r.applied?.changed) parts.push(`অবস্থা হালনাগাদ হয়েছে: ${label(r.applied.status)}`);
+  else if (r.match) parts.push("স্থানীয় অবস্থার সাথে মিলেছে");
+  else parts.push(`স্থানীয় অবস্থা ${label(r.local)} অপরিবর্তিত`);
+  if (r.refunds.length) parts.push(`রিফান্ড যাচাই: ${r.refunds.length}টি`);
+  return `${parts.join(" · ")}।`;
+}

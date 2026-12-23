@@ -25,15 +25,15 @@ export function HeaderActions() {
         <User className="size-5" aria-hidden />
         <span className="mt-0.5 max-w-20 truncate text-[11px] font-medium">{accountLabel}</span>
       </Link>
-      <Link prefetch={false} href="/wishlist" aria-label={`উইশলিস্ট, ${formatCount(shownWishlist)}টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
+      <Link prefetch={false} href="/wishlist" aria-label={`উইশলিস্ট ${formatCount(shownWishlist)} টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
         <Heart className="size-5" aria-hidden />
         <span className="mt-0.5 hidden text-[11px] font-medium md:block">উইশলিস্ট</span>
-        {shownWishlist > 0 ? <CountBadge count={shownWishlist} /> : null}
+        {" "}{shownWishlist > 0 ? <CountBadge count={shownWishlist} /> : null}
       </Link>
-      <Link prefetch={false} data-testid="cart-link" href="/cart" aria-label={`কার্ট, ${formatCount(shownCart)}টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
+      <Link prefetch={false} data-testid="cart-link" href="/cart" aria-label={`কার্ট ${formatCount(shownCart)} টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
         <ShoppingCart className="size-5" aria-hidden />
         <span className="mt-0.5 hidden text-[11px] font-medium md:block">কার্ট</span>
-        {shownCart > 0 ? <CountBadge count={shownCart} /> : null}
+        {" "}{shownCart > 0 ? <CountBadge count={shownCart} /> : null}
       </Link>
     </nav>
   );

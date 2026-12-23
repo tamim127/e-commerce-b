@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { count, dateTime, fromDhakaLocalInput, PAGE_STATUS, statusOf, toDhakaLocalInput } from "@/lib/admin/format";
 import { apiFetch, useApiQuery, type Page } from "@/lib/admin/use-api";
+import { useDebounced } from "@/lib/admin/use-debounced";
 import { useMutation } from "@/lib/admin/use-mutation";
 import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "../confirm-dialog";
@@ -127,7 +129,8 @@ function PagesTab() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [pageNo, setPageNo] = useState(1);
-  const list = useApiQuery<Page<PageRow>>("/admin/content/pages", { q, status, page: pageNo, pageSize: 20 });
+  const debouncedQ = useDebounced(q.trim());
+  const list = useApiQuery<Page<PageRow>>("/admin/content/pages", { q: debouncedQ, status, page: pageNo, pageSize: 20 });
   const [editing, setEditing] = useState<PageFull | "new" | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<PageRow | null>(null);
@@ -419,8 +422,7 @@ function BannersTab() {
         <ul className="divide-y divide-border" aria-busy={ordering}>
           {items.map((b, i) => (
             <li key={b.id} className="flex flex-wrap items-center gap-3 py-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of a /media upload or external URL */}
-              <img src={b.imageUrl} alt="" className="h-14 w-28 rounded-md border border-border object-cover" />
+              <Image src={b.imageUrl} alt="" width={112} height={56} unoptimized className="h-14 w-28 rounded-md border border-border object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-ink-900">{b.title}</p>
                 <p className="text-xs text-ink-500">
@@ -429,7 +431,7 @@ function BannersTab() {
               </div>
               <StatusBadge tone={b.active ? "success" : "neutral"} label={b.active ? "সক্রিয়" : "নিষ্ক্রিয়"} />
               <MoveButtons index={i} total={items.length} onMove={move} label={b.title} />
-              <Button variant="ghost" size="sm" onClick={() => setDialog({ banner: b, key: Date.now() })}>
+              <Button variant="ghost" size="sm" onClick={() => setDialog({ banner: b, key: Date.now() })} aria-label={`${b.title} সম্পাদনা`}>
                 <Pencil aria-hidden /> সম্পাদনা
               </Button>
               <Button variant="ghost" size="sm" className="text-rose-700" onClick={() => setToDelete(b)} aria-label={`${b.title} মুছুন`}>
@@ -645,7 +647,7 @@ function SectionsTab() {
               </div>
               <StatusBadge tone={s.enabled ? "success" : "neutral"} label={s.enabled ? "দেখানো হচ্ছে" : "লুকানো"} />
               <MoveButtons index={i} total={items.length} onMove={move} label={s.title} />
-              <Button variant="ghost" size="sm" onClick={() => setDialog({ section: s, key: Date.now() })}>
+              <Button variant="ghost" size="sm" onClick={() => setDialog({ section: s, key: Date.now() })} aria-label={`${s.title} সম্পাদনা`}>
                 <Pencil aria-hidden /> সম্পাদনা
               </Button>
               <Button variant="ghost" size="sm" className="text-rose-700" onClick={() => setToDelete(s)} aria-label={`${s.title} মুছুন`}>

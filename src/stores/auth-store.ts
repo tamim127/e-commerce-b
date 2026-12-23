@@ -12,7 +12,7 @@ import { toast } from "@/lib/toast";
 import type { Address, Customer } from "@/types";
 import type { SessionUser } from "@/types/api";
 import { useOrdersStore } from "./orders-store";
-import { emitSessionEvent } from "./session-events";
+import { emitSessionEvent, markSessionResolved } from "./session-events";
 
 export type AddressInput = Omit<Address, "id" | "isDefault">;
 
@@ -146,11 +146,13 @@ const apiState: StateCreator<AuthState> = (set, get) => {
             const wasSignedIn = get().status === "authenticated";
             set({ user: null, status: "guest" });
             if (wasSignedIn) emitSessionEvent("signed-out");
+            else markSessionResolved();
           }
         } catch (error) {
           // API unreachable: treat as signed out for this view, keep trying on the next refresh.
           console.error("[auth] session check failed:", error);
           if (get().status === "unknown") set({ status: "guest" });
+          markSessionResolved();
         } finally {
           refreshing = null;
         }

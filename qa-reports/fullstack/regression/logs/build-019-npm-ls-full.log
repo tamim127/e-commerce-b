@@ -1434,4 +1434,4 @@ npm error code ELSPROBLEMS
 npm error extraneous: @emnapi/runtime@1.11.3 C:\Project\New Ecommerce\node_modules\@emnapi\runtime
 npm error extraneous: @img/sharp-wasm32@0.35.6 C:\Project\New Ecommerce\node_modules\@img\sharp-wasm32
 npm error invalid: eslint@10.17.0 C:\Project\New Ecommerce\node_modules\eslint
-npm error A complete log of this run can be found in: C:\Users\bdcalling\AppData\Local\npm-cache\_logs\2026-12-23T03_34_17_437Z-debug-0.log
+npm error A complete log of this run can be found in: C:\Users\bdcalling\AppData\Local\npm-cache\_logs\2026-12-23T09_36_15_950Z-debug-0.log

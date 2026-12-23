@@ -1,7 +1,14 @@
 import { Inject, Injectable, type CanActivate, type ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
-import { AppError, IS_PUBLIC_KEY, OPTIONAL_AUTH_KEY, PERMISSIONS_KEY, type AuthenticatedUser } from "@/common/contracts";
+import {
+  AppError,
+  CROSS_SITE_CALLBACK_KEY,
+  IS_PUBLIC_KEY,
+  OPTIONAL_AUTH_KEY,
+  PERMISSIONS_KEY,
+  type AuthenticatedUser,
+} from "@/common/contracts";
 import { AUTH_CONFIG, type AuthConfig } from "./auth.config";
 import { readSessionCookie } from "./cookie.util";
 import { checkOrigin } from "./origin.util";
@@ -26,6 +33,8 @@ export function decideAccess(input: {
 /**
  * Global guard (registered as APP_GUARD by AuthModule). Order of checks:
  * 1. CSRF origin check for unsafe methods (see origin.util.ts) - applies to every route, public included.
+ *    Exception: @Public() + @CrossSiteCallback() (payment-provider browser returns) skip this check
+ *    and never read the session cookie. @CrossSiteCallback() alone is ignored.
  * 2. Public routes: allowed without touching the session store.
  * 3. Session from the `kb_session` cookie (hashed lookup, sliding/absolute expiry, ACTIVE users only);
  *    `request.user` is set once per request and reused if the guard runs again.
@@ -46,6 +55,10 @@ export class AuthGuard implements CanActivate {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, targets) ?? false;
     const optional = this.reflector.getAllAndOverride<boolean>(OPTIONAL_AUTH_KEY, targets) ?? false;
     const required = this.reflector.getAllAndOverride<string[]>(PERMISSIONS_KEY, targets) ?? [];
+    const crossSite = this.reflector.getAllAndOverride<boolean>(CROSS_SITE_CALLBACK_KEY, targets) ?? false;
+
+    // @CrossSiteCallback is honoured only with @Public: no Origin check, and the session cookie is never read.
+    if (isPublic && crossSite) return true;
 
     const token = readSessionCookie(req);
     const origin = checkOrigin({

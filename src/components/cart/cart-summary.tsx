@@ -5,7 +5,7 @@ import type { CartTotals } from "@/lib/cart";
 import { formatCount } from "@/lib/format";
 
 /** deliveryAtCheckout: production, where delivery is priced by the API for the chosen address and method. */
-export function CartSummary({ totals, deliveryAtCheckout = false }: { totals: CartTotals; deliveryAtCheckout?: boolean }) {
+export function CartSummary({ totals, deliveryAtCheckout = false, blocked = false }: { totals: CartTotals; deliveryAtCheckout?: boolean; blocked?: boolean }) {
   return (
     <section aria-labelledby="summary-title" className="rounded-2xl glass p-5 ">
       <h2 id="summary-title" className="text-base font-bold text-ink-900">অর্ডার সারাংশ</h2>
@@ -37,7 +37,7 @@ export function CartSummary({ totals, deliveryAtCheckout = false }: { totals: Ca
 
       <Button
         render={<Link href="/checkout" />}
-        disabled={totals.itemCount === 0}
+        disabled={totals.itemCount === 0 || blocked}
         className="mt-5 h-12 w-full bg-brand-600 text-base text-white hover:bg-brand-700"
       >
         চেকআউটে যান

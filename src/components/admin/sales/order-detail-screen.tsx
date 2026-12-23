@@ -7,11 +7,12 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/client";
 import { count, dateTime, ORDER_STATUS, PAYMENT_PROVIDER, PAYMENT_STATUS, statusOf, taka } from "@/lib/admin/format";
-import { refundableAmount, type AdminOrderDetail, type OrderAddress } from "@/lib/admin/sales-types";
+import { RECONCILE_PERMISSIONS, refundableAmount, type AdminOrderDetail, type OrderAddress } from "@/lib/admin/sales-types";
 import { useApiQuery } from "@/lib/admin/use-api";
 import { toast } from "@/lib/toast";
 import { useCan } from "../admin-context";
 import { ConfirmDialog } from "../confirm-dialog";
+import { PaymentActions } from "./payment-actions";
 import { RequirePermission } from "../require-permission";
 import { Card, CheckboxField, DefinitionList, ErrorState, LoadingState, PageHeader, SelectField, StatusBadge, Table, Td, TextAreaField, TextField, Th } from "../ui";
 
@@ -37,6 +38,7 @@ function OrderDetail() {
   const { data: order, error, loading, reload } = useApiQuery<AdminOrderDetail>(orderNumber ? path : null);
   const canWrite = useCan("orders:write");
   const canRefund = useCan("orders:refund");
+  const canReconcile = useCan(...RECONCILE_PERMISSIONS);
 
   const back = (
     <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
@@ -119,6 +121,7 @@ function OrderDetail() {
                     <Th>সময়</Th>
                     <Th className="text-right">পরিমাণ</Th>
                     <Th className="text-right">ফেরত</Th>
+                    {canReconcile ? <Th className="text-right">গেটওয়ে</Th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -135,6 +138,11 @@ function OrderDetail() {
                       <Td className="whitespace-nowrap">{dateTime(p.paidAt ?? p.createdAt)}</Td>
                       <Td className="text-right tabular-nums">{taka(p.amount)}</Td>
                       <Td className="text-right tabular-nums">{taka(p.refundedAmount)}</Td>
+                      {canReconcile ? (
+                        <Td className="text-right">
+                          <PaymentActions payment={p} onDone={reload} />
+                        </Td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>

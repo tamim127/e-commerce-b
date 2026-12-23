@@ -1,3 +1,4 @@
+require("./fs-retry.cjs");
 // Full-protocol rerun driver. Runs the baseline collector scripts, then the phase assertion scripts,
 // all inside final-regression/ so the baseline evidence in qa-reports/ is never touched.
 const { spawnSync } = require("child_process"); const fs = require("fs"); const path = require("path");

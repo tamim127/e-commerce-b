@@ -9,7 +9,7 @@ import { clearSessionCookie, clientIp, readSessionCookie } from "./cookie.util";
 import { generateToken, hashToken } from "./crypto.util";
 import type { ChangePasswordDto, LoginDto, PasswordResetConfirmDto, RegisterDto } from "./dto/auth.dto";
 import { burnPasswordVerification, hashPassword, verifyPassword } from "./password.util";
-import { FixedWindowLimiter } from "./rate-limiter";
+import { AUTH_RATE_LIMIT_STORE, AuthRateLimiter, type RateLimitStore } from "./rate-limiter";
 import { flattenRoles, SessionService, userRoleInclude, type SessionView } from "./session.service";
 
 /** Response of register/login/me. Never contains password hashes or tokens. */
@@ -46,10 +46,10 @@ export function isUniqueViolation(err: unknown): boolean {
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
-  readonly loginLimiter: FixedWindowLimiter;
-  readonly registerLimiter: FixedWindowLimiter;
-  readonly resetLimiter: FixedWindowLimiter;
-  readonly sensitiveLimiter: FixedWindowLimiter;
+  readonly loginLimiter: AuthRateLimiter;
+  readonly registerLimiter: AuthRateLimiter;
+  readonly resetLimiter: AuthRateLimiter;
+  readonly sensitiveLimiter: AuthRateLimiter;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -57,12 +57,14 @@ export class AuthService {
     private readonly mail: MailService,
     private readonly events: AuthEventsService,
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
+    @Inject(AUTH_RATE_LIMIT_STORE) readonly rateLimitStore: RateLimitStore,
   ) {
-    const make = () => new FixedWindowLimiter(config.loginLimit, config.loginWindowMs, Date.now, config.rateLimitEnabled);
-    this.loginLimiter = make();
-    this.registerLimiter = make();
-    this.resetLimiter = make();
-    this.sensitiveLimiter = make();
+    const make = (name: string) =>
+      new AuthRateLimiter(name, rateLimitStore, config.loginLimit, config.loginWindowMs, config.rateLimitEnabled);
+    this.loginLimiter = make("login");
+    this.registerLimiter = make("register");
+    this.resetLimiter = make("reset");
+    this.sensitiveLimiter = make("sensitive");
   }
 
   async register(dto: RegisterDto, req: Request, res: Response): Promise<SessionUser> {

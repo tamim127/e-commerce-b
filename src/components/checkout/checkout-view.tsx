@@ -121,6 +121,18 @@ export function CheckoutView({ products }: { products: Product[] }) {
     );
   }
 
+  if (server?.hasIssues) {
+    // The API refuses orders while any cart line is unavailable or reduced: send the shopper to review the cart.
+    return (
+      <EmptyState
+        icon={ShoppingBag}
+        title="কার্টের কিছু পণ্যে পরিবর্তন হয়েছে"
+        description="স্টক বা দামের পরিবর্তন দেখে নিন, তারপর চেকআউট করুন।"
+        action={<Button render={<Link href="/cart" />} className="bg-brand-600 text-white hover:bg-brand-700">কার্ট দেখুন</Button>}
+      />
+    );
+  }
+
   return <CheckoutForm lines={lines} couponCode={server ? server.couponCode : couponCode} user={user} options={options} />;
 }
 
@@ -233,7 +245,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={onSubmit} noValidate className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <form method="post" onSubmit={onSubmit} noValidate className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           <section aria-labelledby="customer-title" className="rounded-2xl glass p-5 sm:p-6">
             <h2 id="customer-title" className="flex items-center gap-2 text-base font-bold text-ink-900">

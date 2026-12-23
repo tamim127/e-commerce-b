@@ -1,11 +1,14 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { LoggerModule } from "nestjs-pino";
 import { appConfig, buildAppConfig, type AppConfig } from "./config/app.config";
 import { buildLoggerParams } from "./common/logger.config";
 import { CommonModule } from "./common/common.module";
+import { RedisModule } from "./common/redis/redis.module";
+import { ResilientThrottlerStorage } from "./common/redis/throttler-storage";
+import { ClientIpThrottlerGuard } from "./common/throttle";
 import { PrismaModule } from "./prisma/prisma.module";
 import { HealthModule } from "./modules/health/health.module";
 import { AuditModule } from "./modules/audit/audit.module";
@@ -34,9 +37,13 @@ const infrastructure = [
     },
   }),
   LoggerModule.forRootAsync({ inject: [appConfig.KEY], useFactory: (cfg: AppConfig) => buildLoggerParams(cfg) }),
+  RedisModule,
   ThrottlerModule.forRootAsync({
-    inject: [appConfig.KEY],
-    useFactory: (cfg: AppConfig) => ({
+    imports: [RedisModule],
+    inject: [appConfig.KEY, ResilientThrottlerStorage],
+    // Redis-backed counters when REDIS_URL is set (shared across instances), in-memory otherwise (D11).
+    useFactory: (cfg: AppConfig, storage: ResilientThrottlerStorage) => ({
+      storage,
       throttlers: [{ name: "default", ttl: cfg.throttle.global.ttlMs, limit: cfg.throttle.global.limit }],
       skipIf: () => !cfg.throttle.enabled,
       errorMessage: "RATE_LIMITED",
@@ -68,6 +75,6 @@ const features = [
 
 @Module({
   imports: [...infrastructure, ...features],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: ClientIpThrottlerGuard }],
 })
 export class AppModule {}

@@ -60,6 +60,7 @@ async function readAllPages(filter: ProductListFilter): Promise<Product[]> {
     const data = await apiFetch<ProductListDto>("/products", {
       query: { ...filter, page, pageSize: PAGE_SIZE, sort: filter.q ? "relevance" : "newest" },
       timeoutMs: READ_TIMEOUT_MS,
+      internalCaller: true,
     });
     out.push(...(data?.items ?? []));
     if (!data || out.length >= data.total || (data.items ?? []).length < PAGE_SIZE) break;
@@ -85,7 +86,7 @@ export async function getProduct(slug: string): Promise<Product | null> {
   "use cache";
   cacheTag("catalog", "products", `product:${slug}`);
   try {
-    const dto = await apiFetch<ProductDetailDto>(`/products/${encodeURIComponent(slug)}`, { timeoutMs: READ_TIMEOUT_MS });
+    const dto = await apiFetch<ProductDetailDto>(`/products/${encodeURIComponent(slug)}`, { timeoutMs: READ_TIMEOUT_MS, internalCaller: true });
     cacheLife("hours");
     return mapProduct(dto);
   } catch (error) {
@@ -101,7 +102,7 @@ export async function getRelated(slug: string): Promise<Product[]> {
   "use cache";
   cacheTag("catalog", "products", `product:${slug}`);
   try {
-    const result = await apiFetch<ProductSummaryDto[] | { items: ProductSummaryDto[] }>(`/products/${encodeURIComponent(slug)}/related`, { timeoutMs: READ_TIMEOUT_MS }).then((data) => mapProducts(Array.isArray(data) ? data : data?.items));
+    const result = await apiFetch<ProductSummaryDto[] | { items: ProductSummaryDto[] }>(`/products/${encodeURIComponent(slug)}/related`, { timeoutMs: READ_TIMEOUT_MS, internalCaller: true }).then((data) => mapProducts(Array.isArray(data) ? data : data?.items));
     cacheLife("hours");
     return result;
   } catch (error) {
@@ -113,7 +114,7 @@ export async function listCategories(): Promise<Category[]> {
   "use cache";
   cacheTag("catalog", "categories");
   try {
-    const result = await apiFetch<CategoryDto[] | { items: CategoryDto[] }>("/categories", { timeoutMs: READ_TIMEOUT_MS }).then((data) => flattenCategories(Array.isArray(data) ? data : data?.items));
+    const result = await apiFetch<CategoryDto[] | { items: CategoryDto[] }>("/categories", { timeoutMs: READ_TIMEOUT_MS, internalCaller: true }).then((data) => flattenCategories(Array.isArray(data) ? data : data?.items));
     cacheLife("hours");
     return result;
   } catch (error) {
@@ -125,7 +126,7 @@ export async function listBrands(): Promise<Brand[]> {
   "use cache";
   cacheTag("catalog", "brands");
   try {
-    const result = await apiFetch<BrandDto[] | { items: BrandDto[] }>("/brands", { timeoutMs: READ_TIMEOUT_MS }).then((data) => (Array.isArray(data) ? data : data?.items ?? []).filter((b) => b && b.id && b.name).map(mapBrand));
+    const result = await apiFetch<BrandDto[] | { items: BrandDto[] }>("/brands", { timeoutMs: READ_TIMEOUT_MS, internalCaller: true }).then((data) => (Array.isArray(data) ? data : data?.items ?? []).filter((b) => b && b.id && b.name).map(mapBrand));
     cacheLife("hours");
     return result;
   } catch (error) {
@@ -137,7 +138,7 @@ export async function listReviews(slug: string, productId: string): Promise<Revi
   "use cache";
   cacheTag("catalog", "reviews", `reviews:${slug}`, `product:${slug}`);
   try {
-    const result = await apiFetch<PageDto<ReviewDto> | ReviewDto[]>(`/products/${encodeURIComponent(slug)}/reviews`, { query: { page: 1, pageSize: 50 }, timeoutMs: READ_TIMEOUT_MS }).then((data) =>
+    const result = await apiFetch<PageDto<ReviewDto> | ReviewDto[]>(`/products/${encodeURIComponent(slug)}/reviews`, { query: { page: 1, pageSize: 50 }, timeoutMs: READ_TIMEOUT_MS, internalCaller: true }).then((data) =>
       (Array.isArray(data) ? data : data?.items ?? []).map((r) => mapReview(r, productId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     );
     cacheLife("minutes");
@@ -151,7 +152,7 @@ export async function getSuggestions(q: string): Promise<Suggestions> {
   "use cache";
   cacheTag("catalog", "products");
   try {
-    const result = mapSuggestions(await apiFetch<SuggestionsDto>("/search/suggestions", { query: { q }, timeoutMs: READ_TIMEOUT_MS }));
+    const result = mapSuggestions(await apiFetch<SuggestionsDto>("/search/suggestions", { query: { q }, timeoutMs: READ_TIMEOUT_MS, internalCaller: true }));
     cacheLife("minutes");
     return result;
   } catch (error) {
@@ -169,7 +170,7 @@ export async function getActiveCampaigns(): Promise<ActiveCampaigns> {
   cacheTag("catalog", "campaigns");
   let data: CampaignsDto;
   try {
-    data = await apiFetch<CampaignsDto>("/campaigns/active", { timeoutMs: READ_TIMEOUT_MS });
+    data = await apiFetch<CampaignsDto>("/campaigns/active", { timeoutMs: READ_TIMEOUT_MS, internalCaller: true });
     cacheLife("hours");
   } catch (error) {
     return deferToRequestTime<ActiveCampaigns>(error, "campaigns", { flashSale: null, banners: [] });
@@ -202,5 +203,5 @@ export async function getSiteContent(): Promise<SiteContent> {
 
 /** Uncached on purpose: used by the proxy (in-memory TTL there) and the slug route. */
 export async function fetchProductSlugs(): Promise<string[]> {
-  return mapSlugList(await apiFetch<unknown>("/products/slugs", { timeoutMs: 2_500 }));
+  return mapSlugList(await apiFetch<unknown>("/products/slugs", { timeoutMs: 2_500, internalCaller: true }));
 }

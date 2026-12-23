@@ -17,7 +17,7 @@ async function assertAccessible(page: import("@playwright/test").Page, path: str
   expect(blocking, `${path}: ${JSON.stringify(blocking, null, 1)}`).toEqual([]);
 }
 
-test.describe("accessibility (axe)", () => {
+test.describe("accessibility (axe) @a11y", () => {
   for (const path of STATIC_PAGES) {
     test(`A11Y ${path}`, async ({ page }) => {
       await page.goto(path);

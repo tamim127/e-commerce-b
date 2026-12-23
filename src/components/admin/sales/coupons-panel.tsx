@@ -8,6 +8,7 @@ import { apiFetch } from "@/lib/api/client";
 import { count, dateTime, fromDhakaLocalInput, taka, toDhakaLocalInput } from "@/lib/admin/format";
 import type { AdminCoupon, CouponType } from "@/lib/admin/sales-types";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
+import { useDebounced } from "@/lib/admin/use-debounced";
 import { useMutation } from "@/lib/admin/use-mutation";
 import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "../confirm-dialog";
@@ -36,7 +37,8 @@ export function CouponsPanel() {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<AdminCoupon | "new" | null>(null);
   const [deleting, setDeleting] = useState<AdminCoupon | null>(null);
-  const { data, error, loading, reload } = useApiQuery<Page<AdminCoupon>>("/admin/coupons", { q: q.trim(), isActive: active, page, pageSize: 20 });
+  const debouncedQ = useDebounced(q);
+  const { data, error, loading, reload } = useApiQuery<Page<AdminCoupon>>("/admin/coupons", { q: debouncedQ.trim(), isActive: active, page, pageSize: 20 });
 
   return (
     <>

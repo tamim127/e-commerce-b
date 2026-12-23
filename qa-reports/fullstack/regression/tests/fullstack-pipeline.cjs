@@ -1,3 +1,4 @@
+require("./fs-retry.cjs");
 // Agent 09: re-runs the original 2,781-instance regression harness (copied from qa-reports/final-regression/tests,
 // paths + port rewritten, baseline folders untouched) against a DEMO-mode production build in .next-a09 on :3209.
 // Every server it starts is recorded by PID and killed at the end. Progress: ../logs/fullstack-pipeline-status.json

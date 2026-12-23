@@ -5,6 +5,7 @@ import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useWishlistStore } from "@/stores/wishlist-store";
+import { burstHeart } from "@/components/shared/motion/motion";
 import { cn } from "@/lib/utils";
 
 interface WishlistButtonProps {
@@ -21,9 +22,10 @@ export function WishlistButton({ productId, productName, className, compact = fa
   const toggle = useWishlistStore((s) => s.toggle);
   const active = hydrated && saved;
 
-  function handleClick() {
+  function handleClick(event: React.MouseEvent<HTMLElement>) {
     const nowSaved = !saved;
     toggle(productId);
+    if (nowSaved) burstHeart(event.currentTarget);
     if (nowSaved) toast.success("উইশলিস্টে যোগ হয়েছে", { description: productName });
     else toast("উইশলিস্ট থেকে সরানো হয়েছে", { description: productName });
   }

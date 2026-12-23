@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 import { Heart, Home, LayoutGrid, ShoppingCart, User } from "lucide-react";
+import { useBumpOnIncrease } from "@/components/shared/motion/motion";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -20,6 +22,8 @@ export function MobileTabBar() {
   const cartCount = useCartStore((s) => selectCartCount(s.items));
   const wishlistCount = useWishlistStore((s) => s.productIds.length);
   const user = useAuthStore((s) => s.user);
+  const cartRef = useRef<HTMLAnchorElement>(null);
+  useBumpOnIncrease(cartRef, cartCount, hydrated);
 
   if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
 
@@ -40,6 +44,8 @@ export function MobileTabBar() {
           <Link
             prefetch={false}
             href="/cart"
+            ref={cartRef}
+            data-cart-target
             aria-label={`কার্ট, ${formatCount(cart)}টি পণ্য`}
             aria-current={isActive("/cart") ? "page" : undefined}
             className={cn(
@@ -49,7 +55,7 @@ export function MobileTabBar() {
           >
             <ShoppingCart className="size-6" aria-hidden />
             {cart > 0 ? (
-              <span className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-promo-700 px-1 text-[11px] leading-5 font-bold text-white ring-2 ring-white" aria-hidden>
+              <span data-count-badge className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-promo-700 px-1 text-[11px] leading-5 font-bold text-white ring-2 ring-white" aria-hidden>
                 {formatCount(cart)}
               </span>
             ) : null}

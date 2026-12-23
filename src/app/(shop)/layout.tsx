@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { OfflineBanner } from "@/components/layout/offline-banner";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -16,9 +16,16 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       <OfflineBanner />
       {/* Not wrapped in <Suspense>: the header must be part of the first paint (see SiteHeader). */}
       <SiteHeader />
-      <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-        {children}
-      </div>
+      {/*
+        Page transition: on client navigations the content crossfades with a small rise (CSS .kb-page in globals.css).
+        default="none" keeps it out of unrelated transitions; header, footer and tab bar stay put. Browser back/forward
+        is never animated (React skips popstate), so scroll restoration is unaffected.
+      */}
+      <ViewTransition name="kb-page" update="kb-page" default="none">
+        <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children}
+        </div>
+      </ViewTransition>
       <SiteFooter />
       <Suspense fallback={null}>
         <MobileTabBar />

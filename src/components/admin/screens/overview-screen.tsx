@@ -29,6 +29,11 @@ interface Overview {
   recentOrders: { orderNumber: string; customerName: string; total: number; status: string; paymentStatus: string; itemCount: number; placedAt: string }[];
 }
 
+interface TopProducts {
+  days: number;
+  items: { productId: string | null; name: string; slug: string; imageUrl: string | null; unitsSold: number; revenue: number; orders: number }[];
+}
+
 interface LowStock {
   total: number;
   items: { productId: string; variantId: string | null; name: string; variantLabel: string | null; sku: string | null; stock: number; threshold: number }[];
@@ -70,6 +75,7 @@ export function OverviewScreen() {
   const overview = useApiQuery<Overview>(allowed ? "/admin/dashboard/overview" : null);
   const trend = useApiQuery<{ points: TrendPoint[]; totals: { orders: number; revenue: number } }>(allowed ? "/admin/dashboard/sales-trend" : null, { days });
   const lowStock = useApiQuery<LowStock>(allowed ? "/admin/dashboard/low-stock" : null, { limit: 8 });
+  const top = useApiQuery<TopProducts>(allowed ? "/admin/dashboard/top-products" : null, { days: 30, limit: 5 });
 
   if (!allowed) return <LoadingState />;
 
@@ -194,7 +200,8 @@ export function OverviewScreen() {
         </Card>
       </div>
 
-      <Card className="mt-5" title="সাম্প্রতিক অর্ডার">
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">
+      <Card className="xl:col-span-2" title="সাম্প্রতিক অর্ডার">
         {!o ? (
           overview.error ? null : <LoadingState />
         ) : o.recentOrders.length === 0 ? (
@@ -242,6 +249,39 @@ export function OverviewScreen() {
           </Table>
         )}
       </Card>
+
+      <Card title="সেরা বিক্রিত পণ্য (গত ৩০ দিন)">
+        {top.error ? (
+          <ErrorState error={top.error} onRetry={top.reload} />
+        ) : !top.data ? (
+          <LoadingState />
+        ) : top.data.items.length === 0 ? (
+          <EmptyState title="গত ৩০ দিনে কোনো বিক্রি নেই" />
+        ) : (
+          <ol className="divide-y divide-border">
+            {top.data.items.map((i, idx) => (
+              <li key={i.productId ?? i.slug} className="flex items-center gap-3 py-2 text-sm">
+                <span className="w-5 shrink-0 text-center font-semibold text-ink-500 tabular-nums">{count(idx + 1)}</span>
+                <div className="min-w-0 flex-1">
+                  {i.productId && can(user, "products:read") ? (
+                    <Link href={`/admin/products/${i.productId}`} className="block truncate font-medium text-ink-900 hover:text-brand-700 hover:underline">
+                      {i.name}
+                    </Link>
+                  ) : (
+                    <p className="truncate font-medium text-ink-900">{i.name}</p>
+                  )}
+                  <p className="text-xs text-ink-500">
+                    {count(i.unitsSold)}টি বিক্রি · {count(i.orders)}টি অর্ডার
+                  </p>
+                </div>
+                <span className="shrink-0 tabular-nums text-ink-800">{taka(i.revenue)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className="mt-2 text-xs text-ink-500">চলমান ও সম্পন্ন অর্ডার ধরে (বাতিল, ফেরত ও অপরিশোধিত অনলাইন অর্ডার বাদ)।</p>
+      </Card>
+      </div>
     </>
   );
 }

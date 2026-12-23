@@ -1,6 +1,6 @@
 import type { Prisma } from "../../generated/prisma/client";
 import { paisaToTaka, toPaisa } from "../checkout/domain/totals";
-import { isOrderCancellable, ORDER_STATUS_LABELS_BN, type OrderStatusValue } from "./domain/order-state-machine";
+import { isOrderCancellableByCustomer, ORDER_STATUS_LABELS_BN, type OrderStatusValue } from "./domain/order-state-machine";
 import { maskName } from "./domain/security";
 
 export const orderInclude = {
@@ -177,7 +177,8 @@ export function toOrderView(row: OrderRow): OrderView {
     couponCode: row.couponCode,
     note: row.note,
     cancelReason: row.cancelReason,
-    cancellable: isOrderCancellable(status),
+    /** Customer may cancel (POST /me/orders/:n/cancel): before processing only. Staff use allowedTransitions. */
+    cancellable: isOrderCancellableByCustomer(status),
     placedAt: row.placedAt.toISOString(),
     createdAt: row.createdAt.toISOString(),
     timeline: row.statusHistory.map((h) => ({ status: h.toStatus, at: h.createdAt.toISOString(), note: h.note })),

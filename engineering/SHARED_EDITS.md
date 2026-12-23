@@ -35,3 +35,9 @@ Format: `date time | agent | file | what | why`
 2026-12-23 16:43 | A09 | e2e/admin/admin.spec.ts | (follow-up) openNavIfCollapsed first waits until the trigger or the nav is visible | helper returned before the admin shell rendered on chromium-mobile
 2026-12-23 16:50 | A07 | engineering/DEFECTS.md (A09) | FS-007 status -> FIXED-PENDING-RETEST (A07) + one 'Fix' line in its entry | TL instruction
 2026-12-23 16:00 | A01 | engineering/DEFECTS.md (A09) | FS-002 and FS-003: status -> FIXED-PENDING-RETEST + one 'Fix' line each | TL asked A01 to fix and mark both
+2026-12-23 18:30 | A08 | backend/prisma/demo-photos.ts (TL), backend/prisma/seed-dev.ts (A02) | +10 product photo sets and DEMO_CATEGORY_PHOTOS (Pexels); seed-dev: categories.imageUrl = DEMO_CATEGORY_PHOTOS[slug] ?? c.image (1 line + import) | owner request: real photos everywhere (coordinator task)
+2026-12-23 18:30 | A08 | next.config.ts (TL) | images.remotePatterns += images.pexels.com/photos/**; CSP img-src += https://cdn.dummyjson.com https://images.pexels.com (admin unoptimized previews) | demo photos
+2026-12-23 18:30 | A08 | src/components/home/featured-categories.tsx (A07) | image class: object-cover for photos, object-contain p-3 kept for local SVG | category photos were letterboxed
+2026-12-23 21:05 | A07 | backend/src/modules/mail/templates.ts (A03) | mail body font stack `'Hind Siliguri',Arial` -> `'Anek Bangla','Hind Siliguri',Arial` (1 line) | font switch to Anek Bangla (TL decision); backend tsc exit 0
+2026-12-23 21:05 | A07 | qa-reports/BUG_REPORT.md (A09) | BUG-043 marked resolved (index row title suffix + one Retest status line) | font switch to Anek Bangla resolves the font part
+2026-12-23 21:10 | A06 | package.json, package-lock.json | npm install qrcode-generator@2.0.4 (MIT, 0 deps, ~52 KB ESM) | v2 #18 delivery label / invoice QR (admin print pages); not yet imported anywhere (paused). A08 may reuse it for the customer invoice.

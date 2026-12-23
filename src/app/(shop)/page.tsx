@@ -22,7 +22,8 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <main className="flex-1 pb-4">
+    // kb-reveal-sections: sections below the hero and trust bar fade/rise in as they scroll into view (CSS only).
+    <main className="kb-reveal-sections flex-1 pb-4">
       <JsonLd
         data={{
           "@context": "https://schema.org",

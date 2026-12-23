@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Minus, Plus, ShoppingBag, Truck, RotateCcw, ShieldCheck, Zap } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { flyToCart } from "@/components/shared/motion/motion";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { formatCount, formatPrice, toBengaliDigits } from "@/lib/format";
@@ -54,9 +55,10 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
     return true;
   }
 
-  function addToCart() {
+  function addToCart(event?: React.MouseEvent<HTMLElement>) {
     if (!ensureReady()) return;
     addItem(product.id, variant?.id ?? null, quantity);
+    void flyToCart(event?.currentTarget ?? null);
     toast.success("কার্টে যোগ হয়েছে", {
       description: `${product.name} × ${toBengaliDigits(quantity)}`,
       action: { label: "কার্ট দেখুন", onClick: () => router.push("/cart") },

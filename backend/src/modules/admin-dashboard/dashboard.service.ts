@@ -13,6 +13,16 @@ export interface RevenueSummary {
   orders: number;
 }
 
+export interface TopProduct {
+  productId: string | null;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  unitsSold: number;
+  revenue: number;
+  orders: number;
+}
+
 export interface LowStockItem {
   productId: string;
   variantId: string | null;
@@ -107,6 +117,37 @@ export class DashboardService {
       this.lowStockCountQuery(),
     ]);
     return { items: items.map((i) => ({ ...i, stock: Number(i.stock), threshold: Number(i.threshold) })), total: countRows };
+  }
+
+  /**
+   * Best sellers of the last `days` Asia/Dhaka days by units sold. Counts every order that went ahead
+   * (status not PENDING_PAYMENT, CANCELLED or RETURNED), including COD orders not yet delivered: this is a
+   * demand ranking, not revenue (see the revenue definition above). Grouped by product; lines of deleted
+   * products are grouped by their snapshot slug. Name and image come from the live product when it exists.
+   */
+  async topProducts(days: number, limit = 5, now = new Date()): Promise<{ days: number; items: TopProduct[] }> {
+    const from = dhakaStartOfDay(now, days - 1);
+    const take = Math.max(1, Math.min(20, limit));
+    const rows = await this.prisma.$queryRaw<{ productId: string | null; name: string; slug: string; imageUrl: string | null; unitsSold: unknown; revenue: unknown; orders: unknown }[]>`
+      WITH sold AS (
+        SELECT i.product_id, MAX(i.product_name) AS snap_name, MAX(i.product_slug) AS snap_slug, MAX(i.image_url) AS snap_image,
+               SUM(i.quantity) AS units, SUM(i.line_total) AS revenue, COUNT(DISTINCT i.order_id) AS orders
+        FROM order_items i JOIN orders o ON o.id = i.order_id
+        WHERE o.placed_at >= ${from} AND o.status NOT IN ('PENDING_PAYMENT', 'CANCELLED', 'RETURNED')
+        GROUP BY i.product_id, CASE WHEN i.product_id IS NULL THEN i.product_slug END
+      )
+      SELECT s.product_id AS "productId",
+             COALESCE(p.name, s.snap_name) AS name,
+             COALESCE(p.slug, s.snap_slug) AS slug,
+             COALESCE((SELECT pi.url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.position ASC LIMIT 1), s.snap_image) AS "imageUrl",
+             s.units AS "unitsSold", s.revenue, s.orders
+      FROM sold s LEFT JOIN products p ON p.id = s.product_id
+      ORDER BY s.units DESC, s.revenue DESC, name ASC
+      LIMIT ${take}`;
+    return {
+      days,
+      items: rows.map((r) => ({ ...r, unitsSold: Number(r.unitsSold), revenue: toTaka(r.revenue), orders: Number(r.orders) })),
+    };
   }
 
   private async lowStockCountQuery(): Promise<number> {

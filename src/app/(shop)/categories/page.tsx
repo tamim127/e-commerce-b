@@ -27,7 +27,8 @@ export default async function CategoriesPage() {
             <section key={category.id} aria-labelledby={`cat-${category.slug}`} className="flex min-w-0 flex-col rounded-2xl glass p-5 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-4">
                 <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-white/50 ring-1 ring-ink-200">
-                  <ProductImage src={category.image} alt="" fill sizes="64px" className="object-contain p-2" />
+                  {/* Photos (API/CDN) fill the tile; the bundled demo icons (local SVG) keep their padding. */}
+                  <ProductImage src={category.image} alt="" fill sizes="64px" className={category.image?.startsWith("/") ? "object-contain p-2" : "object-cover"} />
                 </span>
                 <div className="min-w-0">
                   <h2 id={`cat-${category.slug}`} className="text-lg font-bold text-ink-900">{category.name}</h2>

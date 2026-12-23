@@ -160,3 +160,14 @@
 - Verified via the hostname: /product/ban-cotton-panjabi 45 and / 99 `/_next/image?url=https%3A%2F%2Fcdn.dummyjson.com...`
   URLs; sampled ones 200 image/jpeg.
 - Running: kroybela-live-cloudflared-named-1, -web-1, -api-1, -db-1, -redis-1 (quick tunnel stopped, kept as fallback).
+
+## 2026-12-23 11:31 UTC: redeploy fee8090 + uncommitted A05 IPN fix
+- HEAD fee8090 (FS-008 cart fix, demo photos seed); working tree adds the UNCOMMITTED A05 IPN fix
+  (backend/src/modules/payments/providers/sslcommerz.provider.ts + spec, PAYMENTS.md). Web image predated fee8090, so
+  migrate + api + web were rebuilt (BUILD_SITE_URL=https://kroybela.dpdns.org); no pending migrations; api and web
+  recreated, healthy. Named tunnel untouched.
+- Via https://kroybela.dpdns.org: /, /product/ban-cotton-panjabi, /api/v1/products, /admin/login 200; unknown 404;
+  methods cod,sslcommerz; demo photos still on the home page.
+- IPN-only sandbox test (return form not executed): KB-261223-3CGBTT (sslcz-ipn-3@example.test) -> IPN POST 200,
+  event ipn.valid, signature_valid=true, signScheme "sha256+filled:tran_date"; order CONFIRMED, payment PAID by the IPN
+  alone (no status_fetch / return involved). IPN issue CLOSED on the live demo.

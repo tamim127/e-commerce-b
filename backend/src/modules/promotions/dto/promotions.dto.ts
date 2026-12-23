@@ -47,6 +47,11 @@ export class CreateCouponDto {
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsInt() @Min(1) usageLimit?: number | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsInt() @Min(1) perUserLimit?: number | null;
   @IsOptional() @IsBoolean() isActive?: boolean;
+  @ApiPropertyOptional({ description: "Only for a customer's first order (default false)" }) @IsOptional() @IsBoolean() firstOrderOnly?: boolean;
+  @ApiPropertyOptional({ description: "Shown in the coupon wallet and used for the best-coupon suggestion (default true)" })
+  @IsOptional()
+  @IsBoolean()
+  isPublic?: boolean;
 }
 export class UpdateCouponDto extends PartialType(OmitType(CreateCouponDto, ["code"] as const)) {}
 

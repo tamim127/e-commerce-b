@@ -101,9 +101,32 @@ export class OrdersController {
 
   @Post("me/orders/:orderNumber/cancel")
   @HttpCode(200)
+  @OptionalAuth()
   @ApiCookieAuth("kb_session")
-  cancelMine(@Param("orderNumber") orderNumber: string, @Body() dto: CancelOrderDto, @CurrentUser() user: AuthenticatedUser) {
-    return this.orders.cancelMine(user.id, orderNumber, dto.reason);
+  @ApiHeader({ name: ORDER_TOKEN_HEADER, required: false, description: "Guest access token from POST /orders" })
+  @ApiOperation({ summary: "Customer cancels own order before processing (owner session or guest token); stock + coupon released" })
+  cancelMine(
+    @Param("orderNumber") orderNumber: string,
+    @Body() dto: CancelOrderDto,
+    @Req() req: Request,
+    @CurrentUser() user?: AuthenticatedUser,
+  ) {
+    return this.orders.cancelByCustomer(orderNumber, user, orderTokenFrom(req), dto.reason);
+  }
+
+  @Get("me/orders/:orderNumber/invoice")
+  @OptionalAuth()
+  @ApiCookieAuth("kb_session")
+  @ApiHeader({ name: ORDER_TOKEN_HEADER, required: false })
+  @ApiOperation({ summary: "Printable invoice (amount in Bangla words, tracking URL) for the owner or guest token holder" })
+  invoice(
+    @Param("orderNumber") orderNumber: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @CurrentUser() user?: AuthenticatedUser,
+  ) {
+    res.setHeader("Cache-Control", "private, no-store");
+    return this.orders.invoiceFor(orderNumber, user, orderTokenFrom(req));
   }
 }
 
@@ -128,6 +151,14 @@ export class AdminOrdersController {
   @ApiOperation({ summary: "Cancel prepaid orders whose payment window expired (releases stock)" })
   expire(@CurrentUser() user: AuthenticatedUser) {
     return this.orders.expireUnpaid(new Date(), user.id);
+  }
+
+  @Get(":orderNumber/invoice")
+  @RequirePermissions("orders:read")
+  @ApiOperation({ summary: "Invoice / delivery label data for staff" })
+  invoice(@Param("orderNumber") orderNumber: string, @Res({ passthrough: true }) res: Response) {
+    res.setHeader("Cache-Control", "private, no-store");
+    return this.orders.invoiceForStaff(orderNumber);
   }
 
   @Get(":orderNumber")

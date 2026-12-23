@@ -19,6 +19,8 @@ export interface CouponRecord {
   perUserLimit: number | null;
   usedCount: number;
   isActive: boolean;
+  /** Only valid when the customer has no earlier (non-cancelled) order. */
+  firstOrderOnly?: boolean;
 }
 
 export interface CouponContext {
@@ -28,6 +30,11 @@ export interface CouponContext {
   userId: string | null;
   /** Redemptions of this coupon by this user (0 for guests). */
   userRedemptions: number;
+  /**
+   * Earlier non-cancelled orders of this customer (account, email or phone). Unknown for guests before checkout
+   * (0); POST /orders re-checks it by the order's email and phone (CouponService.redeem).
+   */
+  priorOrders?: number;
 }
 
 export type CouponRejection =
@@ -38,6 +45,7 @@ export type CouponRejection =
   | "USAGE_LIMIT_REACHED"
   | "LOGIN_REQUIRED"
   | "USER_LIMIT_REACHED"
+  | "FIRST_ORDER_ONLY"
   | "MIN_SUBTOTAL"
   | "EMPTY_CART";
 
@@ -61,6 +69,7 @@ const MESSAGES: Record<CouponRejection, string> = {
   USAGE_LIMIT_REACHED: "কুপনটির ব্যবহারসীমা শেষ হয়ে গেছে",
   LOGIN_REQUIRED: "এই কুপন ব্যবহার করতে লগইন করুন",
   USER_LIMIT_REACHED: "আপনি এই কুপনটি সর্বোচ্চ সংখ্যক বার ব্যবহার করেছেন",
+  FIRST_ORDER_ONLY: "এই কুপনটি শুধু প্রথম অর্ডারে ব্যবহার করা যাবে",
   MIN_SUBTOTAL: "",
   EMPTY_CART: "কুপন ব্যবহার করতে কার্টে পণ্য যোগ করুন",
 };
@@ -86,6 +95,11 @@ export function couponDiscountPaisa(coupon: Pick<CouponRecord, "type" | "value" 
   return Math.max(0, Math.min(discount, subtotalPaisa));
 }
 
+/** Message for a rejection reason (used by the coupon wallet). */
+export function couponRejectionMessage(reason: CouponRejection, coupon?: CouponRecord): string {
+  return (reject(reason, coupon) as { message: string }).message;
+}
+
 export function evaluateCouponRules(coupon: CouponRecord | null, ctx: CouponContext): CouponEvaluation {
   if (!coupon) return reject("NOT_FOUND");
   if (!coupon.isActive) return reject("INACTIVE", coupon);
@@ -97,6 +111,7 @@ export function evaluateCouponRules(coupon: CouponRecord | null, ctx: CouponCont
     if (!ctx.userId) return reject("LOGIN_REQUIRED", coupon);
     if (ctx.userRedemptions >= coupon.perUserLimit) return reject("USER_LIMIT_REACHED", coupon);
   }
+  if (coupon.firstOrderOnly && (ctx.priorOrders ?? 0) > 0) return reject("FIRST_ORDER_ONLY", coupon);
   if (ctx.subtotalPaisa <= 0) return reject("EMPTY_CART", coupon);
   if (ctx.subtotalPaisa < coupon.minSubtotalPaisa) return reject("MIN_SUBTOTAL", coupon);
   return {

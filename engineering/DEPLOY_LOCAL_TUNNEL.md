@@ -2,7 +2,9 @@
 
 **Public address: https://kroybela.dpdns.org** (named Cloudflare Tunnel; see "Named tunnel" below).
 
-**Deployed: commit `06842a4`** (branch feature/fullstack-foundation), 2026-12-23 11:21 UTC.
+**Deployed: commit `fee8090`** (branch feature/fullstack-foundation) + working tree that includes the **uncommitted A05 SSLCommerz IPN fix** (tran_date filled from the validation answer), 2026-12-23 11:31 UTC. migrate/api/web rebuilt (web with the FS-008 cart fix). IPN verified: accepted 200, signScheme `sha256+filled:tran_date`, order PAID by the IPN alone.
+
+Previous: commit `06842a4`, 2026-12-23 11:21 UTC.
 - Images rebuilt: migrate, api, web (web with `NEXT_PUBLIC_SITE_URL=https://kroybela.dpdns.org`). No pending
   migrations.
 - 11:25 UTC: demo photos applied to the live data with `product_images` only (see "Demo photos" below).
@@ -205,7 +207,8 @@ mounted in the db container at `/opt/kb/restore.sh`.
     validation API call, triggered by the return route.
   - `KB-261223-CZQ2SS`, Failed: order PENDING_PAYMENT, payment FAILED, not paid. The result page shows "payment
     failed" (পেমেন্ট ব্যর্থ হয়েছে).
-- **Known issue (A05):** SSLCommerz's IPN reaches the API but is rejected with `verify_sign mismatch` (400). Payments
+- **FIXED 2026-12-23 11:31 UTC (A05, verified live):** IPNs are now accepted (signScheme `sha256+filled:tran_date`); the history below is kept for reference.
+- **Former issue (A05):** SSLCommerz's IPN reaches the API but is rejected with `verify_sign mismatch` (400). Payments
   are still confirmed correctly through the browser return route and status polling, both server-validated. If the
   shopper closes the browser before returning, the payment stays pending until the order's payment status is opened
   or the payment is reconciled through the API endpoint above. Still open after A05's first fix (redeploy

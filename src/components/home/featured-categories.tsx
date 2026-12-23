@@ -22,7 +22,7 @@ export async function FeaturedCategories() {
           <li key={category.id} className="w-28 shrink-0 snap-start xl:w-auto">
             <Link prefetch={false} href={`/category/${category.slug}`} className="group flex flex-col items-center gap-2.5 text-center">
               <span className="relative block aspect-square w-full overflow-hidden rounded-2xl glass transition group-hover:border-brand-300 group-hover:shadow-card-hover">
-                <ProductImage src={category.image} alt="" fill sizes="(min-width: 1280px) 10vw, 112px" className="object-contain p-3 transition duration-500 group-hover:scale-105" />
+                <ProductImage src={category.image} alt="" fill sizes="(min-width: 1280px) 10vw, 112px" className={`${category.image?.startsWith("/") ? "object-contain p-3" : "object-cover"} transition duration-500 group-hover:scale-105`} />
               </span>
               <span className="line-clamp-2 text-[13px] leading-snug font-medium text-ink-800 group-hover:text-brand-700">{category.name}</span>
             </Link>

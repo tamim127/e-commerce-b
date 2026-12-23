@@ -24,7 +24,7 @@ import {
 } from "../src/generated/prisma/client";
 import { createSeedClient, describeTarget } from "./seed-client";
 import { seedReference } from "./seed";
-import { DEMO_PHOTOS } from "./demo-photos";
+import { DEMO_CATEGORY_PHOTOS, DEMO_PHOTOS } from "./demo-photos";
 
 // ── Minimal shapes of the storefront demo data (src/types). Declared locally so the backend
 // type-check does not need the frontend's "@/..." path aliases.
@@ -171,7 +171,7 @@ async function seedCatalogue(prisma: PrismaClient): Promise<{ products: number; 
       name: c.name,
       nameEn: c.nameEn,
       description: c.description,
-      imageUrl: c.image,
+      imageUrl: DEMO_CATEGORY_PHOTOS[c.slug] ?? c.image, // demo photo (Pexels) where available
       icon: c.icon,
       filterableAttributes: c.filterableAttributes,
       position: c.order,
@@ -227,7 +227,7 @@ async function seedCatalogue(prisma: PrismaClient): Promise<{ products: number; 
 
     // Images and attributes: replace with the demo set.
     await prisma.productImage.deleteMany({ where: { productId: saved.id } });
-    // Demo photos (DummyJSON CDN) where a close match exists; otherwise the bundled placeholder artwork.
+    // Demo photos (DummyJSON / Pexels CDN, see demo-photos.ts); otherwise the bundled placeholder artwork.
     const images = DEMO_PHOTOS[p.slug] ?? p.images;
     await prisma.productImage.createMany({
       data: images.map((url, position) => ({ productId: saved.id, url, alt: p.name, position })),

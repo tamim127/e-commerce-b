@@ -13,9 +13,10 @@ import { MailService } from "../mail/mail.service";
 import { PaymentsService } from "../payments/payments.service";
 import type { PaymentProviderCode } from "../payments/providers/payment-provider";
 import { generateOrderNumber, normalizeOrderNumber, withUniqueOrderNumber } from "./domain/order-number";
-import { initialOrderStatus, isOrderCancellable, type OrderStatusValue } from "./domain/order-state-machine";
+import { initialOrderStatus, isOrderCancellable, isOrderCancellableByCustomer, type OrderStatusValue } from "./domain/order-state-machine";
 import { newAccessToken } from "./domain/security";
 import { findAccessibleOrder, LOOKUP_PATTERN, orderNotFound } from "./order-access";
+import { INVOICE_SHOP_KEYS, shopFromSettings, toInvoiceView, type InvoiceShop, type InvoiceView } from "./order-invoice";
 import { lockOrder, transitionOrder } from "./order-transitions";
 import { orderInclude, toOrderView, toTrackingView, type OrderRow, type OrderView } from "./order-view";
 import { ordersConfig, type OrdersConfig } from "./orders.config";
@@ -317,23 +318,102 @@ export class OrdersService {
     return toOrderView(await findAccessibleOrder(this.prisma, orderNumber, user, token));
   }
 
-  async cancelMine(userId: string, orderNumber: string, reason: string | undefined): Promise<OrderView> {
+  /**
+   * Customer cancel (feature #17): the owner (session) or a guest holding the order token, only before processing
+   * (PENDING_PAYMENT / CONFIRMED). Runs the full cancel flow in one transaction (restock, coupon release, open
+   * payments cancelled, full refund recorded for a paid payment), then sends a Bengali confirmation mail (outbox).
+   */
+  async cancelByCustomer(
+    orderNumber: string,
+    user: AuthenticatedUser | undefined,
+    token: string | undefined,
+    reason: string | undefined,
+  ): Promise<OrderView> {
+    const order = await findAccessibleOrder(this.prisma, orderNumber, user, token);
+    const why = reason?.trim() || "গ্রাহক বাতিল করেছেন";
+    const started = new Date();
+    const row = await this.cancel(order.id, { actorId: user?.id ?? null, reason: why, byStaff: false, byCustomer: true });
+    await this.sendCancellation(row, why, started);
+    return toOrderView(row);
+  }
+
+  // ───────────── invoice (#18) ─────────────
+
+  /** Invoice for the owner (session) or a guest holding the order token. */
+  async invoiceFor(orderNumber: string, user: AuthenticatedUser | undefined, token: string | undefined): Promise<InvoiceView> {
+    const row = await findAccessibleOrder(this.prisma, orderNumber, user, token);
+    return toInvoiceView(row, await this.invoiceShop(), this.app.appUrl);
+  }
+
+  /** Staff invoice / delivery label (permission checked by the controller). */
+  async invoiceForStaff(orderNumber: string): Promise<InvoiceView> {
     const n = normalizeOrderNumber(orderNumber);
-    const row = await this.prisma.order.findFirst({ where: { orderNumber: n, userId }, select: { id: true } });
+    if (!LOOKUP_PATTERN.test(n)) throw orderNotFound();
+    const row = await this.prisma.order.findUnique({ where: { orderNumber: n }, include: orderInclude });
     if (!row) throw orderNotFound();
-    return toOrderView(await this.cancel(row.id, { actorId: userId, reason: reason ?? "গ্রাহক বাতিল করেছেন", byStaff: false }));
+    return toInvoiceView(row, await this.invoiceShop(), this.app.appUrl);
+  }
+
+  private async invoiceShop(): Promise<InvoiceShop> {
+    const rows = await this.prisma.businessSetting.findMany({
+      where: { key: { in: [...INVOICE_SHOP_KEYS] } },
+      select: { key: true, value: true },
+    });
+    return shopFromSettings(rows);
+  }
+
+  private async sendCancellation(row: OrderRow, reason: string, since: Date): Promise<void> {
+    const refunds = row.refunds.filter((r) => r.createdAt >= since);
+    const refundPaisa = refunds.reduce((s, r) => s + toPaisa(r.amount), 0);
+    try {
+      await this.mail.send({
+        to: row.customerEmail,
+        template: "order-cancelled",
+        data: {
+          fullName: row.customerName,
+          orderNumber: row.orderNumber,
+          reason,
+          refund: refundPaisa > 0 ? { amount: paisaToTaka(refundPaisa), manual: refunds.some((r) => r.status === "FAILED") } : null,
+          trackUrl: `${this.app.appUrl}/track-order`,
+        },
+      });
+    } catch (err) {
+      this.logger.error(
+        { orderNumber: row.orderNumber, err: err instanceof Error ? err.message : String(err) },
+        "order cancellation email failed",
+      );
+    }
   }
 
   /**
    * Cancels an order before SHIPPED: restocks, releases the coupon use, cancels open payments and,
    * if money was received, creates a full refund (COD: manual record; provider: PENDING, executed after commit).
    */
-  async cancel(orderId: string, opts: { actorId: string | null; reason: string; byStaff: boolean }): Promise<OrderRow> {
+  async cancel(
+    orderId: string,
+    opts: { actorId: string | null; reason: string; byStaff: boolean; byCustomer?: boolean },
+  ): Promise<OrderRow> {
     const refundIds: string[] = [];
     await this.prisma.$transaction(
       async (tx) => {
         await lockOrder(tx, orderId);
         const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, payments: true } });
+        if (opts.byCustomer && !isOrderCancellableByCustomer(order.status as OrderStatusValue)) {
+          throw new AppError(
+            HttpStatus.CONFLICT,
+            "INVALID_STATUS_TRANSITION",
+            "অর্ডারটি প্রস্তুত করা শুরু হয়ে গেছে, তাই এখন আর বাতিল করা যাবে না। প্রয়োজনে আমাদের সাপোর্টে যোগাযোগ করুন।",
+            { details: { from: order.status, to: "CANCELLED" } },
+          );
+        }
+        if (opts.byCustomer && order.payments.some((p) => p.status === "AUTHORIZED")) {
+          // Money is held by the gateway under staff risk review: cancelling here would drop it without a refund.
+          throw new AppError(
+            HttpStatus.CONFLICT,
+            "PAYMENT_UNDER_REVIEW",
+            "আপনার পেমেন্টটি যাচাই চলছে। অর্ডার বাতিল করতে আমাদের সাপোর্টে যোগাযোগ করুন।",
+          );
+        }
         if (!isOrderCancellable(order.status as OrderStatusValue)) {
           throw new AppError(HttpStatus.CONFLICT, "INVALID_STATUS_TRANSITION", "পাঠানো হয়ে গেছে এমন অর্ডার বাতিল করা যায় না।", {
             details: { from: order.status, to: "CANCELLED" },

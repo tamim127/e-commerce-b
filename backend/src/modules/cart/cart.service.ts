@@ -9,7 +9,7 @@ import { AuthEventsService } from "../auth/auth-events.service";
 import { commerceConfig, type CommerceConfig } from "../catalog/commerce.config";
 import { paisaToTaka } from "../catalog/domain/money";
 import { priceProduct, publicProductInclude, toProductDto, type ProductDto, type ProductVariantDto } from "../catalog/product.mapper";
-import { toCouponRecord, toPublicCoupon } from "../promotions/coupon.service";
+import { CouponService, toCouponRecord, toPublicCoupon } from "../promotions/coupon.service";
 import { evaluateCouponRules, normalizeCouponCode, type CouponEvaluation } from "../promotions/domain/coupon-rules";
 import { PricingService } from "../promotions/pricing.service";
 import { computeCartTotals, MAX_LINE_QUANTITY, mergeLineQuantities, resolveLine, type LineIssue } from "./domain/cart-totals";
@@ -98,6 +98,7 @@ export class CartService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pricing: PricingService,
+    private readonly coupons: CouponService,
     private readonly moduleRef: ModuleRef,
     @Inject(commerceConfig.KEY) private readonly cfg: CommerceConfig,
   ) {}
@@ -301,11 +302,13 @@ export class CartService implements OnModuleInit {
     if (cart.coupon) {
       const userRedemptions =
         userId && cart.coupon.perUserLimit !== null ? await db.couponRedemption.count({ where: { couponId: cart.coupon.id, userId } }) : 0;
+      const priorOrders = cart.coupon.firstOrderOnly && userId ? await this.coupons.priorOrdersForUser(userId, db) : 0;
       evaluation = evaluateCouponRules(toCouponRecord(cart.coupon), {
         subtotalPaisa: preliminary.subtotalPaisa,
         now: at,
         userId,
         userRedemptions,
+        priorOrders,
       });
     }
     const discount = evaluation?.ok ? evaluation.discountPaisa : 0;
@@ -467,11 +470,13 @@ export class CartService implements OnModuleInit {
       coupon && r.user && coupon.perUserLimit !== null
         ? await this.prisma.couponRedemption.count({ where: { couponId: coupon.id, userId: r.user.id } })
         : 0;
+    const priorOrders = coupon?.firstOrderOnly && r.user ? await this.coupons.priorOrdersForUser(r.user.id) : 0;
     const ev = evaluateCouponRules(coupon ? toCouponRecord(coupon) : null, {
       subtotalPaisa: resolved.subtotalPaisa,
       now: new Date(),
       userId: r.user?.id ?? null,
       userRedemptions,
+      priorOrders,
     });
     if (!ev.ok || !cartId) {
       const message = ev.ok ? "কুপন ব্যবহার করতে কার্টে পণ্য যোগ করুন" : ev.message;

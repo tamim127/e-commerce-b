@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { ConfettiBurst } from "@/components/shared/motion/confetti-burst";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
@@ -151,6 +152,7 @@ export function OrderSuccess({ orderNumber }: { orderNumber: string | null }) {
 
   return (
     <div className="mx-auto max-w-2xl rounded-3xl glass p-6 text-center sm:p-10">
+      {outcome.tone === "success" ? <ConfettiBurst key={order.orderNumber} onceKey={order.orderNumber} /> : null}
       <span className={`mx-auto flex size-16 items-center justify-center rounded-full ${tone.className}`}>
         <ToneIcon className="size-9" aria-hidden />
       </span>

@@ -12,11 +12,12 @@
  *   content          site content (business info)
  * Failures throw (the route error boundary shows the retry state); nothing falls back to sample data.
  * One exception, the production BUILD: an unreachable API must not fail `next build` (CI, Docker images built
- * without a running API). There the read is marked short-lived, which keeps it out of the prerender, so the
- * section renders at request time instead of shipping empty data (see `deferToRequestTime`).
+ * without a running API). There the failed read is not cached at all; the uncached wrapper calls `connection()`,
+ * which turns the section into a dynamic hole that renders at request time (see `readOrDefer`).
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
 import { ApiError } from "@/types/api";
 import type { Brand, Category, Product, Review } from "@/types";
 import { apiFetch } from "./client";
@@ -32,16 +33,38 @@ const MAX_PAGES = 20;
 const IS_PRODUCTION_BUILD = process.env.NEXT_PHASE === "phase-production-build";
 
 /**
- * Call from the catch block of a cached read. At runtime it rethrows (error boundary). During `next build` it
- * logs, sets the shortest cache lifetime ("seconds" = excluded from prerenders, a dynamic hole per the
- * cacheLife docs) and returns `placeholder`, which is never served: the hole is filled on the first request.
+ * Call from the catch block of a cached read: always rethrows, so a failure is never stored as a cache entry. During
+ * `next build` it logs that the section is deferred; the exported wrapper (readOrDefer) then defers it.
+ * (Earlier this returned a placeholder with cacheLife("seconds"). Next 16.5 omits such short-lived entries from the
+ * prerender resume cache when they are served from the shared cache handler, so later routes in the same worker
+ * missed them in the final prerender: "Unexpected cache miss after cache warming phase".)
  */
-function deferToRequestTime<T>(error: unknown, what: string, placeholder: T): T {
+function failRead(error: unknown, what: string): never {
   unstable_rethrow(error);
-  if (!IS_PRODUCTION_BUILD) throw error;
-  console.warn(`[catalog] ${what}: API unreachable during build; this section renders at request time.`, error instanceof Error ? error.message : error);
-  cacheLife("seconds");
-  return placeholder;
+  if (IS_PRODUCTION_BUILD) {
+    console.warn(`[catalog] ${what}: API unreachable during build; this section renders at request time.`, error instanceof Error ? error.message : error);
+  }
+  throw error;
+}
+
+/**
+ * Uncached wrapper around a cached read. At runtime errors propagate (error boundary). During `next build` a failed
+ * read becomes a dynamic hole: `connection()` never resolves in a prerender, so the section renders per request.
+ */
+async function readOrDefer<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    unstable_rethrow(error);
+    if (IS_PRODUCTION_BUILD) {
+      try {
+        await connection(); // in a prerender this never resolves: the section becomes a dynamic hole
+      } catch {
+        // not inside a render (e.g. generateStaticParams): report the original failure below
+      }
+    }
+    throw error;
+  }
 }
 
 export function isApiConfigured(): boolean {
@@ -71,6 +94,10 @@ async function readAllPages(filter: ProductListFilter): Promise<Product[]> {
 
 /** Every published product matching the filter (server-side q/category/brand; sort/facets/paging stay in the listing UI). */
 export async function listProducts(filter: ProductListFilter = {}): Promise<Product[]> {
+  return readOrDefer(() => listProductsCached(filter));
+}
+
+async function listProductsCached(filter: ProductListFilter): Promise<Product[]> {
   "use cache";
   cacheTag("catalog", "products");
   try {
@@ -78,11 +105,15 @@ export async function listProducts(filter: ProductListFilter = {}): Promise<Prod
     cacheLife("hours");
     return result;
   } catch (error) {
-    return deferToRequestTime(error, "product list", []);
+    failRead(error, "product list");
   }
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
+  return readOrDefer(() => getProductCached(slug));
+}
+
+async function getProductCached(slug: string): Promise<Product | null> {
   "use cache";
   cacheTag("catalog", "products", `product:${slug}`);
   try {
@@ -94,11 +125,15 @@ export async function getProduct(slug: string): Promise<Product | null> {
       cacheLife("hours");
       return null;
     }
-    return deferToRequestTime(error, "product detail", null);
+    failRead(error, "product detail");
   }
 }
 
 export async function getRelated(slug: string): Promise<Product[]> {
+  return readOrDefer(() => getRelatedCached(slug));
+}
+
+async function getRelatedCached(slug: string): Promise<Product[]> {
   "use cache";
   cacheTag("catalog", "products", `product:${slug}`);
   try {
@@ -106,11 +141,15 @@ export async function getRelated(slug: string): Promise<Product[]> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    return deferToRequestTime(error, "related products", []);
+    failRead(error, "related products");
   }
 }
 
 export async function listCategories(): Promise<Category[]> {
+  return readOrDefer(() => listCategoriesCached());
+}
+
+async function listCategoriesCached(): Promise<Category[]> {
   "use cache";
   cacheTag("catalog", "categories");
   try {
@@ -118,11 +157,15 @@ export async function listCategories(): Promise<Category[]> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    return deferToRequestTime(error, "categories", []);
+    failRead(error, "categories");
   }
 }
 
 export async function listBrands(): Promise<Brand[]> {
+  return readOrDefer(() => listBrandsCached());
+}
+
+async function listBrandsCached(): Promise<Brand[]> {
   "use cache";
   cacheTag("catalog", "brands");
   try {
@@ -130,11 +173,15 @@ export async function listBrands(): Promise<Brand[]> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    return deferToRequestTime(error, "brands", []);
+    failRead(error, "brands");
   }
 }
 
 export async function listReviews(slug: string, productId: string): Promise<Review[]> {
+  return readOrDefer(() => listReviewsCached(slug, productId));
+}
+
+async function listReviewsCached(slug: string, productId: string): Promise<Review[]> {
   "use cache";
   cacheTag("catalog", "reviews", `reviews:${slug}`, `product:${slug}`);
   try {
@@ -144,11 +191,15 @@ export async function listReviews(slug: string, productId: string): Promise<Revi
     cacheLife("minutes");
     return result;
   } catch (error) {
-    return deferToRequestTime(error, "reviews", []);
+    failRead(error, "reviews");
   }
 }
 
 export async function getSuggestions(q: string): Promise<Suggestions> {
+  return readOrDefer(() => getSuggestionsCached(q));
+}
+
+async function getSuggestionsCached(q: string): Promise<Suggestions> {
   "use cache";
   cacheTag("catalog", "products");
   try {
@@ -156,7 +207,7 @@ export async function getSuggestions(q: string): Promise<Suggestions> {
     cacheLife("minutes");
     return result;
   } catch (error) {
-    return deferToRequestTime(error, "search suggestions", mapSuggestions(null));
+    failRead(error, "search suggestions");
   }
 }
 
@@ -166,6 +217,10 @@ export interface ActiveCampaigns {
 }
 
 export async function getActiveCampaigns(): Promise<ActiveCampaigns> {
+  return readOrDefer(() => getActiveCampaignsCached());
+}
+
+async function getActiveCampaignsCached(): Promise<ActiveCampaigns> {
   "use cache";
   cacheTag("catalog", "campaigns");
   let data: CampaignsDto;
@@ -173,7 +228,7 @@ export async function getActiveCampaigns(): Promise<ActiveCampaigns> {
     data = await apiFetch<CampaignsDto>("/campaigns/active", { timeoutMs: READ_TIMEOUT_MS, internalCaller: true });
     cacheLife("hours");
   } catch (error) {
-    return deferToRequestTime<ActiveCampaigns>(error, "campaigns", { flashSale: null, banners: [] });
+    failRead(error, "campaigns");
   }
   const sale = data?.flashSale;
   return {
@@ -190,6 +245,10 @@ export async function getActiveCampaigns(): Promise<ActiveCampaigns> {
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
+  return readOrDefer(() => getSiteContentCached());
+}
+
+async function getSiteContentCached(): Promise<SiteContent> {
   "use cache";
   cacheTag("content");
   try {
@@ -197,7 +256,7 @@ export async function getSiteContent(): Promise<SiteContent> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    return deferToRequestTime(error, "site content", mapSiteContent(null));
+    failRead(error, "site content");
   }
 }
 

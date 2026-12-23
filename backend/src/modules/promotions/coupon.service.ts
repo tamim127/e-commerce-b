@@ -34,6 +34,7 @@ export function toCouponRecord(c: Coupon): CouponRecord {
     perUserLimit: c.perUserLimit,
     usedCount: c.usedCount,
     isActive: c.isActive,
+    firstOrderOnly: c.firstOrderOnly,
   };
 }
 
@@ -52,6 +53,8 @@ export function toAdminCouponDto(c: Coupon) {
     perUserLimit: c.perUserLimit,
     usedCount: c.usedCount,
     isActive: c.isActive,
+    firstOrderOnly: c.firstOrderOnly,
+    isPublic: c.isPublic,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   };
@@ -70,6 +73,28 @@ export function toPublicCoupon(record: CouponRecord, discountPaisa: number, free
 }
 
 const NOT_FOUND = () => new AppError(404, "NOT_FOUND", "কুপনটি পাওয়া যায়নি");
+
+/** Who is buying, for the first-order rule. Any field may be missing (guests before checkout). */
+export interface CustomerIdentity {
+  userId?: string | null;
+  email?: string | null;
+  phone?: string | null;
+}
+
+/**
+ * Earlier non-cancelled orders of a customer, matched by account, email (case-insensitive) or phone.
+ * `excludeOrderId` skips the order being placed. Returns 0 when nothing identifies the customer.
+ */
+export async function priorOrderCount(db: Db, who: CustomerIdentity, excludeOrderId?: string): Promise<number> {
+  const or: Prisma.OrderWhereInput[] = [];
+  if (who.userId) or.push({ userId: who.userId });
+  if (who.email) or.push({ customerEmail: { equals: who.email.trim().toLowerCase(), mode: "insensitive" } });
+  if (who.phone) or.push({ customerPhone: who.phone });
+  if (or.length === 0) return 0;
+  return db.order.count({
+    where: { OR: or, status: { not: "CANCELLED" }, ...(excludeOrderId ? { id: { not: excludeOrderId } } : {}) },
+  });
+}
 
 @Injectable()
 export class CouponService {
@@ -116,12 +141,66 @@ export class CouponService {
     const record = coupon ? toCouponRecord(coupon) : null;
     const userRedemptions =
       coupon && userId && coupon.perUserLimit !== null ? await db.couponRedemption.count({ where: { couponId: coupon.id, userId } }) : 0;
+    const priorOrders = coupon?.firstOrderOnly && userId ? await this.priorOrdersForUser(userId, db) : 0;
     return evaluateCouponRules(record, {
       subtotalPaisa: await this.subtotalPaisa(lines, db),
       now,
       userId: userId ?? null,
       userRedemptions,
+      priorOrders,
     });
+  }
+
+  /** Earlier non-cancelled orders of a signed-in customer (account, account email or account phone). */
+  async priorOrdersForUser(userId: string, db: Db = this.prisma): Promise<number> {
+    const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, phone: true } });
+    return priorOrderCount(db, { userId, email: user?.email ?? null, phone: user?.phone ?? null });
+  }
+
+  /**
+   * Evaluates several coupons against the same lines with the same rules as `evaluate` (coupon wallet, best coupon).
+   * The subtotal, the customer's prior orders and their redemptions are loaded once.
+   */
+  async evaluateMany(
+    lines: CouponLine[],
+    coupons: readonly Coupon[],
+    userId: string | null,
+    db: Db = this.prisma,
+    now: Date = new Date(),
+  ): Promise<Array<{ coupon: Coupon; evaluation: CouponEvaluation }>> {
+    if (coupons.length === 0) return [];
+    const subtotalPaisa = await this.subtotalPaisa(lines, db);
+    const priorOrders = userId && coupons.some((c) => c.firstOrderOnly) ? await this.priorOrdersForUser(userId, db) : 0;
+    const limited = coupons.filter((c) => c.perUserLimit !== null).map((c) => c.id);
+    const redemptions = new Map<string, number>();
+    if (userId && limited.length) {
+      const rows = await db.couponRedemption.groupBy({ by: ["couponId"], where: { userId, couponId: { in: limited } }, _count: true });
+      for (const r of rows) redemptions.set(r.couponId, r._count);
+    }
+    return coupons.map((coupon) => ({
+      coupon,
+      evaluation: evaluateCouponRules(toCouponRecord(coupon), {
+        subtotalPaisa,
+        now,
+        userId,
+        userRedemptions: redemptions.get(coupon.id) ?? 0,
+        priorOrders,
+      }),
+    }));
+  }
+
+  /** Coupons that may be shown to shoppers right now: active, public, started, not expired, global limit not reached. */
+  async publicCandidates(db: Db = this.prisma, now: Date = new Date()): Promise<Coupon[]> {
+    const rows = await db.coupon.findMany({
+      where: {
+        isActive: true,
+        isPublic: true,
+        AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }],
+      },
+      orderBy: [{ expiresAt: { sort: "asc", nulls: "last" } }, { code: "asc" }],
+      take: 100,
+    });
+    return rows.filter((c) => c.usageLimit === null || c.usedCount < c.usageLimit);
   }
 
   /**
@@ -135,6 +214,7 @@ export class CouponService {
   ): Promise<void> {
     const coupon = await tx.coupon.findUnique({ where: { id: input.couponId } });
     if (!coupon) throw new AppError(422, "COUPON_INVALID", "কুপনটি সঠিক নয়");
+    if (coupon.firstOrderOnly) await this.assertFirstOrder(tx, input.orderId);
     if (coupon.perUserLimit !== null) {
       if (!input.userId) throw new AppError(422, "COUPON_INVALID", "এই কুপন ব্যবহার করতে লগইন করুন");
       // Serialise redemptions of the same user for this coupon.
@@ -149,6 +229,20 @@ export class CouponService {
     await tx.couponRedemption.create({
       data: { couponId: coupon.id, orderId: input.orderId, userId: input.userId ?? null, amount: paisaToDecimalString(input.amountPaisa) },
     });
+  }
+
+  /**
+   * First-order rule at order time (guests included): the order's account, email and phone must not have any other
+   * non-cancelled order. Advisory locks on the email and phone serialise concurrent first orders of one customer.
+   */
+  private async assertFirstOrder(tx: Prisma.TransactionClient, orderId: string): Promise<void> {
+    const order = await tx.order.findUnique({ where: { id: orderId }, select: { userId: true, customerEmail: true, customerPhone: true } });
+    if (!order) throw new AppError(422, "COUPON_INVALID", "কুপনটি সঠিক নয়");
+    const keys = [`first-order:email:${order.customerEmail.toLowerCase()}`, `first-order:phone:${order.customerPhone}`];
+    if (order.userId) keys.push(`first-order:user:${order.userId}`);
+    for (const key of keys.sort()) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
+    const prior = await priorOrderCount(tx, { userId: order.userId, email: order.customerEmail, phone: order.customerPhone }, orderId);
+    if (prior > 0) throw new AppError(422, "COUPON_INVALID", "এই কুপনটি শুধু প্রথম অর্ডারে ব্যবহার করা যাবে", { details: { reason: "FIRST_ORDER_ONLY" } });
   }
 
   /** Optional for A05 (cancelled orders): give the usage back. No-op when the order has no redemption. */
@@ -224,6 +318,8 @@ export class CouponService {
             usageLimit: dto.usageLimit ?? null,
             perUserLimit: dto.perUserLimit ?? null,
             isActive: dto.isActive ?? true,
+            firstOrderOnly: dto.firstOrderOnly ?? false,
+            isPublic: dto.isPublic ?? true,
           },
         });
         await this.audit.record(
@@ -281,6 +377,8 @@ export class CouponService {
           usageLimit: dto.usageLimit,
           perUserLimit: dto.perUserLimit,
           isActive: dto.isActive,
+          firstOrderOnly: dto.firstOrderOnly,
+          isPublic: dto.isPublic,
         },
       });
       await this.audit.record(

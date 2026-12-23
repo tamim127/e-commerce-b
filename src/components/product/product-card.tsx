@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { ProductPrice } from "./product-price";
 import { WishlistButton } from "./wishlist-button";
+import { QuickViewButton } from "@/components/discovery/quick-view-button";
 
 interface ProductCardProps {
   product: Product;
@@ -45,6 +46,7 @@ export function ProductCard({ product, className, priority = false, eager = fals
       </Link>
 
       <WishlistButton productId={product.id} productName={product.name} compact className="absolute top-5 right-5 z-10" />
+      <QuickViewButton slug={product.slug} productName={product.name} className="absolute top-[3.75rem] right-5 z-10" />
 
       {percent > 0 ? (
         <span className="absolute top-5 left-5 rounded-md bg-promo-700 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">

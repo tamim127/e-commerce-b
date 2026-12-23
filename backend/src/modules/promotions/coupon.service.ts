@@ -85,7 +85,11 @@ export class CouponService {
     if (missing.length) {
       const at = new Date();
       const products = await db.product.findMany({ where: { id: { in: missing.map((l) => l.productId) } }, include: { variants: true } });
-      const rules = await this.pricing.rulesFor(products.map((p) => p.id), at, db);
+      const rules = await this.pricing.rulesFor(
+        products.map((p) => p.id),
+        at,
+        db,
+      );
       for (const l of missing) {
         const p = products.find((x) => x.id === l.productId);
         if (!p) continue;
@@ -100,12 +104,24 @@ export class CouponService {
    * Contract for cart and checkout (A05): evaluates `code` against the lines' subtotal, the coupon window,
    * global usage limit and the user's redemptions. Never throws for an invalid coupon: returns `{ ok: false, reason, message }`.
    */
-  async evaluate(lines: CouponLine[], code: string, userId?: string | null, db: Db = this.prisma, now: Date = new Date()): Promise<CouponEvaluation> {
+  async evaluate(
+    lines: CouponLine[],
+    code: string,
+    userId?: string | null,
+    db: Db = this.prisma,
+    now: Date = new Date(),
+  ): Promise<CouponEvaluation> {
     const normalized = normalizeCouponCode(code);
     const coupon = normalized ? await db.coupon.findUnique({ where: { code: normalized } }) : null;
     const record = coupon ? toCouponRecord(coupon) : null;
-    const userRedemptions = coupon && userId && coupon.perUserLimit !== null ? await db.couponRedemption.count({ where: { couponId: coupon.id, userId } }) : 0;
-    return evaluateCouponRules(record, { subtotalPaisa: await this.subtotalPaisa(lines, db), now, userId: userId ?? null, userRedemptions });
+    const userRedemptions =
+      coupon && userId && coupon.perUserLimit !== null ? await db.couponRedemption.count({ where: { couponId: coupon.id, userId } }) : 0;
+    return evaluateCouponRules(record, {
+      subtotalPaisa: await this.subtotalPaisa(lines, db),
+      now,
+      userId: userId ?? null,
+      userRedemptions,
+    });
   }
 
   /**
@@ -113,7 +129,10 @@ export class CouponService {
    * (conditional increment), re-checks the per-user limit, and writes the CouponRedemption row.
    * Throws AppError 422 COUPON_INVALID when the coupon can no longer be used.
    */
-  async redeem(tx: Prisma.TransactionClient, input: { couponId: string; orderId: string; userId?: string | null; amountPaisa: number }): Promise<void> {
+  async redeem(
+    tx: Prisma.TransactionClient,
+    input: { couponId: string; orderId: string; userId?: string | null; amountPaisa: number },
+  ): Promise<void> {
     const coupon = await tx.coupon.findUnique({ where: { id: input.couponId } });
     if (!coupon) throw new AppError(422, "COUPON_INVALID", "কুপনটি সঠিক নয়");
     if (coupon.perUserLimit !== null) {
@@ -164,15 +183,23 @@ export class CouponService {
     return { ...toAdminCouponDto(c), redemptions };
   }
 
-  private validate(merged: { type: string; value?: number; maxDiscount?: number | null; startsAt?: string | Date | null; expiresAt?: string | Date | null }): void {
+  private validate(merged: {
+    type: string;
+    value?: number;
+    maxDiscount?: number | null;
+    startsAt?: string | Date | null;
+    expiresAt?: string | Date | null;
+  }): void {
     const errors: Record<string, string> = {};
     const value = merged.value ?? 0;
     if (merged.type === "PERCENT" && (value <= 0 || value > 100)) errors.value = "শতাংশ ০ থেকে ১০০ এর মধ্যে দিন";
     if (merged.type === "FIXED" && value <= 0) errors.value = "ছাড়ের পরিমাণ শূন্যের বেশি হতে হবে";
     if (merged.type === "FREE_SHIPPING" && value !== 0) errors.value = "ফ্রি ডেলিভারি কুপনের মান ০ হবে";
     if (merged.type === "FREE_SHIPPING" && merged.maxDiscount) errors.maxDiscount = "ফ্রি ডেলিভারি কুপনে সর্বোচ্চ ছাড় প্রযোজ্য নয়";
-    if (merged.startsAt && merged.expiresAt && new Date(merged.startsAt) >= new Date(merged.expiresAt)) errors.expiresAt = "শেষের সময় শুরুর পরে হতে হবে";
-    if (Object.keys(errors).length) throw new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors: errors });
+    if (merged.startsAt && merged.expiresAt && new Date(merged.startsAt) >= new Date(merged.expiresAt))
+      errors.expiresAt = "শেষের সময় শুরুর পরে হতে হবে";
+    if (Object.keys(errors).length)
+      throw new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors: errors });
   }
 
   private valueDecimal(type: string, value: number | undefined): string {
@@ -199,7 +226,17 @@ export class CouponService {
             isActive: dto.isActive ?? true,
           },
         });
-        await this.audit.record({ actorId: actor.id, action: "coupon.create", entityType: "Coupon", entityId: created.id, metadata: { code: created.code, type: created.type }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "coupon.create",
+            entityType: "Coupon",
+            entityId: created.id,
+            metadata: { code: created.code, type: created.type },
+            ...auditContext(req),
+          },
+          tx,
+        );
         return created;
       });
       return toAdminCouponDto(c);
@@ -215,7 +252,9 @@ export class CouponService {
     const current = await this.prisma.coupon.findUnique({ where: { id } });
     if (!current) throw NOT_FOUND();
     const type = dto.type ?? current.type;
-    const value = dto.value ?? (type === current.type ? (current.type === "PERCENT" ? Number(current.value.toString()) : toPaisa(current.value) / 100) : undefined);
+    const value =
+      dto.value ??
+      (type === current.type ? (current.type === "PERCENT" ? Number(current.value.toString()) : toPaisa(current.value) / 100) : undefined);
     this.validate({
       type,
       value,
@@ -230,7 +269,12 @@ export class CouponService {
           type,
           value: dto.type !== undefined || dto.value !== undefined ? this.valueDecimal(type, value) : undefined,
           minSubtotal: dto.minSubtotal === undefined ? undefined : paisaToDecimalString(takaToPaisa(dto.minSubtotal)),
-          maxDiscount: dto.maxDiscount === undefined ? undefined : dto.maxDiscount === null ? null : paisaToDecimalString(takaToPaisa(dto.maxDiscount)),
+          maxDiscount:
+            dto.maxDiscount === undefined
+              ? undefined
+              : dto.maxDiscount === null
+                ? null
+                : paisaToDecimalString(takaToPaisa(dto.maxDiscount)),
           description: dto.description,
           startsAt: dto.startsAt === undefined ? undefined : dto.startsAt ? new Date(dto.startsAt) : null,
           expiresAt: dto.expiresAt === undefined ? undefined : dto.expiresAt ? new Date(dto.expiresAt) : null,
@@ -239,7 +283,17 @@ export class CouponService {
           isActive: dto.isActive,
         },
       });
-      await this.audit.record({ actorId: actor.id, action: "coupon.update", entityType: "Coupon", entityId: id, metadata: { code: updated.code, changes: dto }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        {
+          actorId: actor.id,
+          action: "coupon.update",
+          entityType: "Coupon",
+          entityId: id,
+          metadata: { code: updated.code, changes: dto },
+          ...auditContext(req),
+        },
+        tx,
+      );
       return updated;
     });
     return toAdminCouponDto(c);
@@ -249,12 +303,24 @@ export class CouponService {
     const c = await this.prisma.coupon.findUnique({ where: { id }, include: { _count: { select: { redemptions: true, orders: true } } } });
     if (!c) throw NOT_FOUND();
     if (c._count.redemptions > 0 || c._count.orders > 0) {
-      throw new AppError(409, "CONFLICT", "কুপনটি অর্ডারে ব্যবহৃত হয়েছে; মুছে না দিয়ে নিষ্ক্রিয় করুন", { details: { redemptions: c._count.redemptions } });
+      throw new AppError(409, "CONFLICT", "কুপনটি অর্ডারে ব্যবহৃত হয়েছে; মুছে না দিয়ে নিষ্ক্রিয় করুন", {
+        details: { redemptions: c._count.redemptions },
+      });
     }
     await this.prisma.$transaction(async (tx) => {
       await tx.cart.updateMany({ where: { couponId: id }, data: { couponId: null } });
       await tx.coupon.delete({ where: { id } });
-      await this.audit.record({ actorId: actor.id, action: "coupon.delete", entityType: "Coupon", entityId: id, metadata: { code: c.code }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        {
+          actorId: actor.id,
+          action: "coupon.delete",
+          entityType: "Coupon",
+          entityId: id,
+          metadata: { code: c.code },
+          ...auditContext(req),
+        },
+        tx,
+      );
     });
   }
 }

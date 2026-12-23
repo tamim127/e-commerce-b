@@ -1,7 +1,12 @@
 import { canTransitionPayment, isPaidLike, sourceMayApply, statusAfterRefund } from "./payment-state-machine";
 import { safeEqualString, sandboxPageToken, signPayload, verifySignature } from "./webhook-signature";
 import { SandboxPaymentProvider, SANDBOX_SIGNATURE_HEADER } from "../providers/sandbox.provider";
-import { BkashPaymentProvider, NagadPaymentProvider, SslcommerzPaymentProvider, StripePaymentProvider } from "../providers/disabled.providers";
+import {
+  BkashPaymentProvider,
+  NagadPaymentProvider,
+  SslcommerzPaymentProvider,
+  StripePaymentProvider,
+} from "../providers/disabled.providers";
 import { CodPaymentProvider } from "../providers/cod.provider";
 import { ProviderUnavailableError, WebhookVerificationError } from "../providers/payment-provider";
 
@@ -97,15 +102,21 @@ describe("payment providers", () => {
     enableSandbox();
     process.env.NODE_ENV = "production";
     expect(p.availability()).toMatchObject({ enabled: false, reason: "DISABLED_IN_PRODUCTION" });
-    return expect(p.initiate({ paymentId: "x", orderNumber: "KB-1", amountPaisa: 1, currency: "BDT", customer: { name: "a", phone: "01700000000" } })).rejects.toBeInstanceOf(
-      ProviderUnavailableError,
-    );
+    return expect(
+      p.initiate({ paymentId: "x", orderNumber: "KB-1", amountPaisa: 1, currency: "BDT", customer: { name: "a", phone: "01700000000" } }),
+    ).rejects.toBeInstanceOf(ProviderUnavailableError);
   });
 
   it("sandbox initiate -> signed event -> verified webhook round trip", async () => {
     enableSandbox();
     const p = new SandboxPaymentProvider();
-    const init = await p.initiate({ paymentId: "pay-1", orderNumber: "KB-1", amountPaisa: 5000, currency: "BDT", customer: { name: "a", phone: "01700000000" } });
+    const init = await p.initiate({
+      paymentId: "pay-1",
+      orderNumber: "KB-1",
+      amountPaisa: 5000,
+      currency: "BDT",
+      customer: { name: "a", phone: "01700000000" },
+    });
     expect(init.status).toBe("PENDING");
     expect(init.redirectUrl).toMatch(/^\/api\/v1\/payments\/sandbox\/pay-1\?token=/);
     expect(await p.fetchStatus("pay-1", init.providerRef)).toMatchObject({ status: "PENDING" });
@@ -115,14 +126,23 @@ describe("payment providers", () => {
     expect(ev).toMatchObject({ paymentId: "pay-1", status: "PAID", amountPaisa: 5000, eventId: signed.event.id });
     expect(await p.fetchStatus("pay-1", init.providerRef)).toMatchObject({ status: "PAID" });
 
-    expect(() => p.verifyWebhook({ headers: signed.headers, rawBody: signed.rawBody.replace("5000", "1") })).toThrow(WebhookVerificationError);
+    expect(() => p.verifyWebhook({ headers: signed.headers, rawBody: signed.rawBody.replace("5000", "1") })).toThrow(
+      WebhookVerificationError,
+    );
     expect(() => p.verifyWebhook({ headers: {}, rawBody: signed.rawBody })).toThrow(WebhookVerificationError);
     const forged = signPayload("forged-secret-0000000000", signed.rawBody, Math.floor(Date.now() / 1000));
-    expect(() => p.verifyWebhook({ headers: { [SANDBOX_SIGNATURE_HEADER]: forged }, rawBody: signed.rawBody })).toThrow(WebhookVerificationError);
+    expect(() => p.verifyWebhook({ headers: { [SANDBOX_SIGNATURE_HEADER]: forged }, rawBody: signed.rawBody })).toThrow(
+      WebhookVerificationError,
+    );
   });
 
   it("real gateways report NOT_CONFIGURED with required env names and refuse to act", async () => {
-    for (const p of [new StripePaymentProvider(), new SslcommerzPaymentProvider(), new BkashPaymentProvider(), new NagadPaymentProvider()]) {
+    for (const p of [
+      new StripePaymentProvider(),
+      new SslcommerzPaymentProvider(),
+      new BkashPaymentProvider(),
+      new NagadPaymentProvider(),
+    ]) {
       const a = p.availability();
       expect(a).toMatchObject({ enabled: false, reason: "NOT_CONFIGURED" });
       expect(a.requiredEnv.length).toBeGreaterThan(0);

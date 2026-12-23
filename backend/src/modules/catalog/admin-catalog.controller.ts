@@ -44,7 +44,9 @@ export class AdminProductsController {
 
   @Patch(":id")
   @RequirePermissions("products:write")
-  @ApiOperation({ summary: "Update a product. `variants`, `images`, `attributes` replace the whole set when given; omitted variants are deactivated" })
+  @ApiOperation({
+    summary: "Update a product. `variants`, `images`, `attributes` replace the whole set when given; omitted variants are deactivated",
+  })
   update(@Param("id", uuid) id: string, @Body() dto: UpdateProductDto, @CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
     return this.products.update(id, dto, user, req);
   }

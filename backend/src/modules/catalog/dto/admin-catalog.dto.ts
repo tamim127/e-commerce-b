@@ -73,7 +73,8 @@ export class VariantInput {
   @ApiProperty({ example: { color: "কালো", size: "M" } }) @IsObject() options!: Record<string, string>;
   @IsOptional() @Trim() @IsString() @MaxLength(200) label?: string;
   @IsNumber(MONEY) @Min(0) @Max(9_999_999_999) price!: number;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsNumber(MONEY) @Min(0) compareAtPrice?: number | null;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsNumber(MONEY) @Min(0) compareAtPrice?:
+    number | null;
   @ApiPropertyOptional({ description: "Initial stock of a NEW variant only; change stock later via /admin/inventory/adjust" })
   @IsOptional()
   @IsInt()
@@ -105,10 +106,21 @@ export class CreateProductDto {
   @IsOptional() @IsString() @MaxLength(20000) description?: string;
   @IsUUID() categoryId!: string;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsUUID() brandId?: string | null;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @Trim() @IsString() @MaxLength(64) sku?: string | null;
-  @ApiProperty({ description: "Taka. With variants this is recalculated as the lowest active variant price." }) @IsNumber(MONEY) @Min(0) @Max(9_999_999_999) price!: number;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsNumber(MONEY) @Min(0) compareAtPrice?: number | null;
-  @ApiPropertyOptional({ description: "Initial stock (products without variants, create only)" }) @IsOptional() @IsInt() @Min(0) @Max(1_000_000) stock?: number;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @Trim() @IsString() @MaxLength(64) sku?:
+    string | null;
+  @ApiProperty({ description: "Taka. With variants this is recalculated as the lowest active variant price." })
+  @IsNumber(MONEY)
+  @Min(0)
+  @Max(9_999_999_999)
+  price!: number;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsNumber(MONEY) @Min(0) compareAtPrice?:
+    number | null;
+  @ApiPropertyOptional({ description: "Initial stock (products without variants, create only)" })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  stock?: number;
   @IsOptional() @IsInt() @Min(0) @Max(100000) lowStockThreshold?: number;
   @IsOptional() @IsBoolean() isFeatured?: boolean;
   @IsOptional() @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) @MaxLength(50, { each: true }) tags?: string[];
@@ -116,7 +128,12 @@ export class CreateProductDto {
   @IsOptional() @IsInt() @Min(0) @Max(1_000_000) weightGrams?: number;
   @IsOptional() @Trim() @IsString() @MaxLength(160) seoTitle?: string;
   @IsOptional() @Trim() @IsString() @MaxLength(320) seoDescription?: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(10) @ValidateNested({ each: true }) @Type(() => VariantOptionDefinitionInput) variantOptions?: VariantOptionDefinitionInput[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @ValidateNested({ each: true })
+  @Type(() => VariantOptionDefinitionInput)
+  variantOptions?: VariantOptionDefinitionInput[];
   @IsOptional() @IsArray() @ArrayMaxSize(200) @ValidateNested({ each: true }) @Type(() => VariantInput) variants?: VariantInput[];
   @IsOptional() @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => ImageInput) images?: ImageInput[];
   @IsOptional() @IsArray() @ArrayMaxSize(50) @ValidateNested({ each: true }) @Type(() => AttributeInput) attributes?: AttributeInput[];
@@ -125,7 +142,18 @@ export class CreateProductDto {
 export class UpdateProductDto extends PartialType(CreateProductDto) {}
 
 export const ADMIN_PRODUCT_STATUSES = ["DRAFT", "ACTIVE", "ARCHIVED"] as const;
-export const ADMIN_PRODUCT_SORTS = ["-updatedAt", "updatedAt", "-createdAt", "createdAt", "name", "-name", "price", "-price", "stock", "-soldCount"] as const;
+export const ADMIN_PRODUCT_SORTS = [
+  "-updatedAt",
+  "updatedAt",
+  "-createdAt",
+  "createdAt",
+  "name",
+  "-name",
+  "price",
+  "-price",
+  "stock",
+  "-soldCount",
+] as const;
 
 export class AdminProductsQueryDto {
   @IsOptional() @Trim() @IsString() @MaxLength(100) q?: string;

@@ -11,15 +11,7 @@
  * PAID (and AUTHORIZED) are only reachable from a verified provider signal: a signature-checked
  * webhook or a server-side status fetch. Browser redirects never change payment state.
  */
-export const PAYMENT_STATUSES = [
-  "PENDING",
-  "AUTHORIZED",
-  "PAID",
-  "FAILED",
-  "CANCELLED",
-  "PARTIALLY_REFUNDED",
-  "REFUNDED",
-] as const;
+export const PAYMENT_STATUSES = ["PENDING", "AUTHORIZED", "PAID", "FAILED", "CANCELLED", "PARTIALLY_REFUNDED", "REFUNDED"] as const;
 
 export type PaymentStatusValue = (typeof PAYMENT_STATUSES)[number];
 

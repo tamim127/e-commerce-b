@@ -25,9 +25,15 @@ export class OrderPaymentsController {
   initiate(@Body() dto: InitiatePaymentDto, @Req() req: Request, @CurrentUser() user?: AuthenticatedUser) {
     const key = requireIdempotencyKey(req);
     const hash = hashRequest({ body: dto, userId: user?.id ?? null });
-    return this.idempotency.execute(key, "POST /payments/initiate", hash, () => this.orders.initiatePayment(dto.orderNumber, user, orderTokenFrom(req)), {
-      userId: user?.id ?? null,
-      responseStatus: 200,
-    });
+    return this.idempotency.execute(
+      key,
+      "POST /payments/initiate",
+      hash,
+      () => this.orders.initiatePayment(dto.orderNumber, user, orderTokenFrom(req)),
+      {
+        userId: user?.id ?? null,
+        responseStatus: 200,
+      },
+    );
   }
 }

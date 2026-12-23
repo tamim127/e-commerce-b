@@ -5,7 +5,8 @@ import { Trim } from "../../../common/transforms";
 import { BD_PHONE, normalizeBdPhone } from "../../orders/domain/security";
 
 const PHONE_MSG = "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)";
-export const ToBdPhone = () => Transform(({ value }: { value: unknown }) => (typeof value === "string" ? normalizeBdPhone(value.trim()) : value));
+export const ToBdPhone = () =>
+  Transform(({ value }: { value: unknown }) => (typeof value === "string" ? normalizeBdPhone(value.trim()) : value));
 
 /** Matches the storefront's addressSchema (src/lib/checkout.ts). */
 export class AddressDto {
@@ -161,7 +162,10 @@ export class CreateOrderDto {
   @MaxLength(500)
   note?: string;
 
-  @ApiPropertyOptional({ description: "Total the customer saw (Taka). If it differs from the server total the order is refused with 422 PRICE_CHANGED and the new totals. Never used for pricing." })
+  @ApiPropertyOptional({
+    description:
+      "Total the customer saw (Taka). If it differs from the server total the order is refused with 422 PRICE_CHANGED and the new totals. Never used for pricing.",
+  })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2, allowNaN: false, allowInfinity: false })
   @Min(0)

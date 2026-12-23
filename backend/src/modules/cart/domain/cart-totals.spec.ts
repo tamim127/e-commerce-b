@@ -1,7 +1,15 @@
 import { computeCartTotals, MAX_LINE_QUANTITY, mergeLineQuantities, resolveLine, type LineInput } from "./cart-totals";
 
 const product = { isPublished: true, isVisible: true, deleted: false, hasVariants: false, stock: 5 };
-const line = (over: Partial<LineInput> = {}): LineInput => ({ id: "l1", quantity: 2, product, variant: null, variantId: null, unitPricePaisa: 10_050, ...over });
+const line = (over: Partial<LineInput> = {}): LineInput => ({
+  id: "l1",
+  quantity: 2,
+  product,
+  variant: null,
+  variantId: null,
+  unitPricePaisa: 10_050,
+  ...over,
+});
 
 describe("cart line resolution", () => {
   it("prices an available line from the server price", () => {
@@ -29,7 +37,9 @@ describe("cart line resolution", () => {
   });
 
   it("uses variant stock for variant lines", () => {
-    expect(resolveLine(line({ variantId: "v1", variant: { isActive: true, stock: 1 }, product: { ...product, hasVariants: true } }))).toMatchObject({
+    expect(
+      resolveLine(line({ variantId: "v1", variant: { isActive: true, stock: 1 }, product: { ...product, hasVariants: true } })),
+    ).toMatchObject({
       purchasableQuantity: 1,
       stock: 1,
     });

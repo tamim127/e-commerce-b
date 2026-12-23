@@ -44,7 +44,12 @@ export class AdminShippingController {
 
   @Patch(":id")
   @RequirePermissions("settings:write")
-  update(@Param("id", ParseUUIDPipe) id: string, @Body() dto: UpdateShippingMethodDto, @CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
+  update(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: UpdateShippingMethodDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
     return this.shipping.update(id, dto, user.id, req);
   }
 

@@ -15,7 +15,14 @@ const API = "/api/v1";
 const PASSWORD = "Test-pass-1234";
 const SANDBOX_SECRET = "e2e-sandbox-secret-0123456789";
 
-const address = { fullName: "রহিম উদ্দিন", phone: "01712345678", division: "ঢাকা", district: "ঢাকা", upazila: "ধানমন্ডি", addressLine: "বাড়ি ১২, রোড ৫, ধানমন্ডি" };
+const address = {
+  fullName: "রহিম উদ্দিন",
+  phone: "01712345678",
+  division: "ঢাকা",
+  district: "ঢাকা",
+  upazila: "ধানমন্ডি",
+  addressLine: "বাড়ি ১২, রোড ৫, ধানমন্ডি",
+};
 const customer = { fullName: "রহিম উদ্দিন", phone: "01712345678", email: "guest1@example.test" };
 
 describe("A05 orders, checkout, payments (e2e)", () => {
@@ -29,7 +36,14 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     const passwordHash = await hash(PASSWORD, { memoryCost: 19456, timeCost: 2, parallelism: 1, outputLen: 32 });
     const role = await t.prisma.role.findUniqueOrThrow({ where: { name: roleName } });
     return t.prisma.user.create({
-      data: { email, fullName: `${roleName} user`, phone: "01811111111", passwordHash, emailVerifiedAt: verified ? new Date() : null, roles: { create: [{ roleId: role.id }] } },
+      data: {
+        email,
+        fullName: `${roleName} user`,
+        phone: "01811111111",
+        passwordHash,
+        emailVerifiedAt: verified ? new Date() : null,
+        roles: { create: [{ roleId: role.id }] },
+      },
     });
   }
   async function login(email: string): Promise<TestAgent> {
@@ -38,7 +52,9 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     return agent;
   }
   async function product(slug: string, price: string, stock: number) {
-    return t.prisma.product.create({ data: { slug, name: `পণ্য ${slug}`, description: "বিবরণ", categoryId, price, stock, status: "ACTIVE", publishedAt: new Date() } });
+    return t.prisma.product.create({
+      data: { slug, name: `পণ্য ${slug}`, description: "বিবরণ", categoryId, price, stock, status: "ACTIVE", publishedAt: new Date() },
+    });
   }
   /** Fills the agent's (cookie) cart through the real cart API. */
   async function fillCart(agent: TestAgent, lines: Array<{ productId: string; quantity: number }>, couponCode?: string) {
@@ -53,8 +69,15 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     return agent;
   }
   const guestWith = (lines: Array<{ productId: string; quantity: number }>, coupon?: string) => fillCart(t.agent(), lines, coupon);
-  const orderBody = (extra: Record<string, unknown> = {}) => ({ customer, shippingAddress: address, shippingMethodId: "standard", paymentMethod: "cod", ...extra });
-  const place = (agent: TestAgent, body: object, key: string = randomUUID()) => agent.post(`${API}/orders`).set("Idempotency-Key", key).send(body);
+  const orderBody = (extra: Record<string, unknown> = {}) => ({
+    customer,
+    shippingAddress: address,
+    shippingMethodId: "standard",
+    paymentMethod: "cod",
+    ...extra,
+  });
+  const place = (agent: TestAgent, body: object, key: string = randomUUID()) =>
+    agent.post(`${API}/orders`).set("Idempotency-Key", key).send(body);
   const stockOf = async (id: string) => (await t.prisma.product.findUniqueOrThrow({ where: { id } })).stock;
 
   beforeAll(async () => {
@@ -111,7 +134,12 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       const agent = await guestWith([{ productId: p.id, quantity: 2 }]);
       const res = await agent.post(`${API}/checkout/quote`).send({ shippingMethodId: "standard" }).expect(200);
       expect(res.body).toMatchObject({ subtotal: 900, discount: 0, shipping: 60, tax: 0, total: 960, blocked: false });
-      const big = await (await guestWith([{ productId: p.id, quantity: 4 }])).post(`${API}/checkout/quote`).send({ shippingMethodId: "standard" }).expect(200);
+      const big = await (
+        await guestWith([{ productId: p.id, quantity: 4 }])
+      )
+        .post(`${API}/checkout/quote`)
+        .send({ shippingMethodId: "standard" })
+        .expect(200);
       expect(big.body).toMatchObject({ subtotal: 1800, shipping: 0, total: 1800 });
       expect(big.body.shippingMethod.waivedBy).toBe("THRESHOLD");
       const bad = await agent.post(`${API}/checkout/quote`).send({ shippingMethodId: "nope" }).expect(422);
@@ -122,13 +150,25 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       const p = await product("guest-a", "300.00", 5);
       const agent = await guestWith([{ productId: p.id, quantity: 2 }]);
       const res = await place(agent, orderBody()).expect(201);
-      expect(res.body).toMatchObject({ status: "CONFIRMED", paymentStatus: "PENDING", paymentMethod: "cod", subtotal: 600, shipping: 60, total: 660, isGuest: true, nextAction: null });
+      expect(res.body).toMatchObject({
+        status: "CONFIRMED",
+        paymentStatus: "PENDING",
+        paymentMethod: "cod",
+        subtotal: 600,
+        shipping: 60,
+        total: 660,
+        isGuest: true,
+        nextAction: null,
+      });
       expect(res.body.orderNumber).toMatch(/^KB-\d{6}-[23456789A-HJKMNP-TV-Z]{6}$/);
       expect(typeof res.body.accessToken).toBe("string");
       expect(await stockOf(p.id)).toBe(3);
       expect((await agent.get(`${API}/cart`).expect(200)).body.lines).toHaveLength(0);
       expect(await t.prisma.emailOutbox.count({ where: { to: "guest1@example.test", template: "order-confirmation" } })).toBe(1);
-      const stored = await t.prisma.order.findUniqueOrThrow({ where: { orderNumber: res.body.orderNumber }, include: { statusHistory: true, items: true, addresses: true } });
+      const stored = await t.prisma.order.findUniqueOrThrow({
+        where: { orderNumber: res.body.orderNumber },
+        include: { statusHistory: true, items: true, addresses: true },
+      });
       expect(stored.guestAccessTokenHash).not.toBe(res.body.accessToken);
       expect(stored.statusHistory).toHaveLength(1);
       expect(stored.addresses[0]).toMatchObject({ type: "SHIPPING", district: "ঢাকা" });
@@ -137,7 +177,11 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       await t.http().get(`${API}/orders/${res.body.orderNumber}`).set("x-order-token", res.body.accessToken).expect(200);
       await t.http().get(`${API}/orders/${res.body.orderNumber}`).expect(404);
       await t.http().get(`${API}/orders/${res.body.orderNumber}`).set("x-order-token", "wrong").expect(404);
-      const ps = await t.http().get(`${API}/orders/${res.body.orderNumber}/payment-status`).set("x-order-token", res.body.accessToken).expect(200);
+      const ps = await t
+        .http()
+        .get(`${API}/orders/${res.body.orderNumber}/payment-status`)
+        .set("x-order-token", res.body.accessToken)
+        .expect(200);
       expect(ps.body).toMatchObject({ orderStatus: "CONFIRMED", paymentStatus: "PENDING", provider: "COD" });
     });
 
@@ -193,8 +237,13 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     it("coupon usage limit holds under concurrency", async () => {
       const p = await product("coupon-race", "1000.00", 10);
       const coupon = await t.prisma.coupon.create({ data: { code: "ONCE100", type: "FIXED", value: "100", usageLimit: 1 } });
-      const agents = [await guestWith([{ productId: p.id, quantity: 1 }], "ONCE100"), await guestWith([{ productId: p.id, quantity: 1 }], "ONCE100")];
-      const results = await Promise.all(agents.map((a, i) => place(a, orderBody({ customer: { ...customer, email: `race${i}@example.test` } }))));
+      const agents = [
+        await guestWith([{ productId: p.id, quantity: 1 }], "ONCE100"),
+        await guestWith([{ productId: p.id, quantity: 1 }], "ONCE100"),
+      ];
+      const results = await Promise.all(
+        agents.map((a, i) => place(a, orderBody({ customer: { ...customer, email: `race${i}@example.test` } }))),
+      );
       const ok = results.filter((r) => r.status === 201);
       expect(ok).toHaveLength(1);
       expect(ok[0].body).toMatchObject({ discount: 100, couponCode: "ONCE100", total: 960 });
@@ -235,7 +284,10 @@ describe("A05 orders, checkout, payments (e2e)", () => {
 
     it("attaches guest orders only to a VERIFIED matching email on login", async () => {
       const p = await product("claim-a", "100.00", 5);
-      const g = await place(await guestWith([{ productId: p.id, quantity: 1 }]), orderBody({ customer: { ...customer, email: "claimer@example.test" } })).expect(201);
+      const g = await place(
+        await guestWith([{ productId: p.id, quantity: 1 }]),
+        orderBody({ customer: { ...customer, email: "claimer@example.test" } }),
+      ).expect(201);
       const u = await makeUser("claimer@example.test", "customer", false);
       const unverified = await login("claimer@example.test");
       expect((await unverified.get(`${API}/me/orders`).expect(200)).body.total).toBe(0);
@@ -255,7 +307,12 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       return res.body as { orderNumber: string; accessToken: string };
     }
     const initiate = (o: { orderNumber: string; accessToken: string }) =>
-      t.agent().post(`${API}/payments/initiate`).set("Idempotency-Key", randomUUID()).set("x-order-token", o.accessToken).send({ orderNumber: o.orderNumber });
+      t
+        .agent()
+        .post(`${API}/payments/initiate`)
+        .set("Idempotency-Key", randomUUID())
+        .set("x-order-token", o.accessToken)
+        .send({ orderNumber: o.orderNumber });
     const parse = (url: string) => {
       const m = /sandbox\/([0-9a-f-]{36})\?token=(.+)$/.exec(url) as RegExpExecArray;
       return { paymentId: m[1], token: decodeURIComponent(m[2]) };
@@ -263,17 +320,30 @@ describe("A05 orders, checkout, payments (e2e)", () => {
 
     it("pay via the hosted page -> signed webhook -> PAID + CONFIRMED", async () => {
       const o = await sandboxOrder("sbx-pay");
-      await t.agent().post(`${API}/payments/initiate`).set("Idempotency-Key", randomUUID()).send({ orderNumber: o.orderNumber }).expect(404);
+      await t
+        .agent()
+        .post(`${API}/payments/initiate`)
+        .set("Idempotency-Key", randomUUID())
+        .send({ orderNumber: o.orderNumber })
+        .expect(404);
       const init = await initiate(o).expect(200);
       expect(init.body).toMatchObject({ provider: "SANDBOX", status: "PENDING" });
       expect(init.body.redirectUrl).toMatch(/^\/api\/v1\/payments\/sandbox\/[0-9a-f-]{36}\?token=/);
       const page = await t.http().get(init.body.redirectUrl).expect(200);
       expect(page.text).toContain("সফল (success)");
       expect(page.text).toContain("ব্যর্থ (fail)");
-      await t.http().get(init.body.redirectUrl.replace(/token=[^&]+/, "token=bad")).expect(404);
+      await t
+        .http()
+        .get(init.body.redirectUrl.replace(/token=[^&]+/, "token=bad"))
+        .expect(404);
 
       const { paymentId, token } = parse(init.body.redirectUrl);
-      const done = await t.agent().post(`${API}/payments/sandbox/${paymentId}/complete`).type("form").send({ token, outcome: "success" }).expect(303);
+      const done = await t
+        .agent()
+        .post(`${API}/payments/sandbox/${paymentId}/complete`)
+        .type("form")
+        .send({ token, outcome: "success" })
+        .expect(303);
       expect(done.headers.location).toBe(`http://localhost:3000/checkout/success?order=${o.orderNumber}`);
       const st = await t.http().get(`${API}/orders/${o.orderNumber}/payment-status`).set("x-order-token", o.accessToken).expect(200);
       expect(st.body).toMatchObject({ orderStatus: "CONFIRMED", paymentStatus: "PAID" });
@@ -283,7 +353,13 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       const ev = await t.prisma.paymentEvent.findFirstOrThrow({ where: { paymentId } });
       const raw = JSON.stringify(ev.payload);
       const header = signPayload(SANDBOX_SECRET, raw, Math.floor(Date.now() / 1000));
-      const dup = await t.http().post(`${API}/payments/webhooks/sandbox`).set(SANDBOX_SIGNATURE_HEADER, header).set("content-type", "application/json").send(raw).expect(200);
+      const dup = await t
+        .http()
+        .post(`${API}/payments/webhooks/sandbox`)
+        .set(SANDBOX_SIGNATURE_HEADER, header)
+        .set("content-type", "application/json")
+        .send(raw)
+        .expect(200);
       expect(dup.body).toMatchObject({ received: true, duplicate: true });
     });
 
@@ -303,9 +379,20 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     it("rejects forged webhooks and records them as unverified", async () => {
       const o = await sandboxOrder("sbx-forged");
       const { paymentId } = parse((await initiate(o).expect(200)).body.redirectUrl);
-      const raw = JSON.stringify({ id: `forged_${randomUUID()}`, type: "payment.succeeded", createdAt: new Date().toISOString(), data: { paymentId, providerRef: `sbx_${paymentId}`, status: "PAID", amountPaisa: 76000 } });
+      const raw = JSON.stringify({
+        id: `forged_${randomUUID()}`,
+        type: "payment.succeeded",
+        createdAt: new Date().toISOString(),
+        data: { paymentId, providerRef: `sbx_${paymentId}`, status: "PAID", amountPaisa: 76000 },
+      });
       const forged = signPayload("not-the-real-secret-000000", raw, Math.floor(Date.now() / 1000));
-      const res = await t.http().post(`${API}/payments/webhooks/sandbox`).set(SANDBOX_SIGNATURE_HEADER, forged).set("content-type", "application/json").send(raw).expect(400);
+      const res = await t
+        .http()
+        .post(`${API}/payments/webhooks/sandbox`)
+        .set(SANDBOX_SIGNATURE_HEADER, forged)
+        .set("content-type", "application/json")
+        .send(raw)
+        .expect(400);
       expect(res.body.code).toBe("WEBHOOK_INVALID");
       await t.http().post(`${API}/payments/webhooks/sandbox`).set("content-type", "application/json").send(raw).expect(400);
       const order = await t.prisma.order.findUniqueOrThrow({ where: { orderNumber: o.orderNumber } });
@@ -317,7 +404,11 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     it("a redirect with ?status=paid does not change payment state", async () => {
       const o = await sandboxOrder("sbx-redirect");
       await initiate(o).expect(200);
-      const st = await t.http().get(`${API}/orders/${o.orderNumber}/payment-status?status=paid`).set("x-order-token", o.accessToken).expect(200);
+      const st = await t
+        .http()
+        .get(`${API}/orders/${o.orderNumber}/payment-status?status=paid`)
+        .set("x-order-token", o.accessToken)
+        .expect(200);
       expect(st.body.paymentStatus).toBe("PENDING");
     });
   });
@@ -327,12 +418,21 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       const p = await product("track-a", "100.00", 5);
       const o = await place(await guestWith([{ productId: p.id, quantity: 1 }]), orderBody()).expect(201);
       const agent = t.agent();
-      const ok = await agent.post(`${API}/orders/track`).send({ orderNumber: o.body.orderNumber.toLowerCase(), phone: "+880 1712-345678" }).expect(200);
+      const ok = await agent
+        .post(`${API}/orders/track`)
+        .send({ orderNumber: o.body.orderNumber.toLowerCase(), phone: "+880 1712-345678" })
+        .expect(200);
       expect(ok.body).toMatchObject({ orderNumber: o.body.orderNumber, status: "CONFIRMED", customerName: "র*** উ*****" });
       expect(JSON.stringify(ok.body)).not.toContain("01712345678");
       expect(ok.body.shippingAddress).toBeUndefined();
-      const wrongPhone = await agent.post(`${API}/orders/track`).send({ orderNumber: o.body.orderNumber, phone: "01999999999" }).expect(404);
-      const wrongNumber = await agent.post(`${API}/orders/track`).send({ orderNumber: "KB-000000-222222", phone: "01712345678" }).expect(404);
+      const wrongPhone = await agent
+        .post(`${API}/orders/track`)
+        .send({ orderNumber: o.body.orderNumber, phone: "01999999999" })
+        .expect(404);
+      const wrongNumber = await agent
+        .post(`${API}/orders/track`)
+        .send({ orderNumber: "KB-000000-222222", phone: "01712345678" })
+        .expect(404);
       expect(wrongPhone.body.message).toBe(wrongNumber.body.message);
       let limited;
       for (let i = 0; i < 10; i++) {
@@ -349,7 +449,12 @@ describe("A05 orders, checkout, payments (e2e)", () => {
 
     beforeAll(async () => {
       const p = await product("admin-a", "1200.00", 5);
-      orderNumber = (await place(await guestWith([{ productId: p.id, quantity: 1 }]), orderBody({ customer: { ...customer, email: "adminflow@example.test" } })).expect(201)).body.orderNumber;
+      orderNumber = (
+        await place(
+          await guestWith([{ productId: p.id, quantity: 1 }]),
+          orderBody({ customer: { ...customer, email: "adminflow@example.test" } }),
+        ).expect(201)
+      ).body.orderNumber;
     });
 
     it("enforces 401/403", async () => {
@@ -404,9 +509,20 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     it("refunds a paid sandbox order through the provider when it is cancelled", async () => {
       const p = await product("sbx-cancel", "400.00", 5);
       const o = await place(await guestWith([{ productId: p.id, quantity: 1 }]), orderBody({ paymentMethod: "sandbox" })).expect(201);
-      const init = await t.agent().post(`${API}/payments/initiate`).set("Idempotency-Key", randomUUID()).set("x-order-token", o.body.accessToken).send({ orderNumber: o.body.orderNumber }).expect(200);
+      const init = await t
+        .agent()
+        .post(`${API}/payments/initiate`)
+        .set("Idempotency-Key", randomUUID())
+        .set("x-order-token", o.body.accessToken)
+        .send({ orderNumber: o.body.orderNumber })
+        .expect(200);
       const m = /sandbox\/([0-9a-f-]{36})\?token=(.+)$/.exec(init.body.redirectUrl) as RegExpExecArray;
-      await t.agent().post(`${API}/payments/sandbox/${m[1]}/complete`).type("form").send({ token: decodeURIComponent(m[2]), outcome: "success" }).expect(303);
+      await t
+        .agent()
+        .post(`${API}/payments/sandbox/${m[1]}/complete`)
+        .type("form")
+        .send({ token: decodeURIComponent(m[2]), outcome: "success" })
+        .expect(303);
       const res = await admin.post(`${API}/admin/orders/${o.body.orderNumber}/cancel`).send({ reason: "স্টক সমস্যা" }).expect(200);
       expect(res.body).toMatchObject({ status: "CANCELLED", paymentStatus: "REFUNDED" });
       expect(res.body.refunds[0]).toMatchObject({ amount: 460, status: "SUCCEEDED" });
@@ -418,7 +534,10 @@ describe("A05 orders, checkout, payments (e2e)", () => {
     it("expires unpaid prepaid orders and releases stock", async () => {
       const p = await product("expire-a", "300.00", 2);
       const o = await place(await guestWith([{ productId: p.id, quantity: 2 }]), orderBody({ paymentMethod: "sandbox" })).expect(201);
-      await t.prisma.order.update({ where: { orderNumber: o.body.orderNumber }, data: { placedAt: new Date(Date.now() - 2 * 60 * 60_000) } });
+      await t.prisma.order.update({
+        where: { orderNumber: o.body.orderNumber },
+        data: { placedAt: new Date(Date.now() - 2 * 60 * 60_000) },
+      });
       const res = await admin.post(`${API}/admin/orders/expire-unpaid`).send({}).expect(200);
       expect(res.body.cancelled).toContain(o.body.orderNumber);
       expect(await stockOf(p.id)).toBe(2);

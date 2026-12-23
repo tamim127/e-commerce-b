@@ -41,7 +41,8 @@ export class SandboxPaymentProvider implements PaymentProvider {
 
   availability(): ProviderAvailability {
     const requiredEnv = ["PAYMENT_SANDBOX_ENABLED", "PAYMENT_SANDBOX_SECRET"];
-    if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") return { enabled: false, reason: "DISABLED_IN_PRODUCTION", requiredEnv };
+    if ((process.env.NODE_ENV ?? "").toLowerCase() === "production")
+      return { enabled: false, reason: "DISABLED_IN_PRODUCTION", requiredEnv };
     if ((process.env.PAYMENT_SANDBOX_ENABLED ?? "").toLowerCase() !== "true") return { enabled: false, reason: "DISABLED", requiredEnv };
     if (!this.secretOrNull()) return { enabled: false, reason: "NOT_CONFIGURED", requiredEnv };
     return { enabled: true, requiredEnv };
@@ -106,10 +107,24 @@ export class SandboxPaymentProvider implements PaymentProvider {
       throw new WebhookVerificationError("malformed body");
     }
     const d = body?.data;
-    if (typeof body?.id !== "string" || !d || typeof d.paymentId !== "string" || !isPaymentStatus(d.status) || !Number.isSafeInteger(d.amountPaisa)) {
+    if (
+      typeof body?.id !== "string" ||
+      !d ||
+      typeof d.paymentId !== "string" ||
+      !isPaymentStatus(d.status) ||
+      !Number.isSafeInteger(d.amountPaisa)
+    ) {
       throw new WebhookVerificationError("malformed event");
     }
-    return { eventId: body.id, type: body.type, paymentId: d.paymentId, providerRef: d.providerRef, status: d.status, amountPaisa: d.amountPaisa, payload: body };
+    return {
+      eventId: body.id,
+      type: body.type,
+      paymentId: d.paymentId,
+      providerRef: d.providerRef,
+      status: d.status,
+      amountPaisa: d.amountPaisa,
+      payload: body,
+    };
   }
 
   async fetchStatus(paymentId: string, providerRef?: string | null): Promise<FetchStatusResult> {

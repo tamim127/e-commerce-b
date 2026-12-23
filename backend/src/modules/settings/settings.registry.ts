@@ -90,7 +90,12 @@ export function toPublicSiteInfo(s: BusinessSettings): PublicSiteInfo {
     storeName: orNull(s.storeName),
     storeNameEn: orNull(s.storeNameEn),
     tagline: orNull(s.tagline),
-    contact: { email: orNull(s.contactEmail), phone: orNull(s.contactPhone), address: orNull(s.address), supportHours: orNull(s.supportHours) },
+    contact: {
+      email: orNull(s.contactEmail),
+      phone: orNull(s.contactPhone),
+      address: orNull(s.address),
+      supportHours: orNull(s.supportHours),
+    },
     social: {
       facebook: orNull(s.socialFacebook),
       instagram: orNull(s.socialInstagram),
@@ -98,6 +103,10 @@ export function toPublicSiteInfo(s: BusinessSettings): PublicSiteInfo {
       tiktok: orNull(s.socialTiktok),
       linkedin: orNull(s.socialLinkedin),
     },
-    seo: { defaultTitle: orNull(s.seoDefaultTitle), defaultDescription: orNull(s.seoDefaultDescription), ogImageUrl: orNull(s.seoOgImageUrl) },
+    seo: {
+      defaultTitle: orNull(s.seoDefaultTitle),
+      defaultDescription: orNull(s.seoDefaultDescription),
+      ogImageUrl: orNull(s.seoOgImageUrl),
+    },
   };
 }

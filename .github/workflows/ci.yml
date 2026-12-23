@@ -41,8 +41,8 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       - name: ESLint
         run: npm run lint
-      - name: TypeScript
-        run: npx tsc --noEmit
+      - name: TypeScript (route types from next typegen, then tsc)
+        run: npm run typecheck
       - name: Unit tests + coverage (Vitest, demo mode)
         run: npx vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=json-summary
       - name: Upload frontend coverage
@@ -161,12 +161,14 @@ jobs:
         run: npm run test:db -- --ci
         env:
           DB_TEST_URL: postgresql://postgres:postgres@localhost:5432/kb_test
-      - name: Dev seed (synthetic catalogue + one account per role, used by the QA permission matrix)
-        run: npm run db:seed:dev
+      - name: API e2e suites (Jest + supertest; these suites truncate the database themselves)
+        run: npm run test:e2e -- --ci --testPathIgnorePatterns test/db test/qa
+      - name: Re-seed (reference + dev) for the QA suites, after the truncating suites
+        run: npm run db:seed && npm run db:seed:dev
         env:
           NODE_ENV: development
-      - name: API e2e + A09 QA contract suites (Jest + supertest; rate-limit suite is opt-in)
-        run: npm run test:e2e -- --ci --testPathIgnorePatterns test/db
+      - name: A09 QA contract + permission matrix (needs the seeded accounts; rate-limit suite is opt-in)
+        run: npx jest -c test/qa/jest-qa.config.cjs --ci --runInBand
 
   # ------------------------------------------------------------------ full-stack Playwright + axe
   e2e:

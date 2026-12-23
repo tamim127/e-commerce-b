@@ -6,7 +6,16 @@ import { ShippingService } from "../shipping/shipping.service";
 import type { ShippingQuote } from "../shipping/domain/shipping-rules";
 import { TaxService, type TaxPolicy } from "../tax/tax.service";
 import { computeTotals, paisaToTaka, type Totals } from "./domain/totals";
-import { CART_PORT, COMMERCE_PORT, lineKey, type CartPort, type CheckoutCartLine, type CommercePort, type CouponQuote, type Tx } from "./ports";
+import {
+  CART_PORT,
+  COMMERCE_PORT,
+  lineKey,
+  type CartPort,
+  type CheckoutCartLine,
+  type CommercePort,
+  type CouponQuote,
+  type Tx,
+} from "./ports";
 
 export type LineIssue = "UNAVAILABLE" | "VARIANT_REQUIRED" | "OUT_OF_STOCK";
 
@@ -143,7 +152,11 @@ export class CheckoutService {
     return this.cart.getCart(req);
   }
 
-  async quote(req: Request, input: { shippingMethod: string; division?: string | null; district?: string | null; couponCode?: string | null }, userId: string | null): Promise<CheckoutQuoteView> {
+  async quote(
+    req: Request,
+    input: { shippingMethod: string; division?: string | null; district?: string | null; couponCode?: string | null },
+    userId: string | null,
+  ): Promise<CheckoutQuoteView> {
     const cart = await this.cart.getCart(req);
     if (!cart || cart.lines.length === 0) throw EMPTY_CART_ERROR();
     const priced = await this.prisma.$transaction((tx) =>
@@ -222,7 +235,12 @@ export class CheckoutService {
     if (code) {
       coupon = await this.commerce.evaluateCoupon({
         code,
-        lines: sellable.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity, unitPricePaisa: l.unitPricePaisa })),
+        lines: sellable.map((l) => ({
+          productId: l.productId,
+          variantId: l.variantId,
+          quantity: l.quantity,
+          unitPricePaisa: l.unitPricePaisa,
+        })),
         userId: input.userId,
         tx,
         at: input.at,

@@ -20,7 +20,8 @@ export class SandboxCompleteDto {
   outcome!: "success" | "fail";
 }
 
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
 /** Raw request body for signature checks (needs `rawBody: true` at bootstrap; see DECISION_LOG Requests). */
 export function rawBodyOf(req: Request): string {
@@ -51,7 +52,8 @@ export class PaymentsController {
   @ApiOperation({ summary: "Provider webhook: signature-verified, stored idempotently by provider event id" })
   webhook(@Param("provider") provider: string, @Req() req: Request) {
     const code = provider.toUpperCase() as PaymentProviderCode;
-    if (!(PAYMENT_PROVIDER_CODES as readonly string[]).includes(code)) throw new AppError(HttpStatus.NOT_FOUND, "NOT_FOUND", "পাওয়া যায়নি।");
+    if (!(PAYMENT_PROVIDER_CODES as readonly string[]).includes(code))
+      throw new AppError(HttpStatus.NOT_FOUND, "NOT_FOUND", "পাওয়া যায়নি।");
     return this.payments.handleWebhook(code, { headers: req.headers, rawBody: rawBodyOf(req) });
   }
 
@@ -60,7 +62,10 @@ export class PaymentsController {
   private async sandboxPayment(paymentId: string, token: string | undefined) {
     const sandbox = this.payments.sandbox();
     if (!sandbox.availability().enabled) throw new AppError(HttpStatus.NOT_FOUND, "NOT_FOUND", "পাওয়া যায়নি।");
-    const payment = await this.prisma.payment.findUnique({ where: { id: paymentId }, include: { order: { select: { orderNumber: true } } } });
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: paymentId },
+      include: { order: { select: { orderNumber: true } } },
+    });
     if (!payment || payment.provider !== "SANDBOX" || !token || !safeEqualString(token, sandbox.pageToken(paymentId))) {
       throw new AppError(HttpStatus.NOT_FOUND, "NOT_FOUND", "পাওয়া যায়নি।");
     }
@@ -112,7 +117,9 @@ ${
   async sandboxComplete(@Param("paymentId", ParseUUIDPipe) paymentId: string, @Body() dto: SandboxCompleteDto, @Res() res: Response) {
     const payment = await this.sandboxPayment(paymentId, dto.token);
     if (payment.status === "PENDING") {
-      const signed = this.payments.sandbox().buildSignedEvent(payment.id, dto.outcome === "success" ? "PAID" : "FAILED", toPaisa(payment.amount));
+      const signed = this.payments
+        .sandbox()
+        .buildSignedEvent(payment.id, dto.outcome === "success" ? "PAID" : "FAILED", toPaisa(payment.amount));
       await this.payments.handleWebhook("SANDBOX", { headers: signed.headers, rawBody: signed.rawBody });
     }
     res.redirect(303, `${this.app.appUrl}/checkout/success?order=${encodeURIComponent(payment.order.orderNumber)}`);

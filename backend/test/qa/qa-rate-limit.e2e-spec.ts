@@ -21,7 +21,10 @@ async function hitUntilLimited(send: () => Promise<{ status: number; headers: Re
   it("QA-RATE-001 login: 6th attempt for the same email within a minute is 429 with Retry-After", async () => {
     const r = await raw();
     const email = uniqueEmail("rate");
-    const { statuses, res } = await hitUntilLimited(() => r.post(`${PREFIX}/auth/login`).send({ email, password: "Wrong123456" }) as never, 8);
+    const { statuses, res } = await hitUntilLimited(
+      () => r.post(`${PREFIX}/auth/login`).send({ email, password: "Wrong123456" }) as never,
+      8,
+    );
     expect(statuses.slice(0, 5).every((s) => s === 401)).toBe(true);
     expect(res?.status).toBe(429);
     expect(statuses.length).toBe(6);
@@ -46,7 +49,10 @@ async function hitUntilLimited(send: () => Promise<{ status: number; headers: Re
 
   it("QA-RATE-004 track order: 11th attempt within 10 minutes is 429", async () => {
     const r = await raw();
-    const { statuses, res } = await hitUntilLimited(() => r.post(`${PREFIX}/orders/track`).send({ orderNumber: "KB-QA-000000", phone: "01712345678" }) as never, 13);
+    const { statuses, res } = await hitUntilLimited(
+      () => r.post(`${PREFIX}/orders/track`).send({ orderNumber: "KB-QA-000000", phone: "01712345678" }) as never,
+      13,
+    );
     expect(res?.status).toBe(429);
     expect(statuses.length).toBe(11);
   });

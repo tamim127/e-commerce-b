@@ -16,7 +16,13 @@ const input = { productId: "p1", variantId: null, listPricePaisa: 100_000, compa
 
 describe("pricing.effectiveUnitPrice", () => {
   it("returns list price when no rule applies", () => {
-    expect(effectiveUnitPrice(input, [], at)).toEqual({ unitPrice: 100_000, listPrice: 100_000, compareAtPrice: null, campaignId: null, saleEndsAt: null });
+    expect(effectiveUnitPrice(input, [], at)).toEqual({
+      unitPrice: 100_000,
+      listPrice: 100_000,
+      compareAtPrice: null,
+      campaignId: null,
+      saleEndsAt: null,
+    });
   });
 
   it("keeps a higher compare-at price but ignores a bogus one", () => {
@@ -57,7 +63,9 @@ describe("pricing.effectiveUnitPrice", () => {
 
   it("never raises the price above list and picks the lowest among equals", () => {
     expect(effectiveUnitPrice(input, [rule({ salePricePaisa: 150_000 })], at).unitPrice).toBe(100_000);
-    expect(effectiveUnitPrice(input, [rule({ salePricePaisa: 90_000 }), rule({ discountPercent: 20, campaignId: "c3" })], at).campaignId).toBe("c3");
+    expect(
+      effectiveUnitPrice(input, [rule({ salePricePaisa: 90_000 }), rule({ discountPercent: 20, campaignId: "c3" })], at).campaignId,
+    ).toBe("c3");
   });
 
   it("rulePrice clamps percent and handles empty rules", () => {

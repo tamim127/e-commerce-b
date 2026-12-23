@@ -143,7 +143,12 @@ export class CartService implements OnModuleInit {
     const token = this.readToken(req);
     if (!token) return null;
     const cart = await db.cart.findFirst({
-      where: { guestTokenHash: hashCartToken(token), status: "ACTIVE", userId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      where: {
+        guestTokenHash: hashCartToken(token),
+        status: "ACTIVE",
+        userId: null,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
       select: { id: true },
     });
     return cart?.id ?? null;
@@ -171,7 +176,10 @@ export class CartService implements OnModuleInit {
       }
     }
     const token = randomBytes(32).toString("base64url");
-    const cart = await this.prisma.cart.create({ data: { guestTokenHash: hashCartToken(token), status: "ACTIVE", expiresAt: this.expiry() }, select: { id: true } });
+    const cart = await this.prisma.cart.create({
+      data: { guestTokenHash: hashCartToken(token), status: "ACTIVE", expiresAt: this.expiry() },
+      select: { id: true },
+    });
     res.cookie(CART_COOKIE, token, { ...this.cookieOptions(), maxAge: this.cfg.cartTtlDays * 86_400_000 });
     (req.cookies ??= {})[CART_COOKIE] = token;
     return cart.id;
@@ -180,15 +188,38 @@ export class CartService implements OnModuleInit {
   // ───────────── resolution ─────────────
 
   /** Server-side pricing and availability of a cart (never trusts client prices). */
-  async resolve(cartId: string | null, userId: string | null, db: Db = this.prisma, at: Date = new Date()): Promise<{ resolved: ResolvedCart; view: ViewLine[] }> {
-    const empty: ResolvedCart = { cartId, userId, lines: [], itemCount: 0, subtotalPaisa: 0, discountPaisa: 0, freeShipping: false, coupon: null, couponEvaluation: null, hasIssues: false };
+  async resolve(
+    cartId: string | null,
+    userId: string | null,
+    db: Db = this.prisma,
+    at: Date = new Date(),
+  ): Promise<{ resolved: ResolvedCart; view: ViewLine[] }> {
+    const empty: ResolvedCart = {
+      cartId,
+      userId,
+      lines: [],
+      itemCount: 0,
+      subtotalPaisa: 0,
+      discountPaisa: 0,
+      freeShipping: false,
+      coupon: null,
+      couponEvaluation: null,
+      hasIssues: false,
+    };
     if (!cartId) return { resolved: empty, view: [] };
-    const cart = await db.cart.findUnique({ where: { id: cartId }, include: { items: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] }, coupon: true } });
+    const cart = await db.cart.findUnique({
+      where: { id: cartId },
+      include: { items: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] }, coupon: true },
+    });
     if (!cart) return { resolved: { ...empty, cartId: null }, view: [] };
 
     const products = await db.product.findMany({ where: { id: { in: cart.items.map((i) => i.productId) } }, include: cartProductInclude });
     const byId = new Map(products.map((p) => [p.id, p]));
-    const rules = await this.pricing.rulesFor(products.map((p) => p.id), at, db);
+    const rules = await this.pricing.rulesFor(
+      products.map((p) => p.id),
+      at,
+      db,
+    );
 
     const lines: ResolvedCartLine[] = [];
     const view: ViewLine[] = [];
@@ -202,7 +233,13 @@ export class CartService implements OnModuleInit {
         quantity: item.quantity,
         variantId: item.variantId,
         unitPricePaisa: price.unitPrice,
-        product: { isPublished: p.status === "ACTIVE" && p.category.isActive, isVisible: true, deleted: p.deletedAt !== null, hasVariants: p.variants.length > 0, stock: p.stock },
+        product: {
+          isPublished: p.status === "ACTIVE" && p.category.isActive,
+          isVisible: true,
+          deleted: p.deletedAt !== null,
+          hasVariants: p.variants.length > 0,
+          stock: p.stock,
+        },
         variant: variant ? { isActive: variant.isActive, stock: variant.stock } : null,
       });
       const productDto = toProductDto(p, rules, at);
@@ -238,7 +275,8 @@ export class CartService implements OnModuleInit {
         stock: r.stock,
         maxQuantity: Math.min(MAX_LINE_QUANTITY, r.stock),
         unitPrice: paisaToTaka(price.unitPrice),
-        compareAtPrice: price.compareAtPrice !== null && price.compareAtPrice > price.unitPrice ? paisaToTaka(price.compareAtPrice) : undefined,
+        compareAtPrice:
+          price.compareAtPrice !== null && price.compareAtPrice > price.unitPrice ? paisaToTaka(price.compareAtPrice) : undefined,
         listPrice: paisaToTaka(price.listPrice),
         lineTotal: paisaToTaka(r.lineTotalPaisa),
         available: r.available,
@@ -247,17 +285,41 @@ export class CartService implements OnModuleInit {
     }
 
     const preliminary = computeCartTotals(
-      lines.map((l) => ({ id: l.id, requestedQuantity: l.requestedQuantity, purchasableQuantity: l.quantity, stock: 0, unitPricePaisa: l.unitPricePaisa, lineTotalPaisa: l.lineTotalPaisa, available: l.available, issue: l.issue })),
+      lines.map((l) => ({
+        id: l.id,
+        requestedQuantity: l.requestedQuantity,
+        purchasableQuantity: l.quantity,
+        stock: 0,
+        unitPricePaisa: l.unitPricePaisa,
+        lineTotalPaisa: l.lineTotalPaisa,
+        available: l.available,
+        issue: l.issue,
+      })),
       0,
     );
     let evaluation: CouponEvaluation | null = null;
     if (cart.coupon) {
-      const userRedemptions = userId && cart.coupon.perUserLimit !== null ? await db.couponRedemption.count({ where: { couponId: cart.coupon.id, userId } }) : 0;
-      evaluation = evaluateCouponRules(toCouponRecord(cart.coupon), { subtotalPaisa: preliminary.subtotalPaisa, now: at, userId, userRedemptions });
+      const userRedemptions =
+        userId && cart.coupon.perUserLimit !== null ? await db.couponRedemption.count({ where: { couponId: cart.coupon.id, userId } }) : 0;
+      evaluation = evaluateCouponRules(toCouponRecord(cart.coupon), {
+        subtotalPaisa: preliminary.subtotalPaisa,
+        now: at,
+        userId,
+        userRedemptions,
+      });
     }
     const discount = evaluation?.ok ? evaluation.discountPaisa : 0;
     const totals = computeCartTotals(
-      lines.map((l) => ({ id: l.id, requestedQuantity: l.requestedQuantity, purchasableQuantity: l.quantity, stock: 0, unitPricePaisa: l.unitPricePaisa, lineTotalPaisa: l.lineTotalPaisa, available: l.available, issue: l.issue })),
+      lines.map((l) => ({
+        id: l.id,
+        requestedQuantity: l.requestedQuantity,
+        purchasableQuantity: l.quantity,
+        stock: 0,
+        unitPricePaisa: l.unitPricePaisa,
+        lineTotalPaisa: l.lineTotalPaisa,
+        available: l.available,
+        issue: l.issue,
+      })),
       discount,
     );
     return {
@@ -303,7 +365,11 @@ export class CartService implements OnModuleInit {
       discount: paisaToTaka(resolved.discountPaisa),
       total: paisaToTaka(resolved.subtotalPaisa - resolved.discountPaisa),
       freeShipping: resolved.freeShipping,
-      coupon: ev?.ok ? toPublicCoupon(ev.coupon, ev.discountPaisa, ev.freeShipping) : resolved.coupon ? { code: resolved.coupon.code, type: resolved.coupon.type, discount: 0, freeShipping: false, description: null } : null,
+      coupon: ev?.ok
+        ? toPublicCoupon(ev.coupon, ev.discountPaisa, ev.freeShipping)
+        : resolved.coupon
+          ? { code: resolved.coupon.code, type: resolved.coupon.type, discount: 0, freeShipping: false, description: null }
+          : null,
       couponError: ev && !ev.ok ? ev.message : null,
       hasIssues: resolved.hasIssues,
       maxLineQuantity: MAX_LINE_QUANTITY,
@@ -324,13 +390,17 @@ export class CartService implements OnModuleInit {
     });
     if (!product) throw new AppError(404, "NOT_FOUND", "পণ্যটি পাওয়া যায়নি");
     if (product.variants.length > 0 && !dto.variantId) {
-      throw new AppError(400, "VALIDATION_FAILED", "একটি ভ্যারিয়েন্ট নির্বাচন করুন", { fieldErrors: { variantId: "একটি ভ্যারিয়েন্ট নির্বাচন করুন" } });
+      throw new AppError(400, "VALIDATION_FAILED", "একটি ভ্যারিয়েন্ট নির্বাচন করুন", {
+        fieldErrors: { variantId: "একটি ভ্যারিয়েন্ট নির্বাচন করুন" },
+      });
     }
     const variant = dto.variantId ? product.variants.find((v) => v.id === dto.variantId) : undefined;
     if (dto.variantId && !variant) throw new AppError(404, "NOT_FOUND", "ভ্যারিয়েন্টটি পাওয়া যায়নি");
     const stock = variant ? variant.stock : product.stock;
     if (stock <= 0) {
-      throw new AppError(409, "OUT_OF_STOCK", "দুঃখিত, পণ্যটির স্টক শেষ", { details: { lines: [{ productId: product.id, variantId: dto.variantId ?? null, requested: dto.quantity, available: 0 }] } });
+      throw new AppError(409, "OUT_OF_STOCK", "দুঃখিত, পণ্যটির স্টক শেষ", {
+        details: { lines: [{ productId: product.id, variantId: dto.variantId ?? null, requested: dto.quantity, available: 0 }] },
+      });
     }
 
     const cartId = await this.ensureCartId(r, res);
@@ -365,7 +435,9 @@ export class CartService implements OnModuleInit {
       : await this.prisma.product.findUnique({ where: { id: line.productId }, select: { stock: true } });
     const stock = stockRow?.stock ?? 0;
     if (stock <= 0) {
-      throw new AppError(409, "OUT_OF_STOCK", "দুঃখিত, পণ্যটির স্টক শেষ", { details: { lines: [{ productId: line.productId, variantId: line.variantId, requested: dto.quantity, available: 0 }] } });
+      throw new AppError(409, "OUT_OF_STOCK", "দুঃখিত, পণ্যটির স্টক শেষ", {
+        details: { lines: [{ productId: line.productId, variantId: line.variantId, requested: dto.quantity, available: 0 }] },
+      });
     }
     await this.prisma.cartItem.update({ where: { id: line.id }, data: { quantity: Math.min(dto.quantity, stock, MAX_LINE_QUANTITY) } });
     return this.view(r);
@@ -391,11 +463,22 @@ export class CartService implements OnModuleInit {
     const code = normalizeCouponCode(rawCode);
     const coupon = await this.prisma.coupon.findUnique({ where: { code } });
     const { resolved } = await this.resolve(cartId, r.user?.id ?? null);
-    const userRedemptions = coupon && r.user && coupon.perUserLimit !== null ? await this.prisma.couponRedemption.count({ where: { couponId: coupon.id, userId: r.user.id } }) : 0;
-    const ev = evaluateCouponRules(coupon ? toCouponRecord(coupon) : null, { subtotalPaisa: resolved.subtotalPaisa, now: new Date(), userId: r.user?.id ?? null, userRedemptions });
+    const userRedemptions =
+      coupon && r.user && coupon.perUserLimit !== null
+        ? await this.prisma.couponRedemption.count({ where: { couponId: coupon.id, userId: r.user.id } })
+        : 0;
+    const ev = evaluateCouponRules(coupon ? toCouponRecord(coupon) : null, {
+      subtotalPaisa: resolved.subtotalPaisa,
+      now: new Date(),
+      userId: r.user?.id ?? null,
+      userRedemptions,
+    });
     if (!ev.ok || !cartId) {
       const message = ev.ok ? "কুপন ব্যবহার করতে কার্টে পণ্য যোগ করুন" : ev.message;
-      throw new AppError(422, "COUPON_INVALID", message, { fieldErrors: { code: message }, details: { reason: ev.ok ? "EMPTY_CART" : ev.reason } });
+      throw new AppError(422, "COUPON_INVALID", message, {
+        fieldErrors: { code: message },
+        details: { reason: ev.ok ? "EMPTY_CART" : ev.reason },
+      });
     }
     await this.prisma.cart.update({ where: { id: cartId }, data: { couponId: ev.coupon.id } });
     return this.view(r);
@@ -421,7 +504,10 @@ export class CartService implements OnModuleInit {
 
   async mergeGuestCart(userId: string, token: string): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
-      const guest = await tx.cart.findFirst({ where: { guestTokenHash: hashCartToken(token), status: "ACTIVE", userId: null }, include: { items: true } });
+      const guest = await tx.cart.findFirst({
+        where: { guestTokenHash: hashCartToken(token), status: "ACTIVE", userId: null },
+        include: { items: true },
+      });
       if (!guest) return false;
       const userCart = await tx.cart.findFirst({ where: { userId, status: "ACTIVE" }, include: { items: true } });
       if (!userCart) {
@@ -432,9 +518,12 @@ export class CartService implements OnModuleInit {
       for (const line of lines) {
         const existing = userCart.items.find((i) => i.productId === line.productId && i.variantId === line.variantId);
         if (existing) {
-          if (existing.quantity !== line.quantity) await tx.cartItem.update({ where: { id: existing.id }, data: { quantity: line.quantity } });
+          if (existing.quantity !== line.quantity)
+            await tx.cartItem.update({ where: { id: existing.id }, data: { quantity: line.quantity } });
         } else {
-          await tx.cartItem.create({ data: { cartId: userCart.id, productId: line.productId, variantId: line.variantId, quantity: line.quantity } });
+          await tx.cartItem.create({
+            data: { cartId: userCart.id, productId: line.productId, variantId: line.variantId, quantity: line.quantity },
+          });
         }
       }
       await tx.cartItem.deleteMany({ where: { cartId: guest.id } });

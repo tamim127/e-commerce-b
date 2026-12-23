@@ -57,9 +57,7 @@ export function rulePrice(rule: Pick<SaleRule, "salePricePaisa" | "discountPerce
 export function effectiveUnitPrice(input: PriceInput, rules: readonly SaleRule[], at: Date): EffectivePrice {
   const candidates = rules.filter(
     (rule) =>
-      rule.productId === input.productId &&
-      (rule.variantId === null || rule.variantId === input.variantId) &&
-      isRuleActive(rule, at),
+      rule.productId === input.productId && (rule.variantId === null || rule.variantId === input.variantId) && isRuleActive(rule, at),
   );
   // A rule for the exact variant beats a product-wide rule; among equals the lowest price wins.
   const specific = candidates.filter((rule) => rule.variantId !== null);
@@ -72,9 +70,16 @@ export function effectiveUnitPrice(input: PriceInput, rules: readonly SaleRule[]
     if (!best || price < best.price) best = { price, rule };
   }
 
-  const listCompare = input.compareAtPricePaisa !== null && input.compareAtPricePaisa > input.listPricePaisa ? input.compareAtPricePaisa : null;
+  const listCompare =
+    input.compareAtPricePaisa !== null && input.compareAtPricePaisa > input.listPricePaisa ? input.compareAtPricePaisa : null;
   if (!best || best.price >= input.listPricePaisa) {
-    return { unitPrice: input.listPricePaisa, listPrice: input.listPricePaisa, compareAtPrice: listCompare, campaignId: null, saleEndsAt: null };
+    return {
+      unitPrice: input.listPricePaisa,
+      listPrice: input.listPricePaisa,
+      compareAtPrice: listCompare,
+      campaignId: null,
+      saleEndsAt: null,
+    };
   }
   return {
     unitPrice: best.price,

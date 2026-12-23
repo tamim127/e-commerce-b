@@ -57,8 +57,14 @@ export class CreatePageDto {
   @MaxLength(50000, { message: "লেখাটি অনেক বড়।" })
   body: string;
 
-  @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(70, { message: "৭০ অক্ষরের মধ্যে রাখুন।" }) seoTitle?: string | null;
-  @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(200, { message: "২০০ অক্ষরের মধ্যে রাখুন।" }) seoDescription?: string | null;
+  @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(70, { message: "৭০ অক্ষরের মধ্যে রাখুন।" }) seoTitle?:
+    string | null;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(emptyToNull)
+  @IsString()
+  @MaxLength(200, { message: "২০০ অক্ষরের মধ্যে রাখুন।" })
+  seoDescription?: string | null;
 
   @ApiPropertyOptional({ enum: PAGE_STATUSES, default: "DRAFT" })
   @IsOptional()
@@ -103,7 +109,12 @@ export class CreateBannerDto {
   linkUrl?: string | null;
 
   @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(40) ctaLabel?: string | null;
-  @ApiProperty({ description: "Alternative text for screen readers" }) @Transform(trim) @IsString() @MinLength(1, { message: "ছবির বিকল্প লেখা দিন।" }) @MaxLength(200) altText: string;
+  @ApiProperty({ description: "Alternative text for screen readers" })
+  @Transform(trim)
+  @IsString()
+  @MinLength(1, { message: "ছবির বিকল্প লেখা দিন।" })
+  @MaxLength(200)
+  altText: string;
   @ApiPropertyOptional({ default: 0 }) @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(10000) position?: number;
   @ApiPropertyOptional({ default: true }) @IsOptional() @IsBoolean() active?: boolean;
   @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsDateString({}, { message: "সঠিক তারিখ দিন।" }) startsAt?: string | null;
@@ -118,10 +129,17 @@ export const HOME_SECTION_TYPES = ["PRODUCT_LIST", "CATEGORY_GRID", "RICH_TEXT"]
 export type HomeSectionType = (typeof HOME_SECTION_TYPES)[number];
 
 export class CreateHomeSectionDto {
-  @ApiProperty({ example: "new-arrivals" }) @Transform(trim) @IsString() @Matches(SLUG_RE, { message: SLUG_MSG }) @MaxLength(60) key: string;
+  @ApiProperty({ example: "new-arrivals" })
+  @Transform(trim)
+  @IsString()
+  @Matches(SLUG_RE, { message: SLUG_MSG })
+  @MaxLength(60)
+  key: string;
   @ApiProperty() @Transform(trim) @IsString() @MinLength(1, { message: "শিরোনাম দিন।" }) @MaxLength(120) title: string;
   @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(200) subtitle?: string | null;
-  @ApiProperty({ enum: HOME_SECTION_TYPES }) @IsIn(HOME_SECTION_TYPES as unknown as string[], { message: "সেকশনের ধরন বেছে নিন।" }) type: HomeSectionType;
+  @ApiProperty({ enum: HOME_SECTION_TYPES })
+  @IsIn(HOME_SECTION_TYPES as unknown as string[], { message: "সেকশনের ধরন বেছে নিন।" })
+  type: HomeSectionType;
 
   @ApiProperty({
     description:

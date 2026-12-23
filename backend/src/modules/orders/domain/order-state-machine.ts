@@ -8,15 +8,7 @@
  * PENDING_PAYMENT and move to CONFIRMED only when the payment becomes PAID from a verified
  * provider signal (webhook or server-side status fetch).
  */
-export const ORDER_STATUSES = [
-  "PENDING_PAYMENT",
-  "CONFIRMED",
-  "PROCESSING",
-  "SHIPPED",
-  "DELIVERED",
-  "CANCELLED",
-  "RETURNED",
-] as const;
+export const ORDER_STATUSES = ["PENDING_PAYMENT", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "RETURNED"] as const;
 
 export type OrderStatusValue = (typeof ORDER_STATUSES)[number];
 

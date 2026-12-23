@@ -21,7 +21,11 @@ export class CatalogController {
   @Get("products")
   @Header("Cache-Control", PUBLIC_CACHE)
   @ApiOperation({ summary: "Published products with search, filters (incl. attr_<key>=value), sort, pagination and facets" })
-  @ApiQuery({ name: "attr_<key>", required: false, description: "Attribute/variant option filter, repeatable; AND across keys, OR within a key" })
+  @ApiQuery({
+    name: "attr_<key>",
+    required: false,
+    description: "Attribute/variant option filter, repeatable; AND across keys, OR within a key",
+  })
   list(@Query() raw: Record<string, unknown>) {
     const { dto, attrs } = parseListProductsQuery(raw);
     return this.products.list(dto, attrs);

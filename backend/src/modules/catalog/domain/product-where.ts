@@ -23,7 +23,10 @@ export interface ProductFilters {
 }
 
 export const IN_STOCK_WHERE: Prisma.ProductWhereInput = {
-  OR: [{ variants: { some: { isActive: true, stock: { gt: 0 } } } }, { AND: [{ variants: { none: { isActive: true } } }, { stock: { gt: 0 } }] }],
+  OR: [
+    { variants: { some: { isActive: true, stock: { gt: 0 } } } },
+    { AND: [{ variants: { none: { isActive: true } } }, { stock: { gt: 0 } }] },
+  ],
 };
 
 export function buildProductWhere(f: ProductFilters): Prisma.ProductWhereInput {

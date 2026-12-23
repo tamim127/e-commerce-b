@@ -55,13 +55,25 @@ describe("computeTotals", () => {
   });
 
   it("adds exclusive tax on the discounted subtotal", () => {
-    const t = computeTotals({ lines: [{ unitPricePaisa: 10000, quantity: 1 }], discountPaisa: 2000, shippingPaisa: 6000, taxRateBps: 1500, taxInclusive: false });
+    const t = computeTotals({
+      lines: [{ unitPricePaisa: 10000, quantity: 1 }],
+      discountPaisa: 2000,
+      shippingPaisa: 6000,
+      taxRateBps: 1500,
+      taxInclusive: false,
+    });
     expect(t.taxPaisa).toBe(1200);
     expect(t.totalPaisa).toBe(8000 + 6000 + 1200);
   });
 
   it("reports inclusive tax without changing the total", () => {
-    const t = computeTotals({ lines: [{ unitPricePaisa: 11500, quantity: 1 }], discountPaisa: 0, shippingPaisa: 0, taxRateBps: 1500, taxInclusive: true });
+    const t = computeTotals({
+      lines: [{ unitPricePaisa: 11500, quantity: 1 }],
+      discountPaisa: 0,
+      shippingPaisa: 0,
+      taxRateBps: 1500,
+      taxInclusive: true,
+    });
     expect(t.taxPaisa).toBe(1500);
     expect(t.totalPaisa).toBe(11500);
   });
@@ -73,4 +85,3 @@ describe("computeTotals", () => {
     expect(() => computeTotals({ lines, discountPaisa: 0, shippingPaisa: -1, taxRateBps: 0, taxInclusive: false })).toThrow(RangeError);
   });
 });
-

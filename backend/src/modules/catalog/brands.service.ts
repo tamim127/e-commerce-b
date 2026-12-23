@@ -38,8 +38,18 @@ export class BrandsService {
   }
 
   async adminList() {
-    const [brands, counts] = await Promise.all([this.prisma.brand.findMany({ orderBy: { name: "asc" } }), this.counts({ deletedAt: null })]);
-    return { items: brands.map((b) => ({ ...toBrandDto(b, counts.get(b.id) ?? 0), isActive: b.isActive, createdAt: b.createdAt, updatedAt: b.updatedAt })) };
+    const [brands, counts] = await Promise.all([
+      this.prisma.brand.findMany({ orderBy: { name: "asc" } }),
+      this.counts({ deletedAt: null }),
+    ]);
+    return {
+      items: brands.map((b) => ({
+        ...toBrandDto(b, counts.get(b.id) ?? 0),
+        isActive: b.isActive,
+        createdAt: b.createdAt,
+        updatedAt: b.updatedAt,
+      })),
+    };
   }
 
   async adminGet(id: string) {
@@ -53,9 +63,26 @@ export class BrandsService {
     try {
       const b = await this.prisma.$transaction(async (tx) => {
         const created = await tx.brand.create({
-          data: { slug: dto.slug, name: dto.name, description: dto.description, logoUrl: dto.logo, isFeatured: dto.isFeatured ?? false, isActive: dto.isActive ?? true },
+          data: {
+            slug: dto.slug,
+            name: dto.name,
+            description: dto.description,
+            logoUrl: dto.logo,
+            isFeatured: dto.isFeatured ?? false,
+            isActive: dto.isActive ?? true,
+          },
         });
-        await this.audit.record({ actorId: actor.id, action: "brand.create", entityType: "Brand", entityId: created.id, metadata: { slug: created.slug }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "brand.create",
+            entityType: "Brand",
+            entityId: created.id,
+            metadata: { slug: created.slug },
+            ...auditContext(req),
+          },
+          tx,
+        );
         return created;
       });
       this.revalidate.notify([RevalidateTags.brands], "brand.create");
@@ -73,9 +100,26 @@ export class BrandsService {
       await this.prisma.$transaction(async (tx) => {
         await tx.brand.update({
           where: { id },
-          data: { slug: dto.slug, name: dto.name, description: dto.description, logoUrl: dto.logo, isFeatured: dto.isFeatured, isActive: dto.isActive },
+          data: {
+            slug: dto.slug,
+            name: dto.name,
+            description: dto.description,
+            logoUrl: dto.logo,
+            isFeatured: dto.isFeatured,
+            isActive: dto.isActive,
+          },
         });
-        await this.audit.record({ actorId: actor.id, action: "brand.update", entityType: "Brand", entityId: id, metadata: { changes: dto }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "brand.update",
+            entityType: "Brand",
+            entityId: id,
+            metadata: { changes: dto },
+            ...auditContext(req),
+          },
+          tx,
+        );
       });
     } catch (err) {
       if (isUniqueViolation(err)) throw SLUG_TAKEN();
@@ -89,11 +133,16 @@ export class BrandsService {
     const b = await this.prisma.brand.findUnique({ where: { id }, include: { _count: { select: { products: true } } } });
     if (!b) throw NOT_FOUND();
     if (b._count.products > 0) {
-      throw new AppError(409, "CONFLICT", "এই ব্র্যান্ডের পণ্য আছে; আগে পণ্যগুলো সরান অথবা ব্র্যান্ডটি নিষ্ক্রিয় করুন", { details: { products: b._count.products } });
+      throw new AppError(409, "CONFLICT", "এই ব্র্যান্ডের পণ্য আছে; আগে পণ্যগুলো সরান অথবা ব্র্যান্ডটি নিষ্ক্রিয় করুন", {
+        details: { products: b._count.products },
+      });
     }
     await this.prisma.$transaction(async (tx) => {
       await tx.brand.delete({ where: { id } });
-      await this.audit.record({ actorId: actor.id, action: "brand.delete", entityType: "Brand", entityId: id, metadata: { slug: b.slug }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        { actorId: actor.id, action: "brand.delete", entityType: "Brand", entityId: id, metadata: { slug: b.slug }, ...auditContext(req) },
+        tx,
+      );
     });
     this.revalidate.notify([RevalidateTags.brands], "brand.delete");
   }

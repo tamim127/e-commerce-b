@@ -60,7 +60,9 @@ describe("CommunicationService", () => {
 
   it("drops honeypot contact submissions but answers the same", async () => {
     const { svc, prisma } = setup();
-    await expect(svc.submitContact({ name: "x", email: "a@b.c", subject: "s", message: "m".repeat(10), website: "http://spam" }, {})).resolves.toEqual({
+    await expect(
+      svc.submitContact({ name: "x", email: "a@b.c", subject: "s", message: "m".repeat(10), website: "http://spam" }, {}),
+    ).resolves.toEqual({
       status: "received",
     });
     expect(prisma.contactSubmission.create).not.toHaveBeenCalled();

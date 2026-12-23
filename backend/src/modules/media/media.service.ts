@@ -15,7 +15,15 @@ export interface UploadedImage {
 }
 
 export function toMediaDto(m: MediaAsset) {
-  return { id: m.id, url: m.url, mimeType: m.mimeType, sizeBytes: m.sizeBytes, alt: m.alt, originalName: m.originalName, createdAt: m.createdAt };
+  return {
+    id: m.id,
+    url: m.url,
+    mimeType: m.mimeType,
+    sizeBytes: m.sizeBytes,
+    alt: m.alt,
+    originalName: m.originalName,
+    createdAt: m.createdAt,
+  };
 }
 
 @Injectable()
@@ -53,7 +61,17 @@ export class MediaService {
             uploadedById: actor.id,
           },
         });
-        await this.audit.record({ actorId: actor.id, action: "media.upload", entityType: "MediaAsset", entityId: created.id, metadata: { mimeType: kind.mime, sizeBytes: created.sizeBytes }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "media.upload",
+            entityType: "MediaAsset",
+            entityId: created.id,
+            metadata: { mimeType: kind.mime, sizeBytes: created.sizeBytes },
+            ...auditContext(req),
+          },
+          tx,
+        );
         return created;
       });
       return toMediaDto(asset);
@@ -86,7 +104,10 @@ export class MediaService {
     if (uses > 0) throw new AppError(409, "CONFLICT", "ছবিটি ব্যবহৃত হচ্ছে; আগে সংশ্লিষ্ট পণ্য/ক্যাটাগরি থেকে সরান", { details: { uses } });
     await this.prisma.$transaction(async (tx) => {
       await tx.mediaAsset.delete({ where: { id } });
-      await this.audit.record({ actorId: actor.id, action: "media.delete", entityType: "MediaAsset", entityId: id, metadata: { url }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        { actorId: actor.id, action: "media.delete", entityType: "MediaAsset", entityId: id, metadata: { url }, ...auditContext(req) },
+        tx,
+      );
     });
     await this.storage.remove(asset.storageKey);
   }

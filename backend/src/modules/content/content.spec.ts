@@ -12,7 +12,9 @@ describe("home section config", () => {
     expect(normaliseHomeSectionConfig("PRODUCT_LIST", { source: "new", junk: 1 })).toEqual({ source: "new", limit: 8 });
   });
   it("requires a category slug for source=category and product ids for manual", () => {
-    expect(() => normaliseHomeSectionConfig("PRODUCT_LIST", { source: "category" })).toThrow(expect.objectContaining({ code: "VALIDATION_FAILED" }));
+    expect(() => normaliseHomeSectionConfig("PRODUCT_LIST", { source: "category" })).toThrow(
+      expect.objectContaining({ code: "VALIDATION_FAILED" }),
+    );
     expect(() => normaliseHomeSectionConfig("PRODUCT_LIST", { source: "manual", productIds: ["x"] })).toThrow();
     expect(
       normaliseHomeSectionConfig("PRODUCT_LIST", { source: "manual", productIds: ["3f2504e0-4f89-11d3-9a0c-0305e82c3301"], limit: 4 }),

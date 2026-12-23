@@ -8,7 +8,14 @@ import { buildAttributeFacets, escapeLike, priceRange, relevanceWindows, type So
 import { paisaToDecimalString, takaToPaisa } from "./domain/money";
 import { buildProductWhere, productOrderBy, PUBLIC_PRODUCT_WHERE, type ProductFilters } from "./domain/product-where";
 import type { ListProductsQueryDto } from "./dto/catalog-query.dto";
-import { parseOptions, parseVariantOptions, publicProductInclude, toProductDto, type ProductDto, type PublicProductRow } from "./product.mapper";
+import {
+  parseOptions,
+  parseVariantOptions,
+  publicProductInclude,
+  toProductDto,
+  type ProductDto,
+  type PublicProductRow,
+} from "./product.mapper";
 
 const TEXT_MATCH_CAP = 5000;
 const FACET_SAMPLE = 1000;
@@ -47,7 +54,10 @@ export class ProductsService {
   private async resolveBrandIds(values: string[]): Promise<string[]> {
     const ids = values.filter(isUuid);
     const slugs = values.filter((v) => !isUuid(v));
-    const brands = await this.prisma.brand.findMany({ where: { OR: [{ id: { in: ids } }, { slug: { in: slugs } }] }, select: { id: true } });
+    const brands = await this.prisma.brand.findMany({
+      where: { OR: [{ id: { in: ids } }, { slug: { in: slugs } }] },
+      select: { id: true },
+    });
     return brands.map((b) => b.id);
   }
 
@@ -56,7 +66,13 @@ export class ProductsService {
     const page = dto.page ?? 1;
     const pageSize = dto.pageSize ?? 20;
     const sort: SortKey = dto.sort ?? "relevance";
-    const empty: ProductListDto = { items: [], total: 0, page, pageSize, facets: dto.facets === false ? undefined : { brands: [], priceRange: { min: 0, max: 0 }, attributes: [] } };
+    const empty: ProductListDto = {
+      items: [],
+      total: 0,
+      page,
+      pageSize,
+      facets: dto.facets === false ? undefined : { brands: [], priceRange: { min: 0, max: 0 }, attributes: [] },
+    };
 
     let categoryIds: string[] | undefined;
     let filterableKeys: string[] | null = null;
@@ -94,14 +110,41 @@ export class ProductsService {
       const otherWhere: Prisma.ProductWhereInput = { AND: [finalWhere, { id: { notIn: text.byName } }] };
       const nameCount = await this.prisma.product.count({ where: nameWhere });
       const w = relevanceWindows(page, pageSize, nameCount);
-      const first = w.first.take > 0 ? await this.prisma.product.findMany({ where: nameWhere, orderBy, skip: w.first.skip, take: w.first.take, include: publicProductInclude }) : [];
-      const second = w.second.take > 0 ? await this.prisma.product.findMany({ where: otherWhere, orderBy, skip: w.second.skip, take: w.second.take, include: publicProductInclude }) : [];
+      const first =
+        w.first.take > 0
+          ? await this.prisma.product.findMany({
+              where: nameWhere,
+              orderBy,
+              skip: w.first.skip,
+              take: w.first.take,
+              include: publicProductInclude,
+            })
+          : [];
+      const second =
+        w.second.take > 0
+          ? await this.prisma.product.findMany({
+              where: otherWhere,
+              orderBy,
+              skip: w.second.skip,
+              take: w.second.take,
+              include: publicProductInclude,
+            })
+          : [];
       rows = [...first, ...second];
     } else {
-      rows = await this.prisma.product.findMany({ where: finalWhere, orderBy, skip: (page - 1) * pageSize, take: pageSize, include: publicProductInclude });
+      rows = await this.prisma.product.findMany({
+        where: finalWhere,
+        orderBy,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: publicProductInclude,
+      });
     }
 
-    const rules = await this.pricing.rulesFor(rows.map((r) => r.id), at);
+    const rules = await this.pricing.rulesFor(
+      rows.map((r) => r.id),
+      at,
+    );
     const items = rows.map((r) => toProductDto(r, rules, at));
     const facets = dto.facets === false ? undefined : await this.facets(buildProductWhere(base), filterableKeys);
     return { items, total, page, pageSize, facets };
@@ -116,15 +159,26 @@ export class ProductsService {
         where: baseWhere,
         take: FACET_SAMPLE,
         orderBy: { id: "asc" },
-        select: { attributes: { select: { key: true, label: true, value: true, unit: true } }, variantOptions: true, variants: { where: { isActive: true }, select: { options: true } } },
+        select: {
+          attributes: { select: { key: true, label: true, value: true, unit: true } },
+          variantOptions: true,
+          variants: { where: { isActive: true }, select: { options: true } },
+        },
       }),
     ]);
     const brandIds = brandGroups.map((g) => g.brandId).filter((id): id is string => !!id);
     const brands = await this.prisma.brand.findMany({ where: { id: { in: brandIds } }, select: { id: true, slug: true, name: true } });
     const counts = new Map(brandGroups.map((g) => [g.brandId, g._count._all]));
-    const range = priceRange(agg._min.price ? Number(agg._min.price.toString()) : null, agg._max.price ? Number(agg._max.price.toString()) : null);
+    const range = priceRange(
+      agg._min.price ? Number(agg._min.price.toString()) : null,
+      agg._max.price ? Number(agg._max.price.toString()) : null,
+    );
     const attributes = buildAttributeFacets(
-      sample.map((p) => ({ attributes: p.attributes, variantOptions: parseVariantOptions(p.variantOptions), variants: p.variants.map((v) => ({ options: parseOptions(v.options) })) })),
+      sample.map((p) => ({
+        attributes: p.attributes,
+        variantOptions: parseVariantOptions(p.variantOptions),
+        variants: p.variants.map((v) => ({ options: parseOptions(v.options) })),
+      })),
       keys,
     );
     return {
@@ -143,7 +197,10 @@ export class ProductsService {
 
   /** Other public products from the same category family (category, its parent and its children), best rated first. */
   async related(slug: string, limit = 5): Promise<{ items: ProductDto[] }> {
-    const product = await this.prisma.product.findFirst({ where: { slug, ...PUBLIC_PRODUCT_WHERE }, select: { id: true, categoryId: true, category: { select: { parentId: true } } } });
+    const product = await this.prisma.product.findFirst({
+      where: { slug, ...PUBLIC_PRODUCT_WHERE },
+      select: { id: true, categoryId: true, category: { select: { parentId: true } } },
+    });
     if (!product) throw new AppError(404, "NOT_FOUND", "পণ্যটি পাওয়া যায়নি");
     const children = await this.prisma.category.findMany({ where: { parentId: product.categoryId }, select: { id: true } });
     const family = [product.categoryId, ...(product.category.parentId ? [product.category.parentId] : []), ...children.map((c) => c.id)];
@@ -154,7 +211,10 @@ export class ProductsService {
       take: limit,
       include: publicProductInclude,
     });
-    const rules = await this.pricing.rulesFor(rows.map((r) => r.id), at);
+    const rules = await this.pricing.rulesFor(
+      rows.map((r) => r.id),
+      at,
+    );
     return { items: rows.map((r) => toProductDto(r, rules, at)) };
   }
 
@@ -167,7 +227,10 @@ export class ProductsService {
   async byIds(ids: string[], at = new Date()): Promise<Map<string, ProductDto>> {
     if (ids.length === 0) return new Map();
     const rows = await this.prisma.product.findMany({ where: { id: { in: ids }, ...PUBLIC_PRODUCT_WHERE }, include: publicProductInclude });
-    const rules = await this.pricing.rulesFor(rows.map((r) => r.id), at);
+    const rules = await this.pricing.rulesFor(
+      rows.map((r) => r.id),
+      at,
+    );
     return new Map(rows.map((r) => [r.id, toProductDto(r, rules, at)]));
   }
 
@@ -180,13 +243,30 @@ export class ProductsService {
     const at = new Date();
     const [productMap, categories, brands] = await Promise.all([
       this.byIds(ordered, at),
-      this.prisma.category.findMany({ where: { isActive: true, OR: [{ name: like }, { nameEn: like }] }, select: { slug: true, name: true }, take: 4, orderBy: { position: "asc" } }),
-      this.prisma.brand.findMany({ where: { isActive: true, name: like }, select: { slug: true, name: true }, take: 4, orderBy: { name: "asc" } }),
+      this.prisma.category.findMany({
+        where: { isActive: true, OR: [{ name: like }, { nameEn: like }] },
+        select: { slug: true, name: true },
+        take: 4,
+        orderBy: { position: "asc" },
+      }),
+      this.prisma.brand.findMany({
+        where: { isActive: true, name: like },
+        select: { slug: true, name: true },
+        take: 4,
+        orderBy: { name: "asc" },
+      }),
     ]);
     const products = ordered
       .map((id) => productMap.get(id))
       .filter((p): p is ProductDto => !!p)
-      .map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: p.images[0] ?? null, price: p.price, compareAtPrice: p.compareAtPrice ?? null }));
+      .map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        image: p.images[0] ?? null,
+        price: p.price,
+        compareAtPrice: p.compareAtPrice ?? null,
+      }));
     return { products, categories, brands };
   }
 }

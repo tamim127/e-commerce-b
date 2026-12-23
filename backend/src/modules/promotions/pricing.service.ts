@@ -64,7 +64,12 @@ export class PricingService {
     );
   }
 
-  async effectiveUnitPrice(product: PricedProduct, variant: PricedVariant | null, at: Date = new Date(), db: Db = this.prisma): Promise<EffectivePrice> {
+  async effectiveUnitPrice(
+    product: PricedProduct,
+    variant: PricedVariant | null,
+    at: Date = new Date(),
+    db: Db = this.prisma,
+  ): Promise<EffectivePrice> {
     return this.price(await this.rulesFor([product.id], at, db), product, variant, at);
   }
 }

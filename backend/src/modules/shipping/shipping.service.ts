@@ -144,7 +144,11 @@ export class ShippingService {
 
   /** GET /shipping/methods: active methods in display order. */
   async listActive(): Promise<ShippingMethodView[]> {
-    const rows = await this.prisma.shippingMethod.findMany({ where: { isActive: true }, include: withRules, orderBy: [{ position: "asc" }, { code: "asc" }] });
+    const rows = await this.prisma.shippingMethod.findMany({
+      where: { isActive: true },
+      include: withRules,
+      orderBy: [{ position: "asc" }, { code: "asc" }],
+    });
     return rows.map(publicView);
   }
 
@@ -152,7 +156,10 @@ export class ShippingService {
   async findActive(idOrCode: string, tx?: Tx): Promise<MethodRow> {
     const db = tx ?? this.prisma;
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrCode);
-    const row = await db.shippingMethod.findFirst({ where: { isActive: true, ...(isUuid ? { id: idOrCode } : { code: idOrCode }) }, include: withRules });
+    const row = await db.shippingMethod.findFirst({
+      where: { isActive: true, ...(isUuid ? { id: idOrCode } : { code: idOrCode }) },
+      include: withRules,
+    });
     if (!row) {
       throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "SHIPPING_METHOD_UNAVAILABLE", "নির্বাচিত ডেলিভারি পদ্ধতিটি এখন পাওয়া যাচ্ছে না।", {
         fieldErrors: { shippingMethodId: "invalid or inactive shipping method" },
@@ -202,7 +209,14 @@ export class ShippingService {
           include: withRules,
         });
         await this.audit.record(
-          { actorId, action: "shipping_method.create", entityType: "ShippingMethod", entityId: created.id, metadata: { code: created.code }, ...auditContext(req) },
+          {
+            actorId,
+            action: "shipping_method.create",
+            entityType: "ShippingMethod",
+            entityId: created.id,
+            metadata: { code: created.code },
+            ...auditContext(req),
+          },
           tx,
         );
         return created;
@@ -210,7 +224,9 @@ export class ShippingService {
       return adminView(row);
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-        throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "এই কোডের একটি ডেলিভারি পদ্ধতি আগেই আছে।", { fieldErrors: { code: "duplicate" } });
+        throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "এই কোডের একটি ডেলিভারি পদ্ধতি আগেই আছে।", {
+          fieldErrors: { code: "duplicate" },
+        });
       }
       throw err;
     }
@@ -246,7 +262,15 @@ export class ShippingService {
           action: "shipping_method.update",
           entityType: "ShippingMethod",
           entityId: id,
-          metadata: { code: before.code, changed, before: { baseRate: before.baseRate.toString(), freeShippingThreshold: before.freeShippingThreshold?.toString() ?? null, isActive: before.isActive } },
+          metadata: {
+            code: before.code,
+            changed,
+            before: {
+              baseRate: before.baseRate.toString(),
+              freeShippingThreshold: before.freeShippingThreshold?.toString() ?? null,
+              isActive: before.isActive,
+            },
+          },
           ...auditContext(req),
         },
         tx,
@@ -263,10 +287,22 @@ export class ShippingService {
       if (!method) throw NOT_FOUND();
       const used = await tx.order.count({ where: { shippingMethodId: id } });
       if (used > 0) {
-        throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "এই পদ্ধতিতে অর্ডার আছে, তাই মুছে ফেলা যাবে না। নিষ্ক্রিয় করুন।", { details: { orders: used } });
+        throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "এই পদ্ধতিতে অর্ডার আছে, তাই মুছে ফেলা যাবে না। নিষ্ক্রিয় করুন।", {
+          details: { orders: used },
+        });
       }
       await tx.shippingMethod.delete({ where: { id } });
-      await this.audit.record({ actorId, action: "shipping_method.delete", entityType: "ShippingMethod", entityId: id, metadata: { code: method.code }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        {
+          actorId,
+          action: "shipping_method.delete",
+          entityType: "ShippingMethod",
+          entityId: id,
+          metadata: { code: method.code },
+          ...auditContext(req),
+        },
+        tx,
+      );
     });
   }
 }

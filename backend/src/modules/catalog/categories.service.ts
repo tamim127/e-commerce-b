@@ -70,7 +70,10 @@ export class CategoriesService {
     const direct = new Map(grouped.map((g) => [g.categoryId, g._count._all]));
     const totals = new Map<string, number>();
     for (const c of categories) {
-      totals.set(c.id, descendantIds(categories, c.id).reduce((sum, id) => sum + (direct.get(id) ?? 0), 0));
+      totals.set(
+        c.id,
+        descendantIds(categories, c.id).reduce((sum, id) => sum + (direct.get(id) ?? 0), 0),
+      );
     }
     return totals;
   }
@@ -114,7 +117,14 @@ export class CategoriesService {
     const categories = await this.prisma.category.findMany({ orderBy: [{ position: "asc" }, { name: "asc" }] });
     const grouped = await this.prisma.product.groupBy({ by: ["categoryId"], where: { deletedAt: null }, _count: { _all: true } });
     const direct = new Map(grouped.map((g) => [g.categoryId, g._count._all]));
-    return { items: categories.map((c) => ({ ...toCategoryDto(c, direct.get(c.id) ?? 0), isActive: c.isActive, createdAt: c.createdAt, updatedAt: c.updatedAt })) };
+    return {
+      items: categories.map((c) => ({
+        ...toCategoryDto(c, direct.get(c.id) ?? 0),
+        isActive: c.isActive,
+        createdAt: c.createdAt,
+        updatedAt: c.updatedAt,
+      })),
+    };
   }
 
   async adminGet(id: string) {
@@ -127,9 +137,14 @@ export class CategoriesService {
   private async assertParent(id: string | null, parentId: string | null | undefined): Promise<void> {
     if (!parentId) return;
     const all = await this.prisma.category.findMany({ select: { id: true, parentId: true } });
-    if (!all.some((c) => c.id === parentId)) throw new AppError(400, "VALIDATION_FAILED", "প্যারেন্ট ক্যাটাগরি পাওয়া যায়নি", { fieldErrors: { parentId: "প্যারেন্ট ক্যাটাগরি পাওয়া যায়নি" } });
+    if (!all.some((c) => c.id === parentId))
+      throw new AppError(400, "VALIDATION_FAILED", "প্যারেন্ট ক্যাটাগরি পাওয়া যায়নি", {
+        fieldErrors: { parentId: "প্যারেন্ট ক্যাটাগরি পাওয়া যায়নি" },
+      });
     if (id && wouldCreateCycle(all, id, parentId)) {
-      throw new AppError(400, "VALIDATION_FAILED", "ক্যাটাগরি নিজের বা নিজের সাব-ক্যাটাগরির অধীনে রাখা যায় না", { fieldErrors: { parentId: "চক্রাকার সম্পর্ক তৈরি হবে" } });
+      throw new AppError(400, "VALIDATION_FAILED", "ক্যাটাগরি নিজের বা নিজের সাব-ক্যাটাগরির অধীনে রাখা যায় না", {
+        fieldErrors: { parentId: "চক্রাকার সম্পর্ক তৈরি হবে" },
+      });
     }
   }
 
@@ -142,13 +157,24 @@ export class CategoriesService {
     try {
       const created = await this.prisma.$transaction(async (tx) => {
         const c = await tx.category.create({ data: this.toData(dto) as Prisma.CategoryUncheckedCreateInput });
-        await this.audit.record({ actorId: actor.id, action: "category.create", entityType: "Category", entityId: c.id, metadata: { slug: c.slug, name: c.name }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "category.create",
+            entityType: "Category",
+            entityId: c.id,
+            metadata: { slug: c.slug, name: c.name },
+            ...auditContext(req),
+          },
+          tx,
+        );
         return c;
       });
       this.revalidate.notify([RevalidateTags.categories], "category.create");
       return this.adminGet(created.id);
     } catch (err) {
-      if (this.slugTaken(err)) throw new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
+      if (this.slugTaken(err))
+        throw new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
       throw err;
     }
   }
@@ -160,10 +186,21 @@ export class CategoriesService {
     try {
       await this.prisma.$transaction(async (tx) => {
         await tx.category.update({ where: { id }, data: this.toData(dto) });
-        await this.audit.record({ actorId: actor.id, action: "category.update", entityType: "Category", entityId: id, metadata: { changes: dto }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "category.update",
+            entityType: "Category",
+            entityId: id,
+            metadata: { changes: dto },
+            ...auditContext(req),
+          },
+          tx,
+        );
       });
     } catch (err) {
-      if (this.slugTaken(err)) throw new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
+      if (this.slugTaken(err))
+        throw new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
       throw err;
     }
     this.revalidate.notify([RevalidateTags.categories, RevalidateTags.category(before.slug), RevalidateTags.products], "category.update");
@@ -180,7 +217,17 @@ export class CategoriesService {
     }
     await this.prisma.$transaction(async (tx) => {
       await tx.category.delete({ where: { id } });
-      await this.audit.record({ actorId: actor.id, action: "category.delete", entityType: "Category", entityId: id, metadata: { slug: c.slug }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        {
+          actorId: actor.id,
+          action: "category.delete",
+          entityType: "Category",
+          entityId: id,
+          metadata: { slug: c.slug },
+          ...auditContext(req),
+        },
+        tx,
+      );
     });
     this.revalidate.notify([RevalidateTags.categories, RevalidateTags.category(c.slug)], "category.delete");
   }

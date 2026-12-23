@@ -1,4 +1,18 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, Res, UploadedFile, UseInterceptors } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiCookieAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
@@ -25,10 +39,17 @@ export class AdminMediaController {
   @Post()
   @RequirePermissions("media:write")
   @ApiConsumes("multipart/form-data")
-  @ApiBody({ schema: { type: "object", required: ["file"], properties: { file: { type: "string", format: "binary" }, alt: { type: "string" } } } })
+  @ApiBody({
+    schema: { type: "object", required: ["file"], properties: { file: { type: "string", format: "binary" }, alt: { type: "string" } } },
+  })
   @ApiOperation({ summary: "Upload a JPEG/PNG/WebP image (checked by magic bytes, max 5 MB) -> { id, url }" })
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 5, parts: 10 } }))
-  upload(@UploadedFile() file: UploadedImage | undefined, @Body() dto: UploadMediaDto, @CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
+  upload(
+    @UploadedFile() file: UploadedImage | undefined,
+    @Body() dto: UploadMediaDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
     return this.media.upload(file, dto.alt, user, req);
   }
 

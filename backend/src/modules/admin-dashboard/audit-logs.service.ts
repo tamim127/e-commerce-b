@@ -11,7 +11,12 @@ const trim = ({ value }: { value: unknown }) => (typeof value === "string" ? val
 
 export class AuditLogQueryDto extends PageQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsUUID() actorId?: string;
-  @ApiPropertyOptional({ description: "Exact action or prefix ending in '.', e.g. 'order.'" }) @IsOptional() @Transform(trim) @IsString() @MaxLength(120) action?: string;
+  @ApiPropertyOptional({ description: "Exact action or prefix ending in '.', e.g. 'order.'" })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(120)
+  action?: string;
   @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(80) entityType?: string;
   @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(80) entityId?: string;
   @ApiPropertyOptional() @IsOptional() @IsDateString() from?: string;

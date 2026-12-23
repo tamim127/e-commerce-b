@@ -55,7 +55,13 @@ export class OrdersAdminService {
     const sort = q.sort ?? "-placedAt";
     const orderBy = { [sort.replace(/^-/, "")]: sort.startsWith("-") ? "desc" : "asc" } as Prisma.OrderOrderByWithRelationInput;
     const [rows, total] = await this.prisma.$transaction([
-      this.prisma.order.findMany({ where, orderBy, skip: (q.page - 1) * q.pageSize, take: q.pageSize, include: { _count: { select: { items: true } } } }),
+      this.prisma.order.findMany({
+        where,
+        orderBy,
+        skip: (q.page - 1) * q.pageSize,
+        take: q.pageSize,
+        include: { _count: { select: { items: true } } },
+      }),
       this.prisma.order.count({ where }),
     ]);
     return {
@@ -110,11 +116,16 @@ export class OrdersAdminService {
     await this.prisma.$transaction(
       async (tx) => {
         await lockOrder(tx, row.id);
-        const order = await tx.order.findUniqueOrThrow({ where: { id: row.id }, include: { items: true, payments: { orderBy: { createdAt: "desc" } } } });
+        const order = await tx.order.findUniqueOrThrow({
+          where: { id: row.id },
+          include: { items: true, payments: { orderBy: { createdAt: "desc" } } },
+        });
         const from = order.status as OrderStatusValue;
         if (!canTransitionOrder(from, to)) throw invalidTransition(from, to);
         if (from === "PENDING_PAYMENT" && to === "CONFIRMED") {
-          throw new AppError(HttpStatus.CONFLICT, "PAYMENT_REQUIRED", "পেমেন্ট যাচাই না হওয়া পর্যন্ত অর্ডার নিশ্চিত করা যাবে না।", { details: { from, to } });
+          throw new AppError(HttpStatus.CONFLICT, "PAYMENT_REQUIRED", "পেমেন্ট যাচাই না হওয়া পর্যন্ত অর্ডার নিশ্চিত করা যাবে না।", {
+            details: { from, to },
+          });
         }
         await transitionOrder(tx, order, to, { actorId, note: note ?? null });
         let paymentNote: string | undefined;
@@ -128,7 +139,9 @@ export class OrdersAdminService {
         if (to === "RETURNED" && restock) {
           await this.commerce.restockForOrder(
             tx,
-            order.items.filter((i) => i.productId).map((i) => ({ productId: i.productId as string, variantId: i.variantId, quantity: i.quantity })),
+            order.items
+              .filter((i) => i.productId)
+              .map((i) => ({ productId: i.productId as string, variantId: i.variantId, quantity: i.quantity })),
             { id: order.orderNumber, actorId, reason: "RETURN" },
           );
         }
@@ -138,7 +151,14 @@ export class OrdersAdminService {
             action: "order.status_change",
             entityType: "Order",
             entityId: order.id,
-            metadata: { orderNumber: order.orderNumber, from, to, note: note ?? null, ...(to === "RETURNED" ? { restock } : {}), ...(paymentNote ? { payment: paymentNote } : {}) },
+            metadata: {
+              orderNumber: order.orderNumber,
+              from,
+              to,
+              note: note ?? null,
+              ...(to === "RETURNED" ? { restock } : {}),
+              ...(paymentNote ? { payment: paymentNote } : {}),
+            },
             ...auditContext(req),
           },
           tx,
@@ -152,7 +172,14 @@ export class OrdersAdminService {
   async cancel(orderNumber: string, reason: string | undefined, actorId: string, req: Request) {
     const row = await this.byNumber(orderNumber);
     await this.orders.cancel(row.id, { actorId, reason: reason ?? "স্টাফ বাতিল করেছেন", byStaff: true });
-    await this.audit.record({ actorId, action: "order.cancel_request", entityType: "Order", entityId: row.id, metadata: { orderNumber: row.orderNumber }, ...auditContext(req) });
+    await this.audit.record({
+      actorId,
+      action: "order.cancel_request",
+      entityType: "Order",
+      entityId: row.id,
+      metadata: { orderNumber: row.orderNumber },
+      ...auditContext(req),
+    });
     return this.detail(row.orderNumber);
   }
 
@@ -163,17 +190,32 @@ export class OrdersAdminService {
       ? row.payments.find((p) => p.id === input.paymentId)
       : row.payments.find((p) => p.status === "PAID" || p.status === "PARTIALLY_REFUNDED");
     if (!payment) {
-      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "REFUND_INVALID", "এই অর্ডারে ফেরতযোগ্য কোনো পরিশোধিত পেমেন্ট নেই।", { fieldErrors: { paymentId: "no refundable payment" } });
+      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "REFUND_INVALID", "এই অর্ডারে ফেরতযোগ্য কোনো পরিশোধিত পেমেন্ট নেই।", {
+        fieldErrors: { paymentId: "no refundable payment" },
+      });
     }
     const refund = await this.prisma.$transaction(async (tx) => {
-      const r = await this.payments.createRefund(tx, { orderId: row.id, paymentId: payment.id, amountPaisa: toPaisa(input.amount), reason: input.reason, actorId });
+      const r = await this.payments.createRefund(tx, {
+        orderId: row.id,
+        paymentId: payment.id,
+        amountPaisa: toPaisa(input.amount),
+        reason: input.reason,
+        actorId,
+      });
       await this.audit.record(
         {
           actorId,
           action: "order.refund",
           entityType: "Order",
           entityId: row.id,
-          metadata: { orderNumber: row.orderNumber, refundId: r.id, paymentId: payment.id, amount: input.amount, provider: payment.provider, manual: payment.provider === "COD" },
+          metadata: {
+            orderNumber: row.orderNumber,
+            refundId: r.id,
+            paymentId: payment.id,
+            amount: input.amount,
+            provider: payment.provider,
+            manual: payment.provider === "COD",
+          },
           ...auditContext(req),
         },
         tx,

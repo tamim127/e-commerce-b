@@ -9,6 +9,21 @@ import { MainNavigation } from "./main-navigation";
 import { MobileNavigation } from "./mobile-navigation";
 import { SearchBar } from "./search-bar";
 
+/**
+ * Placeholder shown only when the header's catalogue data is rendered at request time (the API was unreachable
+ * during `next build`, see deferToRequestTime in src/lib/api/catalog.ts). With data at build time nothing suspends
+ * and this never appears.
+ */
+export function SiteHeaderFallback() {
+  return (
+    <header className="glass-bar sticky top-0 z-50">
+      <div className="container-page flex min-h-16 items-center gap-3 py-3 lg:gap-6">
+        <Logo priority />
+      </div>
+    </header>
+  );
+}
+
 /** Server component: loads the category data once and renders the header shell. */
 export async function SiteHeader() {
   const [top, all] = await Promise.all([getTopCategories(), getAllCategories()]);

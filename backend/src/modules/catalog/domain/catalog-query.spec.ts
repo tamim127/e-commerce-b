@@ -75,14 +75,25 @@ describe("catalog query helpers", () => {
   it("builds attribute facets from attributes and variants", () => {
     const facets = buildAttributeFacets(
       [
-        { attributes: [{ key: "fabric", label: "কাপড়", value: "সুতি", unit: null }], variantOptions: [{ key: "size", label: "সাইজ" }], variants: [{ options: { size: "M" } }, { options: { size: "L" } }] },
+        {
+          attributes: [{ key: "fabric", label: "কাপড়", value: "সুতি", unit: null }],
+          variantOptions: [{ key: "size", label: "সাইজ" }],
+          variants: [{ options: { size: "M" } }, { options: { size: "L" } }],
+        },
         { attributes: [{ key: "fabric", label: "কাপড়", value: "সুতি", unit: null }], variantOptions: [], variants: [] },
       ],
       null,
     );
     expect(facets).toEqual([
       { key: "fabric", label: "কাপড়", options: [{ value: "সুতি", label: "সুতি", count: 2 }] },
-      { key: "size", label: "সাইজ", options: [{ value: "L", label: "L", count: 1 }, { value: "M", label: "M", count: 1 }] },
+      {
+        key: "size",
+        label: "সাইজ",
+        options: [
+          { value: "L", label: "L", count: 1 },
+          { value: "M", label: "M", count: 1 },
+        ],
+      },
     ]);
   });
 

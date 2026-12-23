@@ -36,7 +36,9 @@ export async function qaTarget(): Promise<Target> {
   if (fs.existsSync(helpers)) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require(helpers) as {
-      createTestApp?: (o: { env?: Record<string, string> }) => Promise<{ app: { getHttpServer(): import("http").Server }; close(): Promise<void> }>;
+      createTestApp?: (o: {
+        env?: Record<string, string>;
+      }) => Promise<{ app: { getHttpServer(): import("http").Server }; close(): Promise<void> }>;
     };
     if (mod.createTestApp) {
       // Real contract values for limits (no override); only the Origin is aligned with this suite.
@@ -109,7 +111,10 @@ export async function staffAgent(role: StaffRole): Promise<TestAgent | null> {
  * Retries a request after 429 (honouring Retry-After, max 65 s) so long route sweeps are not distorted by the
  * global 120/min/IP limit. The rate limiter itself is verified separately in qa-rate-limit.
  */
-export async function withRetryOn429<T extends { status: number; headers: Record<string, string> }>(send: () => Promise<T>, attempts = 3): Promise<T> {
+export async function withRetryOn429<T extends { status: number; headers: Record<string, string> }>(
+  send: () => Promise<T>,
+  attempts = 3,
+): Promise<T> {
   let res = await send();
   for (let i = 0; i < attempts && res.status === 429; i++) {
     const wait = Math.min(Number(res.headers["retry-after"]) || 60, 65);
@@ -137,7 +142,8 @@ export function findSecrets(value: unknown, at = "$"): string[] {
   if (Array.isArray(value)) value.forEach((v, i) => hits.push(...findSecrets(v, `${at}[${i}]`)));
   else if (value && typeof value === "object") {
     for (const [k, v] of Object.entries(value)) {
-      if (/password|passwordHash|hash$|tokenHash|secret|salt|sessionToken|resetToken|verificationToken|apiKey/i.test(k)) hits.push(`${at}.${k}`);
+      if (/password|passwordHash|hash$|tokenHash|secret|salt|sessionToken|resetToken|verificationToken|apiKey/i.test(k))
+        hits.push(`${at}.${k}`);
       hits.push(...findSecrets(v, `${at}.${k}`));
     }
   } else if (typeof value === "string" && /^\$argon2|^\$2[aby]\$/.test(value)) hits.push(`${at} (hash value)`);
@@ -147,7 +153,8 @@ export function findSecrets(value: unknown, at = "$"): string[] {
 /** Recursively finds money-like numeric fields with more than 2 decimals or money encoded as strings. */
 export function findBadMoney(value: unknown, at = "$"): string[] {
   const hits: string[] = [];
-  const moneyKey = /^(price|compareAtPrice|salePrice|unitPrice|lineTotal|subtotal|discount|total|shipping|shippingTotal|shippingFee|tax|taxTotal|amount|grandTotal|discountTotal|refunded|refundedAmount|minPrice|maxPrice)$/i;
+  const moneyKey =
+    /^(price|compareAtPrice|salePrice|unitPrice|lineTotal|subtotal|discount|total|shipping|shippingTotal|shippingFee|tax|taxTotal|amount|grandTotal|discountTotal|refunded|refundedAmount|minPrice|maxPrice)$/i;
   if (Array.isArray(value)) value.forEach((v, i) => hits.push(...findBadMoney(v, `${at}[${i}]`)));
   else if (value && typeof value === "object") {
     for (const [k, v] of Object.entries(value)) {

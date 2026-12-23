@@ -87,7 +87,8 @@ export function mergeLineQuantities<T extends { productId: string; variantId: st
   for (const line of [...userLines, ...guestLines]) {
     const existing = merged.get(key(line));
     if (existing) existing.quantity = Math.min(MAX_LINE_QUANTITY, existing.quantity + line.quantity);
-    else merged.set(key(line), { productId: line.productId, variantId: line.variantId, quantity: Math.min(MAX_LINE_QUANTITY, line.quantity) });
+    else
+      merged.set(key(line), { productId: line.productId, variantId: line.variantId, quantity: Math.min(MAX_LINE_QUANTITY, line.quantity) });
   }
   return [...merged.values()];
 }

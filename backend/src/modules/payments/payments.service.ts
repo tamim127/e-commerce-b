@@ -5,7 +5,13 @@ import { Prisma, type Payment, type PaymentProvider as PaymentProviderEnum, type
 import { PrismaService } from "../../prisma/prisma.service";
 import { paisaToDecimalString, paisaToTaka, toPaisa } from "../checkout/domain/totals";
 import { lockOrder, lockPayment, transitionOrder } from "../orders/order-transitions";
-import { canTransitionPayment, sourceMayApply, statusAfterRefund, type PaymentStatusValue, type PaymentTransitionSource } from "./domain/payment-state-machine";
+import {
+  canTransitionPayment,
+  sourceMayApply,
+  statusAfterRefund,
+  type PaymentStatusValue,
+  type PaymentTransitionSource,
+} from "./domain/payment-state-machine";
 import {
   PAYMENT_METHOD_TO_PROVIDER,
   PAYMENT_PROVIDERS,
@@ -52,7 +58,11 @@ export const methodUnavailable = (method: string, reason = "NOT_CONFIGURED") =>
     details: { method, reason },
   });
 
-const PAYMENT_TIMESTAMP: Partial<Record<PaymentStatusValue, "paidAt" | "authorizedAt" | "failedAt">> = { PAID: "paidAt", AUTHORIZED: "authorizedAt", FAILED: "failedAt" };
+const PAYMENT_TIMESTAMP: Partial<Record<PaymentStatusValue, "paidAt" | "authorizedAt" | "failedAt">> = {
+  PAID: "paidAt",
+  AUTHORIZED: "authorizedAt",
+  FAILED: "failedAt",
+};
 
 @Injectable()
 export class PaymentsService {
@@ -82,7 +92,14 @@ export class PaymentsService {
       .map(([method, code]) => {
         const p = this.provider(code);
         const a = p.availability();
-        return { method, provider: code, name: p.displayName, enabled: a.enabled, ...(a.enabled ? {} : { reason: a.reason }), simulated: code === "SANDBOX" };
+        return {
+          method,
+          provider: code,
+          name: p.displayName,
+          enabled: a.enabled,
+          ...(a.enabled ? {} : { reason: a.reason }),
+          simulated: code === "SANDBOX",
+        };
       })
       .filter((m) => m.enabled || m.provider !== "SANDBOX");
   }
@@ -105,7 +122,10 @@ export class PaymentsService {
   async initiate(orderId: string, pendingTtlMinutes: number): Promise<InitiateView> {
     const plan = await this.prisma.$transaction(async (tx) => {
       await lockOrder(tx, orderId);
-      const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { payments: { orderBy: { createdAt: "desc" }, take: 1 } } });
+      const order = await tx.order.findUniqueOrThrow({
+        where: { id: orderId },
+        include: { payments: { orderBy: { createdAt: "desc" }, take: 1 } },
+      });
       const latest = order.payments[0];
       const provider = order.paymentProvider as PaymentProviderCode;
       const done = (status: PaymentStatusValue, redirectUrl?: string) => ({
@@ -113,11 +133,19 @@ export class PaymentsService {
         view: { orderNumber: order.orderNumber, provider, status, ...(redirectUrl ? { redirectUrl } : {}) } as InitiateView,
       });
       if (provider === "COD") return done((latest?.status ?? "PENDING") as PaymentStatusValue);
-      if (latest && (latest.status === "PAID" || latest.status === "AUTHORIZED" || latest.status === "PARTIALLY_REFUNDED" || latest.status === "REFUNDED")) {
+      if (
+        latest &&
+        (latest.status === "PAID" ||
+          latest.status === "AUTHORIZED" ||
+          latest.status === "PARTIALLY_REFUNDED" ||
+          latest.status === "REFUNDED")
+      ) {
         return done(latest.status as PaymentStatusValue);
       }
       if (order.status !== "PENDING_PAYMENT") {
-        throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "এই অর্ডারের জন্য এখন পেমেন্ট করা যাবে না।", { details: { orderStatus: order.status } });
+        throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "এই অর্ডারের জন্য এখন পেমেন্ট করা যাবে না।", {
+          details: { orderStatus: order.status },
+        });
       }
       const now = new Date();
       const expiresAt = new Date(now.getTime() + pendingTtlMinutes * 60_000);
@@ -127,7 +155,15 @@ export class PaymentsService {
       let payment: Payment;
       if (!latest || latest.status === "FAILED" || latest.status === "CANCELLED") {
         payment = await tx.payment.create({
-          data: { orderId, provider, status: "PENDING", amount: order.grandTotal, currency: order.currency, attempt: (latest?.attempt ?? 0) + 1, expiresAt },
+          data: {
+            orderId,
+            provider,
+            status: "PENDING",
+            amount: order.grandTotal,
+            currency: order.currency,
+            attempt: (latest?.attempt ?? 0) + 1,
+            expiresAt,
+          },
         });
         await tx.order.update({ where: { id: orderId }, data: { paymentStatus: "PENDING" } });
       } else {
@@ -162,7 +198,12 @@ export class PaymentsService {
       where: { id: plan.payment.id },
       data: { providerReference: result.providerRef ?? null, redirectUrl: result.redirectUrl ?? null, expiresAt: plan.expiresAt },
     });
-    return { orderNumber: plan.orderNumber, provider: plan.provider, status: result.status, ...(result.redirectUrl ? { redirectUrl: result.redirectUrl } : {}) };
+    return {
+      orderNumber: plan.orderNumber,
+      provider: plan.provider,
+      status: result.status,
+      ...(result.redirectUrl ? { redirectUrl: result.redirectUrl } : {}),
+    };
   }
 
   // ───────────── webhooks ─────────────
@@ -180,7 +221,8 @@ export class PaymentsService {
     try {
       event = adapter.verifyWebhook(req);
     } catch (err) {
-      const reason = err instanceof WebhookVerificationError || err instanceof ProviderUnavailableError ? err.message : "verification error";
+      const reason =
+        err instanceof WebhookVerificationError || err instanceof ProviderUnavailableError ? err.message : "verification error";
       await this.prisma.paymentEvent
         .create({
           data: {
@@ -199,19 +241,34 @@ export class PaymentsService {
     return this.applyVerifiedEvent(code, event);
   }
 
-  async applyVerifiedEvent(code: PaymentProviderCode, event: VerifiedWebhookEvent): Promise<{ received: true; duplicate: boolean; status?: PaymentStatusValue }> {
+  async applyVerifiedEvent(
+    code: PaymentProviderCode,
+    event: VerifiedWebhookEvent,
+  ): Promise<{ received: true; duplicate: boolean; status?: PaymentStatusValue }> {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const stored = await tx.paymentEvent.create({
-          data: { provider: code, providerEventId: event.eventId, type: event.type.slice(0, 120), signatureValid: true, payload: event.payload as Prisma.InputJsonValue },
+          data: {
+            provider: code,
+            providerEventId: event.eventId,
+            type: event.type.slice(0, 120),
+            signatureValid: true,
+            payload: event.payload as Prisma.InputJsonValue,
+          },
         });
         const payment = await this.findPaymentForEvent(tx, code, event);
         if (!payment) {
-          await tx.paymentEvent.update({ where: { id: stored.id }, data: { processedAt: new Date(), processingError: "PAYMENT_NOT_FOUND" } });
+          await tx.paymentEvent.update({
+            where: { id: stored.id },
+            data: { processedAt: new Date(), processingError: "PAYMENT_NOT_FOUND" },
+          });
           return { received: true as const, duplicate: false };
         }
         const outcome = await this.applyProviderStatus(tx, payment.id, event.status, "WEBHOOK", event.amountPaisa);
-        await tx.paymentEvent.update({ where: { id: stored.id }, data: { paymentId: payment.id, processedAt: new Date(), processingError: outcome.note ?? null } });
+        await tx.paymentEvent.update({
+          where: { id: stored.id },
+          data: { paymentId: payment.id, processedAt: new Date(), processingError: outcome.note ?? null },
+        });
         return { received: true as const, duplicate: false, status: outcome.status };
       });
     } catch (err) {
@@ -229,7 +286,9 @@ export class PaymentsService {
       if (p && p.provider === code) return p;
     }
     if (event.providerRef) {
-      return tx.payment.findUnique({ where: { provider_providerReference: { provider: code as PaymentProviderEnum, providerReference: event.providerRef } } });
+      return tx.payment.findUnique({
+        where: { provider_providerReference: { provider: code as PaymentProviderEnum, providerReference: event.providerRef } },
+      });
     }
     return null;
   }
@@ -277,7 +336,13 @@ export class PaymentsService {
         await transitionOrder(tx, order, "CONFIRMED", { actorId: actorId ?? null, note: "পেমেন্ট সম্পন্ন হয়েছে (প্রোভাইডার যাচাইকৃত)" });
       } else if (order.status === "CANCELLED") {
         await tx.refund.create({
-          data: { orderId: order.id, paymentId, amount: payment.amount, reason: "বাতিল অর্ডারে পেমেন্ট এসেছে: ফেরত দিতে হবে (PAID_AFTER_CANCEL)", status: "PENDING" },
+          data: {
+            orderId: order.id,
+            paymentId,
+            amount: payment.amount,
+            reason: "বাতিল অর্ডারে পেমেন্ট এসেছে: ফেরত দিতে হবে (PAID_AFTER_CANCEL)",
+            status: "PENDING",
+          },
         });
         note = "PAID_AFTER_CANCEL_REFUND_PENDING";
       }
@@ -326,19 +391,30 @@ export class PaymentsService {
     let applied: { status: PaymentStatusValue; changed: boolean; note?: string } | null = null;
     if (remote.status !== "UNKNOWN" && remote.status !== local) {
       const status = remote.status;
-      applied = await this.prisma.$transaction((tx) => this.applyProviderStatus(tx, payment.id, status, "STATUS_FETCH", remote.amountPaisa, actorId));
+      applied = await this.prisma.$transaction((tx) =>
+        this.applyProviderStatus(tx, payment.id, status, "STATUS_FETCH", remote.amountPaisa, actorId),
+      );
     }
     const record = {
       checkedAt,
       local,
-      remote: { status: remote.status, ...(remote.amountPaisa !== undefined ? { amount: paisaToTaka(remote.amountPaisa) } : {}), ...(remote.error ? { error: remote.error } : {}) },
+      remote: {
+        status: remote.status,
+        ...(remote.amountPaisa !== undefined ? { amount: paisaToTaka(remote.amountPaisa) } : {}),
+        ...(remote.error ? { error: remote.error } : {}),
+      },
       match: remote.status === local,
       applied,
       actorId,
     };
-    const prev = (payment.providerData && typeof payment.providerData === "object" && !Array.isArray(payment.providerData) ? payment.providerData : {}) as Record<string, unknown>;
+    const prev = (
+      payment.providerData && typeof payment.providerData === "object" && !Array.isArray(payment.providerData) ? payment.providerData : {}
+    ) as Record<string, unknown>;
     const history = Array.isArray(prev.reconciliations) ? (prev.reconciliations as unknown[]).slice(-19) : [];
-    await this.prisma.payment.update({ where: { id: payment.id }, data: { providerData: { ...prev, reconciliations: [...history, record] } as Prisma.InputJsonValue } });
+    await this.prisma.payment.update({
+      where: { id: payment.id },
+      data: { providerData: { ...prev, reconciliations: [...history, record] } as Prisma.InputJsonValue },
+    });
     return record;
   }
 
@@ -354,7 +430,9 @@ export class PaymentsService {
     const payment = await tx.payment.findUniqueOrThrow({ where: { id: input.paymentId }, include: { refunds: true } });
     if (payment.orderId !== input.orderId) throw new AppError(HttpStatus.NOT_FOUND, "NOT_FOUND", "পেমেন্ট পাওয়া যায়নি।");
     if (payment.status !== "PAID" && payment.status !== "PARTIALLY_REFUNDED") {
-      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "REFUND_INVALID", "পরিশোধিত নয় এমন পেমেন্ট ফেরত দেওয়া যায় না।", { details: { paymentStatus: payment.status } });
+      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "REFUND_INVALID", "পরিশোধিত নয় এমন পেমেন্ট ফেরত দেওয়া যায় না।", {
+        details: { paymentStatus: payment.status },
+      });
     }
     const paid = toPaisa(payment.amount);
     const committed = payment.refunds.filter((r) => r.status !== "FAILED").reduce((s, r) => s + toPaisa(r.amount), 0);
@@ -385,7 +463,10 @@ export class PaymentsService {
     const paid = toPaisa(payment.amount);
     const already = toPaisa(payment.refundedAmount);
     const next = statusAfterRefund(paid, already, amountPaisa);
-    await tx.payment.update({ where: { id: paymentId }, data: { status: next, refundedAmount: paisaToDecimalString(already + amountPaisa) } });
+    await tx.payment.update({
+      where: { id: paymentId },
+      data: { status: next, refundedAmount: paisaToDecimalString(already + amountPaisa) },
+    });
     await tx.order.update({ where: { id: payment.orderId }, data: { paymentStatus: next } });
   }
 
@@ -398,7 +479,12 @@ export class PaymentsService {
     const adapter = this.provider(payment.provider as PaymentProviderCode);
     let result: { status: "SUCCEEDED" | "PENDING" | "FAILED"; providerRefundId?: string };
     try {
-      result = await adapter.refund({ paymentId: payment.id, providerRef: payment.providerReference, amountPaisa: toPaisa(refund.amount), reason: refund.reason });
+      result = await adapter.refund({
+        paymentId: payment.id,
+        providerRef: payment.providerReference,
+        amountPaisa: toPaisa(refund.amount),
+        reason: refund.reason,
+      });
     } catch (err) {
       this.logger.error({ refundId, err: err instanceof Error ? err.message : String(err) }, "provider refund failed");
       result = { status: "FAILED" };
@@ -425,7 +511,15 @@ export class PaymentsService {
 
   // ───────────── admin list ─────────────
 
-  async adminList(q: { page: number; pageSize: number; status?: PaymentStatus; provider?: PaymentProviderEnum; orderNumber?: string; from?: Date; to?: Date }) {
+  async adminList(q: {
+    page: number;
+    pageSize: number;
+    status?: PaymentStatus;
+    provider?: PaymentProviderEnum;
+    orderNumber?: string;
+    from?: Date;
+    to?: Date;
+  }) {
     const where: Prisma.PaymentWhereInput = {
       ...(q.status ? { status: q.status } : {}),
       ...(q.provider ? { provider: q.provider } : {}),
@@ -435,7 +529,10 @@ export class PaymentsService {
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.payment.findMany({
         where,
-        include: { order: { select: { orderNumber: true, status: true, customerName: true } }, _count: { select: { events: true, refunds: true } } },
+        include: {
+          order: { select: { orderNumber: true, status: true, customerName: true } },
+          _count: { select: { events: true, refunds: true } },
+        },
         orderBy: { createdAt: "desc" },
         skip: (q.page - 1) * q.pageSize,
         take: q.pageSize,

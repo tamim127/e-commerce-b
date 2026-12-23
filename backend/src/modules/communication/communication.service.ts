@@ -106,7 +106,10 @@ export class CommunicationService {
     const sub = await this.prisma.newsletterSubscriber.findUnique({ where: { unsubscribeTokenHash: hashToken(token) } });
     if (!sub) throw TOKEN_INVALID();
     if (sub.status !== "UNSUBSCRIBED") {
-      await this.prisma.newsletterSubscriber.update({ where: { id: sub.id }, data: { status: "UNSUBSCRIBED", unsubscribedAt: new Date() } });
+      await this.prisma.newsletterSubscriber.update({
+        where: { id: sub.id },
+        data: { status: "UNSUBSCRIBED", unsubscribedAt: new Date() },
+      });
     }
     return { status: "UNSUBSCRIBED" };
   }
@@ -192,7 +195,16 @@ export class CommunicationService {
         orderBy: { createdAt: "desc" },
         skip,
         take,
-        select: { id: true, email: true, status: true, consentAt: true, consentSource: true, confirmedAt: true, unsubscribedAt: true, createdAt: true },
+        select: {
+          id: true,
+          email: true,
+          status: true,
+          consentAt: true,
+          consentSource: true,
+          confirmedAt: true,
+          unsubscribedAt: true,
+          createdAt: true,
+        },
       }),
       this.prisma.newsletterSubscriber.count({ where }),
     ]);
@@ -210,7 +222,13 @@ export class CommunicationService {
       ["email", "confirmed_at", "consent_at", "source"],
       rows.map((r) => [r.email, r.confirmedAt, r.consentAt, r.consentSource ?? ""]),
     );
-    await this.audit.record({ ...ctx, action: "newsletter.export", entityType: "NewsletterSubscriber", entityId: null, metadata: { count: rows.length } });
+    await this.audit.record({
+      ...ctx,
+      action: "newsletter.export",
+      entityType: "NewsletterSubscriber",
+      entityId: null,
+      metadata: { count: rows.length },
+    });
     const date = new Date().toISOString().slice(0, 10);
     return { filename: `newsletter-subscribers-${date}.csv`, csv, count: rows.length };
   }
@@ -225,7 +243,13 @@ export class CommunicationService {
       data: { status: "UNSUBSCRIBED", unsubscribedAt: new Date(), confirmTokenHash: null, confirmTokenExpiresAt: null },
       select,
     });
-    await this.audit.record({ ...ctx, action: "newsletter.unsubscribe", entityType: "NewsletterSubscriber", entityId: id, metadata: { from: sub.status } });
+    await this.audit.record({
+      ...ctx,
+      action: "newsletter.unsubscribe",
+      entityType: "NewsletterSubscriber",
+      entityId: id,
+      metadata: { from: sub.status },
+    });
     return updated;
   }
 }

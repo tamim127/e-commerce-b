@@ -58,7 +58,8 @@ export interface HomeSection {
   updatedAt: string;
 }
 
-const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const obj = (v: unknown): Record<string, unknown> =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 const iso = (d: Date | null): string | null => (d ? d.toISOString() : null);
 

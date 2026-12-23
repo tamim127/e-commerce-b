@@ -21,7 +21,8 @@ const adminInclude = {
 type AdminProductRow = Prisma.ProductGetPayload<{ include: typeof adminInclude }>;
 
 const NOT_FOUND = () => new AppError(404, "NOT_FOUND", "পণ্যটি পাওয়া যায়নি");
-const invalid = (fieldErrors: Record<string, string>) => new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors });
+const invalid = (fieldErrors: Record<string, string>) =>
+  new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors });
 
 const money = (d: Prisma.Decimal | null) => (d === null ? null : paisaToTaka(toPaisa(d)));
 const dec = (taka: number) => paisaToDecimalString(takaToPaisa(taka));
@@ -80,14 +81,19 @@ export function toAdminProductDto(p: AdminProductRow) {
 export type AdminProductDto = ReturnType<typeof toAdminProductDto>;
 
 function variantLabel(options: Record<string, string>, defs: { key: string; label: string }[]): string {
-  return defs.map((d) => (options[d.key] ? `${d.label}: ${options[d.key]}` : "")).filter(Boolean).join(" · ");
+  return defs
+    .map((d) => (options[d.key] ? `${d.label}: ${options[d.key]}` : ""))
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function uniqueViolation(err: unknown): AppError | null {
   if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== "P2002") return null;
   const target = JSON.stringify(err.meta ?? {});
-  if (target.includes("slug")) return new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
-  if (target.includes("sku")) return new AppError(409, "CONFLICT", "এই SKU ইতিমধ্যে ব্যবহৃত", { fieldErrors: { sku: "এই SKU ইতিমধ্যে ব্যবহৃত" } });
+  if (target.includes("slug"))
+    return new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
+  if (target.includes("sku"))
+    return new AppError(409, "CONFLICT", "এই SKU ইতিমধ্যে ব্যবহৃত", { fieldErrors: { sku: "এই SKU ইতিমধ্যে ব্যবহৃত" } });
   return new AppError(409, "CONFLICT", "তথ্যটি ইতিমধ্যে বিদ্যমান");
 }
 
@@ -131,8 +137,10 @@ export class AdminProductsService {
 
   private async assertRefs(categoryId: string | undefined, brandId: string | null | undefined): Promise<void> {
     const errors: Record<string, string> = {};
-    if (categoryId && !(await this.prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } }))) errors.categoryId = "ক্যাটাগরি পাওয়া যায়নি";
-    if (brandId && !(await this.prisma.brand.findUnique({ where: { id: brandId }, select: { id: true } }))) errors.brandId = "ব্র্যান্ড পাওয়া যায়নি";
+    if (categoryId && !(await this.prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } })))
+      errors.categoryId = "ক্যাটাগরি পাওয়া যায়নি";
+    if (brandId && !(await this.prisma.brand.findUnique({ where: { id: brandId }, select: { id: true } })))
+      errors.brandId = "ব্র্যান্ড পাওয়া যায়নি";
     if (Object.keys(errors).length) throw invalid(errors);
   }
 
@@ -182,7 +190,17 @@ export class AdminProductsService {
         for (const [index, v] of variants.entries()) await this.createVariant(tx, product.id, v, index, optionDefs, actor.id);
         await this.replaceImages(tx, product.id, dto.images ?? []);
         await this.replaceAttributes(tx, product.id, dto.attributes ?? []);
-        await this.audit.record({ actorId: actor.id, action: "product.create", entityType: "Product", entityId: product.id, metadata: { slug: product.slug, name: product.name }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "product.create",
+            entityType: "Product",
+            entityId: product.id,
+            metadata: { slug: product.slug, name: product.name },
+            ...auditContext(req),
+          },
+          tx,
+        );
         return product.id;
       });
       return this.get(id);
@@ -198,10 +216,15 @@ export class AdminProductsService {
     const existing = new Map(current.variants.map((v) => [v.id, v]));
     const finalVariants: (VariantInput & { isActive?: boolean })[] =
       dto.variants ??
-      current.variants.filter((v) => v.isActive).map((v) => ({ id: v.id, sku: v.sku, options: parseOptions(v.options), price: toPaisa(v.price) / 100, isActive: true }));
+      current.variants
+        .filter((v) => v.isActive)
+        .map((v) => ({ id: v.id, sku: v.sku, options: parseOptions(v.options), price: toPaisa(v.price) / 100, isActive: true }));
 
     const errors: Record<string, string> = {
-      ...validateVariants(optionDefs, finalVariants.filter((v) => v.isActive !== false)),
+      ...validateVariants(
+        optionDefs,
+        finalVariants.filter((v) => v.isActive !== false),
+      ),
       ...validateAttributes(dto.attributes ?? []),
       ...validateCompareAt(dto.price ?? toPaisa(current.price) / 100, dto.compareAtPrice),
     };
@@ -209,7 +232,8 @@ export class AdminProductsService {
       if (!v.id) return;
       const before = existing.get(v.id);
       if (!before) errors[`variants.${i}.id`] = "এই ভ্যারিয়েন্ট এই পণ্যের নয়";
-      else if (v.stock !== undefined && v.stock !== before.stock) errors[`variants.${i}.stock`] = "স্টক পরিবর্তন করতে ইনভেন্টরি অ্যাডজাস্টমেন্ট ব্যবহার করুন";
+      else if (v.stock !== undefined && v.stock !== before.stock)
+        errors[`variants.${i}.stock`] = "স্টক পরিবর্তন করতে ইনভেন্টরি অ্যাডজাস্টমেন্ট ব্যবহার করুন";
     });
     if (dto.stock !== undefined && dto.stock !== current.stock) errors.stock = "স্টক পরিবর্তন করতে ইনভেন্টরি অ্যাডজাস্টমেন্ট ব্যবহার করুন";
     if (Object.keys(errors).length) throw invalid(errors);
@@ -269,7 +293,14 @@ export class AdminProductsService {
         if (dto.images) await this.replaceImages(tx, id, dto.images);
         if (dto.attributes) await this.replaceAttributes(tx, id, dto.attributes);
         await this.audit.record(
-          { actorId: actor.id, action: "product.update", entityType: "Product", entityId: id, metadata: { fields: Object.keys(dto) }, ...auditContext(req) },
+          {
+            actorId: actor.id,
+            action: "product.update",
+            entityType: "Product",
+            entityId: id,
+            metadata: { fields: Object.keys(dto) },
+            ...auditContext(req),
+          },
           tx,
         );
       });
@@ -277,11 +308,21 @@ export class AdminProductsService {
       throw uniqueViolation(err) ?? err;
     }
     const after = await this.get(id);
-    this.revalidate.notify([RevalidateTags.products, RevalidateTags.product(current.slug), RevalidateTags.product(after.slug)], "product.update");
+    this.revalidate.notify(
+      [RevalidateTags.products, RevalidateTags.product(current.slug), RevalidateTags.product(after.slug)],
+      "product.update",
+    );
     return after;
   }
 
-  private async createVariant(tx: Prisma.TransactionClient, productId: string, v: VariantInput, index: number, defs: { key: string; label: string }[], actorId: string): Promise<string> {
+  private async createVariant(
+    tx: Prisma.TransactionClient,
+    productId: string,
+    v: VariantInput,
+    index: number,
+    defs: { key: string; label: string }[],
+    actorId: string,
+  ): Promise<string> {
     const created = await tx.productVariant.create({
       data: {
         productId,
@@ -300,21 +341,43 @@ export class AdminProductsService {
     return created.id;
   }
 
-  private async replaceImages(tx: Prisma.TransactionClient, productId: string, images: { url: string; alt?: string; mediaAssetId?: string }[]): Promise<void> {
+  private async replaceImages(
+    tx: Prisma.TransactionClient,
+    productId: string,
+    images: { url: string; alt?: string; mediaAssetId?: string }[],
+  ): Promise<void> {
     await tx.productImage.deleteMany({ where: { productId } });
     if (images.length === 0) return;
     const assetIds = images.map((i) => i.mediaAssetId).filter((x): x is string => !!x);
     const known = new Set((await tx.mediaAsset.findMany({ where: { id: { in: assetIds } }, select: { id: true } })).map((a) => a.id));
     await tx.productImage.createMany({
-      data: images.map((img, position) => ({ productId, url: img.url, alt: img.alt ?? null, mediaAssetId: img.mediaAssetId && known.has(img.mediaAssetId) ? img.mediaAssetId : null, position })),
+      data: images.map((img, position) => ({
+        productId,
+        url: img.url,
+        alt: img.alt ?? null,
+        mediaAssetId: img.mediaAssetId && known.has(img.mediaAssetId) ? img.mediaAssetId : null,
+        position,
+      })),
     });
   }
 
-  private async replaceAttributes(tx: Prisma.TransactionClient, productId: string, attributes: { key: string; label: string; value: string; valueType?: "STRING" | "NUMBER" | "BOOLEAN"; unit?: string }[]): Promise<void> {
+  private async replaceAttributes(
+    tx: Prisma.TransactionClient,
+    productId: string,
+    attributes: { key: string; label: string; value: string; valueType?: "STRING" | "NUMBER" | "BOOLEAN"; unit?: string }[],
+  ): Promise<void> {
     await tx.productAttribute.deleteMany({ where: { productId } });
     if (attributes.length === 0) return;
     await tx.productAttribute.createMany({
-      data: attributes.map((a, position) => ({ productId, key: a.key, label: a.label, value: a.value, valueType: a.valueType ?? "STRING", unit: a.unit ?? null, position })),
+      data: attributes.map((a, position) => ({
+        productId,
+        key: a.key,
+        label: a.label,
+        value: a.value,
+        valueType: a.valueType ?? "STRING",
+        unit: a.unit ?? null,
+        position,
+      })),
     });
   }
 
@@ -340,9 +403,15 @@ export class AdminProductsService {
       if (Object.keys(errors).length) throw new AppError(422, "UNPROCESSABLE", "পণ্যটি এখনো প্রকাশের উপযোগী নয়", { fieldErrors: errors });
     }
     await this.prisma.$transaction(async (tx) => {
-      await tx.product.update({ where: { id }, data: { status, publishedAt: status === "ACTIVE" ? (p.publishedAt ?? new Date()) : undefined } });
+      await tx.product.update({
+        where: { id },
+        data: { status, publishedAt: status === "ACTIVE" ? (p.publishedAt ?? new Date()) : undefined },
+      });
       const action = status === "ACTIVE" ? "product.publish" : status === "DRAFT" ? "product.unpublish" : "product.archive";
-      await this.audit.record({ actorId: actor.id, action, entityType: "Product", entityId: id, metadata: { from: p.status, to: status }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        { actorId: actor.id, action, entityType: "Product", entityId: id, metadata: { from: p.status, to: status }, ...auditContext(req) },
+        tx,
+      );
     });
     this.revalidate.notify([RevalidateTags.products, RevalidateTags.product(p.slug)], `product.status.${status}`);
     return this.get(id);
@@ -353,7 +422,17 @@ export class AdminProductsService {
     if (!p || p.deletedAt) throw NOT_FOUND();
     await this.prisma.$transaction(async (tx) => {
       await tx.product.update({ where: { id }, data: { deletedAt: new Date(), status: "ARCHIVED" } });
-      await this.audit.record({ actorId: actor.id, action: "product.delete", entityType: "Product", entityId: id, metadata: { slug: p.slug, previousStatus: p.status }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        {
+          actorId: actor.id,
+          action: "product.delete",
+          entityType: "Product",
+          entityId: id,
+          metadata: { slug: p.slug, previousStatus: p.status },
+          ...auditContext(req),
+        },
+        tx,
+      );
     });
     this.revalidate.notify([RevalidateTags.products, RevalidateTags.product(p.slug)], "product.delete");
   }
@@ -363,7 +442,10 @@ export class AdminProductsService {
     if (!p || !p.deletedAt) throw NOT_FOUND();
     await this.prisma.$transaction(async (tx) => {
       await tx.product.update({ where: { id }, data: { deletedAt: null, status: "DRAFT" } });
-      await this.audit.record({ actorId: actor.id, action: "product.restore", entityType: "Product", entityId: id, ...auditContext(req) }, tx);
+      await this.audit.record(
+        { actorId: actor.id, action: "product.restore", entityType: "Product", entityId: id, ...auditContext(req) },
+        tx,
+      );
     });
     return this.get(id);
   }

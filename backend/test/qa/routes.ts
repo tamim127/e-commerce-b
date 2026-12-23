@@ -6,7 +6,10 @@
 import { PREFIX } from "./qa-client";
 
 export type Method = "get" | "post" | "put" | "patch" | "delete";
-export interface Route { method: Method; path: string }
+export interface Route {
+  method: Method;
+  path: string;
+}
 
 /** `METHOD path` with OpenAPI `{param}` placeholders, path WITHOUT the /api/v1 prefix. */
 export const PUBLIC_ROUTES = new Set<string>([
@@ -49,6 +52,10 @@ export const PUBLIC_ROUTES = new Set<string>([
   "POST /payments/initiate",
   "POST /payments/webhooks/{provider}",
   "GET /orders/{orderNumber}/payment-status",
+  // guest order detail: X-Order-Token or the owner session; unknown order or missing token is an identical 404 (no enumeration)
+  "GET /orders/{orderNumber}",
+  // uploaded product/banner images (served outside the api prefix, public by design)
+  "GET /media/{file}",
   // communication + content
   "POST /contact",
   "POST /newsletter",
@@ -112,7 +119,18 @@ export const ADMIN_READS: Array<{ path: string; perm: string }> = [
 export const ROLE_PERMISSIONS: Record<string, string[]> = {
   customer: [],
   support: ["dashboard:read", "orders:read", "customers:read", "communication:read", "communication:write", "reviews:moderate"],
-  catalog_manager: ["products:read", "products:write", "products:publish", "categories:write", "media:write", "inventory:read", "inventory:write", "coupons:write", "campaigns:write", "content:write"],
+  catalog_manager: [
+    "products:read",
+    "products:write",
+    "products:publish",
+    "categories:write",
+    "media:write",
+    "inventory:read",
+    "inventory:write",
+    "coupons:write",
+    "campaigns:write",
+    "content:write",
+  ],
   order_manager: ["orders:read", "orders:write", "orders:refund", "payments:read", "customers:read", "inventory:read"],
   admin: ["*"],
 };

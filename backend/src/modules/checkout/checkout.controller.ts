@@ -17,7 +17,12 @@ export class CheckoutController {
   quote(@Body() dto: CheckoutQuoteDto, @Req() req: Request, @CurrentUser() user?: AuthenticatedUser) {
     return this.checkout.quote(
       req,
-      { shippingMethod: dto.shippingMethodId, division: dto.shippingAddress?.division, district: dto.shippingAddress?.district, couponCode: dto.couponCode },
+      {
+        shippingMethod: dto.shippingMethodId,
+        division: dto.shippingAddress?.division,
+        district: dto.shippingAddress?.district,
+        couponCode: dto.couponCode,
+      },
       user?.id ?? null,
     );
   }

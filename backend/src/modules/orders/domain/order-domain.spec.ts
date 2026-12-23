@@ -111,8 +111,21 @@ describe("order number", () => {
       (e) => e instanceof Error && e.message === "P2002",
     );
     expect(result).toBe("N2");
-    await expect(withUniqueOrderNumber(make, async () => Promise.reject(new Error("boom")), () => false)).rejects.toThrow("boom");
-    await expect(withUniqueOrderNumber(make, async () => Promise.reject(new Error("P2002")), () => true, 2)).rejects.toThrow("P2002");
+    await expect(
+      withUniqueOrderNumber(
+        make,
+        async () => Promise.reject(new Error("boom")),
+        () => false,
+      ),
+    ).rejects.toThrow("boom");
+    await expect(
+      withUniqueOrderNumber(
+        make,
+        async () => Promise.reject(new Error("P2002")),
+        () => true,
+        2,
+      ),
+    ).rejects.toThrow("P2002");
   });
 });
 

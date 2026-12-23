@@ -4,7 +4,14 @@ import type { Request } from "express";
 import { CurrentUser, Public, RequirePermissions, type AuthenticatedUser } from "../../common/contracts";
 import { CampaignsService } from "./campaigns.service";
 import { CouponService } from "./coupon.service";
-import { CampaignsQueryDto, CouponsQueryDto, CreateCampaignDto, CreateCouponDto, UpdateCampaignDto, UpdateCouponDto } from "./dto/promotions.dto";
+import {
+  CampaignsQueryDto,
+  CouponsQueryDto,
+  CreateCampaignDto,
+  CreateCouponDto,
+  UpdateCampaignDto,
+  UpdateCouponDto,
+} from "./dto/promotions.dto";
 
 const uuid = new ParseUUIDPipe();
 

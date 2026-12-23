@@ -58,14 +58,24 @@ export interface CommercePort {
   /** Effective unit price (list price + active flash sale) per line, keyed by `lineKey`. Missing key = not sellable. */
   unitPrices(refs: Array<{ productId: string; variantId: string | null }>, at: Date, tx: Tx): Promise<Map<string, UnitPrice>>;
   /** Evaluates a coupon code against priced lines (no side effects). */
-  evaluateCoupon(input: { code: string; lines: Array<StockLine & { unitPricePaisa: number }>; userId: string | null; tx: Tx; at: Date }): Promise<CouponQuote>;
+  evaluateCoupon(input: {
+    code: string;
+    lines: Array<StockLine & { unitPricePaisa: number }>;
+    userId: string | null;
+    tx: Tx;
+    at: Date;
+  }): Promise<CouponQuote>;
   /** Inside the order transaction: atomic global/per-user limit re-check + redemption row. Throws 422 COUPON_INVALID. */
   redeemCoupon(tx: Tx, input: { couponId: string; orderId: string; userId: string | null; amountPaisa: number }): Promise<void>;
   /** Gives coupon usage back for a cancelled order. */
   releaseCoupon(tx: Tx, orderId: string): Promise<void>;
   /** Conditional decrement; throws AppError 409 OUT_OF_STOCK with details.lines. */
   decrementForOrder(tx: Tx, lines: StockLine[], ref: { id: string; actorId?: string | null }): Promise<void>;
-  restockForOrder(tx: Tx, lines: StockLine[], ref: { id: string; actorId?: string | null; reason: "ORDER_CANCELLED" | "RETURN" }): Promise<void>;
+  restockForOrder(
+    tx: Tx,
+    lines: StockLine[],
+    ref: { id: string; actorId?: string | null; reason: "ORDER_CANCELLED" | "RETURN" },
+  ): Promise<void>;
 }
 
 export const CART_PORT = Symbol("CART_PORT");

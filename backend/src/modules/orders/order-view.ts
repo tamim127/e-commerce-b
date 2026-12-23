@@ -84,19 +84,45 @@ export interface OrderView {
 export interface AdminOrderView extends OrderView {
   userId: string | null;
   payments: PaymentView[];
-  refunds: Array<{ id: string; paymentId: string | null; amount: number; reason: string; status: string; providerRefundId: string | null; actorId: string | null; processedAt: string | null; createdAt: string }>;
+  refunds: Array<{
+    id: string;
+    paymentId: string | null;
+    amount: number;
+    reason: string;
+    status: string;
+    providerRefundId: string | null;
+    actorId: string | null;
+    processedAt: string | null;
+    createdAt: string;
+  }>;
   timeline: Array<{ status: string; from: string | null; at: string; note: string | null; actorId: string | null }>;
   ip: string | null;
   updatedAt: string;
 }
 
-const PROVIDER_TO_METHOD: Record<string, string> = { COD: "cod", SANDBOX: "sandbox", STRIPE: "card", SSLCOMMERZ: "sslcommerz", BKASH: "bkash", NAGAD: "nagad" };
+const PROVIDER_TO_METHOD: Record<string, string> = {
+  COD: "cod",
+  SANDBOX: "sandbox",
+  STRIPE: "card",
+  SSLCOMMERZ: "sslcommerz",
+  BKASH: "bkash",
+  NAGAD: "nagad",
+};
 export const methodForProvider = (provider: string) => PROVIDER_TO_METHOD[provider] ?? provider.toLowerCase();
 
 function address(row: OrderRow, type: "SHIPPING" | "BILLING"): AddressView | null {
   const a = row.addresses.find((x) => x.type === type);
   return a
-    ? { fullName: a.fullName, phone: a.phone, email: a.email, division: a.division, district: a.district, upazila: a.upazila, addressLine: a.addressLine, postalCode: a.postalCode }
+    ? {
+        fullName: a.fullName,
+        phone: a.phone,
+        email: a.email,
+        division: a.division,
+        district: a.district,
+        upazila: a.upazila,
+        addressLine: a.addressLine,
+        postalCode: a.postalCode,
+      }
     : null;
 }
 
@@ -175,14 +201,25 @@ export function toAdminOrderView(row: OrderRow): AdminOrderView {
       processedAt: r.processedAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),
     })),
-    timeline: row.statusHistory.map((h) => ({ status: h.toStatus, from: h.fromStatus, at: h.createdAt.toISOString(), note: h.note, actorId: h.actorId })),
+    timeline: row.statusHistory.map((h) => ({
+      status: h.toStatus,
+      from: h.fromStatus,
+      at: h.createdAt.toISOString(),
+      note: h.note,
+      actorId: h.actorId,
+    })),
     ip: row.ip,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
 /** Public tracking view: status timeline and masked name only (no address, phone, email, items prices). */
-export function toTrackingView(row: Pick<OrderRow, "orderNumber" | "status" | "paymentStatus" | "customerName" | "placedAt" | "shippingMethodName" | "statusHistory" | "items">) {
+export function toTrackingView(
+  row: Pick<
+    OrderRow,
+    "orderNumber" | "status" | "paymentStatus" | "customerName" | "placedAt" | "shippingMethodName" | "statusHistory" | "items"
+  >,
+) {
   const status = row.status as OrderStatusValue;
   return {
     orderNumber: row.orderNumber,

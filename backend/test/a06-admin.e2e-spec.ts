@@ -94,7 +94,14 @@ describe("A06 admin modules (e2e)", () => {
           { ...base, orderNumber: "KB-T-2", status: "DELIVERED", paymentStatus: "PENDING", paymentProvider: "COD", grandTotal: "500" },
           { ...base, orderNumber: "KB-T-3", status: "CONFIRMED", paymentStatus: "PENDING", paymentProvider: "COD", grandTotal: "700" },
           { ...base, orderNumber: "KB-T-4", status: "CANCELLED", paymentStatus: "PAID", paymentProvider: "SANDBOX", grandTotal: "900" },
-          { ...base, orderNumber: "KB-T-5", status: "PROCESSING", paymentStatus: "PARTIALLY_REFUNDED", paymentProvider: "SANDBOX", grandTotal: "300" },
+          {
+            ...base,
+            orderNumber: "KB-T-5",
+            status: "PROCESSING",
+            paymentStatus: "PARTIALLY_REFUNDED",
+            paymentProvider: "SANDBOX",
+            grandTotal: "300",
+          },
         ],
       });
       const o5 = await t.prisma.order.findUniqueOrThrow({ where: { orderNumber: "KB-T-5" } });
@@ -116,7 +123,9 @@ describe("A06 admin modules (e2e)", () => {
     it("lists low-stock products and variants against each product's threshold", async () => {
       const cat = await t.prisma.category.create({ data: { slug: "a06-cat", name: "ক্যাটাগরি" } });
       const mk = (slug: string, stock: number, status: "ACTIVE" | "ARCHIVED" = "ACTIVE") =>
-        t.prisma.product.create({ data: { slug, name: slug, description: "d", categoryId: cat.id, price: "10", stock, lowStockThreshold: 5, status } });
+        t.prisma.product.create({
+          data: { slug, name: slug, description: "d", categoryId: cat.id, price: "10", stock, lowStockThreshold: 5, status },
+        });
       await mk("low-simple", 2);
       await mk("ok-simple", 50);
       await mk("archived-low", 0, "ARCHIVED");
@@ -162,7 +171,10 @@ describe("A06 admin modules (e2e)", () => {
 
   describe("content", () => {
     it("pages: create draft (hidden), publish (visible), duplicate slug 409, delete", async () => {
-      const created = await admin.post(`${API}/admin/content/pages`).send({ slug: "return-policy", title: "রিটার্ন নীতি", body: "লেখা" }).expect(201);
+      const created = await admin
+        .post(`${API}/admin/content/pages`)
+        .send({ slug: "return-policy", title: "রিটার্ন নীতি", body: "লেখা" })
+        .expect(201);
       await t.http().get(`${API}/content/pages/return-policy`).expect(404);
       await admin.patch(`${API}/admin/content/pages/${created.body.id}`).send({ status: "PUBLISHED" }).expect(200);
       const pub = await t.http().get(`${API}/content/pages/return-policy`).expect(200);
@@ -195,7 +207,10 @@ describe("A06 admin modules (e2e)", () => {
         .post(`${API}/admin/content/home-sections`)
         .send({ key: "new-arrivals", title: "নতুন পণ্য", type: "PRODUCT_LIST", config: { source: "new", limit: 8 } })
         .expect(201);
-      await admin.post(`${API}/admin/content/home-sections`).send({ key: "bad", title: "x", type: "PRODUCT_LIST", config: { source: "nope" } }).expect(400);
+      await admin
+        .post(`${API}/admin/content/home-sections`)
+        .send({ key: "bad", title: "x", type: "PRODUCT_LIST", config: { source: "nope" } })
+        .expect(400);
       await admin
         .post(`${API}/admin/content/home-sections`)
         .send({ key: "new-arrivals", title: "dup", type: "RICH_TEXT", config: { body: "x" } })
@@ -204,7 +219,9 @@ describe("A06 admin modules (e2e)", () => {
       const home = await t.http().get(`${API}/content/home`).expect(200);
       expect(home.body.heroBanners).toHaveLength(1);
       expect(home.body.heroBanners[0]).toMatchObject({ id: b1.body.id, imageUrl: "/media/2026/12/a.webp", linkUrl: "/category/x" });
-      expect(home.body.sections).toEqual([expect.objectContaining({ key: "new-arrivals", type: "PRODUCT_LIST", config: { source: "new", limit: 8 } })]);
+      expect(home.body.sections).toEqual([
+        expect.objectContaining({ key: "new-arrivals", type: "PRODUCT_LIST", config: { source: "new", limit: 8 } }),
+      ]);
 
       const banners = await admin.get(`${API}/admin/content/banners`).expect(200);
       const reversed = banners.body.map((b: { id: string }) => b.id).reverse();
@@ -237,7 +254,10 @@ describe("A06 admin modules (e2e)", () => {
       const list = await support.get(`${API}/admin/contact-submissions?status=NEW`).expect(200);
       expect(list.body.total).toBe(1);
       const id = list.body.items[0].id;
-      await support.patch(`${API}/admin/contact-submissions/${id}`).send({ status: "IN_PROGRESS", internalNote: "কল করা হয়েছে" }).expect(200);
+      await support
+        .patch(`${API}/admin/contact-submissions/${id}`)
+        .send({ status: "IN_PROGRESS", internalNote: "কল করা হয়েছে" })
+        .expect(200);
       const resolved = await support.patch(`${API}/admin/contact-submissions/${id}`).send({ status: "RESOLVED" }).expect(200);
       expect(resolved.body.resolvedAt).toBeTruthy();
       const conflict = await support.patch(`${API}/admin/contact-submissions/${id}`).send({ status: "NEW" }).expect(409);
@@ -254,9 +274,15 @@ describe("A06 admin modules (e2e)", () => {
       const token = new URL(url).searchParams.get("token") ?? "";
 
       await t.http().get(`${API}/newsletter/confirm?token=wrong-token-wrong-token-wrong`).expect(400);
-      const confirmed = await t.http().get(`${API}/newsletter/confirm?token=${encodeURIComponent(token)}`).expect(200);
+      const confirmed = await t
+        .http()
+        .get(`${API}/newsletter/confirm?token=${encodeURIComponent(token)}`)
+        .expect(200);
       expect(confirmed.body).toMatchObject({ status: "CONFIRMED", email: "re***@example.test" });
-      await t.http().get(`${API}/newsletter/confirm?token=${encodeURIComponent(token)}`).expect(400); // single use
+      await t
+        .http()
+        .get(`${API}/newsletter/confirm?token=${encodeURIComponent(token)}`)
+        .expect(400); // single use
 
       // A repeat signup of a confirmed address sends nothing new.
       await t.agent().post(`${API}/newsletter`).send({ email: "reader@example.test" }).expect(202);
@@ -280,7 +306,10 @@ describe("A06 admin modules (e2e)", () => {
       // The previous test already made 2 newsletter requests from this IP, so 3 more are allowed.
       const results: { status: number; retryAfter?: string; code?: string }[] = [];
       for (let i = 0; i < 5; i++) {
-        const res = await t.agent().post(`${API}/newsletter`).send({ email: `rl${i}@example.test` });
+        const res = await t
+          .agent()
+          .post(`${API}/newsletter`)
+          .send({ email: `rl${i}@example.test` });
         results.push({ status: res.status, retryAfter: res.headers["retry-after"], code: res.body?.code });
       }
       expect(results.map((r) => r.status)).toEqual([202, 202, 202, 429, 429]);

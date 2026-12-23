@@ -27,7 +27,9 @@ const ids: Record<string, string> = {};
 async function makeUser(email: string, roleName: string, fullName = `${roleName} user`) {
   const passwordHash = await hash(PASSWORD, { memoryCost: 19456, timeCost: 2, parallelism: 1, outputLen: 32 });
   const role = await t.prisma.role.findUniqueOrThrow({ where: { name: roleName } });
-  return t.prisma.user.create({ data: { email, fullName, passwordHash, emailVerifiedAt: new Date(), roles: { create: [{ roleId: role.id }] } } });
+  return t.prisma.user.create({
+    data: { email, fullName, passwordHash, emailVerifiedAt: new Date(), roles: { create: [{ roleId: role.id }] } },
+  });
 }
 async function login(agent: TestAgent, email: string) {
   await agent.post(`${API}/auth/login`).send({ email, password: PASSWORD }).expect(200);
@@ -36,7 +38,9 @@ async function login(agent: TestAgent, email: string) {
 
 async function seedCatalogue() {
   const p = t.prisma;
-  const fashion = await p.category.create({ data: { slug: "fashion", name: "ফ্যাশন", nameEn: "Fashion", position: 1, filterableAttributes: ["fabric", "size"] } });
+  const fashion = await p.category.create({
+    data: { slug: "fashion", name: "ফ্যাশন", nameEn: "Fashion", position: 1, filterableAttributes: ["fabric", "size"] },
+  });
   const saree = await p.category.create({ data: { slug: "saree", name: "শাড়ি", nameEn: "Saree", parentId: fashion.id, position: 1 } });
   const electronics = await p.category.create({ data: { slug: "electronics", name: "ইলেকট্রনিক্স", position: 2 } });
   const aarong = await p.brand.create({ data: { slug: "aarong", name: "Aarong" } });
@@ -45,7 +49,13 @@ async function seedCatalogue() {
 
   const mk = (data: Record<string, unknown>) =>
     p.product.create({
-      data: { description: "", status: "ACTIVE", publishedAt: new Date(), images: { create: [{ url: "/media/x.png", position: 0 }] }, ...data } as never,
+      data: {
+        description: "",
+        status: "ACTIVE",
+        publishedAt: new Date(),
+        images: { create: [{ url: "/media/x.png", position: 0 }] },
+        ...data,
+      } as never,
     });
   const cotton = await mk({
     slug: "cotton-saree",
@@ -77,8 +87,25 @@ async function seedCatalogue() {
     ratingAvg: "3.00",
     soldCount: 50,
   });
-  const fridge = await mk({ slug: "fridge", name: "ফ্রিজ", nameEn: "Refrigerator", categoryId: electronics.id, brandId: walton.id, price: "45000.00", stock: 2, ratingAvg: "4.90" });
-  const draft = await mk({ slug: "secret-draft", name: "খসড়া পণ্য", categoryId: electronics.id, price: "100.00", stock: 3, status: "DRAFT", publishedAt: null });
+  const fridge = await mk({
+    slug: "fridge",
+    name: "ফ্রিজ",
+    nameEn: "Refrigerator",
+    categoryId: electronics.id,
+    brandId: walton.id,
+    price: "45000.00",
+    stock: 2,
+    ratingAvg: "4.90",
+  });
+  const draft = await mk({
+    slug: "secret-draft",
+    name: "খসড়া পণ্য",
+    categoryId: electronics.id,
+    price: "100.00",
+    stock: 3,
+    status: "DRAFT",
+    publishedAt: null,
+  });
   Object.assign(ids, { cotton: cotton.id, tshirt: tshirt.id, fridge: fridge.id, draft: draft.id });
   const v = await p.productVariant.findMany({ where: { productId: tshirt.id } });
   ids.tsM = v.find((x) => x.sku === "TS-M")!.id;
@@ -86,7 +113,10 @@ async function seedCatalogue() {
 }
 
 beforeAll(async () => {
-  t = await createTestApp({ imports: [AuthModule], env: { MEDIA_ROOT: mediaRoot, THROTTLE_ENABLED: "false", RATE_LIMIT_ENABLED: "false" } });
+  t = await createTestApp({
+    imports: [AuthModule],
+    env: { MEDIA_ROOT: mediaRoot, THROTTLE_ENABLED: "false", RATE_LIMIT_ENABLED: "false" },
+  });
   await truncateAll(t.prisma);
   await seedReference(t.prisma);
   await makeUser("admin@example.test", "admin");
@@ -108,7 +138,13 @@ describe("public catalogue", () => {
     const res = await t.http().get(`${API}/products?pageSize=2&sort=price-asc`).expect(200);
     expect(res.body.total).toBe(3);
     expect(res.body.items.map((p: { slug: string }) => p.slug)).toEqual(["t-shirt", "cotton-saree"]);
-    expect(res.body.items[0]).toMatchObject({ price: 500, brandName: "Aarong", stock: 1, inStock: true, variantOptions: [{ key: "size" }] });
+    expect(res.body.items[0]).toMatchObject({
+      price: 500,
+      brandName: "Aarong",
+      stock: 1,
+      inStock: true,
+      variantOptions: [{ key: "size" }],
+    });
     expect(res.body.facets.brands.map((b: { slug: string }) => b.slug).sort()).toEqual(["aarong", "walton"]);
     expect(res.body.facets.priceRange).toEqual({ min: 500, max: 45000 });
     const page2 = await t.http().get(`${API}/products?pageSize=2&page=2&sort=price-asc`).expect(200);
@@ -177,7 +213,14 @@ describe("admin catalogue", () => {
   it("creates a product with variants, validates, publishes and audits", async () => {
     const bad = await admin
       .post(`${API}/admin/products`)
-      .send({ slug: "bad", name: "x", categoryId: ids.fashion, price: 10, variantOptions: [{ key: "size", label: "সাইজ", values: ["M"] }], variants: [{ sku: "B1", options: { size: "XL" }, price: 10 }] })
+      .send({
+        slug: "bad",
+        name: "x",
+        categoryId: ids.fashion,
+        price: 10,
+        variantOptions: [{ key: "size", label: "সাইজ", values: ["M"] }],
+        variants: [{ sku: "B1", options: { size: "XL" }, price: 10 }],
+      })
       .expect(400);
     expect(bad.body.fieldErrors["variants.0.options"]).toBeDefined();
 
@@ -201,17 +244,30 @@ describe("admin catalogue", () => {
     ids.panjabi = created.body.id;
     expect(await t.prisma.inventoryMovement.count({ where: { productId: created.body.id, reason: "INITIAL" } })).toBe(2);
 
-    const dup = await admin.post(`${API}/admin/products`).send({ slug: "panjabi", name: "x", categoryId: ids.fashion, price: 10 }).expect(409);
+    const dup = await admin
+      .post(`${API}/admin/products`)
+      .send({ slug: "panjabi", name: "x", categoryId: ids.fashion, price: 10 })
+      .expect(409);
     expect(dup.body.fieldErrors.slug).toBeDefined();
 
     const noImage = await admin.post(`${API}/admin/products/${ids.panjabi}/publish`).expect(422);
     expect(noImage.body.fieldErrors.images).toBeDefined();
-    await admin.patch(`${API}/admin/products/${ids.panjabi}`).send({ images: [{ url: "/media/abc.png", alt: "পাঞ্জাবি" }] }).expect(200);
-    const stockEdit = await admin.patch(`${API}/admin/products/${ids.panjabi}`).send({ variants: [{ id: created.body.variants[0].id, sku: "PJ-M", options: { size: "M" }, price: 1500, stock: 99 }] }).expect(400);
+    await admin
+      .patch(`${API}/admin/products/${ids.panjabi}`)
+      .send({ images: [{ url: "/media/abc.png", alt: "পাঞ্জাবি" }] })
+      .expect(200);
+    const stockEdit = await admin
+      .patch(`${API}/admin/products/${ids.panjabi}`)
+      .send({ variants: [{ id: created.body.variants[0].id, sku: "PJ-M", options: { size: "M" }, price: 1500, stock: 99 }] })
+      .expect(400);
     expect(stockEdit.body.fieldErrors["variants.0.stock"]).toBeDefined();
     await admin.post(`${API}/admin/products/${ids.panjabi}/publish`).expect(200);
     await t.http().get(`${API}/products/panjabi`).expect(200);
-    expect(await t.prisma.auditLog.count({ where: { entityId: ids.panjabi, action: { in: ["product.create", "product.update", "product.publish"] } } })).toBe(3);
+    expect(
+      await t.prisma.auditLog.count({
+        where: { entityId: ids.panjabi, action: { in: ["product.create", "product.update", "product.publish"] } },
+      }),
+    ).toBe(3);
 
     await admin.post(`${API}/admin/products/${ids.panjabi}/unpublish`).expect(200);
     await t.http().get(`${API}/products/panjabi`).expect(404);
@@ -244,7 +300,10 @@ describe("media", () => {
   });
 
   it("rejects non-images, oversized files and unauthorised uploads", async () => {
-    const svg = await admin.post(`${API}/admin/media`).attach("file", Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), { filename: "a.png", contentType: "image/png" }).expect(415);
+    const svg = await admin
+      .post(`${API}/admin/media`)
+      .attach("file", Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), { filename: "a.png", contentType: "image/png" })
+      .expect(415);
     expect(svg.body.code).toBe("UNSUPPORTED_MEDIA_TYPE");
     const big = Buffer.concat([PNG, Buffer.alloc(5 * 1024 * 1024)]);
     const tooBig = await admin.post(`${API}/admin/media`).attach("file", big, { filename: "big.png" }).expect(413);
@@ -256,7 +315,10 @@ describe("media", () => {
 
 describe("inventory", () => {
   it("adjusts stock through the ledger and never goes negative", async () => {
-    const m = await admin.post(`${API}/admin/inventory/adjust`).send({ productId: ids.fridge, delta: 3, reason: "RESTOCK", note: "চালান" }).expect(201);
+    const m = await admin
+      .post(`${API}/admin/inventory/adjust`)
+      .send({ productId: ids.fridge, delta: 3, reason: "RESTOCK", note: "চালান" })
+      .expect(201);
     expect(m.body).toMatchObject({ delta: 3, resultingStock: 5, reason: "RESTOCK" });
     const neg = await admin.post(`${API}/admin/inventory/adjust`).send({ productId: ids.fridge, delta: -9, reason: "DAMAGE" }).expect(409);
     expect(neg.body.code).toBe("OUT_OF_STOCK");
@@ -272,16 +334,22 @@ describe("inventory", () => {
   it("sells the last unit exactly once under concurrency", async () => {
     const inv = t.app.get(InventoryService);
     const sell = () =>
-      t.prisma.$transaction((tx) => inv.decrementForOrder(tx, [{ productId: ids.tshirt, variantId: ids.tsM, quantity: 1 }], { id: `ORD-${Math.random()}` })).then(
-        () => "ok",
-        (e: { code?: string; details?: { lines: unknown[] } }) => e.code,
-      );
+      t.prisma
+        .$transaction((tx) =>
+          inv.decrementForOrder(tx, [{ productId: ids.tshirt, variantId: ids.tsM, quantity: 1 }], { id: `ORD-${Math.random()}` }),
+        )
+        .then(
+          () => "ok",
+          (e: { code?: string; details?: { lines: unknown[] } }) => e.code,
+        );
     const results = await Promise.all([sell(), sell(), sell()]);
     expect(results.filter((r) => r === "ok")).toHaveLength(1);
     expect(results.filter((r) => r === "OUT_OF_STOCK")).toHaveLength(2);
     expect((await t.prisma.productVariant.findUniqueOrThrow({ where: { id: ids.tsM } })).stock).toBe(0);
     expect(await t.prisma.inventoryMovement.count({ where: { variantId: ids.tsM, reason: "ORDER" } })).toBe(1);
-    await t.prisma.$transaction((tx) => inv.restockForOrder(tx, [{ productId: ids.tshirt, variantId: ids.tsM, quantity: 1 }], { id: "ORD-cancel" }));
+    await t.prisma.$transaction((tx) =>
+      inv.restockForOrder(tx, [{ productId: ids.tshirt, variantId: ids.tsM, quantity: 1 }], { id: "ORD-cancel" }),
+    );
     expect((await t.prisma.productVariant.findUniqueOrThrow({ where: { id: ids.tsM } })).stock).toBe(1);
   });
 });
@@ -291,7 +359,13 @@ describe("cart and coupons", () => {
     const now = Date.now();
     await admin
       .post(`${API}/admin/campaigns`)
-      .send({ type: "FLASH_SALE", name: "ঈদ সেল", startsAt: new Date(now - 60_000).toISOString(), endsAt: new Date(now + 3_600_000).toISOString(), products: [{ productId: ids.cotton, salePrice: 1000 }] })
+      .send({
+        type: "FLASH_SALE",
+        name: "ঈদ সেল",
+        startsAt: new Date(now - 60_000).toISOString(),
+        endsAt: new Date(now + 3_600_000).toISOString(),
+        products: [{ productId: ids.cotton, salePrice: 1000 }],
+      })
       .expect(201);
     const active = await t.http().get(`${API}/campaigns/active`).expect(200);
     expect(active.body.flashSale.products[0]).toMatchObject({ slug: "cotton-saree", price: 1000, compareAtPrice: 1200 });
@@ -336,9 +410,23 @@ describe("cart and coupons", () => {
     const coupons = t.app.get(CouponService);
     const once = await t.prisma.coupon.findUniqueOrThrow({ where: { code: "ONCE" } });
     const order = await t.prisma.order.create({
-      data: { orderNumber: "KB-T-1", status: "CONFIRMED", paymentProvider: "COD", customerName: "x", customerEmail: "customer@example.test", customerPhone: "01712345678", shippingMethodCode: "std", shippingMethodName: "std", subtotal: "100.00", grandTotal: "100.00", userId: customerId },
+      data: {
+        orderNumber: "KB-T-1",
+        status: "CONFIRMED",
+        paymentProvider: "COD",
+        customerName: "x",
+        customerEmail: "customer@example.test",
+        customerPhone: "01712345678",
+        shippingMethodCode: "std",
+        shippingMethodName: "std",
+        subtotal: "100.00",
+        grandTotal: "100.00",
+        userId: customerId,
+      },
     });
-    await t.prisma.$transaction((tx) => coupons.redeem(tx, { couponId: once.id, orderId: order.id, userId: customerId, amountPaisa: 10000 }));
+    await t.prisma.$transaction((tx) =>
+      coupons.redeem(tx, { couponId: once.id, orderId: order.id, userId: customerId, amountPaisa: 10000 }),
+    );
     const again = await customer.post(`${API}/cart/coupon`).send({ code: "ONCE" }).expect(422);
     expect(again.body.message).toMatch(/সর্বোচ্চ/);
     await t.prisma.coupon.update({ where: { code: "SAVE10" }, data: { usageLimit: 1, usedCount: 1 } });
@@ -377,7 +465,18 @@ describe("wishlist and reviews", () => {
         subtotal: "45000.00",
         grandTotal: "45000.00",
         userId: customerId,
-        items: { create: [{ productId: ids.fridge, productName: "ফ্রিজ", productSlug: "fridge", unitPrice: "45000.00", quantity: 1, lineTotal: "45000.00" }] },
+        items: {
+          create: [
+            {
+              productId: ids.fridge,
+              productName: "ফ্রিজ",
+              productSlug: "fridge",
+              unitPrice: "45000.00",
+              quantity: 1,
+              lineTotal: "45000.00",
+            },
+          ],
+        },
       },
     });
     expect((await customer.get(`${API}/products/fridge/reviews/eligibility`).expect(200)).body.eligible).toBe(true);

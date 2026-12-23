@@ -43,7 +43,11 @@ export class ReviewsService {
     const pageSize = q.pageSize ?? 10;
     const where: Prisma.ReviewWhereInput = { productId: product.id, status: "APPROVED" };
     const orderBy: Prisma.ReviewOrderByWithRelationInput[] =
-      q.sort === "highest" ? [{ rating: "desc" }, { createdAt: "desc" }] : q.sort === "lowest" ? [{ rating: "asc" }, { createdAt: "desc" }] : [{ createdAt: "desc" }];
+      q.sort === "highest"
+        ? [{ rating: "desc" }, { createdAt: "desc" }]
+        : q.sort === "lowest"
+          ? [{ rating: "asc" }, { createdAt: "desc" }]
+          : [{ createdAt: "desc" }];
     const [total, rows, groups] = await Promise.all([
       this.prisma.review.count({ where }),
       this.prisma.review.findMany({ where, orderBy: [...orderBy, { id: "asc" }], skip: (page - 1) * pageSize, take: pageSize }),
@@ -76,7 +80,10 @@ export class ReviewsService {
 
   async eligibility(slug: string, user: AuthenticatedUser) {
     const product = await this.publicProduct(slug);
-    const existing = await this.prisma.review.findUnique({ where: { productId_userId: { productId: product.id, userId: user.id } }, select: { id: true, status: true } });
+    const existing = await this.prisma.review.findUnique({
+      where: { productId_userId: { productId: product.id, userId: user.id } },
+      select: { id: true, status: true },
+    });
     if (existing) return { eligible: false, reason: "ALREADY_REVIEWED", review: existing };
     const orderId = await this.deliveredOrderId(user.id, product.id);
     return orderId ? { eligible: true, reason: null, review: null } : { eligible: false, reason: "NOT_PURCHASED", review: null };
@@ -118,7 +125,15 @@ export class ReviewsService {
       status: q.status,
       productId: q.productId,
       rating: q.rating,
-      ...(q.q ? { OR: [{ comment: { contains: q.q, mode: "insensitive" } }, { title: { contains: q.q, mode: "insensitive" } }, { authorName: { contains: q.q, mode: "insensitive" } }] } : {}),
+      ...(q.q
+        ? {
+            OR: [
+              { comment: { contains: q.q, mode: "insensitive" } },
+              { title: { contains: q.q, mode: "insensitive" } },
+              { authorName: { contains: q.q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
     };
     const [total, rows] = await Promise.all([
       this.prisma.review.count({ where }),
@@ -158,12 +173,20 @@ export class ReviewsService {
       });
       await this.recomputeAggregates(tx, review.productId);
       await this.audit.record(
-        { actorId: actor.id, action: "review.moderate", entityType: "Review", entityId: id, metadata: { from: review.status, to: dto.status, productId: review.productId }, ...auditContext(req) },
+        {
+          actorId: actor.id,
+          action: "review.moderate",
+          entityType: "Review",
+          entityId: id,
+          metadata: { from: review.status, to: dto.status, productId: review.productId },
+          ...auditContext(req),
+        },
         tx,
       );
       return r;
     });
-    if (review.status !== dto.status) this.revalidate.notify([RevalidateTags.product(review.product.slug), RevalidateTags.reviews(review.product.slug)], "review.moderate");
+    if (review.status !== dto.status)
+      this.revalidate.notify([RevalidateTags.product(review.product.slug), RevalidateTags.reviews(review.product.slug)], "review.moderate");
     return { ...toReviewDto(updated), status: updated.status, moderatedAt: updated.moderatedAt, moderationNote: updated.moderationNote };
   }
 
@@ -172,6 +195,9 @@ export class ReviewsService {
     await tx.$queryRaw`SELECT id FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
     const agg = await tx.review.aggregate({ where: { productId, status: "APPROVED" }, _avg: { rating: true }, _count: { _all: true } });
     const avg = agg._avg.rating ?? 0;
-    await tx.product.update({ where: { id: productId }, data: { ratingAvg: (Math.round(avg * 100) / 100).toFixed(2), reviewsCount: agg._count._all } });
+    await tx.product.update({
+      where: { id: productId },
+      data: { ratingAvg: (Math.round(avg * 100) / 100).toFixed(2), reviewsCount: agg._count._all },
+    });
   }
 }

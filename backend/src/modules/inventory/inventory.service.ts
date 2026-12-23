@@ -53,10 +53,22 @@ export class InventoryService {
   ) {}
 
   /** INITIAL movement for stock given when a product/variant is created (A04 catalogue only). */
-  async recordInitial(tx: Tx, input: { productId: string; variantId: string | null; quantity: number; actorId?: string | null }): Promise<void> {
+  async recordInitial(
+    tx: Tx,
+    input: { productId: string; variantId: string | null; quantity: number; actorId?: string | null },
+  ): Promise<void> {
     if (input.quantity <= 0) return;
     await tx.inventoryMovement.create({
-      data: { productId: input.productId, variantId: input.variantId, reason: "INITIAL", delta: input.quantity, resultingStock: input.quantity, referenceType: "product", referenceId: input.productId, actorId: input.actorId ?? null },
+      data: {
+        productId: input.productId,
+        variantId: input.variantId,
+        reason: "INITIAL",
+        delta: input.quantity,
+        resultingStock: input.quantity,
+        referenceType: "product",
+        referenceId: input.productId,
+        actorId: input.actorId ?? null,
+      },
     });
   }
 
@@ -120,11 +132,26 @@ export class InventoryService {
     for (const line of ordered) {
       const after = await this.applyDelta(tx, line.productId, line.variantId, -line.quantity);
       if (after === null) {
-        failures.push({ productId: line.productId, variantId: line.variantId, requested: line.quantity, available: await this.currentStock(tx, line.productId, line.variantId) });
+        failures.push({
+          productId: line.productId,
+          variantId: line.variantId,
+          requested: line.quantity,
+          available: await this.currentStock(tx, line.productId, line.variantId),
+        });
         continue;
       }
       await tx.inventoryMovement.create({
-        data: { productId: line.productId, variantId: line.variantId, reason: "ORDER", delta: -line.quantity, resultingStock: after, referenceType: ref.type ?? "order", referenceId: ref.id, note: ref.note, actorId: ref.actorId ?? null },
+        data: {
+          productId: line.productId,
+          variantId: line.variantId,
+          reason: "ORDER",
+          delta: -line.quantity,
+          resultingStock: after,
+          referenceType: ref.type ?? "order",
+          referenceId: ref.id,
+          note: ref.note,
+          actorId: ref.actorId ?? null,
+        },
       });
       await tx.product.update({ where: { id: line.productId }, data: { soldCount: { increment: line.quantity } } });
       if (line.campaignId) {
@@ -148,7 +175,17 @@ export class InventoryService {
       const after = await this.applyDelta(tx, line.productId, line.variantId, line.quantity);
       if (after === null) continue;
       await tx.inventoryMovement.create({
-        data: { productId: line.productId, variantId: line.variantId, reason: ref.reason ?? "ORDER_CANCELLED", delta: line.quantity, resultingStock: after, referenceType: ref.type ?? "order", referenceId: ref.id, note: ref.note, actorId: ref.actorId ?? null },
+        data: {
+          productId: line.productId,
+          variantId: line.variantId,
+          reason: ref.reason ?? "ORDER_CANCELLED",
+          delta: line.quantity,
+          resultingStock: after,
+          referenceType: ref.type ?? "order",
+          referenceId: ref.id,
+          note: ref.note,
+          actorId: ref.actorId ?? null,
+        },
       });
       await tx.$executeRaw`UPDATE products SET sold_count = GREATEST(sold_count - ${line.quantity}, 0) WHERE id = ${line.productId}::uuid`;
       if (line.campaignId) {
@@ -166,13 +203,17 @@ export class InventoryService {
     if (!product) throw new AppError(404, "NOT_FOUND", "পণ্যটি পাওয়া যায়নি");
     const variantId = dto.variantId ?? null;
     if (product.variants.length > 0 && !variantId) {
-      throw new AppError(400, "VALIDATION_FAILED", "ভ্যারিয়েন্ট নির্বাচন করুন", { fieldErrors: { variantId: "এই পণ্যের ভ্যারিয়েন্ট নির্বাচন করুন" } });
+      throw new AppError(400, "VALIDATION_FAILED", "ভ্যারিয়েন্ট নির্বাচন করুন", {
+        fieldErrors: { variantId: "এই পণ্যের ভ্যারিয়েন্ট নির্বাচন করুন" },
+      });
     }
     if (variantId && !product.variants.some((v) => v.id === variantId)) {
       throw new AppError(400, "VALIDATION_FAILED", "ভ্যারিয়েন্টটি এই পণ্যের নয়", { fieldErrors: { variantId: "ভ্যারিয়েন্টটি এই পণ্যের নয়" } });
     }
     if ((dto.delta === undefined) === (dto.setTo === undefined)) {
-      throw new AppError(400, "VALIDATION_FAILED", "delta অথবা setTo এর যেকোনো একটি দিন", { fieldErrors: { delta: "delta অথবা setTo এর যেকোনো একটি দিন" } });
+      throw new AppError(400, "VALIDATION_FAILED", "delta অথবা setTo এর যেকোনো একটি দিন", {
+        fieldErrors: { delta: "delta অথবা setTo এর যেকোনো একটি দিন" },
+      });
     }
 
     const movement = await this.prisma.$transaction(async (tx) => {
@@ -188,14 +229,32 @@ export class InventoryService {
       const after = await this.applyDelta(tx, product.id, variantId, delta);
       if (after === null) {
         throw new AppError(409, "OUT_OF_STOCK", "স্টক শূন্যের নিচে নামানো যায় না", {
-          details: { lines: [{ productId: product.id, variantId, requested: -delta, available: await this.currentStock(tx, product.id, variantId) }] },
+          details: {
+            lines: [{ productId: product.id, variantId, requested: -delta, available: await this.currentStock(tx, product.id, variantId) }],
+          },
         });
       }
       const m = await tx.inventoryMovement.create({
-        data: { productId: product.id, variantId, reason: dto.reason as InventoryReason, delta, resultingStock: after, referenceType: "adjustment", note: dto.note, actorId: actor.id },
+        data: {
+          productId: product.id,
+          variantId,
+          reason: dto.reason as InventoryReason,
+          delta,
+          resultingStock: after,
+          referenceType: "adjustment",
+          note: dto.note,
+          actorId: actor.id,
+        },
       });
       await this.audit.record(
-        { actorId: actor.id, action: "inventory.adjust", entityType: variantId ? "ProductVariant" : "Product", entityId: variantId ?? product.id, metadata: { productId: product.id, delta, resultingStock: after, reason: dto.reason }, ...auditContext(req) },
+        {
+          actorId: actor.id,
+          action: "inventory.adjust",
+          entityType: variantId ? "ProductVariant" : "Product",
+          entityId: variantId ?? product.id,
+          metadata: { productId: product.id, delta, resultingStock: after, reason: dto.reason },
+          ...auditContext(req),
+        },
         tx,
       );
       return m;
@@ -228,7 +287,12 @@ export class InventoryService {
       ORDER BY u.stock ASC, u.name ASC, u."variantId" ASC NULLS FIRST
       LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`;
     const total = rows.length > 0 ? Number(rows[0].total) : 0;
-    return { items: rows.map(({ total: _t, ...r }) => ({ ...r, stock: Number(r.stock), lowStockThreshold: Number(r.lowStockThreshold) })), total, page, pageSize };
+    return {
+      items: rows.map(({ total: _t, ...r }) => ({ ...r, stock: Number(r.stock), lowStockThreshold: Number(r.lowStockThreshold) })),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   /** Low-stock units, lowest first (also usable by the admin dashboard). */
@@ -252,7 +316,11 @@ export class InventoryService {
         orderBy: [{ createdAt: "desc" }, { id: "asc" }],
         skip: (page - 1) * pageSize,
         take: pageSize,
-        include: { product: { select: { name: true, slug: true } }, variant: { select: { sku: true, label: true } }, actor: { select: { id: true, fullName: true } } },
+        include: {
+          product: { select: { name: true, slug: true } },
+          variant: { select: { sku: true, label: true } },
+          actor: { select: { id: true, fullName: true } },
+        },
       }),
     ]);
     return {
@@ -279,7 +347,19 @@ function outOfStock(lines: OutOfStockLine[]): AppError {
   return new AppError(409, "OUT_OF_STOCK", "দুঃখিত, কিছু পণ্যের পর্যাপ্ত স্টক নেই", { details: { lines } });
 }
 
-function toMovementDto(m: { id: string; productId: string; variantId: string | null; reason: string; delta: number; resultingStock: number; referenceType: string | null; referenceId: string | null; note: string | null; actorId: string | null; createdAt: Date }) {
+function toMovementDto(m: {
+  id: string;
+  productId: string;
+  variantId: string | null;
+  reason: string;
+  delta: number;
+  resultingStock: number;
+  referenceType: string | null;
+  referenceId: string | null;
+  note: string | null;
+  actorId: string | null;
+  createdAt: Date;
+}) {
   return {
     id: m.id,
     productId: m.productId,

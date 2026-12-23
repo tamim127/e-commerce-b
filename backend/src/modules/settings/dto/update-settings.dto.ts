@@ -35,14 +35,59 @@ export class UpdateSettingsDto {
   @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(120, { message: MAX_MSG }) supportHours?: string;
   @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(300, { message: MAX_MSG }) address?: string;
 
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @ValidateIf(nonEmpty) @IsUrl(URL_OPTS, { message: URL_MSG }) @MaxLength(300) socialFacebook?: string;
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @ValidateIf(nonEmpty) @IsUrl(URL_OPTS, { message: URL_MSG }) @MaxLength(300) socialInstagram?: string;
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @ValidateIf(nonEmpty) @IsUrl(URL_OPTS, { message: URL_MSG }) @MaxLength(300) socialYoutube?: string;
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @ValidateIf(nonEmpty) @IsUrl(URL_OPTS, { message: URL_MSG }) @MaxLength(300) socialTiktok?: string;
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @ValidateIf(nonEmpty) @IsUrl(URL_OPTS, { message: URL_MSG }) @MaxLength(300) socialLinkedin?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @IsUrl(URL_OPTS, { message: URL_MSG })
+  @MaxLength(300)
+  socialFacebook?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @IsUrl(URL_OPTS, { message: URL_MSG })
+  @MaxLength(300)
+  socialInstagram?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @IsUrl(URL_OPTS, { message: URL_MSG })
+  @MaxLength(300)
+  socialYoutube?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @IsUrl(URL_OPTS, { message: URL_MSG })
+  @MaxLength(300)
+  socialTiktok?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @IsUrl(URL_OPTS, { message: URL_MSG })
+  @MaxLength(300)
+  socialLinkedin?: string;
 
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(70, { message: "শিরোনাম ৭০ অক্ষরের মধ্যে রাখুন।" }) seoDefaultTitle?: string;
-  @ApiPropertyOptional() @IsOptional() @Transform(trim) @IsString() @MaxLength(200, { message: "বিবরণ ২০০ অক্ষরের মধ্যে রাখুন।" }) seoDefaultDescription?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(70, { message: "শিরোনাম ৭০ অক্ষরের মধ্যে রাখুন।" })
+  seoDefaultTitle?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(200, { message: "বিবরণ ২০০ অক্ষরের মধ্যে রাখুন।" })
+  seoDefaultDescription?: string;
 
   @ApiPropertyOptional({ description: "Absolute URL or a /media/... path from the media library" })
   @IsOptional()
@@ -52,5 +97,4 @@ export class UpdateSettingsDto {
   @Matches(/^(https?:\/\/\S+|\/media\/\S+)$/, { message: "সঠিক ছবির লিংক দিন।" })
   @MaxLength(500)
   seoOgImageUrl?: string;
-
 }

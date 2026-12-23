@@ -48,7 +48,12 @@ export class AdminReviewsController {
   @Patch(":id")
   @HttpCode(200)
   @RequirePermissions("reviews:moderate")
-  moderate(@Param("id", new ParseUUIDPipe()) id: string, @Body() dto: ModerateReviewDto, @CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
+  moderate(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Body() dto: ModerateReviewDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
     return this.reviews.moderate(id, dto, user, req);
   }
 }

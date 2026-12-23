@@ -99,7 +99,13 @@ export function buildTree<T extends CategoryNode & { position: number }>(categor
 }
 
 /** Lower-cased haystack for ILIKE search: name (Bengali), English name, brand, tags, SKUs. */
-export function buildSearchText(parts: { name: string; nameEn?: string | null; brandName?: string | null; tags?: readonly string[]; skus?: readonly (string | null | undefined)[] }): string {
+export function buildSearchText(parts: {
+  name: string;
+  nameEn?: string | null;
+  brandName?: string | null;
+  tags?: readonly string[];
+  skus?: readonly (string | null | undefined)[];
+}): string {
   return [parts.name, parts.nameEn, parts.brandName, ...(parts.tags ?? []), ...(parts.skus ?? [])]
     .filter((v): v is string => typeof v === "string" && v.trim() !== "")
     .map((v) => v.trim().toLowerCase())
@@ -149,9 +155,13 @@ export function buildAttributeFacets(products: readonly FacetProductRow[], keys:
   if (!wanted) {
     const counts = new Map<string, number>();
     for (const p of products) {
-      for (const key of new Set([...p.attributes.map((a) => a.key), ...p.variantOptions.map((o) => o.key)])) counts.set(key, (counts.get(key) ?? 0) + 1);
+      for (const key of new Set([...p.attributes.map((a) => a.key), ...p.variantOptions.map((o) => o.key)]))
+        counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    wanted = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([k]) => k);
+    wanted = [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([k]) => k);
   }
   const facets: AttributeFacet[] = [];
   for (const key of wanted) {

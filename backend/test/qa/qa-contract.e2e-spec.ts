@@ -2,7 +2,20 @@
  * QA (Agent 09): cross-cutting API contract (engineering/API_CONTRACTS.md "Conventions").
  */
 import { randomUUID } from "node:crypto";
-import { PASSWORD, PREFIX, WEB_ORIGIN, client, expectErrorShape, findBadMoney, findSecrets, qaClose, raw, registerCustomer, uniqueEmail, uniquePhone } from "./qa-client";
+import {
+  PASSWORD,
+  PREFIX,
+  WEB_ORIGIN,
+  client,
+  expectErrorShape,
+  findBadMoney,
+  findSecrets,
+  qaClose,
+  raw,
+  registerCustomer,
+  uniqueEmail,
+  uniquePhone,
+} from "./qa-client";
 
 afterAll(() => qaClose());
 
@@ -40,7 +53,11 @@ describe("QA-ERR error body and request id", () => {
 
 describe("QA-VAL validation", () => {
   it("QA-VAL-001 register with invalid fields: 400 VALIDATION_FAILED with fieldErrors keyed by DTO property", async () => {
-    const res = await (await raw()).post(`${PREFIX}/auth/register`).send({ fullName: "", email: "not-an-email", phone: "123", password: "short" });
+    const res = await (
+      await raw()
+    )
+      .post(`${PREFIX}/auth/register`)
+      .send({ fullName: "", email: "not-an-email", phone: "123", password: "short" });
     expect(res.status).toBe(400);
     expectErrorShape(res.body, "VALIDATION_FAILED");
     expect(Object.keys(res.body.fieldErrors ?? {})).toEqual(expect.arrayContaining(["email", "phone", "password"]));
@@ -48,7 +65,11 @@ describe("QA-VAL validation", () => {
   });
 
   it("QA-VAL-002 unknown properties are rejected (forbidNonWhitelisted)", async () => {
-    const res = await (await raw()).post(`${PREFIX}/auth/register`).send({ fullName: "কিউএ", email: uniqueEmail("wl"), phone: uniquePhone(), password: PASSWORD, roles: ["admin"] });
+    const res = await (
+      await raw()
+    )
+      .post(`${PREFIX}/auth/register`)
+      .send({ fullName: "কিউএ", email: uniqueEmail("wl"), phone: uniquePhone(), password: PASSWORD, roles: ["admin"] });
     expect(res.status).toBe(400);
     expectErrorShape(res.body, "VALIDATION_FAILED");
   });
@@ -65,7 +86,9 @@ describe("QA-VAL validation", () => {
   it("QA-VAL-004 phone is normalised to 01XXXXXXXXX", async () => {
     const agent = await client();
     const email = uniqueEmail("phone");
-    const res = await agent.post(`${PREFIX}/auth/register`).send({ fullName: "কিউএ ফোন", email, phone: "+8801712345678", password: PASSWORD });
+    const res = await agent
+      .post(`${PREFIX}/auth/register`)
+      .send({ fullName: "কিউএ ফোন", email, phone: "+8801712345678", password: PASSWORD });
     expect(res.status).toBe(201);
     const me = await agent.get(`${PREFIX}/auth/me`);
     expect(me.body.phone).toBe("01712345678");
@@ -74,7 +97,11 @@ describe("QA-VAL validation", () => {
   it("QA-VAL-005 duplicate email: 409 EMAIL_TAKEN", async () => {
     const agent = await client();
     const c = await registerCustomer(agent, "dup");
-    const res = await (await raw()).post(`${PREFIX}/auth/register`).send({ fullName: "কিউএ", email: c.email.toUpperCase(), phone: uniquePhone(), password: PASSWORD });
+    const res = await (
+      await raw()
+    )
+      .post(`${PREFIX}/auth/register`)
+      .send({ fullName: "কিউএ", email: c.email.toUpperCase(), phone: uniquePhone(), password: PASSWORD });
     expect(res.status).toBe(409);
     expectErrorShape(res.body, "EMAIL_TAKEN");
   });
@@ -98,11 +125,14 @@ describe("QA-PAGE pagination", () => {
     }
   });
 
-  it.each(["page=0", "page=-1", "pageSize=0", "page=abc", "sort=password", "sort=;DROP TABLE"])("QA-PAGE-003 invalid query %s is 400", async (q) => {
-    const res = await (await raw()).get(`${PREFIX}/products?${q}`);
-    expect(res.status).toBe(400);
-    expectErrorShape(res.body, "VALIDATION_FAILED");
-  });
+  it.each(["page=0", "page=-1", "pageSize=0", "page=abc", "sort=password", "sort=;DROP TABLE"])(
+    "QA-PAGE-003 invalid query %s is 400",
+    async (q) => {
+      const res = await (await raw()).get(`${PREFIX}/products?${q}`);
+      expect(res.status).toBe(400);
+      expectErrorShape(res.body, "VALIDATION_FAILED");
+    },
+  );
 
   it("QA-PAGE-004 pages do not overlap and total is stable", async () => {
     const r = await raw();
@@ -153,7 +183,11 @@ describe("QA-MONEY money format", () => {
 
 describe("QA-CSRF origin rule", () => {
   it("QA-CSRF-001 state-changing request from a foreign Origin is rejected (403)", async () => {
-    const res = await (await raw("http://evil.example")).post(`${PREFIX}/auth/login`).send({ email: uniqueEmail("csrf"), password: PASSWORD });
+    const res = await (
+      await raw("http://evil.example")
+    )
+      .post(`${PREFIX}/auth/login`)
+      .send({ email: uniqueEmail("csrf"), password: PASSWORD });
     expect(res.status).toBe(403);
     expectErrorShape(res.body);
   });
@@ -165,7 +199,11 @@ describe("QA-CSRF origin rule", () => {
 
   it("QA-CSRF-003 look-alike host (suffix attack) is rejected", async () => {
     const host = new URL(WEB_ORIGIN);
-    const res = await (await raw(`${host.protocol}//${host.hostname}.evil.example:${host.port || 80}`)).post(`${PREFIX}/auth/logout`).send({});
+    const res = await (
+      await raw(`${host.protocol}//${host.hostname}.evil.example:${host.port || 80}`)
+    )
+      .post(`${PREFIX}/auth/logout`)
+      .send({});
     expect(res.status).toBe(403);
   });
 
@@ -185,7 +223,9 @@ describe("QA-SEC secrets and headers", () => {
   it("QA-SEC-001 auth responses never contain password hashes, tokens or secrets", async () => {
     const agent = await client();
     const email = uniqueEmail("secrets");
-    const reg = await agent.post(`${PREFIX}/auth/register`).send({ fullName: "কিউএ গোপন", email, phone: uniquePhone(), password: PASSWORD });
+    const reg = await agent
+      .post(`${PREFIX}/auth/register`)
+      .send({ fullName: "কিউএ গোপন", email, phone: uniquePhone(), password: PASSWORD });
     const me = await agent.get(`${PREFIX}/auth/me`);
     const sessions = await agent.get(`${PREFIX}/auth/sessions`);
     const login = await (await client()).post(`${PREFIX}/auth/login`).send({ email, password: PASSWORD });
@@ -201,7 +241,9 @@ describe("QA-SEC secrets and headers", () => {
 
   it("QA-SEC-002 session cookie flags: HttpOnly, SameSite=Lax, Path=/", async () => {
     const agent = await client();
-    const res = await agent.post(`${PREFIX}/auth/register`).send({ fullName: "কিউএ কুকি", email: uniqueEmail("cookie"), phone: uniquePhone(), password: PASSWORD });
+    const res = await agent
+      .post(`${PREFIX}/auth/register`)
+      .send({ fullName: "কিউএ কুকি", email: uniqueEmail("cookie"), phone: uniquePhone(), password: PASSWORD });
     const cookie = ([] as string[]).concat(res.headers["set-cookie"] ?? []).find((c) => c.startsWith("kb_session="));
     expect(cookie).toBeDefined();
     expect(cookie).toMatch(/HttpOnly/i);
@@ -255,7 +297,12 @@ describe("QA-SEC secrets and headers", () => {
     const order = await a
       .post(`${PREFIX}/orders`)
       .set("Idempotency-Key", randomUUID())
-      .send({ customer: { fullName: addr.fullName, email: uniqueEmail("idor-o"), phone }, shippingAddress: addr, shippingMethodId: methodList[0].id, paymentMethod: "cod" });
+      .send({
+        customer: { fullName: addr.fullName, email: uniqueEmail("idor-o"), phone },
+        shippingAddress: addr,
+        shippingMethodId: methodList[0].id,
+        paymentMethod: "cod",
+      });
     expect([200, 201]).toContain(order.status);
     const num = order.body.orderNumber as string;
     expect((await a.get(`${PREFIX}/me/orders/${num}`)).status).toBe(200);

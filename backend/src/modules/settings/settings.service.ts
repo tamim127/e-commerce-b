@@ -43,7 +43,6 @@ export class SettingsService {
     return toPublicSiteInfo((await this.getAll()).settings);
   }
 
-
   /** Applies a partial update. Only keys whose value actually changes are written and audited. */
   async update(dto: UpdateSettingsDto, ctx: AuditContext): Promise<SettingsResponse> {
     const current = (await this.getAll()).settings as Record<SettingKey, string>;

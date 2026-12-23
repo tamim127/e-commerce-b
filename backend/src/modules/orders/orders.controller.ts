@@ -6,7 +6,14 @@ import { hashRequest, IdempotencyService, requireIdempotencyKey } from "../../co
 import { appConfig, type AppConfig } from "../../config/app.config";
 import { FixedWindowLimiter } from "../auth/rate-limiter";
 import { CreateOrderDto } from "../checkout/dto/checkout.dto";
-import { AdminOrderListQueryDto, AdminOrderStatusDto, AdminRefundDto, CancelOrderDto, MyOrdersQueryDto, TrackOrderDto } from "./dto/orders.dto";
+import {
+  AdminOrderListQueryDto,
+  AdminOrderStatusDto,
+  AdminRefundDto,
+  CancelOrderDto,
+  MyOrdersQueryDto,
+  TrackOrderDto,
+} from "./dto/orders.dto";
 import { ORDER_TOKEN_HEADER, orderTokenFrom } from "./order-access";
 import { ordersConfig, type OrdersConfig } from "./orders.config";
 import { OrdersAdminService } from "./orders-admin.service";
@@ -35,7 +42,10 @@ export class OrdersController {
   place(@Body() dto: CreateOrderDto, @Req() req: Request, @CurrentUser() user?: AuthenticatedUser) {
     const key = requireIdempotencyKey(req);
     const hash = hashRequest({ body: dto, userId: user?.id ?? null, cart: req.cookies?.kb_cart ? hashRequest(req.cookies.kb_cart) : null });
-    return this.idempotency.execute(key, "POST /orders", hash, () => this.orders.place(dto, req, user), { userId: user?.id ?? null, responseStatus: 201 });
+    return this.idempotency.execute(key, "POST /orders", hash, () => this.orders.place(dto, req, user), {
+      userId: user?.id ?? null,
+      responseStatus: 201,
+    });
   }
 
   @Get("orders/:orderNumber")
@@ -120,21 +130,36 @@ export class AdminOrdersController {
   @Post(":orderNumber/status")
   @HttpCode(200)
   @RequirePermissions("orders:write")
-  status(@Param("orderNumber") orderNumber: string, @Body() dto: AdminOrderStatusDto, @CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
+  status(
+    @Param("orderNumber") orderNumber: string,
+    @Body() dto: AdminOrderStatusDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
     return this.admin.changeStatus(orderNumber, dto.status, dto.note, dto.restock ?? false, user.id, req);
   }
 
   @Post(":orderNumber/cancel")
   @HttpCode(200)
   @RequirePermissions("orders:write")
-  cancel(@Param("orderNumber") orderNumber: string, @Body() dto: CancelOrderDto, @CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
+  cancel(
+    @Param("orderNumber") orderNumber: string,
+    @Body() dto: CancelOrderDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
     return this.admin.cancel(orderNumber, dto.reason, user.id, req);
   }
 
   @Post(":orderNumber/refunds")
   @HttpCode(201)
   @RequirePermissions("orders:refund")
-  refund(@Param("orderNumber") orderNumber: string, @Body() dto: AdminRefundDto, @CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
+  refund(
+    @Param("orderNumber") orderNumber: string,
+    @Body() dto: AdminRefundDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
     return this.admin.refund(orderNumber, dto, user.id, req);
   }
 }

@@ -21,7 +21,9 @@ export class PublicContentController {
 
   @Get("home")
   @Public()
-  @ApiOperation({ summary: "Live hero banners and enabled home sections (products are resolved by the storefront from each section's config)" })
+  @ApiOperation({
+    summary: "Live hero banners and enabled home sections (products are resolved by the storefront from each section's config)",
+  })
   home() {
     return this.content.getPublicHome();
   }

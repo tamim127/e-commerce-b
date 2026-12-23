@@ -12,7 +12,8 @@ import { PricingService } from "./pricing.service";
 import { RevalidateTags, StorefrontRevalidateService } from "./storefront-revalidate.service";
 
 const NOT_FOUND = () => new AppError(404, "NOT_FOUND", "ক্যাম্পেইনটি পাওয়া যায়নি");
-const invalid = (fieldErrors: Record<string, string>) => new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors });
+const invalid = (fieldErrors: Record<string, string>) =>
+  new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors });
 
 export function toAdminCampaignDto(c: Campaign & { products?: CampaignProduct[] }) {
   return {
@@ -62,7 +63,10 @@ export class CampaignsService {
     let flashSale = null;
     if (flash) {
       const ids = [...new Set(flash.products.map((p) => p.productId))];
-      const rows = await this.prisma.product.findMany({ where: { id: { in: ids }, ...PUBLIC_PRODUCT_WHERE }, include: publicProductInclude });
+      const rows = await this.prisma.product.findMany({
+        where: { id: { in: ids }, ...PUBLIC_PRODUCT_WHERE },
+        include: publicProductInclude,
+      });
       const rules = await this.pricing.rulesFor(ids, at);
       const byId = new Map(rows.map((r) => [r.id, toProductDto(r, rules, at)]));
       flashSale = {
@@ -77,7 +81,16 @@ export class CampaignsService {
     }
     const banners = running
       .filter((c) => c.imageUrl)
-      .map((c) => ({ id: c.id, type: c.type, title: c.title ?? c.name, subtitle: c.subtitle, image: c.imageUrl, href: c.linkUrl, startsAt: c.startsAt.toISOString(), endsAt: c.endsAt.toISOString() }));
+      .map((c) => ({
+        id: c.id,
+        type: c.type,
+        title: c.title ?? c.name,
+        subtitle: c.subtitle,
+        image: c.imageUrl,
+        href: c.linkUrl,
+        startsAt: c.startsAt.toISOString(),
+        endsAt: c.endsAt.toISOString(),
+      }));
     return { flashSale, banners, serverTime: at.toISOString() };
   }
 
@@ -93,7 +106,13 @@ export class CampaignsService {
     };
     const [total, rows] = await Promise.all([
       this.prisma.campaign.count({ where }),
-      this.prisma.campaign.findMany({ where, orderBy: [{ startsAt: "desc" }, { id: "asc" }], skip: (page - 1) * pageSize, take: pageSize, include: { _count: { select: { products: true } } } }),
+      this.prisma.campaign.findMany({
+        where,
+        orderBy: [{ startsAt: "desc" }, { id: "asc" }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: { _count: { select: { products: true } } },
+      }),
     ]);
     return { items: rows.map((c) => ({ ...toAdminCampaignDto(c), productCount: c._count.products })), total, page, pageSize };
   }
@@ -105,8 +124,13 @@ export class CampaignsService {
   }
 
   /** Resolve sale prices (salePrice or discountPercent of the current list price) and validate they discount. */
-  private async resolveProducts(items: CampaignProductInput[]): Promise<{ productId: string; variantId: string | null; salePrice: string; stockLimit: number | null }[]> {
-    const products = await this.prisma.product.findMany({ where: { id: { in: items.map((i) => i.productId) }, deletedAt: null }, include: { variants: true } });
+  private async resolveProducts(
+    items: CampaignProductInput[],
+  ): Promise<{ productId: string; variantId: string | null; salePrice: string; stockLimit: number | null }[]> {
+    const products = await this.prisma.product.findMany({
+      where: { id: { in: items.map((i) => i.productId) }, deletedAt: null },
+      include: { variants: true },
+    });
     const errors: Record<string, string> = {};
     const seen = new Set<string>();
     const out = items.map((item, i) => {
@@ -126,20 +150,28 @@ export class CampaignsService {
       // Product-wide rules are compared with the cheapest active variant (or the base price).
       const candidates = v ? [v.price] : p.variants.filter((x) => x.isActive).map((x) => x.price);
       const listPaisa = candidates.length > 0 ? Math.min(...candidates.map(toPaisa)) : toPaisa(p.price);
-      const salePaisa = item.salePrice !== undefined ? takaToPaisa(item.salePrice) : Math.round((listPaisa * (100 - (item.discountPercent ?? 0))) / 100);
+      const salePaisa =
+        item.salePrice !== undefined ? takaToPaisa(item.salePrice) : Math.round((listPaisa * (100 - (item.discountPercent ?? 0))) / 100);
       if (salePaisa >= listPaisa) errors[`products.${i}.salePrice`] = "অফার মূল্য বর্তমান দামের চেয়ে কম হতে হবে";
-      return { productId: item.productId, variantId: item.variantId ?? null, salePrice: paisaToDecimalString(salePaisa), stockLimit: item.stockLimit ?? null };
+      return {
+        productId: item.productId,
+        variantId: item.variantId ?? null,
+        salePrice: paisaToDecimalString(salePaisa),
+        stockLimit: item.stockLimit ?? null,
+      };
     });
     if (Object.keys(errors).length) throw invalid(errors);
     return out.filter((x): x is NonNullable<typeof x> => x !== null);
   }
 
   private checkWindow(startsAt: Date, endsAt: Date): void {
-    if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || startsAt >= endsAt) throw invalid({ endsAt: "শেষের সময় শুরুর পরে হতে হবে" });
+    if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || startsAt >= endsAt)
+      throw invalid({ endsAt: "শেষের সময় শুরুর পরে হতে হবে" });
   }
 
   private conflict(err: unknown): never {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") throw new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
+      throw new AppError(409, "CONFLICT", "এই স্লাগ ইতিমধ্যে ব্যবহৃত", { fieldErrors: { slug: "এই স্লাগ ইতিমধ্যে ব্যবহৃত" } });
     throw err;
   }
 
@@ -167,7 +199,17 @@ export class CampaignsService {
           },
         });
         for (const [position, p] of products.entries()) await tx.campaignProduct.create({ data: { campaignId: c.id, ...p, position } });
-        await this.audit.record({ actorId: actor.id, action: "campaign.create", entityType: "Campaign", entityId: c.id, metadata: { name: c.name, type: c.type, products: products.length }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "campaign.create",
+            entityType: "Campaign",
+            entityId: c.id,
+            metadata: { name: c.name, type: c.type, products: products.length },
+            ...auditContext(req),
+          },
+          tx,
+        );
         return c.id;
       });
       this.revalidate.notify([RevalidateTags.campaigns, RevalidateTags.products], "campaign.create");
@@ -190,7 +232,19 @@ export class CampaignsService {
       await this.prisma.$transaction(async (tx) => {
         await tx.campaign.update({
           where: { id },
-          data: { type, name: dto.name, slug: dto.slug, title: dto.title, subtitle: dto.subtitle, imageUrl: dto.imageUrl, linkUrl: dto.linkUrl, startsAt, endsAt, isActive: dto.isActive, position: dto.position },
+          data: {
+            type,
+            name: dto.name,
+            slug: dto.slug,
+            title: dto.title,
+            subtitle: dto.subtitle,
+            imageUrl: dto.imageUrl,
+            linkUrl: dto.linkUrl,
+            startsAt,
+            endsAt,
+            isActive: dto.isActive,
+            position: dto.position,
+          },
         });
         if (products) {
           // Keep soldCount of rows that stay (stock limits keep counting); replace the rest.
@@ -201,13 +255,26 @@ export class CampaignsService {
             const next = wanted.get(key(row));
             if (!next) await tx.campaignProduct.delete({ where: { id: row.id } });
             else {
-              await tx.campaignProduct.update({ where: { id: row.id }, data: { salePrice: next.salePrice, stockLimit: next.stockLimit, position: next.position } });
+              await tx.campaignProduct.update({
+                where: { id: row.id },
+                data: { salePrice: next.salePrice, stockLimit: next.stockLimit, position: next.position },
+              });
               wanted.delete(key(row));
             }
           }
           for (const p of wanted.values()) await tx.campaignProduct.create({ data: { campaignId: id, ...p } });
         }
-        await this.audit.record({ actorId: actor.id, action: "campaign.update", entityType: "Campaign", entityId: id, metadata: { fields: Object.keys(dto) }, ...auditContext(req) }, tx);
+        await this.audit.record(
+          {
+            actorId: actor.id,
+            action: "campaign.update",
+            entityType: "Campaign",
+            entityId: id,
+            metadata: { fields: Object.keys(dto) },
+            ...auditContext(req),
+          },
+          tx,
+        );
       });
     } catch (err) {
       this.conflict(err);
@@ -221,7 +288,17 @@ export class CampaignsService {
     if (!c) throw NOT_FOUND();
     await this.prisma.$transaction(async (tx) => {
       await tx.campaign.delete({ where: { id } });
-      await this.audit.record({ actorId: actor.id, action: "campaign.delete", entityType: "Campaign", entityId: id, metadata: { name: c.name }, ...auditContext(req) }, tx);
+      await this.audit.record(
+        {
+          actorId: actor.id,
+          action: "campaign.delete",
+          entityType: "Campaign",
+          entityId: id,
+          metadata: { name: c.name },
+          ...auditContext(req),
+        },
+        tx,
+      );
     });
     this.revalidate.notify([RevalidateTags.campaigns, RevalidateTags.products], "campaign.delete");
   }

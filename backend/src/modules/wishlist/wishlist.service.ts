@@ -16,7 +16,11 @@ export class WishlistService {
 
   /** Newest first; products that are no longer published are listed with `product: null` so the UI can drop them. */
   async list(userId: string) {
-    const rows = await this.prisma.wishlistItem.findMany({ where: { userId }, orderBy: [{ createdAt: "desc" }, { id: "asc" }], take: WISHLIST_MAX });
+    const rows = await this.prisma.wishlistItem.findMany({
+      where: { userId },
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      take: WISHLIST_MAX,
+    });
     const products = await this.products.byIds(rows.map((r) => r.productId));
     return {
       items: rows.map((r) => ({ productId: r.productId, addedAt: r.createdAt.toISOString(), product: products.get(r.productId) ?? null })),

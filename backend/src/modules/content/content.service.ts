@@ -41,8 +41,12 @@ function checkWindow(startsAt: Date | null | undefined, endsAt: Date | null | un
   }
 }
 
-const dateOrNull = (v: string | null | undefined): Date | null | undefined => (v === undefined ? undefined : v === null ? null : new Date(v));
-const changedFields = (dto: object) => Object.entries(dto).filter(([, v]) => v !== undefined).map(([k]) => k);
+const dateOrNull = (v: string | null | undefined): Date | null | undefined =>
+  v === undefined ? undefined : v === null ? null : new Date(v);
+const changedFields = (dto: object) =>
+  Object.entries(dto)
+    .filter(([, v]) => v !== undefined)
+    .map(([k]) => k);
 const pick = <T>(next: T | undefined, prev: T): T => (next === undefined ? prev : next);
 
 @Injectable()
@@ -147,7 +151,10 @@ export class ContentService {
   // ---------------- Hero banners (ContentBlock type HERO_BANNER) ----------------
 
   async listBanners(): Promise<HeroBanner[]> {
-    const rows = await this.prisma.contentBlock.findMany({ where: { type: BLOCK_TYPE_BANNER }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+    const rows = await this.prisma.contentBlock.findMany({
+      where: { type: BLOCK_TYPE_BANNER },
+      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+    });
     return rows.map(toBanner);
   }
 
@@ -221,7 +228,11 @@ export class ContentService {
   async deleteBanner(id: string, ctx: AuditContext): Promise<void> {
     const prev = toBanner(await this.bannerRow(id));
     await this.prisma.contentBlock.delete({ where: { id } });
-    await this.record(ctx, "content.banner.delete", "ContentBlock", id, { kind: "hero-banner", title: prev.title, imageUrl: prev.imageUrl });
+    await this.record(ctx, "content.banner.delete", "ContentBlock", id, {
+      kind: "hero-banner",
+      title: prev.title,
+      imageUrl: prev.imageUrl,
+    });
   }
 
   async reorderBanners(ids: string[], ctx: AuditContext): Promise<HeroBanner[]> {
@@ -233,7 +244,10 @@ export class ContentService {
   // ---------------- Home sections (ContentBlock type HOME_SECTION) ----------------
 
   async listSections(): Promise<HomeSection[]> {
-    const rows = await this.prisma.contentBlock.findMany({ where: { type: BLOCK_TYPE_SECTION }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+    const rows = await this.prisma.contentBlock.findMany({
+      where: { type: BLOCK_TYPE_SECTION },
+      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+    });
     return rows.map(toSection);
   }
 
@@ -271,7 +285,8 @@ export class ContentService {
   async updateSection(id: string, dto: UpdateHomeSectionDto, ctx: AuditContext): Promise<HomeSection> {
     const prev = toSection(await this.sectionRow(id));
     const type = dto.type ?? prev.type;
-    const config = dto.config !== undefined || dto.type !== undefined ? normaliseHomeSectionConfig(type, dto.config ?? prev.config) : prev.config;
+    const config =
+      dto.config !== undefined || dto.type !== undefined ? normaliseHomeSectionConfig(type, dto.config ?? prev.config) : prev.config;
     try {
       const row = await this.prisma.contentBlock.update({
         where: { id },
@@ -316,8 +331,14 @@ export class ContentService {
 
   async getPublicHome(now = new Date()) {
     const [banners, sections] = await Promise.all([
-      this.prisma.contentBlock.findMany({ where: { type: BLOCK_TYPE_BANNER, isActive: true }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
-      this.prisma.contentBlock.findMany({ where: { type: BLOCK_TYPE_SECTION, isActive: true }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] }),
+      this.prisma.contentBlock.findMany({
+        where: { type: BLOCK_TYPE_BANNER, isActive: true },
+        orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      }),
+      this.prisma.contentBlock.findMany({
+        where: { type: BLOCK_TYPE_SECTION, isActive: true },
+        orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      }),
     ]);
     return {
       heroBanners: banners

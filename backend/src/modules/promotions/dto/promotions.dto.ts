@@ -27,7 +27,10 @@ const UpperTrim = () => Transform(({ value }: { value: unknown }) => (typeof val
 const MONEY = { maxDecimalPlaces: 2 };
 
 export class CreateCouponDto {
-  @UpperTrim() @IsString() @Matches(/^[A-Z0-9_-]{3,40}$/, { message: "কোডে ৩-৪০টি ইংরেজি বড় হাতের অক্ষর, সংখ্যা, - বা _ থাকতে পারে" }) code!: string;
+  @UpperTrim()
+  @IsString()
+  @Matches(/^[A-Z0-9_-]{3,40}$/, { message: "কোডে ৩-৪০টি ইংরেজি বড় হাতের অক্ষর, সংখ্যা, - বা _ থাকতে পারে" })
+  code!: string;
   @IsIn(["PERCENT", "FIXED", "FREE_SHIPPING"]) type!: "PERCENT" | "FIXED" | "FREE_SHIPPING";
   @ApiPropertyOptional({ description: "PERCENT: 0-100 (exclusive of 0). FIXED: Taka. FREE_SHIPPING: 0 or omitted." })
   @IsOptional()
@@ -36,7 +39,8 @@ export class CreateCouponDto {
   @Max(9_999_999_999)
   value?: number;
   @IsOptional() @IsNumber(MONEY) @Min(0) minSubtotal?: number;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsNumber(MONEY) @Min(0) maxDiscount?: number | null;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsNumber(MONEY) @Min(0) maxDiscount?:
+    number | null;
   @IsOptional() @Trim() @IsString() @MaxLength(300) description?: string;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsDateString() startsAt?: string | null;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsDateString() expiresAt?: string | null;
@@ -77,10 +81,17 @@ export class CampaignProductInput {
 export class CreateCampaignDto {
   @IsIn(["FLASH_SALE", "BANNER"]) type!: "FLASH_SALE" | "BANNER";
   @Trim() @IsString() @MinLength(1) @MaxLength(120) name!: string;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @Trim() @Matches(SLUG_PATTERN) @MaxLength(120) slug?: string | null;
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
+  @Trim()
+  @Matches(SLUG_PATTERN)
+  @MaxLength(120)
+  slug?: string | null;
   @IsOptional() @Trim() @IsString() @MaxLength(200) title?: string;
   @IsOptional() @Trim() @IsString() @MaxLength(300) subtitle?: string;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @Trim() @Matches(IMAGE_URL_PATTERN) imageUrl?: string | null;
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @Trim() @Matches(IMAGE_URL_PATTERN) imageUrl?:
+    string | null;
   @ApiPropertyOptional({ nullable: true, description: "Relative storefront path (/category/x) or https URL" })
   @IsOptional()
   @ValidateIf((_o, v) => v !== null)
@@ -92,7 +103,12 @@ export class CreateCampaignDto {
   @IsDateString() endsAt!: string;
   @IsOptional() @IsBoolean() isActive?: boolean;
   @IsOptional() @IsInt() @Min(0) @Max(100000) position?: number;
-  @IsOptional() @IsArray() @ArrayMaxSize(500) @ValidateNested({ each: true }) @Type(() => CampaignProductInput) products?: CampaignProductInput[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => CampaignProductInput)
+  products?: CampaignProductInput[];
 }
 export class UpdateCampaignDto extends PartialType(CreateCampaignDto) {}
 

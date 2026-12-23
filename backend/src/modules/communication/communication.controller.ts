@@ -6,7 +6,14 @@ import { Public, RequirePermissions } from "@/common/contracts";
 import { Audit, type AuditContext } from "../admin-dashboard/audit-context";
 import { FORM_RATE_LIMIT } from "./communication.rules";
 import { CommunicationService, type ClientInfo } from "./communication.service";
-import { ContactDto, ContactListQueryDto, NewsletterDto, SubscriberListQueryDto, TokenDto, UpdateContactDto } from "./dto/communication.dto";
+import {
+  ContactDto,
+  ContactListQueryDto,
+  NewsletterDto,
+  SubscriberListQueryDto,
+  TokenDto,
+  UpdateContactDto,
+} from "./dto/communication.dto";
 
 function clientOf(req: Request): ClientInfo {
   const ua = req.headers["user-agent"];

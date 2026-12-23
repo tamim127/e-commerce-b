@@ -61,7 +61,9 @@ export class OrdersService {
     const provider = this.payments.resolveForCheckout(dto.paymentMethod);
     const email = (dto.customer.email ?? user?.email ?? "").trim().toLowerCase();
     if (!email) {
-      throw new AppError(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "সঠিক ইমেইল ঠিকানা লিখুন", { fieldErrors: { "customer.email": "সঠিক ইমেইল ঠিকানা লিখুন" } });
+      throw new AppError(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "সঠিক ইমেইল ঠিকানা লিখুন", {
+        fieldErrors: { "customer.email": "সঠিক ইমেইল ঠিকানা লিখুন" },
+      });
     }
     const cart = await this.cart.getCart(req);
     if (!cart || cart.lines.length === 0) throw EMPTY_CART_ERROR();
@@ -133,7 +135,9 @@ export class OrdersService {
                 addresses: {
                   create: [
                     { type: "SHIPPING" as const, ...dto.shippingAddress, email, postalCode: dto.shippingAddress.postalCode ?? null },
-                    ...(dto.billingAddress ? [{ type: "BILLING" as const, ...dto.billingAddress, email, postalCode: dto.billingAddress.postalCode ?? null }] : []),
+                    ...(dto.billingAddress
+                      ? [{ type: "BILLING" as const, ...dto.billingAddress, email, postalCode: dto.billingAddress.postalCode ?? null }]
+                      : []),
                   ],
                 },
                 statusHistory: {
@@ -170,11 +174,22 @@ export class OrdersService {
 
             if (priced.coupon?.ok && priced.coupon.couponId) {
               // A04: atomic global + per-user limit re-check and the redemption row (422 COUPON_INVALID on a lost race).
-              await this.commerce.redeemCoupon(tx, { couponId: priced.coupon.couponId, orderId: created.id, userId, amountPaisa: priced.totals.discountPaisa });
+              await this.commerce.redeemCoupon(tx, {
+                couponId: priced.coupon.couponId,
+                orderId: created.id,
+                userId,
+                amountPaisa: priced.totals.discountPaisa,
+              });
             }
             await this.cart.clearCart(cart.cartId, tx);
             await this.audit.record(
-              { actorId: userId, action: "order.create", entityType: "Order", entityId: created.id, metadata: { orderNumber, provider, total: paisaToTaka(priced.totals.totalPaisa), guest: !userId } },
+              {
+                actorId: userId,
+                action: "order.create",
+                entityType: "Order",
+                entityId: created.id,
+                metadata: { orderNumber, provider, total: paisaToTaka(priced.totals.totalPaisa), guest: !userId },
+              },
               tx,
             );
             return created;
@@ -203,7 +218,9 @@ export class OrdersService {
     }
     if (outOfStock.length) {
       throw new AppError(HttpStatus.CONFLICT, "OUT_OF_STOCK", "কিছু পণ্যের পর্যাপ্ত স্টক নেই।", {
-        details: { lines: outOfStock.map((l) => ({ productId: l.productId, variantId: l.variantId, requested: l.quantity, available: l.available })) },
+        details: {
+          lines: outOfStock.map((l) => ({ productId: l.productId, variantId: l.variantId, requested: l.quantity, available: l.available })),
+        },
       });
     }
     if (priced.coupon && !priced.coupon.ok) {
@@ -235,7 +252,10 @@ export class OrdersService {
       });
     } catch (err) {
       // The order is committed; a mail failure must not fail it (MailService records delivery failures itself).
-      this.logger.error({ orderNumber: order.orderNumber, err: err instanceof Error ? err.message : String(err) }, "order confirmation email failed");
+      this.logger.error(
+        { orderNumber: order.orderNumber, err: err instanceof Error ? err.message : String(err) },
+        "order confirmation email failed",
+      );
     }
   }
 
@@ -253,7 +273,8 @@ export class OrdersService {
       where: { userId: null, customerEmail: user.email.toLowerCase() },
       data: { userId, guestAccessTokenHash: null },
     });
-    if (count > 0) await this.audit.record({ actorId: userId, action: "order.claim_guest", entityType: "User", entityId: userId, metadata: { count } });
+    if (count > 0)
+      await this.audit.record({ actorId: userId, action: "order.claim_guest", entityType: "User", entityId: userId, metadata: { count } });
     return count;
   }
 
@@ -261,7 +282,13 @@ export class OrdersService {
     await this.claimGuestOrders(userId);
     const where = { userId };
     const [rows, total] = await this.prisma.$transaction([
-      this.prisma.order.findMany({ where, include: orderInclude, orderBy: { placedAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+      this.prisma.order.findMany({
+        where,
+        include: orderInclude,
+        orderBy: { placedAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
       this.prisma.order.count({ where }),
     ]);
     return { items: rows.map(toOrderView), total, page, pageSize };
@@ -298,10 +325,20 @@ export class OrdersService {
         await lockOrder(tx, orderId);
         const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, payments: true } });
         if (!isOrderCancellable(order.status as OrderStatusValue)) {
-          throw new AppError(HttpStatus.CONFLICT, "INVALID_STATUS_TRANSITION", "পাঠানো হয়ে গেছে এমন অর্ডার বাতিল করা যায় না।", { details: { from: order.status, to: "CANCELLED" } });
+          throw new AppError(HttpStatus.CONFLICT, "INVALID_STATUS_TRANSITION", "পাঠানো হয়ে গেছে এমন অর্ডার বাতিল করা যায় না।", {
+            details: { from: order.status, to: "CANCELLED" },
+          });
         }
-        await transitionOrder(tx, order, "CANCELLED", { actorId: opts.actorId, note: `বাতিল: ${opts.reason}`.slice(0, 500), extra: { cancelReason: opts.reason.slice(0, 500) } });
-        await this.commerce.restockForOrder(tx, stockLines(order.items), { id: order.orderNumber, actorId: opts.actorId, reason: "ORDER_CANCELLED" });
+        await transitionOrder(tx, order, "CANCELLED", {
+          actorId: opts.actorId,
+          note: `বাতিল: ${opts.reason}`.slice(0, 500),
+          extra: { cancelReason: opts.reason.slice(0, 500) },
+        });
+        await this.commerce.restockForOrder(tx, stockLines(order.items), {
+          id: order.orderNumber,
+          actorId: opts.actorId,
+          reason: "ORDER_CANCELLED",
+        });
         // Default policy (business may change it): a cancelled order gives its coupon use back.
         await this.commerce.releaseCoupon(tx, order.id);
         await this.payments.cancelOpenPayments(tx, order.id);
@@ -309,17 +346,35 @@ export class OrdersService {
           if (p.status === "PAID" || p.status === "PARTIALLY_REFUNDED") {
             const remaining = toPaisa(p.amount) - toPaisa(p.refundedAmount);
             if (remaining > 0) {
-              const refund = await this.payments.createRefund(tx, { orderId: order.id, paymentId: p.id, amountPaisa: remaining, reason: `অর্ডার বাতিল: ${opts.reason}`, actorId: opts.actorId });
+              const refund = await this.payments.createRefund(tx, {
+                orderId: order.id,
+                paymentId: p.id,
+                amountPaisa: remaining,
+                reason: `অর্ডার বাতিল: ${opts.reason}`,
+                actorId: opts.actorId,
+              });
               if (refund.status === "PENDING") refundIds.push(refund.id);
             }
           }
         }
-        const fresh = await tx.order.findUniqueOrThrow({ where: { id: order.id }, select: { paymentStatus: true, payments: { select: { status: true } } } });
-        if (!fresh.payments.some((p) => ["PAID", "PARTIALLY_REFUNDED", "REFUNDED"].includes(p.status)) && fresh.paymentStatus !== "CANCELLED") {
+        const fresh = await tx.order.findUniqueOrThrow({
+          where: { id: order.id },
+          select: { paymentStatus: true, payments: { select: { status: true } } },
+        });
+        if (
+          !fresh.payments.some((p) => ["PAID", "PARTIALLY_REFUNDED", "REFUNDED"].includes(p.status)) &&
+          fresh.paymentStatus !== "CANCELLED"
+        ) {
           await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "CANCELLED" } });
         }
         await this.audit.record(
-          { actorId: opts.actorId, action: opts.byStaff ? "order.cancel_by_staff" : "order.cancel", entityType: "Order", entityId: order.id, metadata: { orderNumber: order.orderNumber, from: order.status, reason: opts.reason } },
+          {
+            actorId: opts.actorId,
+            action: opts.byStaff ? "order.cancel_by_staff" : "order.cancel",
+            entityType: "Order",
+            entityId: order.id,
+            metadata: { orderNumber: order.orderNumber, from: order.status, reason: opts.reason },
+          },
           tx,
         );
       },
@@ -338,7 +393,11 @@ export class OrdersService {
     if (!LOOKUP_PATTERN.test(n)) throw notFound;
     const row = await this.prisma.order.findUnique({
       where: { orderNumber: n },
-      include: { statusHistory: { orderBy: { createdAt: "asc" } }, items: { select: { quantity: true } }, addresses: { where: { type: "SHIPPING" }, select: { phone: true } } },
+      include: {
+        statusHistory: { orderBy: { createdAt: "asc" } },
+        items: { select: { quantity: true } },
+        addresses: { where: { type: "SHIPPING" }, select: { phone: true } },
+      },
     });
     const phones = row ? [row.customerPhone, ...row.addresses.map((a) => a.phone)] : [];
     if (!row || !phones.includes(phone)) throw notFound;

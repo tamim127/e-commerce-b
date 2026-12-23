@@ -31,7 +31,10 @@ export function normaliseHomeSectionConfig(type: HomeSectionType, raw: Record<st
   }
   if (type === "CATEGORY_GRID") {
     const slugs = raw.categorySlugs;
-    if (slugs !== undefined && (!Array.isArray(slugs) || slugs.length > 24 || !slugs.every((s) => typeof s === "string" && SLUG_RE.test(s)))) {
+    if (
+      slugs !== undefined &&
+      (!Array.isArray(slugs) || slugs.length > 24 || !slugs.every((s) => typeof s === "string" && SLUG_RE.test(s)))
+    ) {
       fail("সঠিক ক্যাটাগরি বেছে নিন।");
     }
     return { categorySlugs: slugs as string[] | undefined, limit: limitOf(raw.limit, 24) };

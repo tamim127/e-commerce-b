@@ -51,7 +51,10 @@ export class DashboardService {
     return { gross, refunded, net: Math.round((gross - refunded) * 100) / 100, orders: Number(r.orders) };
   }
 
-  async salesTrend(days: number, now = new Date()): Promise<{ days: number; timezone: string; points: TrendPoint[]; totals: { orders: number; revenue: number } }> {
+  async salesTrend(
+    days: number,
+    now = new Date(),
+  ): Promise<{ days: number; timezone: string; points: TrendPoint[]; totals: { orders: number; revenue: number } }> {
     const from = dhakaStartOfDay(now, days - 1);
     const rows = await this.prisma.$queryRaw<{ day: string; orders: number; gross: unknown; refunded: unknown }[]>`
       WITH o AS (
@@ -73,10 +76,13 @@ export class DashboardService {
       dhakaDayRange(now, days),
       rows.map((r) => ({ day: r.day, orders: Number(r.orders), gross: toTaka(r.gross), refunded: toTaka(r.refunded) })),
     );
-    const totals = points.reduce((acc, p) => ({ orders: acc.orders + p.orders, revenue: Math.round((acc.revenue + p.revenue) * 100) / 100 }), {
-      orders: 0,
-      revenue: 0,
-    });
+    const totals = points.reduce(
+      (acc, p) => ({ orders: acc.orders + p.orders, revenue: Math.round((acc.revenue + p.revenue) * 100) / 100 }),
+      {
+        orders: 0,
+        revenue: 0,
+      },
+    );
     return { days, timezone: "Asia/Dhaka", points, totals };
   }
 
@@ -145,7 +151,9 @@ export class DashboardService {
       this.revenue(todayStart),
       this.revenue(last30Start),
       this.prisma.user.count({ where: { deletedAt: null, roles: { some: { role: { name: "customer" } } } } }),
-      this.prisma.user.count({ where: { deletedAt: null, createdAt: { gte: last30Start }, roles: { some: { role: { name: "customer" } } } } }),
+      this.prisma.user.count({
+        where: { deletedAt: null, createdAt: { gte: last30Start }, roles: { some: { role: { name: "customer" } } } },
+      }),
       this.prisma.product.count({ where: { deletedAt: null } }),
       this.prisma.product.count({ where: { deletedAt: null, status: "ACTIVE" } }),
       this.lowStockCountQuery(),

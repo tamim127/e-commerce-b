@@ -45,10 +45,19 @@ export async function transitionOrder(
     data: { status: to, ...stampFor(to, at), ...(opts.extra ?? {}) },
   });
   if (count !== 1) {
-    throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "অর্ডারটি এইমাত্র অন্য কেউ পরিবর্তন করেছেন। পাতাটি রিফ্রেশ করুন।", { details: { from, to } });
+    throw new AppError(HttpStatus.CONFLICT, "CONFLICT", "অর্ডারটি এইমাত্র অন্য কেউ পরিবর্তন করেছেন। পাতাটি রিফ্রেশ করুন।", {
+      details: { from, to },
+    });
   }
   await tx.orderStatusHistory.create({
-    data: { orderId: order.id, fromStatus: from, toStatus: to, note: opts.note ?? ORDER_STATUS_LABELS_BN[to], actorId: opts.actorId ?? null, createdAt: at },
+    data: {
+      orderId: order.id,
+      fromStatus: from,
+      toStatus: to,
+      note: opts.note ?? ORDER_STATUS_LABELS_BN[to],
+      actorId: opts.actorId ?? null,
+      createdAt: at,
+    },
   });
 }
 

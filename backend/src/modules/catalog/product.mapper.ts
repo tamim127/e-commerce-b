@@ -86,7 +86,9 @@ export function parseVariantOptions(value: Prisma.JsonValue): VariantOptionDefin
     const values = Array.isArray(o.values) ? o.values.filter((v): v is string => typeof v === "string") : [];
     const def: VariantOptionDefinitionDto = { key: o.key, label: typeof o.label === "string" ? o.label : o.key, values };
     if (o.swatches && typeof o.swatches === "object" && !Array.isArray(o.swatches)) {
-      def.swatches = Object.fromEntries(Object.entries(o.swatches as Record<string, unknown>).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+      def.swatches = Object.fromEntries(
+        Object.entries(o.swatches as Record<string, unknown>).filter(([, v]) => typeof v === "string"),
+      ) as Record<string, string>;
     }
     out.push(def);
   }
@@ -95,7 +97,10 @@ export function parseVariantOptions(value: Prisma.JsonValue): VariantOptionDefin
 
 export function parseOptions(value: Prisma.JsonValue): Record<string, string> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([, v]) => typeof v === "string")) as Record<
+    string,
+    string
+  >;
 }
 
 function attributeValue(value: string, type: string): string | number | boolean {
@@ -108,10 +113,20 @@ function compareAt(price: EffectivePrice): number | undefined {
   return price.compareAtPrice !== null && price.compareAtPrice > price.unitPrice ? paisaToTaka(price.compareAtPrice) : undefined;
 }
 
-export function priceProduct(product: { id: string; price: Prisma.Decimal; compareAtPrice: Prisma.Decimal | null }, variant: { id: string; price: Prisma.Decimal; compareAtPrice: Prisma.Decimal | null } | null, rules: readonly SaleRule[], at: Date): EffectivePrice {
+export function priceProduct(
+  product: { id: string; price: Prisma.Decimal; compareAtPrice: Prisma.Decimal | null },
+  variant: { id: string; price: Prisma.Decimal; compareAtPrice: Prisma.Decimal | null } | null,
+  rules: readonly SaleRule[],
+  at: Date,
+): EffectivePrice {
   const source = variant ?? product;
   return effectiveUnitPrice(
-    { productId: product.id, variantId: variant?.id ?? null, listPricePaisa: toPaisa(source.price), compareAtPricePaisa: toPaisaOrNull(source.compareAtPrice) },
+    {
+      productId: product.id,
+      variantId: variant?.id ?? null,
+      listPricePaisa: toPaisa(source.price),
+      compareAtPricePaisa: toPaisaOrNull(source.compareAtPrice),
+    },
     rules,
     at,
   );
@@ -152,7 +167,12 @@ export function toProductDto(p: PublicProductRow, rules: readonly SaleRule[], at
     rating: Number(p.ratingAvg.toString()),
     reviewsCount: p.reviewsCount,
     soldCount: p.soldCount,
-    attributes: p.attributes.map((a) => ({ key: a.key, label: a.label, value: attributeValue(a.value, a.valueType), ...(a.unit ? { unit: a.unit } : {}) })),
+    attributes: p.attributes.map((a) => ({
+      key: a.key,
+      label: a.label,
+      value: attributeValue(a.value, a.valueType),
+      ...(a.unit ? { unit: a.unit } : {}),
+    })),
     variantOptions: parseVariantOptions(p.variantOptions),
     variants: variants.map(({ v, price }) => ({
       id: v.id,

@@ -5,14 +5,15 @@ const isProd = process.env.NODE_ENV === "production";
 /**
  * Content-Security-Policy for the production build.
  * - Next.js injects inline bootstrap scripts, so script/style need 'unsafe-inline' (a nonce-based policy needs dynamic rendering).
- * - Images are served through /_next/image (same origin), so no third-party image host is required here.
+ * - Storefront images are served through /_next/image (same origin). The admin previews remote catalogue photos
+ *   unoptimized, so the demo photo CDNs (images.remotePatterns below) are allowed in img-src as well.
  * - Add the checkout/payment provider origins to connect-src/frame-src/script-src when a real gateway is integrated.
  */
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://cdn.dummyjson.com https://images.pexels.com",
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-ancestors 'self'",
@@ -31,7 +32,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     // Product photos come from the DummyJSON CDN (see services/remote/dummyjson.ts).
-    remotePatterns: [{ protocol: "https", hostname: "cdn.dummyjson.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.dummyjson.com" },
+      // Demo category/product photos (backend/prisma/demo-photos.ts), Pexels license.
+      { protocol: "https", hostname: "images.pexels.com", pathname: "/photos/**" },
+    ],
   },
   /**
    * Same-origin proxy to the NestJS API (backend/). The browser only ever talks to this origin, so the session

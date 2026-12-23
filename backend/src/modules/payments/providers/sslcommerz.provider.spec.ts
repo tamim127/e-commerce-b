@@ -360,25 +360,79 @@ describe("SSLCommerz provider", () => {
     const base = { status: "VALID", tran_id: "KB-1-A1", val_id: "V1", amount: "10.00" };
     const listed = "amount,status,tran_date,tran_id,val_id"; // tran_date listed but absent (seen on real sandbox IPNs)
 
-    it("matchVerifySign: listed-but-missing keys signed as empty (variant) are accepted", () => {
-      const sign = md5(joinSorted({ ...base, tran_date: "", store_passwd: md5(STORE_PASS) }));
-      expect(matchVerifySign({ ...base, verify_key: listed, verify_sign: sign }, STORE_PASS)).toBe("md5:missing-empty");
-      expect(matchVerifySign({ ...base, verify_key: listed, verify_sign: sign }, "wrong")).toBe(false);
+    /**
+     * SYNTHETIC IPN signed the way the real sandbox signs (confirmed by offline replay of a real IPN, 2026-12-23):
+     * tran_date is listed in verify_key and signed, but absent from the body we receive.
+     * verify_sign = md5(sorted k=v & store_passwd=md5(pw)); verify_sign_sha2 = sha256(same, store_passwd=sha256(pw)).
+     */
+    const TRAN_DATE = "2026-01-02 03:04:05";
+    const synthetic = () => {
+      const signed = { ...base, tran_date: TRAN_DATE };
+      return {
+        ...base,
+        verify_key: listed,
+        verify_sign: md5(joinSorted({ ...signed, store_passwd: md5(STORE_PASS) })),
+        verify_sign_sha2: sha256(joinSorted({ ...signed, store_passwd: sha256(STORE_PASS) })),
+      };
+    };
+
+    it("matchVerifySign: real sandbox scheme; a signed key missing from the body must be supplied by a trusted fill", () => {
+      const f = synthetic();
+      expect(matchVerifySign(f, STORE_PASS)).toBe(false);
+      expect(matchVerifySign(f, STORE_PASS, { tran_date: TRAN_DATE })).toBe("sha256+filled:tran_date");
+      expect(matchVerifySign({ ...f, verify_sign_sha2: undefined }, STORE_PASS, { tran_date: TRAN_DATE })).toBe("md5+filled:tran_date");
+      expect(matchVerifySign({ ...f, verify_sign_sha2: "0".repeat(64) }, STORE_PASS, { tran_date: TRAN_DATE })).toBe(
+        "md5+filled:tran_date",
+      );
+      expect(matchVerifySign(f, STORE_PASS, { tran_date: "2000-01-01 00:00:00" })).toBe(false);
+      expect(matchVerifySign(f, "wrong", { tran_date: TRAN_DATE })).toBe(false);
+      expect(matchVerifySign({ ...f, amount: "1.00" }, STORE_PASS, { tran_date: TRAN_DATE })).toBe(false);
+      // A body value always wins over the fill (the fill cannot replace a signed value that was sent).
+      expect(matchVerifySign({ ...f, tran_date: "2000-01-01 00:00:00" }, STORE_PASS, { tran_date: TRAN_DATE })).toBe(false);
+      // Unconfirmed variants are NOT accepted: missing key signed as empty, sha256 with md5(password).
+      const emptyVariant = md5(joinSorted({ ...base, tran_date: "", store_passwd: md5(STORE_PASS) }));
+      expect(matchVerifySign({ ...base, verify_key: listed, verify_sign: emptyVariant }, STORE_PASS)).toBe(false);
+      const sha2Md5Pw = sha256(joinSorted({ ...base, tran_date: TRAN_DATE, store_passwd: md5(STORE_PASS) }));
+      expect(matchVerifySign({ ...base, verify_key: listed, verify_sign_sha2: sha2Md5Pw }, STORE_PASS, { tran_date: TRAN_DATE })).toBe(
+        false,
+      );
     });
 
-    it("matchVerifySign: verify_sign_sha2 (sha256, password md5 or sha256) is accepted when verify_sign does not match", () => {
-      const s1 = sha256(joinSorted({ ...base, store_passwd: md5(STORE_PASS) }));
-      const f1 = { ...base, verify_key: listed, verify_sign: "0".repeat(32), verify_sign_sha2: s1 };
-      expect(matchVerifySign(f1, STORE_PASS)).toBe("sha256:present-only:pw-md5");
-      const s2 = sha256(joinSorted({ ...base, tran_date: "", store_passwd: sha256(STORE_PASS) }));
-      expect(matchVerifySign({ ...f1, verify_sign_sha2: s2 }, STORE_PASS)).toBe("sha256:missing-empty:pw-sha256");
-      expect(matchVerifySign(f1, "wrong")).toBe(false);
-      expect(matchVerifySign({ ...f1, amount: "1.00" }, STORE_PASS)).toBe(false);
-      expect(checkVerifySign(f1, STORE_PASS)).toBe(true);
+    it("verifyWebhook: IPN without tran_date verifies using tran_date from the validation API, with one validation call", async () => {
+      const gw = fakeGateway({
+        "/validationserverAPI.php": (url: URL) => ({
+          status: "VALID",
+          tran_id: "KB-1-A1",
+          val_id: url.searchParams.get("val_id"),
+          amount: "10.00",
+          currency_type: "BDT",
+          currency_amount: "10.00",
+          bank_tran_id: "BANK1",
+          risk_level: "0",
+          tran_date: TRAN_DATE,
+        }),
+      });
+      p.fetchImpl = gw.impl;
+      const ev = await p.verifyWebhook({ headers: {}, rawBody: new URLSearchParams(synthetic()).toString() });
+      expect(ev).toMatchObject({ eventId: "val:V1", providerRef: "KB-1-A1", status: "PAID", amountPaisa: 1000 });
+      expect((ev.payload as { signScheme: string }).signScheme).toBe("sha256+filled:tran_date");
+      expect(gw.calls).toHaveLength(1);
+
+      // The validation answer for this val_id carries another tran_date: still a mismatch.
+      const gw2 = fakeGateway({
+        "/validationserverAPI.php": () => ({ status: "VALID", tran_id: "KB-1-A1", val_id: "V1", tran_date: "2000-01-01 00:00:00" }),
+      });
+      p.fetchImpl = gw2.impl;
+      await expect(p.verifyWebhook({ headers: {}, rawBody: new URLSearchParams(synthetic()).toString() })).rejects.toBeInstanceOf(
+        WebhookVerificationError,
+      );
     });
+
+    /** Validation answer without the missing listed keys (value_c, value_d): the fill cannot help, mismatch stays. */
+    const noFill = { "/validationserverAPI.php": () => ({ status: "VALID", tran_id: "KB-261223-AB12CD-A1", val_id: "261223151044abc" }) };
 
     it("rejected IPN carries our tran_id and, in SANDBOX mode only, the raw body (never in live mode)", async () => {
-      p.fetchImpl = fakeGateway({}).impl;
+      p.fetchImpl = fakeGateway(noFill).impl;
       const raw = vectorBody.replace(PHP_VECTOR_SIGN, "0".repeat(32));
       const e1 = (await p.verifyWebhook({ headers: {}, rawBody: raw }).catch((e: unknown) => e)) as WebhookVerificationError;
       expect(e1.context.providerRef).toBe("KB-261223-AB12CD-A1");
@@ -387,7 +441,7 @@ describe("SSLCommerz provider", () => {
       process.env.SSLCOMMERZ_SANDBOX = "false";
       process.env.SSLCOMMERZ_ALLOW_LIVE = "true";
       const live = new SslcommerzPaymentProvider();
-      live.fetchImpl = fakeGateway({}).impl;
+      live.fetchImpl = fakeGateway(noFill).impl;
       const e2 = (await live.verifyWebhook({ headers: {}, rawBody: raw }).catch((e: unknown) => e)) as WebhookVerificationError;
       expect(e2).toBeInstanceOf(WebhookVerificationError);
       expect(e2.context.diagnosticBody).toBeUndefined();
@@ -395,7 +449,7 @@ describe("SSLCommerz provider", () => {
     });
 
     it("verify_sign mismatch: error lists key names only (verify_key, missing, unsigned), never values or the password", async () => {
-      const gw = fakeGateway({});
+      const gw = fakeGateway(noFill);
       p.fetchImpl = gw.impl;
       const raw = vectorBody.replace(PHP_VECTOR_SIGN, "0".repeat(32));
       const err = (await p.verifyWebhook({ headers: {}, rawBody: raw }).catch((e: unknown) => e)) as Error;
@@ -405,7 +459,8 @@ describe("SSLCommerz provider", () => {
       expect(err.message).toContain("unsigned=[store_amount]");
       expect(err.message).toContain("verify_key=[amount,bank_tran_id,");
       for (const secret of ["1250.00", "261223151044abc", "pay-1", STORE_PASS, "2612231510"]) expect(err.message).not.toContain(secret);
-      expect(gw.calls).toHaveLength(0);
+      // One validation call (to fetch listed-but-missing signed keys), then still a mismatch.
+      expect(gw.calls).toHaveLength(1);
     });
   });
 });

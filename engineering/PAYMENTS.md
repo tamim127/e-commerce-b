@@ -91,11 +91,13 @@ Host: `https://sandbox.sslcommerz.com` when `SSLCOMMERZ_SANDBOX` is not `false`;
 
 ### IPN signature: security notes
 
-- **Schemes accepted** (`matchVerifySign` in `sslcommerz.provider.ts`). The primary scheme is the official PHP library rule (`SslCommerzNotification::SSLCOMMERZ_hash_verify`; the Python library is the same). Neither official library reads `verify_sign_sha2`. Real sandbox IPNs on the live demo did not match it: their `verify_key` listed `tran_date`, but the body had no `tran_date`. So these variants are also accepted:
-  - listed-but-missing keys signed as `k=`;
-  - `verify_sign_sha2` = sha256 of the same string, with `store_passwd` = md5 or sha256 of the password.
+- **Signature scheme** (`matchVerifySign` in `sslcommerz.provider.ts`). This is the official PHP/Python library rule, confirmed on 2026-12-23 by replaying a real sandbox IPN offline. Take the `verify_key` fields, sorted by key and joined as `k=v` with `&`, plus `store_passwd`:
+  - `verify_sign` = md5 of that string, with `store_passwd` = md5(password);
+  - `verify_sign_sha2` = sha256 of that string, with `store_passwd` = sha256(password). It is preferred when present.
 
-  Every variant needs the store password, so accepting several does not help a forger. The matched scheme is stored on the event (`payload.signScheme`).
+  The real IPN body that reaches us has **no `tran_date`**, although `verify_key` lists it and the gateway signs it. So when a VALID IPN fails and listed keys are missing, the adapter calls the validation API for that `val_id` and **our** `tran_id`. That call is made for every VALID IPN anyway. It fills only the missing listed keys from that answer (body values always win) and checks once more. The matched scheme is stored on the event (`payload.signScheme`, e.g. `sha256+filled:tran_date`).
+
+  Unconfirmed variants (missing keys signed as empty, sha256 with md5(password)) are not accepted.
 - **On a mismatch** the rejected event's `processingError` and the log hold key names only: `verify_key`, `missing` (listed but absent) and `unsigned` (present but not signed). Never values, never the password.
 - **Sandbox only:** when the sandbox host is configured, the raw IPN body (max 16 KB) is also stored as `payload.sandboxRawBody` on the rejected event, for offline replay against candidate schemes. Replay it with `matchVerifySign(parseBody(raw), password)` in a local script that prints only the scheme name. An IPN body carries no credential, because SSLCommerz never sends `store_passwd`. This is never captured in live mode.
 - **Safety net:** a shopper who closes the browser must not stay PENDING because one IPN failed verification. When the signature does not verify:

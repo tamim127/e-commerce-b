@@ -75,7 +75,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Typography — Bengali-first (Hind Siliguri via next/font), Latin fallback */
+  /* Typography — Bengali-first (Anek Bangla via next/font), Latin fallback */
   --font-sans: var(--font-bn), "Segoe UI", system-ui, -apple-system, sans-serif;
 
   /* Shape — tighter than before: crisp cards, pills only for chips and search */
@@ -142,6 +142,16 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /*
+   * Anek Bangla's space glyph is narrow (0.16-0.18em vs 0.23-0.25em in Hind Siliguri), so Bengali words ran together.
+   * Declared on every element (not inherited from body) so the em is each element's own font size.
+   */
+  *,
+  ::before,
+  ::after {
+    word-spacing: 0.07em;
   }
 
   html {

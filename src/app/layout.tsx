@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri } from "next/font/google";
+import { Anek_Bangla } from "next/font/google";
 import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { SITE_CONFIG } from "@/config/site";
 import "./globals.css";
 
-const bengaliFont = Hind_Siliguri({
+/**
+ * Anek Bangla (owner request 2026-12-23: a more beautiful Bangla font; TL decision). Variable font: one file per
+ * subset covers every weight the UI uses (400/500 body, 600/700/800 headings), so weight 800 (font-extrabold) is a
+ * real face instead of synthetic bold (BUG-043). Only the wght axis is loaded (the wdth axis is not used).
+ */
+const bengaliFont = Anek_Bangla({
   subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-bn",
-  // "swap" always shows Hind Siliguri once it arrives. With "optional" a slow first visit (e.g. through the tunnel)
+  // "swap" always shows Anek Bangla once it arrives. With "optional" a slow first visit (e.g. through the tunnel)
   // kept the system Bengali font for the whole view, which looked like a different site. next/font adds a
   // metric-matched fallback face, so the swap causes little layout shift.
   display: "swap",

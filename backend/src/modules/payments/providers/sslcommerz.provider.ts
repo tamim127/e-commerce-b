@@ -79,12 +79,12 @@ function safeHexEqual(expectedHex: string, givenHex: string): boolean {
   return e.length === g.length && timingSafeEqual(e, g);
 }
 
-function signString(fields: Json, keys: string[], missingAsEmpty: boolean, passwd: string): string {
+function signString(fields: Json, keys: string[], passwd: string, fill: Json = {}): string {
   const data: Record<string, string> = {};
   for (const k of keys) {
-    const present = Object.prototype.hasOwnProperty.call(fields, k) && fields[k] !== undefined && fields[k] !== null;
-    if (present) data[k] = String(fields[k]);
-    else if (missingAsEmpty) data[k] = "";
+    const has = (o: Json) => Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined && o[k] !== null;
+    if (has(fields)) data[k] = String(fields[k]);
+    else if (has(fill)) data[k] = String(fill[k]);
   }
   data.store_passwd = passwd;
   return Object.keys(data)
@@ -94,32 +94,26 @@ function signString(fields: Json, keys: string[], missingAsEmpty: boolean, passw
 }
 
 /**
- * IPN signature check. Returns the name of the matching scheme, false on mismatch, null when unsigned.
+ * IPN signature check. Returns the matching scheme, false on mismatch, null when unsigned.
  *
- * Primary scheme = official SSLCommerz PHP library (SslCommerzNotification::SSLCOMMERZ_hash_verify; the Python lib
- * is the same but raises on a missing key): the `verify_key` fields PRESENT in the POST, store_passwd =
- * md5(store password), ksort, `k=v` joined with `&`, md5 == verify_sign. Neither official library reads
- * `verify_sign_sha2`. Because real sandbox IPNs did not match that scheme (A11, 2026-12-23), a few undocumented
- * variants are also accepted: listed-but-missing keys as `k=`, and `verify_sign_sha2` = sha256 of the same string
- * with store_passwd = md5 or sha256 of the password. Every variant needs the store password, so accepting several
- * does not let a third party forge a signature. The IPN is still only a trigger: the payment is confirmed through the
- * validation API in every case.
+ * Scheme (official SSLCommerz PHP/Python libraries, and confirmed by replaying a real sandbox IPN offline, 2026-12-23):
+ * the `verify_key` fields, ksorted, `k=v` joined with `&`, plus store_passwd:
+ * - `verify_sign`      = md5(string with store_passwd = md5(password))
+ * - `verify_sign_sha2` = sha256(string with store_passwd = sha256(password))
+ * Real sandbox IPNs list `tran_date` in verify_key but the body that reaches us has no `tran_date`, so the
+ * gateway signed a value we never received. `fill` supplies such listed-but-absent keys from a trusted source (the
+ * validation API answer for the same tran_id/val_id); body values always win. Without it, the check fails.
  */
-export function matchVerifySign(fields: Json, storePassword: string): string | false | null {
+export function matchVerifySign(fields: Json, storePassword: string, fill: Json = {}): string | false | null {
   const sign = typeof fields.verify_sign === "string" ? fields.verify_sign : "";
   const sign2 = typeof fields.verify_sign_sha2 === "string" ? fields.verify_sign_sha2 : "";
   const keyList = typeof fields.verify_key === "string" ? fields.verify_key : "";
   if ((!sign && !sign2) || !keyList) return null;
   const keys = signedKeys(keyList);
-  const pwMd5 = md5(storePassword);
-  for (const missingAsEmpty of [false, true]) {
-    const tag = missingAsEmpty ? "missing-empty" : "present-only";
-    if (sign && safeHexEqual(md5(signString(fields, keys, missingAsEmpty, pwMd5)), sign)) return `md5:${tag}`;
-    if (sign2) {
-      if (safeHexEqual(sha256(signString(fields, keys, missingAsEmpty, pwMd5)), sign2)) return `sha256:${tag}:pw-md5`;
-      if (safeHexEqual(sha256(signString(fields, keys, missingAsEmpty, sha256(storePassword))), sign2)) return `sha256:${tag}:pw-sha256`;
-    }
-  }
+  const filled = keys.filter((k) => !Object.prototype.hasOwnProperty.call(fields, k) && Object.prototype.hasOwnProperty.call(fill, k));
+  const tag = filled.length ? `+filled:${filled.join(",")}` : "";
+  if (sign2 && safeHexEqual(sha256(signString(fields, keys, sha256(storePassword), fill)), sign2)) return `sha256${tag}`;
+  if (sign && safeHexEqual(md5(signString(fields, keys, md5(storePassword), fill)), sign)) return `md5${tag}`;
   return false;
 }
 
@@ -339,7 +333,17 @@ export class SslcommerzPaymentProvider implements PaymentProvider {
     const fields = parseBody(req.rawBody);
     const tranId = typeof fields.tran_id === "string" ? fields.tran_id : "";
     if (!tranId) throw new WebhookVerificationError("missing tran_id");
-    const scheme = matchVerifySign(fields, cfg.storePassword);
+    const ipnStatus = String(fields.status ?? "").toUpperCase();
+    const valId = typeof fields.val_id === "string" ? fields.val_id : "";
+    const isValid = !!valId && (ipnStatus === "VALID" || ipnStatus === "VALIDATED");
+    let scheme = matchVerifySign(fields, cfg.storePassword);
+    let validation: (ValidationOutcome & { raw: Json }) | undefined;
+    if (scheme === false && isValid && verifySignDiagnostics(fields).missing.length > 0) {
+      // The gateway signs fields (tran_date) that do not reach us in the IPN body. Take them from the validation API
+      // for this val_id + OUR tran_id (the call we make anyway to confirm), then check the signature again.
+      validation = await this.validate(valId, tranId);
+      scheme = matchVerifySign(fields, cfg.storePassword, validation.raw);
+    }
     if (scheme === false) {
       // Key names only in the message (stored as PaymentEvent.processingError and logged): no values, no password.
       const d = verifySignDiagnostics(fields);
@@ -353,11 +357,9 @@ export class SslcommerzPaymentProvider implements PaymentProvider {
         },
       );
     }
-    const ipnStatus = String(fields.status ?? "").toUpperCase();
-    const valId = typeof fields.val_id === "string" ? fields.val_id : "";
     let fetched: FetchStatusResult;
-    if (valId && (ipnStatus === "VALID" || ipnStatus === "VALIDATED")) {
-      const v = await this.validate(valId, tranId);
+    if (isValid) {
+      const v = validation ?? (await this.validate(valId, tranId));
       fetched = {
         status: v.status,
         amountPaisa: v.amountPaisa,

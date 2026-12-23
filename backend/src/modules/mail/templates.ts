@@ -50,7 +50,7 @@ export function formatTaka(amount: number): string {
 function layout(title: string, bodyHtml: string): string {
   return (
     `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head>` +
-    `<body style="font-family:'Hind Siliguri',Arial,sans-serif;background:#f6f6f6;padding:24px;color:#1f2937">` +
+    `<body style="font-family:'Anek Bangla','Hind Siliguri',Arial,sans-serif;background:#f6f6f6;padding:24px;color:#1f2937">` +
     `<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:8px;padding:24px">` +
     `<h1 style="font-size:20px;margin:0 0 16px">${BRAND}</h1>${bodyHtml}` +
     `<p style="font-size:12px;color:#6b7280;margin-top:24px">এই ইমেইলটি স্বয়ংক্রিয়ভাবে পাঠানো হয়েছে। অনুগ্রহ করে উত্তর দেবেন না।</p>` +

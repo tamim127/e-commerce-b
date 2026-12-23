@@ -1,0 +1,6 @@
+done mobile HOME {"perf":85,"a11y":100,"bp":100,"seo":100,"fcp":1071,"lcp":3114,"cls":0,"tbt":259,"si":1735,"ttfb":10,"bytesKB":1181,"dom":0,"unusedJsKB":99,"unusedCssKB":0}
+done mobile CATEGORY {"perf":88,"a11y":100,"bp":100,"seo":100,"fcp":1065,"lcp":3926,"cls":0,"tbt":193,"si":1597,"ttfb":7,"bytesKB":947,"dom":0,"unusedJsKB":110,"unusedCssKB":0}
+done mobile PRODUCT {"perf":94,"a11y":100,"bp":100,"seo":100,"fcp":1067,"lcp":2350,"cls":0,"tbt":218,"si":1200,"ttfb":12,"bytesKB":729,"dom":0,"unusedJsKB":110,"unusedCssKB":0}
+done desktop HOME {"perf":100,"a11y":100,"bp":100,"seo":100,"fcp":317,"lcp":610,"cls":0,"tbt":0,"si":431,"ttfb":12,"bytesKB":1211,"dom":0,"unusedJsKB":100,"unusedCssKB":0}
+done desktop CATEGORY {"perf":99,"a11y":100,"bp":100,"seo":100,"fcp":297,"lcp":863,"cls":0,"tbt":0,"si":566,"ttfb":6,"bytesKB":958,"dom":0,"unusedJsKB":110,"unusedCssKB":0}
+done desktop PRODUCT {"perf":100,"a11y":100,"bp":100,"seo":100,"fcp":298,"lcp":507,"cls":0,"tbt":0,"si":425,"ttfb":16,"bytesKB":838,"dom":0,"unusedJsKB":110,"unusedCssKB":0}

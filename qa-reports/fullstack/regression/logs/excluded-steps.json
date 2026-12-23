@@ -1,0 +1,9 @@
+{
+ "build-003": "npm ci --dry-run touches the shared install (rule 5)",
+ "devcheck": "targets the user's next dev on :3000 (not ours)",
+ "dev-net": "targets the user's next dev on :3000 (not ours)",
+ "lighthouse": "writes into baseline qa-reports/logs; performance owned by A07",
+ "fixtures": "writes into baseline qa-reports/logs; ~25 extra builds",
+ "fixtures2": "same as fixtures",
+ "coldstart3": "writes into baseline qa-reports/logs"
+}

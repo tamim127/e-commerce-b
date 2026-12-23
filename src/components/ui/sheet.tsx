@@ -1,14 +1,29 @@
 "use client"
 
 import * as React from "react"
+import { useInertBackground } from "@/hooks/use-inert-background"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function Sheet({ open, onOpenChange, ...props }: SheetPrimitive.Root.Props) {
+  // Uncontrolled use is tracked through onOpenChange so the page behind can be made inert in both cases.
+  const [internalOpen, setInternalOpen] = React.useState(Boolean(props.defaultOpen))
+  const isOpen = open ?? internalOpen
+  useInertBackground(isOpen)
+  return (
+    <SheetPrimitive.Root
+      data-slot="sheet"
+      open={open}
+      onOpenChange={(next, details) => {
+        setInternalOpen(next)
+        onOpenChange?.(next, details)
+      }}
+      {...props}
+    />
+  )
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {

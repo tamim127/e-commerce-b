@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { formatCount, formatPrice, toBengaliDigits } from "@/lib/format";
@@ -18,7 +18,7 @@ export function CartLineItem({ line }: { line: ResolvedLine }) {
   return (
     <li className="flex gap-4 p-4 sm:gap-5 sm:p-5">
       <Link href={`/product/${line.product.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-white/50 sm:size-28" tabIndex={-1} aria-hidden>
-        <Image src={line.product.images[0]} alt="" fill sizes="112px" className="object-cover" />
+        <ProductImage src={line.product.images[0]} alt="" fill sizes="112px" className="object-cover" />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -46,7 +46,9 @@ export function CartLineItem({ line }: { line: ResolvedLine }) {
         {outOfStock ? (
           <p className="text-xs font-semibold text-danger" role="status">এই পণ্যটি এখন স্টকে নেই। সরিয়ে ফেলুন বা পরে কিনুন।</p>
         ) : line.quantity < line.requested ? (
-          <p className="text-xs font-semibold text-promo-600" role="status">শুধু {formatCount(line.stock)}টি স্টকে আছে, পরিমাণ সেই অনুযায়ী সমন্বয় করা হয়েছে।</p>
+          <p className="text-xs font-semibold text-promo-700" role="status">শুধু {formatCount(line.stock)}টি স্টকে আছে, পরিমাণ সেই অনুযায়ী সমন্বয় করা হয়েছে।</p>
+        ) : "issue" in line && typeof line.issue === "string" ? (
+          <p className="text-xs font-semibold text-promo-700" role="status">{line.issue}</p>
         ) : null}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">

@@ -1,0 +1,23 @@
+exit=0 signal=
+--- stdout ---
+{
+ "profile": {
+  "+8801712345678": "ACCEPT",
+  "০১৭১২৩৪৫৬৭৮": "ACCEPT",
+  "01712-345678": "ACCEPT",
+  "01912345678": "ACCEPT"
+ },
+ "checkout": {
+  "+8801712345678": "ACCEPT (order placed)",
+  "০১৭১২৩৪৫৬৭৮": "ACCEPT (order placed)",
+  "name81": "নামটি অনেক লম্বা"
+ },
+ "dupOrder": 1,
+ "dupUrl": "/checkout/success?order=BP-261222-4891",
+ "backFromSuccess": {
+  "url": "/checkout",
+  "text": "অর্ডারটি পাওয়া যায়নিঅর্ডার নম্বরটি সঠিক কিনা দেখুন, অথবা অর্ডার ট্র্যাক করুন।অর্ডার ট্র্যাক করুন"
+ }
+}
+
+--- stderr ---

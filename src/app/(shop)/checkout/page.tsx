@@ -6,6 +6,7 @@ import { getAllProducts } from "@/services/catalog.service";
 export const metadata: Metadata = {
   title: "চেকআউট",
   description: "ডেলিভারি ঠিকানা, ডেলিভারি ও পেমেন্ট পদ্ধতি বেছে নিয়ে অর্ডার নিশ্চিত করুন।",
+  robots: { index: false, follow: false },
 };
 
 export default async function CheckoutPage() {

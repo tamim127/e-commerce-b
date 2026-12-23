@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, MapPin, Package, Settings, UserRound, LayoutDashboard, Heart } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
-import { useIsHydrated } from "@/hooks/use-hydrated";
+import { useAuthReady } from "@/hooks/use-auth-ready";
+import { errorMessage } from "@/services/backend.service";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -22,7 +23,7 @@ const NAV = [
 
 /** Signed-in frame for every /account page. Shows a sign-in prompt for guests. */
 export function AccountShell({ children }: { children: React.ReactNode }) {
-  const hydrated = useIsHydrated();
+  const hydrated = useAuthReady();
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
   const pathname = usePathname();
@@ -32,6 +33,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
   if (!user) {
     return (
+      <>
+      <h1 className="sr-only">আমার অ্যাকাউন্ট</h1>
       <EmptyState
         icon={UserRound}
         title="অ্যাকাউন্টে প্রবেশ করুন"
@@ -43,11 +46,12 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           </div>
         }
       />
+      </>
     );
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="space-y-4">
         <div className="flex items-center gap-3 rounded-2xl glass p-4 ">
           <span className="flex size-11 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800">
@@ -84,9 +88,14 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         <Button
           variant="outline"
           className="w-full justify-start gap-2"
-          onClick={() => {
-            signOut();
-            toast("আপনি লগআউট করেছেন");
+          onClick={async () => {
+            try {
+              await signOut();
+              toast("আপনি লগআউট করেছেন");
+            } catch (error) {
+              // The local session state is cleared either way; tell the user if the server call failed.
+              toast.error(errorMessage(error));
+            }
             router.push("/");
           }}
         >

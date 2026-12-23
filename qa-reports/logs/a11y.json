@@ -1,0 +1,1000 @@
+{
+ "axe": {
+  "HOME-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 22,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CATEGORY-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900\"><a c",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "PRODUCT-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 12,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 49,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "SEARCH-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900\"><a c",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CART-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">আপনার কার্ট খালি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CHECKOUT-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">চেকআউট করার মতো পণ্য নেই</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "LOGIN-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">সহায়তা</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "REGISTER-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">সহায়তা</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CONTACT-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">সহায়তা</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ACCOUNT-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Page should contain a level-one heading",
+     "sample": "<html lang=\"bn\" class=\"_1vjiYq_variable h-full\">",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 43,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ABOUT-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "WISHLIST-375": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">উইশলিস্ট খালি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "NOTFOUND-375": {
+   "violations": [],
+   "passes": 30,
+   "incomplete": []
+  },
+  "HOME-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 33,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 51,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CATEGORY-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900\"><a c",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "PRODUCT-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 13,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "SEARCH-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900\"><a c",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CART-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">আপনার কার্ট খালি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CHECKOUT-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">চেকআউট করার মতো পণ্য নেই</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "LOGIN-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">সহায়তা</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "REGISTER-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">সহায়তা</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CONTACT-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">সহায়তা</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ACCOUNT-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Page should contain a level-one heading",
+     "sample": "<html lang=\"bn\" class=\"_1vjiYq_variable h-full\">",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ABOUT-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "WISHLIST-768": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">উইশলিস্ট খালি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "NOTFOUND-768": {
+   "violations": [],
+   "passes": 30,
+   "incomplete": []
+  },
+  "HOME-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 33,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CATEGORY-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 25,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900\"><a c",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "PRODUCT-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 13,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "SEARCH-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-ink-900\"><a c",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CART-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">আপনার কার্ট খালি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CHECKOUT-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">চেকআউট করার মতো পণ্য নেই</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "LOGIN-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">ক্যাটাগরি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "REGISTER-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">ক্যাটাগরি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CONTACT-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"mb-4 text-sm font-semibold text-white\">ক্যাটাগরি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ACCOUNT-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "page-has-heading-one",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Page should contain a level-one heading",
+     "sample": "<html lang=\"bn\" class=\"_1vjiYq_variable h-full\">",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 44,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ABOUT-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    }
+   ],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "WISHLIST-1440": {
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 1,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "sample": "<span class=\"rounded-full bg-promo-500 px-2 py-0.5 text-[11px] font-semibold\">নতুন</span>",
+     "tags": "wcag2aa"
+    },
+    {
+     "id": "heading-order",
+     "impact": "moderate",
+     "n": 1,
+     "help": "Heading levels should only increase by one",
+     "sample": "<h3 class=\"text-base font-semibold text-ink-900\">উইশলিস্ট খালি</h3>",
+     "tags": "best-practice"
+    }
+   ],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "duplicate-id-aria",
+    "label-content-name-mismatch"
+   ]
+  },
+  "NOTFOUND-1440": {
+   "violations": [],
+   "passes": 30,
+   "incomplete": []
+  }
+ },
+ "checks": {
+  "tabHome": {
+   "reached": 130,
+   "noIndicator": [
+    "INPUT#site-search::55:228"
+   ],
+   "obscuredBySticky": [
+    "A:মূল কনটেন্টে যান:12:12",
+    "BUTTON:ঘোষণা বন্ধ করুন:6:1404",
+    "A:ক্রয়বেলা — হোমপেজ:51:40",
+    "INPUT#site-search::55:228",
+    "BUTTON:খুঁজুন:55:1128",
+    "BUTTON#popular-পাঞ্জাবি:পাঞ্জাবি:137:208",
+    "A:লগইন:48:1228",
+    "A:উইশলিস্ট, ০টি পণ্য:48:1286"
+   ],
+   "invisibleFocused": [],
+   "firstFive": [
+    "মূল কনটেন্টে যান",
+    "ঘোষণা বন্ধ করুন",
+    "ক্রয়বেলা — হোমপেজ",
+    "",
+    "খুঁজুন"
+   ]
+  },
+  "searchFocus": {
+   "input": "none 2px none",
+   "wrapper": "none rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0",
+   "wrapperBorder": "rgb(223, 219, 211)"
+  },
+  "obscuredMobile": [
+   {
+    "label": "মূল কনটেন্টে যান",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "ঘোষণা বন্ধ করুন",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "মেনু খুলুন",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "ক্রয়বেলা — হোমপেজ",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "খুঁজুন",
+    "underBar": false,
+    "underHeader": true
+   }
+  ],
+  "lightboxTrap": {
+   "tabsInside": 1,
+   "of": 12,
+   "ariaModal": null,
+   "labelled": true
+  },
+  "reducedMotion": {
+   "slideBefore": 0,
+   "slideAfter8s": 0,
+   "pauseButtonState": "স্লাইড ১: গ্যাজেট ও ইলেকট্রনিকস",
+   "animations": [
+    "1e-05s"
+   ]
+  },
+  "textResize": {
+   "home": {
+    "overflow": true,
+    "clipped": 5
+   },
+   "product": {
+    "overflow": true,
+    "clipped": 6
+   },
+   "checkout": {
+    "overflow": true,
+    "clipped": 0
+   },
+   "contact": {
+    "overflow": true,
+    "clipped": 0
+   }
+  },
+  "toastLive": {
+   "region": "polite",
+   "role": null,
+   "qtyOutput": "polite"
+  },
+  "controlContrast": {
+   "input": {
+    "border": "rgb(223, 219, 211)",
+    "ratioBorderVsPageBg": 1.18,
+    "borderAlpha": 1
+   },
+   "select": {
+    "border": "rgb(223, 219, 211)",
+    "ratioBorderVsPageBg": 1.18,
+    "borderAlpha": 1
+   },
+   "textarea": {
+    "border": "rgb(223, 219, 211)",
+    "ratioBorderVsPageBg": 1.18,
+    "borderAlpha": 1
+   }
+  }
+ }
+}

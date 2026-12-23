@@ -1,0 +1,158 @@
+exit=0 signal=
+--- stdout ---
+{
+ "GRID": {
+  "GRID-CATEGORY-375": {
+   "cards": 12,
+   "cols": 2,
+   "rows": 6,
+   "ragged": 0,
+   "widths": [
+    166
+   ]
+  },
+  "GRID-SEARCH-375": {
+   "cards": 11,
+   "cols": 2,
+   "rows": 6,
+   "ragged": 0,
+   "widths": [
+    166
+   ]
+  },
+  "GRID-CATEGORY-768": {
+   "cards": 12,
+   "cols": 3,
+   "rows": 4,
+   "ragged": 0,
+   "widths": [
+    229
+   ]
+  },
+  "GRID-SEARCH-768": {
+   "cards": 11,
+   "cols": 3,
+   "rows": 4,
+   "ragged": 0,
+   "widths": [
+    229
+   ]
+  },
+  "GRID-CATEGORY-1440": {
+   "cards": 12,
+   "cols": 5,
+   "rows": 3,
+   "ragged": 0,
+   "widths": [
+    201
+   ]
+  },
+  "GRID-SEARCH-1440": {
+   "cards": 11,
+   "cols": 5,
+   "rows": 3,
+   "ragged": 0,
+   "widths": [
+    201
+   ]
+  }
+ },
+ "PAGES": {
+  "HOME": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 621,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms,tel:+8809612000000,mailto:support@example.com",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "CATEGORY": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 621,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms,tel:+8809612000000,mailto:support@example.com",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "CART": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 621,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms,tel:+8809612000000,mailto:support@example.com",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "ABOUT": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 621,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms,tel:+8809612000000,mailto:support@example.com",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "CONTACT": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 621,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms,tel:+8809612000000,mailto:support@example.com",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com",
+    "000000",
+    "example.com"
+   ]
+  },
+  "LOGIN": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 621,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms,tel:+8809612000000,mailto:support@example.com",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  }
+ },
+ "STATES": {
+  "cardHover": true,
+  "navHover": true
+ },
+ "FAV": {
+  "/icon.png": "200 image/png",
+  "/apple-icon.png": "200 image/png",
+  "/favicon.ico": "200 image/x-icon"
+ },
+ "THEME": "#059669",
+ "CLS": {
+  "HOME-375": 0,
+  "HOME-1440": 0,
+  "CATEGORY-375": 0,
+  "CATEGORY-1440": 0,
+  "PRODUCT-375": 0,
+  "PRODUCT-1440": 0
+ },
+ "TRANS": [
+  "0.15s",
+  "0.7s",
+  "0.5s",
+  "0.3s"
+ ],
+ "DISABLED": [],
+ "BTN": 10
+}
+
+--- stderr ---

@@ -1,0 +1,103 @@
+{
+ "filters": {
+  "initial": "৪৬",
+  "priceChip": {
+   "url": "/category/fashion?minPrice=1000&maxPrice=3000",
+   "count": "৮",
+   "prices": [
+    "৩,০০০",
+    "২,৪০০",
+    "৩,০০০",
+    "২,৪০০",
+    "২,৭৬০",
+    "২,৪০০",
+    "৩,০০০",
+    "২,৪০০"
+   ]
+  },
+  "clear": {
+   "url": "/category/fashion",
+   "count": "৪৬"
+  },
+  "rating4": {
+   "url": "/category/fashion?minRating=4",
+   "count": "১৭"
+  },
+  "brand": {
+   "url": "/category/fashion?brand=rolex",
+   "count": "৬",
+   "checkedAfter": true
+  },
+  "minGtMax": {
+   "url": "/category/fashion?minPrice=1000&maxPrice=5000",
+   "count": "১৯",
+   "body": false
+  },
+  "negative": {
+   "url": "/category/fashion",
+   "count": "৪৬"
+  },
+  "badParams": {
+   "count": "০",
+   "cards": 0,
+   "crashed": false
+  },
+  "noResults": {
+   "cards": 0,
+   "text": "হোম সব ক্যাটাগরি ফ্যাশন ফ্যাশন পুরুষ, মহিলা ও কিডস পোশাক, জুতা ও আনুষাঙ্গিক। পুরুষদের পোশাক নারীদের পোশাক জুতা দাম সর্বনিম্ন দাম – সর্বোচ্চ দাম এই তালিকায় দাম ৳২,৪০০ – ৳১৯,২০,০০০ ১০০০ টাকার নিচে ১০০০",
+   "hasClearLink": 3
+  }
+ },
+ "search": {
+  "suggest": {
+   "listbox": 1,
+   "options": 6,
+   "expanded": "true",
+   "sample": [
+    "বাদামি চামড়ার বেল্ট ঘড়ি ৳১০,৮০০",
+    "Longines মাস্টার কালেকশন ৳১,৮০,০০০",
+    "Rolex সেলিনি ডেট কালো ডায়াল ৳১০,৮০,০০০"
+   ]
+  },
+  "arrow": "বাদামি চামড়ার বেল্ট ঘড়ি৳১০,৮",
+  "escClosed": true,
+  "enterOnOption": "/product/brown-leather-belt-watch-93",
+  "enterSubmit": {
+   "url": "/search?q=watch",
+   "h1": "“watch” এর ফলাফল",
+   "cards": 47
+  },
+  "emptySubmit": {
+   "url": "/",
+   "toast": 0
+  },
+  "whitespace": {
+   "url": "/"
+  },
+  "xss": {
+   "url": "/search?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+   "alerted": false,
+   "h1": "“<script>alert(1)</script>” এর ফলাফল",
+   "scriptInDom": false
+  },
+  "long": {
+   "status": "loaded",
+   "noResults": "হোম\nঅনুসন্ধান\n“xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "overflow": false
+  },
+  "noMatch": "হোম অনুসন্ধান “zzzzqqq” এর ফলাফল কোনো ফলাফল পাওয়া যায়নি “zzzzqqq” এর সাথে মেলে এমন পণ্য নেই। বানান দেখুন বা অন্য শব্দ লিখে চেষ্টা করুন। পাঞ্জাবি পাওয়ার ব্যাং",
+  "api": {
+   "status": 200,
+   "type": "application/json",
+   "n": null
+  },
+  "apiEmpty": 200,
+  "apiLong": 200
+ },
+ "gallery": {
+  "s0": "2Fbeauty%2Fessence-mascara-lash-princess%2F1.webp&w=640&q=75",
+  "thumbs": 0,
+  "lightboxFocus": true,
+  "focusBack": true
+ }
+}

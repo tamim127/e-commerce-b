@@ -1,16 +1,16 @@
 "use client";
 
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePublishedSearchQuery } from "@/stores/search-query";
+import { useEffect, useState, useId } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const POPULAR = ["পাঞ্জাবি", "পাওয়ার ব্যাংক", "বাসমতী চাল", "স্মার্টওয়াচ", "যোগা ম্যাট"];
-const LISTBOX_ID = "search-listbox";
 
 interface Suggestions {
   products: Array<{ slug: string; name: string; image: string; price: number }>;
@@ -30,7 +30,15 @@ interface Option {
 
 export function SearchBar({ className, autoFocus = false }: { className?: string; autoFocus?: boolean }) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  // The header renders two search bars (desktop and mobile rows), so ids must be unique per instance.
+  const uid = useId();
+  const inputId = `site-search-${uid}`;
+  const LISTBOX_ID = `search-listbox-${uid}`;
+  // Show the current search term on /search; `typed` overrides it while the user edits.
+  const urlQuery = usePublishedSearchQuery();
+  const [typed, setTyped] = useState<string | null>(null);
+  const query = typed ?? urlQuery;
+  const setQuery = setTyped;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   // Results are stored with the term they belong to, so stale responses are never shown.
@@ -57,8 +65,12 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
 
   function search(value: string) {
     const trimmed = value.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      document.getElementById(inputId)?.focus();
+      return;
+    }
     setOpen(false);
+    setTyped(null);
     setActive(-1);
     router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   }
@@ -77,6 +89,7 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     const key = event.key;
     if (key === "Escape") {
+      event.preventDefault();
       setOpen(false);
       setActive(-1);
       return;
@@ -110,10 +123,11 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
         }}
         className="flex w-full items-center rounded-full border border-ink-200 bg-white/50 p-1 pl-4 transition focus-within:border-brand-500 focus-within:bg-white focus-within:ring-3 focus-within:ring-brand-500/20"
       >
-        <label htmlFor="site-search" className="sr-only">পণ্য খুঁজুন</label>
+        <label htmlFor={inputId} className="sr-only">পণ্য খুঁজুন</label>
         <Search className="size-4 shrink-0 text-ink-400" aria-hidden />
         <input
-          id="site-search"
+          id={inputId}
+          data-testid="search-input"
           type="search"
           value={query}
           autoFocus={autoFocus}
@@ -219,7 +233,7 @@ function buildOptions(
       content: (
         <>
           <span className="relative size-10 shrink-0 overflow-hidden rounded-md bg-ink-100">
-            <Image src={product.image} alt="" fill sizes="40px" className="object-cover" />
+            <ProductImage src={product.image} alt="" fill sizes="40px" className="object-cover" />
           </span>
           <span className="min-w-0 flex-1 truncate">{product.name}</span>
           <span className="text-xs font-semibold text-ink-900">{formatPrice(product.price)}</span>

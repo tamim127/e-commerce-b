@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { formatCount, toBengaliDigits } from "@/lib/format";
@@ -42,7 +42,7 @@ function Tile({ item, slot }: { item: ShowcaseItem; slot: number }) {
   if (!copy) return null;
   const shape = SHAPE_BY_SLOT[slot] ?? "small";
   const image = (sizes: string, padding: string) => (
-    <Image
+    <ProductImage
       src={item.product.images[0]}
       alt=""
       fill
@@ -87,7 +87,7 @@ export async function BentoPromos() {
   return (
     <section aria-labelledby="bento-title" className="container-page mt-16">
       <h2 id="bento-title" className="mb-5 text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.7rem]">সংগ্রহ ঘুরে দেখুন</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
         {bento.slice(0, 4).map((item, slot) => (
           <Tile key={item.key} item={item} slot={slot} />
         ))}

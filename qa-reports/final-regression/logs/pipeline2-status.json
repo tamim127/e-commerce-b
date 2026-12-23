@@ -1,0 +1,122 @@
+{
+ "gate-tsc": {
+  "done": true,
+  "exit": 0,
+  "secs": 9,
+  "at": "2026-12-22T13:58:14.332Z"
+ },
+ "gate-eslint": {
+  "done": true,
+  "exit": 0,
+  "secs": 35,
+  "at": "2026-12-22T13:58:49.812Z"
+ },
+ "gate-vitest-1": {
+  "done": true,
+  "exit": 0,
+  "secs": 5,
+  "at": "2026-12-22T13:58:55.072Z"
+ },
+ "gate-vitest-2": {
+  "done": true,
+  "exit": 0,
+  "secs": 4,
+  "at": "2026-12-22T13:58:59.349Z"
+ },
+ "gate-vitest-3": {
+  "done": true,
+  "exit": 0,
+  "secs": 4,
+  "at": "2026-12-22T13:59:03.413Z"
+ },
+ "build-main": {
+  "done": true,
+  "exit": 0,
+  "secs": 37,
+  "at": "2026-12-22T13:59:39.988Z"
+ },
+ "wait-server": {
+  "done": true,
+  "exit": 1,
+  "secs": 47,
+  "at": "2026-12-22T14:00:27.305Z"
+ },
+ "reset-store": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T14:00:27.307Z"
+ },
+ "run-all": {
+  "done": true,
+  "exit": 0,
+  "secs": 2869,
+  "at": "2026-12-22T14:48:15.966Z"
+ },
+ "run-all-retry": {
+  "done": true,
+  "exit": 0,
+  "secs": 33,
+  "at": "2026-12-22T14:48:49.183Z"
+ },
+ "fixtures": {
+  "done": true,
+  "exit": 0,
+  "secs": 488,
+  "at": "2026-12-22T14:56:57.339Z"
+ },
+ "copy-fixtures": {
+  "done": true,
+  "exit": 0,
+  "secs": 1,
+  "at": "2026-12-22T14:56:58.230Z"
+ },
+ "fixtures2": {
+  "done": true,
+  "exit": 0,
+  "secs": 216,
+  "at": "2026-12-22T15:00:34.311Z"
+ },
+ "reeval": {
+  "done": true,
+  "exit": 0,
+  "secs": 167,
+  "at": "2026-12-22T15:03:21.372Z"
+ },
+ "reeval-d": {
+  "done": true,
+  "exit": 0,
+  "secs": 41,
+  "at": "2026-12-22T15:04:02.720Z"
+ },
+ "checkout-fields": {
+  "done": true,
+  "exit": 0,
+  "secs": 85,
+  "at": "2026-12-22T15:05:27.481Z"
+ },
+ "codecheck": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T15:05:27.724Z"
+ },
+ "scroll-matrix": {
+  "done": true,
+  "exit": 0,
+  "secs": 611,
+  "at": "2026-12-22T15:15:38.869Z"
+ },
+ "lh5-mobile": {
+  "done": true,
+  "exit": 0,
+  "secs": 164,
+  "at": "2026-12-22T15:18:22.385Z"
+ },
+ "lh5-desktop": {
+  "done": true,
+  "exit": 0,
+  "secs": 169,
+  "at": "2026-12-22T15:21:11.756Z"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "home": {
+  "cards": 0,
+  "testimonials": false,
+  "flashSale": 0,
+  "fakePhone": false,
+  "fakeSocial": 0,
+  "tel": 0,
+  "mailto": 0
+ },
+ "orders": {
+  "seededVisible": false
+ },
+ "category": {
+  "cards": 0,
+  "status": "see text",
+  "text": "হোম সব ক্যাটাগরি ফ্যাশন ফ্যাশন পুরুষ, মহিলা ও কিডস পোশাক, জুতা ও আনুষাঙ্গিক। পুরুষদের পোশাক নারীদের পোশাক জুতা এই ক্যাটাগরিতে এখনো পণ্য নেই শীঘ্রই নতুন পণ্য যুক"
+ },
+ "contactInfoRows": 0,
+ "contactSubmit": {
+  "alert": "একটি বিষয় বেছে নিন|",
+  "fakeSuccess": false
+ },
+ "login": {
+  "url": "http://localhost:3160/login",
+  "alert": "এই সেবাটি এখনো চালু হয়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন বা সরাসরি আমাদের সাথে যোগাযোগ করুন।|"
+ },
+ "aboutStats": 0
+}

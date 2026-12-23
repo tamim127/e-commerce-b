@@ -23,7 +23,7 @@ export function LegalPage({ title, updated, intro, children }: LegalPageProps) {
         {children}
       </article>
       <p className="mt-6 max-w-3xl text-sm text-ink-500">
-        প্রশ্ন থাকলে যোগাযোগ করুন: {SITE_CONFIG.supportEmail} · {SITE_CONFIG.supportPhone}
+        প্রশ্ন থাকলে যোগাযোগ করুন: {[SITE_CONFIG.supportEmail, SITE_CONFIG.supportPhone].filter(Boolean).join(" · ") || "যোগাযোগ পাতা দেখুন"}
       </p>
     </main>
   );

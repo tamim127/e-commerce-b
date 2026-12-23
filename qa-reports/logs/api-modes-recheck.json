@@ -1,0 +1,135 @@
+{
+ "ok": {
+  "search": {
+   "status": 200,
+   "ms": 2711,
+   "err": null,
+   "h1": "“ঘড়ি” এর ফলাফল",
+   "cards": 11,
+   "skeleton": 0,
+   "text": "হোম অনুসন্ধান “ঘড়ি” এর ফলাফল দাম সর্বনিম্ন দাম – সর্বোচ্চ দাম ১০০০ টাকার নিচে ১০০০ – ৩০০০",
+   "overflow": false
+  },
+  "categoryFiltered": {
+   "status": 200,
+   "ms": 1670,
+   "err": null,
+   "h1": "ফ্যাশন",
+   "cards": 12,
+   "skeleton": 0,
+   "text": "হোম সব ক্যাটাগরি ফ্যাশন ফ্যাশন পুরুষ, মহিলা ও কিডস পোশাক, জুতা ও আনুষাঙ্গিক। পুরুষদের পোশা",
+   "overflow": false
+  },
+  "productUnknown": {
+   "status": 200,
+   "ms": 1623,
+   "err": null,
+   "h1": "পাতাটি খুঁজে পাওয়া যায়নি",
+   "cards": 0,
+   "skeleton": 0,
+   "text": "ভুল ঠিকানা পাতাটি খুঁজে পাওয়া যায়নি লিংকটি হয়তো সরানো হয়েছে বা ভুল লেখা হয়েছে। হোমপেজ",
+   "overflow": false
+  },
+  "home": {
+   "status": 200,
+   "ms": 1742,
+   "err": null,
+   "h1": "ক্রয়বেলা — সব পণ্য, এক জায়গায়",
+   "cards": 35,
+   "skeleton": 0,
+   "text": "ক্রয়বেলা — সব পণ্য, এক জায়গায় গ্যাজেট ও ইলেকট্রনিকস নতুন প্রযুক্তি, সঠিক দামে স্মার্টফো",
+   "overflow": false
+  },
+  "productKnown": {
+   "status": 200,
+   "ms": 1599,
+   "err": null,
+   "h1": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস",
+   "cards": 5,
+   "skeleton": 0,
+   "text": "হোম বিউটি এসেন্স ম্যাসকারা লাশ প্রিন্সেস Essence এসেন্স ম্যাসকারা লাশ প্রিন্সেস ৩ টি রিভিউ",
+   "overflow": false
+  },
+  "categories": {
+   "status": 200,
+   "ms": 1575,
+   "err": null,
+   "h1": "সব ক্যাটাগরি",
+   "cards": 0,
+   "skeleton": 0,
+   "text": "হোম সব ক্যাটাগরি সব ক্যাটাগরি আপনার প্রয়োজনীয় পণ্য খুঁজে নিতে ক্যাটাগরি বেছে নিন। ফ্যাশন",
+   "overflow": false
+  },
+  "errs": [],
+  "serverLog": [
+   "[qa-fetch] mode=ok call#1 https://dummyjson.com/products?limit=200"
+  ]
+ },
+ "fail": {
+  "search": {
+   "status": 200,
+   "ms": 2295,
+   "err": null,
+   "h1": "“ঘড়ি” এর ফলাফল",
+   "cards": 1,
+   "skeleton": 0,
+   "text": "হোম অনুসন্ধান “ঘড়ি” এর ফলাফল দাম সর্বনিম্ন দাম – সর্বোচ্চ দাম ১০০০ টাকার নিচে ১০০০ – ৩০০০",
+   "overflow": false
+  },
+  "categoryFiltered": {
+   "status": 200,
+   "ms": 1635,
+   "err": null,
+   "h1": "ফ্যাশন",
+   "cards": 12,
+   "skeleton": 0,
+   "text": "হোম সব ক্যাটাগরি ফ্যাশন ফ্যাশন পুরুষ, মহিলা ও কিডস পোশাক, জুতা ও আনুষাঙ্গিক। পুরুষদের পোশা",
+   "overflow": false
+  },
+  "productUnknown": {
+   "status": 404,
+   "ms": 1586,
+   "err": null,
+   "h1": "পাতাটি খুঁজে পাওয়া যায়নি",
+   "cards": 0,
+   "skeleton": 0,
+   "text": "ভুল ঠিকানা পাতাটি খুঁজে পাওয়া যায়নি লিংকটি হয়তো সরানো হয়েছে বা ভুল লেখা হয়েছে। হোমপেজ",
+   "overflow": false
+  },
+  "home": {
+   "status": 200,
+   "ms": 1591,
+   "err": null,
+   "h1": "ক্রয়বেলা — সব পণ্য, এক জায়গায়",
+   "cards": 35,
+   "skeleton": 0,
+   "text": "ক্রয়বেলা — সব পণ্য, এক জায়গায় গ্যাজেট ও ইলেকট্রনিকস নতুন প্রযুক্তি, সঠিক দামে স্মার্টফো",
+   "overflow": false
+  },
+  "productKnown": {
+   "status": 200,
+   "ms": 1617,
+   "err": null,
+   "h1": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস",
+   "cards": 5,
+   "skeleton": 0,
+   "text": "হোম বিউটি এসেন্স ম্যাসকারা লাশ প্রিন্সেস Essence এসেন্স ম্যাসকারা লাশ প্রিন্সেস ৩ টি রিভিউ",
+   "overflow": false
+  },
+  "categories": {
+   "status": 200,
+   "ms": 1570,
+   "err": null,
+   "h1": "সব ক্যাটাগরি",
+   "cards": 0,
+   "skeleton": 0,
+   "text": "হোম সব ক্যাটাগরি সব ক্যাটাগরি আপনার প্রয়োজনীয় পণ্য খুঁজে নিতে ক্যাটাগরি বেছে নিন। ফ্যাশন",
+   "overflow": false
+  },
+  "errs": [],
+  "serverLog": [
+   "[qa-fetch] mode=fail call#1 https://dummyjson.com/products?limit=200",
+   "⨯ TypeError: fetch failed (QA simulated network failure)"
+  ]
+ }
+}

@@ -6,6 +6,7 @@ import { getAllProducts } from "@/services/catalog.service";
 export const metadata: Metadata = {
   title: "উইশলিস্ট",
   description: "আপনার পছন্দের পণ্যগুলো এক জায়গায় সংরক্ষণ করুন।",
+  robots: { index: false, follow: false },
 };
 
 export default async function WishlistPage() {

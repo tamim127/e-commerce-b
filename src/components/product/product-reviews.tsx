@@ -16,7 +16,7 @@ export function ProductReviews({ reviews, average, total }: ProductReviewsProps)
   });
 
   return (
-    <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
       <div className="rounded-2xl glass p-5 ">
         <p className="text-4xl font-bold text-ink-900">{toBengaliDigits(average.toFixed(1))}</p>
         <RatingStars rating={average} className="mt-2" />

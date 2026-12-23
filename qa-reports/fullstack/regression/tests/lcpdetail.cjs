@@ -1,0 +1,9 @@
+const { chromium } = require("playwright-core");
+(async () => { const b = await chromium.launch({ channel: "chrome" }); const out = {};
+ for (const url of ["", "category/fashion"]) { const ctx = await b.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 }); await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  await p.addInitScript(() => { window.__e = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__e.push({ t: Math.round(e.startTime), load: Math.round(e.loadTime), render: Math.round(e.renderTime), url: (e.url || "").slice(-80), tag: e.element?.tagName, size: e.size }))).observe({ type: "largest-contentful-paint", buffered: true }); });
+  await p.goto("http://localhost:3209/" + url, { waitUntil: "load" }); await p.waitForTimeout(4000);
+  const d = await p.evaluate(() => ({ lcp: window.__e, nav: (() => { const n = performance.getEntriesByType("navigation")[0]; return { ttfb: Math.round(n.responseStart), dcl: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd) }; })(), fcp: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime || 0), res: performance.getEntriesByType("resource").filter((r) => /_next\/image/.test(r.name)).slice(0, 6).map((r) => ({ u: r.name.slice(-40), start: Math.round(r.startTime), end: Math.round(r.responseEnd), kb: Math.round(r.transferSize / 1024) })) }));
+  console.log(url || "home", JSON.stringify(d)); await ctx.close(); }
+ await b.close(); })();

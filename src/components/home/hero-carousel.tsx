@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
@@ -34,7 +34,23 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [stopped, setStopped] = useState(false);
+  // Slides stack in the same box, so the browser would fetch every slide image at once and starve the first
+  // (LCP) image of bandwidth. Later slides get their images once the page has finished loading.
+  const [warm, setWarm] = useState(0);
   const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    // One extra slide image per timer tick, so mounting them never forms a single long task.
+    const timers: number[] = [];
+    const arm = () => {
+      for (let step = 1; step < slides.length; step += 1) timers.push(window.setTimeout(() => setWarm(step), 400 + step * 350));
+    };
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.removeEventListener("load", arm);
+    };
+  }, [slides.length]);
   const pointerStart = useRef<number | null>(null);
   const count = slides.length;
   const playing = !stopped && !reducedMotion && count > 1;
@@ -56,7 +72,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="প্রধান অফার"
-      className="relative overflow-hidden"
+      className="relative touch-pan-y overflow-hidden"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -73,7 +89,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         if (Math.abs(delta) > SWIPE_THRESHOLD) go(delta < 0 ? index + 1 : index - 1);
       }}
     >
-      <div className="relative h-[38rem] sm:h-[34rem] lg:h-[36rem]" aria-live={playing && !paused ? "off" : "polite"}>
+      <div className="relative h-[38rem] [@media(max-height:640px)]:h-[31rem] sm:h-[34rem] lg:h-[36rem]" aria-live={playing && !paused ? "off" : "polite"}>
         {slides.map((slide, i) => {
           const active = i === index;
           return (
@@ -114,18 +130,22 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                     aria-hidden
                   />
                   <div className={cn("absolute inset-0 transition duration-700", active ? "scale-100 opacity-100" : "scale-95 opacity-0")}>
-                    <Image
+                    {i === 0 || i <= warm || active ? (
+                      <ProductImage
                       src={slide.image}
                       alt={slide.productName}
                       fill
-                      priority={i === 0}
+                      preload={i === 0}
+                      loading={i === 0 || i <= warm ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
                       sizes="(min-width: 1024px) 45vw, 90vw"
                       className="object-contain p-6 drop-shadow-[0_28px_36px_rgba(0,0,0,0.35)] lg:p-12"
                     />
+                    ) : null}
                   </div>
                   <Link
                     href={slide.productHref}
-                    className="absolute right-0 bottom-2 hidden max-w-64 rounded-xl glass-strong px-4 py-3 text-ink-900 transition hover:-translate-y-0.5 sm:block lg:bottom-16"
+                    className="absolute right-0 bottom-2 hidden max-w-64 rounded-xl glass-strong px-4 py-3 text-ink-900 transition hover:-translate-y-0.5 sm:block lg:bottom-20"
                   >
                     <span className="block truncate text-sm font-medium text-ink-600">{slide.productName}</span>
                     <span className="block text-lg font-bold">{slide.price}</span>
@@ -148,7 +168,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                   onClick={() => go(i)}
                   aria-label={`স্লাইড ${toBengaliDigits(i + 1)}: ${slide.eyebrow}`}
                   aria-current={i === index ? "true" : undefined}
-                  className="flex h-11 items-center"
+                  className="flex h-11 min-w-6 items-center justify-center px-0.5"
                 >
                   <span className={cn("block h-1 rounded-full transition-all duration-500", i === index ? "w-10 bg-white" : "w-5 bg-white/40 hover:bg-white/70")} />
                 </button>

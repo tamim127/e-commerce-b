@@ -1,0 +1,124 @@
+exit=0 signal=
+--- stdout ---
+{
+ "offline": {
+  "url": "/",
+  "h1": null,
+  "skeleton": 0,
+  "text": "ইন্টারনেট",
+  "blank": false
+ },
+ "recovery": {
+  "url": "/",
+  "h1": null
+ },
+ "suggestOffline": {
+  "options": 1,
+  "errorText": "তবু অনুসন্ধান করুন →",
+  "pageErrors": 0
+ },
+ "slow": {
+  "at1500": {
+   "bodyChars": 478,
+   "imgsLoaded": 0,
+   "imgs": 26
+  },
+  "loadMs": 11545,
+  "metrics": {
+   "cls": 0,
+   "lcp": 6444,
+   "fcp": 4444
+  }
+ },
+ "delayedNav": {
+  "at900": {
+   "url": "/category/home-decor",
+   "skeletons": 6,
+   "h1": null,
+   "progress": false
+  },
+  "after": {
+   "url": "/category/home-decor",
+   "h1": "হোম ডেকর",
+   "skeletons": 0,
+   "cls": 0
+  }
+ },
+ "brokenImages": {
+  "home": {
+   "imgs": 18,
+   "broken": 0,
+   "sizes": [],
+   "alts": [],
+   "overflow": false
+  },
+  "category": {
+   "imgs": 0,
+   "broken": 0,
+   "sizes": [],
+   "alts": [],
+   "overflow": false
+  },
+  "product": {
+   "imgs": 2,
+   "broken": 0,
+   "sizes": [],
+   "alts": [],
+   "overflow": false
+  }
+ },
+ "malformed": {
+  "/category/%ZZ": {
+   "status": 400,
+   "leak": false,
+   "type": "text/plain; charset="
+  },
+  "/product/%E0%A4%A": {
+   "status": 400,
+   "leak": false,
+   "type": "text/plain; charset="
+  },
+  "/search?q=%E0%A4%A": {
+   "status": 200,
+   "leak": false,
+   "type": "text/html; charset=u"
+  },
+  "/search?q=%00": {
+   "status": 200,
+   "leak": false,
+   "type": "text/html; charset=u"
+  },
+  "/category/fashion?page=%FF": {
+   "status": 200,
+   "leak": false,
+   "type": "text/html; charset=u"
+  },
+  "/product/..%2f..%2fetc%2fpasswd": {
+   "status": 200,
+   "leak": false,
+   "type": "text/html; charset=u"
+  },
+  "/%2e%2e/%2e%2e/etc/passwd": {
+   "status": 404,
+   "leak": false,
+   "type": "text/html; charset=u"
+  },
+  "/_next/static/../../package.json": {
+   "status": 404,
+   "leak": false,
+   "type": "text/html; charset=u"
+  },
+  "/.env": {
+   "status": 404,
+   "leak": false,
+   "type": "text/html; charset=u"
+  },
+  "/api/search/suggestions?q=%E0%A4%A": {
+   "status": 200,
+   "leak": false,
+   "type": "application/json"
+  }
+ }
+}
+
+--- stderr ---

@@ -1,0 +1,15 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3154
+- Network:       http://10.10.9.3:3154
+✓ Ready in 256ms
+✓ Running next.config.ts took 39ms
+[qa-fetch] mode=badjson call#1 https://dummyjson.com/products?limit=200
+⨯ SyntaxError: Unexpected token '<', "<html>not "... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at parseJSONFromBytes (node:internal/deps/undici/undici:4432:19)
+    at successSteps (node:internal/deps/undici/undici:7087:27)
+    at readAllBytes (node:internal/deps/undici/undici:6004:13) {
+  digest: '3913312354'
+}
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.

@@ -1,0 +1,11 @@
+{
+ "build-demo": {
+  "done": true,
+  "exit": 0,
+  "secs": 102,
+  "at": "2026-12-23T03:30:00.427Z"
+ },
+ "reset-store": {
+  "done": true
+ }
+}

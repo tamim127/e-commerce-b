@@ -1,0 +1,231 @@
+[
+ {
+  "vp": "375x812",
+  "route": "/",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/categories",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/category/fashion",
+  "msgs": [
+   "error: Error: Route \"/category/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this:"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/category/electronics",
+  "msgs": [
+   "error: Error: Route \"/category/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this:"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/product/essence-mascara-lash-princess-1",
+  "msgs": [
+   "error: Error: Route \"/product/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this: "
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/product/rolex-cellini-date-black-dial-95",
+  "msgs": [
+   "error: Error: Route \"/product/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this: "
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/search?q=%E0%A6%98%E0%A6%A1%E0%A6%BC%E0%A6%BF",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/cart",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/checkout",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/wishlist",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/login",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/register",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/forgot-password",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/contact",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/track-order",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/account",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/about",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/categories",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/category/fashion",
+  "msgs": [
+   "error: Error: Route \"/category/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this:"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/category/electronics",
+  "msgs": [
+   "error: Error: Route \"/category/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this:",
+   "warning: Image with src \"https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/1.webp\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/do"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/product/essence-mascara-lash-princess-1",
+  "msgs": [
+   "error: Error: Route \"/product/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this: "
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/product/rolex-cellini-date-black-dial-95",
+  "msgs": [
+   "error: Error: Route \"/product/[slug]\": Next.js encountered URL data during prerendering or a navigation. `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience. Ways to fix this: "
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/search?q=%E0%A6%98%E0%A6%A1%E0%A6%BC%E0%A6%BF",
+  "msgs": [
+   "warning: Image with src \"https://cdn.dummyjson.com/product-images/womens-watches/rolex-datejust-women/1.webp\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/do"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/cart",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/checkout",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/wishlist",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/login",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/register",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/forgot-password",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/contact",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/track-order",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/account",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/about",
+  "msgs": [],
+  "errs": []
+ }
+]

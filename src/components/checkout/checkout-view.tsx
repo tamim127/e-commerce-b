@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FormProvider, useForm, useWatch, type UseFormRegister } from "react-hook-form";
-import { toast } from "sonner";
+import { FormProvider, useForm, useWatch, type Control, type UseFormRegister } from "react-hook-form";
+import { toast } from "@/lib/toast";
 import { Lock, ShoppingBag, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -13,8 +14,20 @@ import { AddressFields } from "@/components/forms/address-fields";
 import { FormField } from "@/components/forms/form-field";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { resolveCartLines, type ResolvedLine } from "@/lib/cart";
+import { IS_DEMO } from "@/config/app-mode";
+import { FormError } from "@/components/forms/form-error";
+import { callApi, errorMessage, orderRequest } from "@/services/backend.service";
+import { createAttemptKeys, placeOrder, startPayment } from "@/services/checkout.service";
+import { createLatestRequest, isAbortError } from "@/lib/api/client";
+import { applyFieldErrors } from "@/lib/api/form-errors";
+import type { CheckoutQuote, PaymentOption, ShippingOption } from "@/lib/api/mappers";
+import { checkoutApi } from "@/lib/api/storefront";
+import { invalidateOrders } from "@/hooks/use-orders";
+import { useAuthReady } from "@/hooks/use-auth-ready";
+import { z } from "@/lib/zod";
+import { ApiError } from "@/types/api";
 import {
-  buildOrder,
+  addressSchema,
   checkoutSchema,
   checkoutTotals,
   DELIVERY_OPTIONS,
@@ -26,26 +39,78 @@ import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/stores/auth-store";
 import { useCartStore } from "@/stores/cart-store";
 import { useOrdersStore } from "@/stores/orders-store";
-import type { Customer, Product } from "@/types";
+import type { Customer, Order, Product } from "@/types";
 import { cn } from "@/lib/utils";
+
+/** Production form: delivery/payment are the API's method ids; no simulated wallet/card fields are collected. */
+const apiCheckoutSchema = addressSchema.extend({
+  email: z.email("সঠিক ইমেইল ঠিকানা লিখুন"),
+  deliveryMethod: z.string().min(1, "ডেলিভারি পদ্ধতি বেছে নিন"),
+  paymentMethod: z.string().min(1, "পেমেন্ট পদ্ধতি বেছে নিন"),
+  walletNumber: z.string(),
+  cardLast4: z.string(),
+  cardholderName: z.string(),
+});
+
+/** Form values in both modes (demo narrows delivery/payment to its fixed option lists). */
+type FormValues = Omit<CheckoutValues, "deliveryMethod" | "paymentMethod"> & { deliveryMethod: string; paymentMethod: string };
+
+interface CheckoutOptions {
+  delivery: Array<{ value: string; label: string; description: string; fee?: number }>;
+  payment: Array<{ value: string; label: string; description: string }>;
+}
+
+const FORM_FIELDS = ["fullName", "phone", "email", "division", "district", "upazila", "addressLine", "deliveryMethod", "paymentMethod"] as const;
 
 export function CheckoutView({ products }: { products: Product[] }) {
   const hydrated = useIsHydrated();
+  const authReady = useAuthReady();
   const items = useCartStore((s) => s.items);
   const couponCode = useCartStore((s) => s.couponCode);
+  const server = useCartStore((s) => s.server);
+  const syncError = useCartStore((s) => s.syncError);
+  const refreshFromServer = useCartStore((s) => s.refreshFromServer);
   const user = useAuthStore((s) => s.user);
+  const [options, setOptions] = useState<CheckoutOptions | null>(IS_DEMO ? { delivery: DELIVERY_OPTIONS, payment: PAYMENT_OPTIONS } : null);
+  const [optionsError, setOptionsError] = useState<string | null>(null);
 
-  if (!hydrated) {
+  // Production: current server cart (prices/stock) and the enabled shipping/payment methods.
+  useEffect(() => {
+    if (IS_DEMO) return;
+    void refreshFromServer();
+    let cancelled = false;
+    Promise.all([callApi(() => checkoutApi.shippingMethods()), callApi(() => checkoutApi.paymentMethods())])
+      .then(([delivery, payment]: [ShippingOption[], PaymentOption[]]) => {
+        if (!cancelled) setOptions({ delivery, payment });
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setOptionsError(errorMessage(error));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshFromServer]);
+
+  if (!IS_DEMO && hydrated && ((!server && syncError) || optionsError)) {
     return (
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
+      <div className="space-y-3">
+        <FormError message={optionsError ?? syncError ?? undefined} />
+        <Button variant="outline" onClick={() => window.location.reload()}>আবার চেষ্টা করুন</Button>
+      </div>
+    );
+  }
+
+  if (!hydrated || !authReady || !options || (!IS_DEMO && !server)) {
+    return (
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
         <LoadingSkeleton className="h-[32rem]" />
         <LoadingSkeleton className="h-96" />
       </div>
     );
   }
 
-  const lines = resolveCartLines(items, products).filter((line) => line.quantity > 0);
-  if (lines.length === 0) {
+  const lines = (server ? server.lines : resolveCartLines(items, products)).filter((line) => line.quantity > 0);
+  if (lines.length === 0 || options.delivery.length === 0 || options.payment.length === 0) {
     return (
       <EmptyState
         icon={ShoppingBag}
@@ -56,17 +121,19 @@ export function CheckoutView({ products }: { products: Product[] }) {
     );
   }
 
-  return <CheckoutForm lines={lines} couponCode={couponCode} user={user} />;
+  return <CheckoutForm lines={lines} couponCode={server ? server.couponCode : couponCode} user={user} options={options} />;
 }
 
-function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; couponCode: string | null; user: Customer | null }) {
+function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLine[]; couponCode: string | null; user: Customer | null; options: CheckoutOptions }) {
   const router = useRouter();
   const clearCart = useCartStore((s) => s.clear);
-  const placeOrder = useOrdersStore((s) => s.placeOrder);
+  const refreshFromServer = useCartStore((s) => s.refreshFromServer);
+  const storeOrder = useOrdersStore((s) => s.placeOrder);
   const defaultAddress = user?.addresses.find((a) => a.isDefault) ?? user?.addresses[0];
+  const attemptKeys = useMemo(() => createAttemptKeys(), []);
 
-  const form = useForm<CheckoutValues>({
-    resolver: zodResolver(checkoutSchema),
+  const form = useForm<FormValues>({
+    resolver: zodResolver(IS_DEMO ? checkoutSchema : apiCheckoutSchema) as never,
     defaultValues: {
       fullName: defaultAddress?.fullName ?? user?.fullName ?? "",
       phone: defaultAddress?.phone ?? user?.phone ?? "",
@@ -75,8 +142,8 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
       district: defaultAddress?.district ?? "",
       upazila: defaultAddress?.upazila ?? "",
       addressLine: defaultAddress?.addressLine ?? "",
-      deliveryMethod: "standard",
-      paymentMethod: "cod",
+      deliveryMethod: IS_DEMO ? "standard" : options.delivery[0]?.value ?? "",
+      paymentMethod: IS_DEMO ? "cod" : options.payment[0]?.value ?? "",
       walletNumber: "",
       cardLast4: "",
       cardholderName: "",
@@ -85,16 +152,81 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
 
   const deliveryMethod = useWatch({ control: form.control, name: "deliveryMethod" });
   const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
-  const totals = checkoutTotals(lines, couponCode, deliveryMethod, new Date());
+  const quote = useServerQuote(form.control, couponCode);
+  const demoTotals = IS_DEMO ? checkoutTotals(lines, couponCode, deliveryMethod as CheckoutValues["deliveryMethod"], new Date()) : null;
+  const subtotalNow = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+  // Production shows only server totals: the cart subtotal until the quote for this address/method arrives.
+  const totals = demoTotals ?? {
+    subtotal: quote.value?.subtotal ?? subtotalNow,
+    discount: quote.value?.discount ?? 0,
+    shipping: quote.value?.shipping ?? 0,
+    total: quote.value?.total ?? subtotalNow,
+    couponCode: quote.value?.couponCode ?? couponCode ?? undefined,
+    couponError: quote.value?.couponError,
+  };
+  const shippingKnown = IS_DEMO || Boolean(quote.value);
 
   const onSubmit = form.handleSubmit(async (values) => {
-    await new Promise((resolve) => setTimeout(resolve, 900)); // simulated order request
-    const now = new Date();
-    const order = buildOrder(lines, values, checkoutTotals(lines, couponCode, values.deliveryMethod, now), user?.id ?? "guest", now);
-    placeOrder(order);
-    clearCart();
-    toast.success("অর্ডার সফলভাবে দেওয়া হয়েছে", { description: `অর্ডার নম্বর: ${order.orderNumber}` });
-    router.push(`/checkout/success?order=${encodeURIComponent(order.orderNumber)}`);
+    if (IS_DEMO) {
+      let order: Order;
+      try {
+        order = await orderRequest({ customerId: user?.id ?? "guest", values: values as CheckoutValues, couponCode, lines });
+      } catch (error) {
+        form.setError("root", { message: errorMessage(error) });
+        return;
+      }
+      storeOrder(order);
+      clearCart();
+      toast.success("ডেমো অর্ডার (প্রকৃত অর্ডার নয়)", { description: `অর্ডার নম্বর: ${order.orderNumber}` });
+      router.push(`/checkout/success?order=${encodeURIComponent(order.orderNumber)}`);
+      return;
+    }
+
+    const payload = {
+      customer: { fullName: values.fullName, phone: values.phone, email: values.email },
+      shippingAddress: { fullName: values.fullName, phone: values.phone, division: values.division, district: values.district, upazila: values.upazila, addressLine: values.addressLine },
+      shippingMethodId: values.deliveryMethod,
+      paymentMethod: values.paymentMethod,
+      ...(couponCode ? { couponCode } : {}),
+      ...(quote.value ? { expectedTotal: quote.value.total } : {}),
+    };
+    try {
+      const { order, accessToken } = await placeOrder(payload, attemptKeys.keyFor(payload));
+      attemptKeys.reset();
+      invalidateOrders();
+      // The API emptied the server cart when it created the order; mirror that locally.
+      useCartStore.setState({ items: [], couponCode: null, server: null });
+      void refreshFromServer();
+      toast.success("অর্ডার সফলভাবে দেওয়া হয়েছে", { description: `অর্ডার নম্বর: ${order.orderNumber}` });
+      const successUrl = `/checkout/success?order=${encodeURIComponent(order.orderNumber)}`;
+      if (values.paymentMethod.toLowerCase() !== "cod") {
+        try {
+          const redirect = await startPayment(order.orderNumber, accessToken);
+          if (redirect) {
+            window.location.assign(redirect);
+            return;
+          }
+        } catch (error) {
+          // The order exists; payment can be retried from the success page.
+          toast.error(errorMessage(error));
+        }
+      }
+      router.push(successUrl);
+    } catch (error) {
+      if (error instanceof ApiError && (error.code === "OUT_OF_STOCK" || error.code === "PRICE_CHANGED")) {
+        // Show the server's current availability/prices before the customer tries again.
+        await refreshFromServer();
+        quote.refresh();
+      }
+      if (error instanceof ApiError && error.code === "IDEMPOTENCY_CONFLICT") attemptKeys.reset();
+      const mapped = applyFieldErrors(error, form.setError, FORM_FIELDS, {
+        shippingMethodId: "deliveryMethod",
+        "customer.fullName": "fullName",
+        "customer.phone": "phone",
+        "customer.email": "email",
+      });
+      if (!mapped) form.setError("root", { message: errorMessage(error) });
+    }
   });
 
   const savedAddresses = user?.addresses ?? [];
@@ -107,7 +239,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
             <h2 id="customer-title" className="flex items-center gap-2 text-base font-bold text-ink-900">
               <UserRound className="size-5 text-brand-600" aria-hidden /> গ্রাহকের তথ্য
             </h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField id="email" label="ইমেইল" required error={form.formState.errors.email?.message} className="sm:col-span-2">
                 <Input id="email" type="email" autoComplete="email" aria-invalid={Boolean(form.formState.errors.email)} {...form.register("email")} />
               </FormField>
@@ -148,16 +280,22 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
           <section aria-labelledby="delivery-title" className="rounded-2xl glass p-5 sm:p-6">
             <h2 id="delivery-title" className="text-base font-bold text-ink-900">ডেলিভারি পদ্ধতি</h2>
             <div className="mt-4 grid gap-3" role="radiogroup" aria-label="ডেলিভারি পদ্ধতি">
-              {DELIVERY_OPTIONS.map((option) => (
+              {options.delivery.map((option) => (
                 <OptionCard
                   key={option.value}
                   name="deliveryMethod"
                   value={option.value}
                   label={option.label}
                   description={option.description}
-                  price={formatPrice(
-                    checkoutTotals(lines, couponCode, option.value, new Date()).shipping,
-                  )}
+                  price={
+                    IS_DEMO
+                      ? formatPrice(checkoutTotals(lines, couponCode, option.value as CheckoutValues["deliveryMethod"], new Date()).shipping)
+                      : option.value === deliveryMethod && quote.value
+                        ? formatPrice(quote.value.shipping)
+                        : option.fee !== undefined
+                          ? formatPrice(option.fee)
+                          : undefined
+                  }
                   register={form.register}
                   checked={deliveryMethod === option.value}
                 />
@@ -167,8 +305,8 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
 
           <section aria-labelledby="payment-title" className="rounded-2xl glass p-5 sm:p-6">
             <h2 id="payment-title" className="text-base font-bold text-ink-900">পেমেন্ট পদ্ধতি</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="পেমেন্ট পদ্ধতি">
-              {PAYMENT_OPTIONS.map((option) => (
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="পেমেন্ট পদ্ধতি">
+              {options.payment.map((option) => (
                 <OptionCard
                   key={option.value}
                   name="paymentMethod"
@@ -181,7 +319,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
               ))}
             </div>
 
-            {paymentMethod === "bkash" || paymentMethod === "nagad" ? (
+            {IS_DEMO && (paymentMethod === "bkash" || paymentMethod === "nagad") ? (
               <div className="mt-5 rounded-xl bg-white/50 p-4">
                 <FormField id="walletNumber" label={`${paymentMethod === "bkash" ? "bKash" : "Nagad"} নম্বর`} required error={form.formState.errors.walletNumber?.message} hint="এটি শুধু সিমুলেশনের জন্য। কোনো টাকা কাটা হবে না।">
                   <Input id="walletNumber" type="tel" inputMode="tel" aria-invalid={Boolean(form.formState.errors.walletNumber)} {...form.register("walletNumber")} />
@@ -189,7 +327,7 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
               </div>
             ) : null}
 
-            {paymentMethod === "card" ? (
+            {IS_DEMO && paymentMethod === "card" ? (
               <div className="mt-5 grid gap-4 rounded-xl bg-white/50 p-4 sm:grid-cols-2">
                 <p className="text-xs text-ink-600 sm:col-span-2">
                   কার্ড পেমেন্ট শুধু সিমুলেশন। পূর্ণ কার্ড নম্বর নেওয়া বা সংরক্ষণ করা হয় না।
@@ -223,16 +361,21 @@ function CheckoutForm({ lines, couponCode, user }: { lines: ResolvedLine[]; coup
             <dl className="mt-5 space-y-2 border-t border-ink-100 pt-4 text-sm">
               <div className="flex justify-between"><dt className="text-ink-600">সাবটোটাল</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-600">ছাড়{totals.couponCode ? ` (${totals.couponCode})` : ""}</dt><dd className={totals.discount ? "text-brand-700" : ""}>{totals.discount ? `− ${formatPrice(totals.discount)}` : formatPrice(0)}</dd></div>
-              <div className="flex justify-between"><dt className="text-ink-600">ডেলিভারি</dt><dd className={totals.shipping === 0 ? "text-brand-700" : ""}>{totals.shipping === 0 ? "ফ্রি" : formatPrice(totals.shipping)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-600">ডেলিভারি</dt><dd className={shippingKnown && totals.shipping === 0 ? "text-brand-700" : ""}>{!shippingKnown ? "ঠিকানা দিলে হিসাব হবে" : totals.shipping === 0 ? "ফ্রি" : formatPrice(totals.shipping)}</dd></div>
+              {quote.value?.tax ? <div className="flex justify-between"><dt className="text-ink-600">ভ্যাট/কর</dt><dd>{formatPrice(quote.value.tax)}</dd></div> : null}
             </dl>
             <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-4">
               <span className="font-semibold text-ink-900">মোট</span>
               <span className="text-xl font-bold text-ink-900">{formatPrice(totals.total)}</span>
             </div>
             {totals.couponError ? <p className="mt-3 text-xs text-promo-700">{totals.couponError} — কুপনটি বাদ দেওয়া হয়েছে।</p> : null}
+            {quote.value?.issues.map((issue) => <p key={issue} className="mt-3 text-xs text-promo-700" role="status">{issue}</p>)}
+            {quote.error ? <p className="mt-3 text-xs text-danger" role="alert">{quote.error}</p> : null}
           </section>
 
-          <Button type="submit" disabled={form.formState.isSubmitting} className="h-12 w-full gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
+          <FormError message={form.formState.errors.root?.message} />
+
+          <Button type="submit" data-testid="place-order" disabled={form.formState.isSubmitting || (!IS_DEMO && (quote.loading || Boolean(quote.value?.blocked)))} className="h-12 w-full gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
             <Lock className="size-4" aria-hidden />
             {form.formState.isSubmitting ? "অর্ডার দেওয়া হচ্ছে…" : `অর্ডার নিশ্চিত করুন · ${formatPrice(totals.total)}`}
           </Button>
@@ -250,7 +393,7 @@ interface OptionCardProps {
   description: string;
   price?: string;
   checked: boolean;
-  register: UseFormRegister<CheckoutValues>;
+  register: UseFormRegister<FormValues>;
 }
 
 function OptionCard({ name, value, label, description, price, checked, register }: OptionCardProps) {
@@ -275,3 +418,40 @@ function OptionCard({ name, value, label, description, price, checked, register 
   );
 }
 
+
+/**
+ * Production: server totals for the current address + delivery method (`POST /checkout/quote`), debounced,
+ * with superseded requests aborted. Demo: inert (totals are computed locally).
+ */
+function useServerQuote(control: Control<FormValues>, couponCode: string | null) {
+  const [division, district, upazila, deliveryMethod] = useWatch({ control, name: ["division", "district", "upazila", "deliveryMethod"] });
+  const [state, setState] = useState<{ value: CheckoutQuote | null; loading: boolean; error: string | null }>({ value: null, loading: false, error: null });
+  const [nonce, setNonce] = useState(0);
+  const latest = useRef(createLatestRequest());
+
+  useEffect(() => {
+    if (IS_DEMO || !division || !district || !upazila || !deliveryMethod) return;
+    const timer = window.setTimeout(() => {
+      setState((prev) => ({ ...prev, loading: true }));
+      latest.current
+        .run((signal) =>
+          callApi(() =>
+            checkoutApi.quote({ shippingAddress: { division, district }, shippingMethodId: deliveryMethod, ...(couponCode ? { couponCode } : {}) }, { signal }),
+          ),
+        )
+        .then((value) => setState({ value, loading: false, error: null }))
+        .catch((error: unknown) => {
+          if (isAbortError(error)) return;
+          setState({ value: null, loading: false, error: errorMessage(error) });
+        });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [division, district, upazila, deliveryMethod, couponCode, nonce]);
+
+  useEffect(() => {
+    const request = latest.current;
+    return () => request.abort();
+  }, []);
+
+  return { ...state, refresh: () => setNonce((n) => n + 1) };
+}

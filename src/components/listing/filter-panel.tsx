@@ -100,10 +100,10 @@ export function FilterPanel({ basePath, query, facets, onApply }: FilterPanelPro
               type="number"
               inputMode="numeric"
               min={0}
-              placeholder={facets.priceMin ? formatPrice(facets.priceMin) : "৳ থেকে"}
+              placeholder="সর্বনিম্ন"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
-              className="h-10 w-full rounded-lg border border-ink-200 bg-white/70 px-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              className="h-10 w-full rounded-lg border border-input bg-white/70 px-2 text-xs outline-none placeholder:text-ink-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
           </label>
           <span className="text-ink-400" aria-hidden>–</span>
@@ -113,13 +113,16 @@ export function FilterPanel({ basePath, query, facets, onApply }: FilterPanelPro
               type="number"
               inputMode="numeric"
               min={0}
-              placeholder={facets.priceMax ? formatPrice(facets.priceMax) : "৳ পর্যন্ত"}
+              placeholder="সর্বোচ্চ"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="h-10 w-full rounded-lg border border-ink-200 bg-white/70 px-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              className="h-10 w-full rounded-lg border border-input bg-white/70 px-2 text-xs outline-none placeholder:text-ink-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
           </label>
         </div>
+        {facets.priceMin || facets.priceMax ? (
+          <p className="text-xs text-ink-500">এই তালিকায় দাম {formatPrice(facets.priceMin ?? 0)} – {formatPrice(facets.priceMax ?? 0)}</p>
+        ) : null}
         <div className="flex flex-wrap gap-1.5">
           {PRICE_PRESETS.map((preset) => (
             <button
@@ -201,7 +204,7 @@ function CheckboxRow({ label, count, checked, onChange }: { label: string; count
     <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-700">
       <input type="checkbox" checked={checked} onChange={onChange} className="size-4 rounded accent-brand-600" />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="text-xs text-ink-400">{toBengaliDigits(count)}</span>
+      <span className="text-xs text-ink-500">{toBengaliDigits(count)}</span>
     </label>
   );
 }

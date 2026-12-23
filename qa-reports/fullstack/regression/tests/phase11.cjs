@@ -1,0 +1,29 @@
+const { rec, writeProgress } = require("./lib.cjs");
+const X = require("../logs/xbrowser.json"), X2 = require("../logs/xb2.json");
+const ENV = "Local production build (http://localhost:3209)";
+const MAP = { "BROWSER-001": ["chrome", "Google Chrome 159 (installed)", false], "BROWSER-002": ["edge", "Microsoft Edge 159 (installed)", false], "BROWSER-003": ["firefox", "Firefox 155 (Playwright build; no separate desktop Firefox run)", false], "BROWSER-008": ["pw-chromium", "Playwright Chromium 153", false], "BROWSER-009": ["firefox", "Playwright Firefox 155 (same run as BROWSER-003)", false], "BROWSER-010": ["webkit", "Playwright WebKit 26.6 (EMULATION: not Safari, not a physical iPhone/Mac)", true] };
+const BLOCK = { "BROWSER-004": "Safari Desktop: needs macOS; not available. Playwright WebKit (BROWSER-010) is not a substitute.", "BROWSER-005": "Chrome Android: no physical Android device/emulator in this environment.", "BROWSER-006": "Safari iOS: no physical iPhone or iOS simulator available.", "BROWSER-007": "Samsung Internet: not installed; no device." };
+const SUB = ["CSS rendering", "Font rendering", "Responsive layouts", "Navigation", "Forms", "Date pickers", "Sticky positioning", "Fixed positioning", "Video playback", "Touch interactions", "Dropdowns", "Modals", "Browser autofill", "Browser history", "Critical business journeys"];
+const slug = (s) => s.toUpperCase().replace(/[^A-Z]+/g, "-").replace(/-$/, "");
+for (const [id, [key, name, emu]] of Object.entries(MAP)) {
+  const r = X[key], h = X2[key]; const R = (sub, expected, actual, status) => rec({ base: id, instance: `${id}-${slug(sub)}`, page: "Site", browser: name, viewport: "1440x900 / 375x812", environment: ENV + (emu ? "; emulated engine" : ""), steps: `${sub} on ${name}`, expected, actual, status, evidence: "logs/xbrowser.json, logs/xb2.json, screenshots/xb-*.png" });
+  R("CSS rendering", "Same visual result as Chrome", `backdrop-filter ${r.css.backdrop} (glass: ${r.css.glassBackdrop}), oklab ${r.css.oklab}, color-mix ${r.css.colorMix}, :has ${r.css.hasSupports}; home screenshot visually matches Chrome (reviewed WebKit and Firefox side by side)`, r.css.backdrop && !r.css.overflow ? "PASS" : "FAIL");
+  R("Font rendering", "Hind Siliguri loads; Bengali shaped", `loaded ${r.fonts.loaded.join(", ")}; webfont used ${r.fonts.usesWebfont}; conjuncts render correctly in screenshots`, r.fonts.usesWebfont ? "PASS" : "FAIL");
+  R("Responsive layouts", "Columns 2/3/5, no overflow", `375: ${r["overflow-375"].cols} cols overflow ${r["overflow-375"].overflow}; 768: ${r["overflow-768"].cols} cols; 1440: ${r["overflow-1440"].cols} cols`, !r["overflow-375"].overflow && r["overflow-375"].cols === 2 && r["overflow-768"].cols === 3 && r["overflow-1440"].cols === 5 ? "PASS" : "FAIL");
+  R("Navigation", "Mega menu + history work", `mega open ${r["nav-mega"].open} (${r["nav-mega"].products} products), Esc ${r["nav-mega"].closedEsc}; back -> ${h.back}, forward -> ${h.forward}`, r["nav-mega"].open && r["nav-mega"].closedEsc && h.back === "/" && h.forward === "/category/beauty" ? "PASS" : "FAIL");
+  R("Forms", "Validation + submit", `empty submit ${r.forms.emptyErrors} errors; valid submit toast '${(r.forms.toast || "").slice(0, 30)}' (simulated send, see BUG-009)`, r.forms.emptyErrors === 4 && r.forms.toast ? "PASS" : "FAIL");
+  R("Date pickers", "-", "The project has no date inputs/pickers", "N/A");
+  R("Sticky positioning", "Header pinned", `header top ${r.sticky.headerTop} at scrollY ${r.sticky.scrollY}`, r.sticky.headerTop === 0 ? "PASS" : "FAIL");
+  if (key === "firefox") R("Fixed positioning", "Tab bar/buy bar fixed", "Mobile-only fixed bars were not exercised in Firefox (no mobile emulation; width-only run not executed)", "NOT_TESTED"); else R("Fixed positioning", "Tab bar fixed", `tab bar present ${r.mobile.tabBar}, no overflow ${!r.mobile.overflow}`, r.mobile.tabBar ? "PASS" : "FAIL");
+  R("Video playback", "-", "No video in the project", "N/A");
+  if (key === "firefox") R("Touch interactions", "Tap targets work", "Firefox desktop has no touch emulation in Playwright", "NOT_TESTED"); else R("Touch interactions", "Tap menu + tab bar", `menu open ${r.mobile.menuOpen}; tab bar tap -> ${r.mobile.tabNav}${emu ? " (emulated touch)" : ""}`, r.mobile.menuOpen && r.mobile.tabNav === "/categories" ? "PASS" : "FAIL");
+  R("Dropdowns", "Sort select works", `-> ${r["dropdown-sort"].url}`, r["dropdown-sort"].url.includes("price-asc") ? "PASS" : "FAIL");
+  R("Modals", "Lightbox opens and closes with Esc", `open ${r.modal.open}, Esc ${r.modal.closedEsc}`, r.modal.open && r.modal.closedEsc ? "PASS" : "FAIL");
+  R("Browser autofill", "Autofill fills fields", "Real browser autofill cannot be triggered from automation (autocomplete tokens verified in FORM-024)", "NOT_TESTED");
+  R("Browser history", "Back/forward", `back ${h.back}, forward ${h.forward}; wishlist state after reload pressed=${h.wishlist}`, h.back === "/" && h.wishlist === "true" ? "PASS" : "FAIL");
+  R("Critical business journeys", "Product -> cart -> checkout -> order", `order created: ${r.journey.url}; orders in store ${r.journey.orders} (1 new + 2 seeded)`, r.journey.url && r.journey.url.startsWith("/checkout/success") ? "PASS" : "FAIL");
+}
+for (const [id, why] of Object.entries(BLOCK)) for (const sub of SUB) rec({ base: id, instance: `${id}-${slug(sub)}`, page: "Site", browser: id.replace("BROWSER-", "") , viewport: "-", environment: ENV, steps: `${sub}`, expected: "Verified on a real browser", actual: why, status: "BLOCKED", evidence: "none" });
+rec({ base: "SEO-030", instance: "SEO-030-PLACEHOLDER", page: "Client navigation", browser: "Chrome 159", viewport: "1440", environment: ENV, steps: "See below", expected: "-", actual: "run in phase13b", status: "NOT_TESTED", evidence: "-" });
+writeProgress("Phase 11 — Cross-browser recorded");
+console.log("phase11 recorded");

@@ -1,0 +1,68 @@
+exit=0 signal=
+--- stdout ---
+{
+ "before": {
+  "kroybela-auth": {
+   "bytes": 188,
+   "hasPassword": false,
+   "hasEmail": true,
+   "hasPhone": true,
+   "hasAddress": false
+  },
+  "kroybela-recently-viewed": {
+   "bytes": 67,
+   "hasPassword": false,
+   "hasEmail": false,
+   "hasPhone": false,
+   "hasAddress": false
+  },
+  "kroybela-orders": {
+   "bytes": 3140,
+   "hasPassword": false,
+   "hasEmail": false,
+   "hasPhone": true,
+   "hasAddress": true
+  },
+  "kroybela-cart": {
+   "bytes": 52,
+   "hasPassword": false,
+   "hasEmail": false,
+   "hasPhone": false,
+   "hasAddress": false
+  }
+ },
+ "afterLogout": {
+  "kroybela-auth": {
+   "bytes": 35,
+   "hasPassword": false,
+   "hasEmail": false,
+   "hasPhone": false,
+   "hasAddress": false
+  },
+  "kroybela-recently-viewed": {
+   "bytes": 67,
+   "hasPassword": false,
+   "hasEmail": false,
+   "hasPhone": false,
+   "hasAddress": false
+  },
+  "kroybela-orders": {
+   "bytes": 2313,
+   "hasPassword": false,
+   "hasEmail": false,
+   "hasPhone": true,
+   "hasAddress": false
+  },
+  "kroybela-cart": {
+   "bytes": 52,
+   "hasPassword": false,
+   "hasEmail": false,
+   "hasPhone": false,
+   "hasAddress": false
+  }
+ },
+ "cookies": 0,
+ "docCookie": ""
+}
+
+--- stderr ---

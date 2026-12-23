@@ -1,0 +1,7 @@
+exit=0
+--- stdout ---
+desktop-HOME perf 100 [99-100] LCP 599 [596-892] FCP 292 TBT 0 CLS 0.000 JS 215 IMG 450 TOT 985 reqs 78 LT 1 parts {"timeToFirstByte":14,"resourceLoadDelay":15,"resourceLoadDuration":13,"elementRenderDelay":386}
+desktop-CATEGORY perf 100 [100-100] LCP 742 [643-758] FCP 292 TBT 0 CLS 0.000 JS 205 IMG 209 TOT 698 reqs 45 LT 0 parts {"timeToFirstByte":12,"resourceLoadDelay":73,"resourceLoadDuration":48,"elementRenderDelay":421}
+desktop-PRODUCT perf 100 [100-100] LCP 504 [500-794] FCP 303 TBT 0 CLS 0.000 JS 334 IMG 99 TOT 739 reqs 54 LT 0 parts {"timeToFirstByte":22,"resourceLoadDelay":21,"resourceLoadDuration":19,"elementRenderDelay":359}
+
+--- stderr ---

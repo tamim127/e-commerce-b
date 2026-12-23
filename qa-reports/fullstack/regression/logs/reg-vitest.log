@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 C:/Project/New Ecommerce
+
+
+ Test Files  16 passed (16)
+      Tests  137 passed (137)
+   Start at  09:34:09
+   Duration  6.69s (setup 51%, environment 35%, import 6%, tests 6%, transform 1%)
+
+    Isolate  16 workers spawned · ~1.46s startup each (spawn + environment, per file)
+             at least ~663ms faster with isolate: false — reuses workers across files instead of one per file
+

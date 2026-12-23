@@ -1,0 +1,26 @@
+{
+ "search": {
+  "prefilled": "ঘড়ি",
+  "title": "“ঘড়ি” এর ফলাফল | ক্রয়বেলা"
+ },
+ "escape": {
+  "openBefore": 1,
+  "openAfterOnePress": 0
+ },
+ "cart": {
+  "linesBefore": 1,
+  "buttons": [
+   "সব মুছুন"
+  ],
+  "afterFirstClick": {
+   "lines": 1,
+   "buttons": [
+    "নিশ্চিত? আবার চাপুন"
+   ]
+  },
+  "afterConfirm": {
+   "lines": 0,
+   "emptyShown": true
+  }
+ }
+}

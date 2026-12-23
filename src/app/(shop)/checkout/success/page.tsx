@@ -5,6 +5,8 @@ import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 
 export const metadata: Metadata = {
   title: "অর্ডার নিশ্চিত হয়েছে",
+  description: "আপনার অর্ডারের সারসংক্ষেপ।",
+  robots: { index: false, follow: false },
 };
 
 export default function CheckoutSuccessPage() {

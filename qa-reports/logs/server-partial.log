@@ -1,0 +1,19 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3116
+- Network:       http://10.10.9.3:3116
+✓ Ready in 247ms
+✓ Running next.config.ts took 38ms
+[qa-fetch] mode=partial call#1 https://dummyjson.com/products?limit=200
+⨯ TypeError: Cannot read properties of null (reading 'length')
+    at C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:84463
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:84776)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  digest: '3218824730'
+}
+[qa-fetch] mode=partial call#2 https://dummyjson.com/products?limit=200
+⨯ TypeError: Cannot read properties of null (reading 'length')
+    at C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:84463
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:84776)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  digest: '3218824730'
+}

@@ -1,14 +1,15 @@
 "use client";
 
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { Heart, ShoppingBag, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 import { ProductPrice } from "@/components/product/product-price";
 import { RatingStars } from "@/components/shared/rating-stars";
+import { useConfirmClick } from "@/hooks/use-confirm-click";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { formatCount } from "@/lib/format";
 import { useCartStore } from "@/stores/cart-store";
@@ -20,11 +21,15 @@ export function WishlistView({ products }: { products: Product[] }) {
   const productIds = useWishlistStore((s) => s.productIds);
   const removeFromWishlist = useWishlistStore((s) => s.remove);
   const clearWishlist = useWishlistStore((s) => s.clear);
+  const clearConfirm = useConfirmClick(() => {
+    clearWishlist();
+    toast("উইশলিস্ট খালি করা হয়েছে");
+  });
   const addToCart = useCartStore((s) => s.addItem);
 
   if (!hydrated) {
     return (
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
         {[0, 1, 2].map((i) => (
           <LoadingSkeleton key={i} className="h-72" />
         ))}
@@ -54,12 +59,12 @@ export function WishlistView({ products }: { products: Product[] }) {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-ink-600">{formatCount(items.length)}টি পণ্য সংরক্ষিত</p>
-        <button type="button" onClick={() => { clearWishlist(); toast("উইশলিস্ট খালি করা হয়েছে"); }} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 transition hover:text-danger">
-          <Trash2 className="size-4" aria-hidden /> সব মুছুন
+        <button type="button" onClick={clearConfirm.onClick} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 transition hover:text-danger">
+          <Trash2 className="size-4" aria-hidden /> {clearConfirm.armed ? "নিশ্চিত? আবার চাপুন" : "সব মুছুন"}
         </button>
       </div>
 
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((product) => {
           const hasOptions = product.variantOptions.length > 0;
           const outOfStock = product.stock <= 0;
@@ -67,7 +72,7 @@ export function WishlistView({ products }: { products: Product[] }) {
           return (
             <li key={product.id} className="flex flex-col overflow-hidden rounded-2xl glass ">
               <Link href={`/product/${product.slug}`} className="relative block aspect-[4/3] bg-white/50">
-                <Image src={product.images[0]} alt={product.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                <ProductImage src={product.images[0]} alt={product.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 {brand ? <p className="text-xs font-medium text-ink-500">{brand}</p> : null}

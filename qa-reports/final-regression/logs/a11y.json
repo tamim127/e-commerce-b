@@ -1,0 +1,433 @@
+{
+ "axe": {
+  "HOME-375": {
+   "violations": [],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CATEGORY-375": {
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "PRODUCT-375": {
+   "violations": [],
+   "passes": 49,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "SEARCH-375": {
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CART-375": {
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CHECKOUT-375": {
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "LOGIN-375": {
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "REGISTER-375": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CONTACT-375": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ACCOUNT-375": {
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ABOUT-375": {
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "WISHLIST-375": {
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "NOTFOUND-375": {
+   "violations": [],
+   "passes": 45,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "HOME-768": {
+   "violations": [],
+   "passes": 51,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CATEGORY-768": {
+   "violations": [],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "PRODUCT-768": {
+   "violations": [],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "SEARCH-768": {
+   "violations": [],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CART-768": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CHECKOUT-768": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "LOGIN-768": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "REGISTER-768": {
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CONTACT-768": {
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ACCOUNT-768": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ABOUT-768": {
+   "violations": [],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "WISHLIST-768": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "NOTFOUND-768": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "HOME-1440": {
+   "violations": [],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CATEGORY-1440": {
+   "violations": [],
+   "passes": 49,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "PRODUCT-1440": {
+   "violations": [],
+   "passes": 50,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "SEARCH-1440": {
+   "violations": [],
+   "passes": 49,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CART-1440": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CHECKOUT-1440": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "LOGIN-1440": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "REGISTER-1440": {
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "CONTACT-1440": {
+   "violations": [],
+   "passes": 47,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ACCOUNT-1440": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "ABOUT-1440": {
+   "violations": [],
+   "passes": 48,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "WISHLIST-1440": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  "NOTFOUND-1440": {
+   "violations": [],
+   "passes": 46,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  }
+ },
+ "checks": {
+  "tabHome": {
+   "reached": 130,
+   "noIndicator": [
+    "INPUT#site-search-_R_qebrb_::55:228"
+   ],
+   "obscuredBySticky": [
+    "A:মূল কনটেন্টে যান:12:12",
+    "BUTTON:ঘোষণা বন্ধ করুন:0:1400",
+    "A:ক্রয়বেলা — হোমপেজ:51:40",
+    "INPUT#site-search-_R_qebrb_::55:228",
+    "BUTTON:খুঁজুন:55:1128",
+    "BUTTON#popular-পাঞ্জাবি:পাঞ্জাবি:137:208",
+    "A:লগইন:48:1228",
+    "A:উইশলিস্ট, ০টি পণ্য:48:1286"
+   ],
+   "invisibleFocused": [],
+   "firstFive": [
+    "মূল কনটেন্টে যান",
+    "ঘোষণা বন্ধ করুন",
+    "ক্রয়বেলা — হোমপেজ",
+    "",
+    "খুঁজুন"
+   ]
+  },
+  "searchFocus": {
+   "input": "none 2px none",
+   "wrapper": "none rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0",
+   "wrapperBorder": "rgb(223, 219, 211)"
+  },
+  "obscuredMobile": [
+   {
+    "label": "মূল কনটেন্টে যান",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "ঘোষণা বন্ধ করুন",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "মেনু খুলুন",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "ক্রয়বেলা — হোমপেজ",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "",
+    "underBar": false,
+    "underHeader": true
+   },
+   {
+    "label": "খুঁজুন",
+    "underBar": false,
+    "underHeader": true
+   }
+  ],
+  "lightboxTrap": {
+   "tabsInside": 4,
+   "of": 12,
+   "ariaModal": null,
+   "labelled": true
+  },
+  "reducedMotion": {
+   "slideBefore": 0,
+   "slideAfter8s": 0,
+   "pauseButtonState": "স্লাইড ১: গ্যাজেট ও ইলেকট্রনিকস",
+   "animations": [
+    "1e-05s"
+   ]
+  },
+  "textResize": {
+   "home": {
+    "overflow": true,
+    "clipped": 5
+   },
+   "product": {
+    "overflow": true,
+    "clipped": 6
+   },
+   "checkout": {
+    "overflow": true,
+    "clipped": 0
+   },
+   "contact": {
+    "overflow": true,
+    "clipped": 0
+   }
+  },
+  "toastLive": {
+   "region": "polite",
+   "role": null,
+   "qtyOutput": "polite"
+  },
+  "controlContrast": {
+   "input": {
+    "border": "rgb(140, 134, 123)",
+    "ratioBorderVsPageBg": 3.09,
+    "borderAlpha": 1
+   },
+   "select": {
+    "border": "rgb(140, 134, 123)",
+    "ratioBorderVsPageBg": 3.09,
+    "borderAlpha": 1
+   },
+   "textarea": {
+    "border": "rgb(140, 134, 123)",
+    "ratioBorderVsPageBg": 3.09,
+    "borderAlpha": 1
+   }
+  }
+ }
+}

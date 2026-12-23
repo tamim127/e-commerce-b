@@ -2,13 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { toast } from "sonner";
+import { z } from "@/lib/zod";
+import { toast } from "@/lib/toast";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { evaluateCoupon } from "@/lib/coupons";
+import { IS_DEMO } from "@/config/app-mode";
+import { ApiError } from "@/types/api";
+import { callApi, errorMessage } from "@/services/backend.service";
 import { useCartStore } from "@/stores/cart-store";
 import type { Coupon } from "@/types";
 
@@ -25,10 +28,23 @@ interface CouponFormProps {
 
 export function CouponForm({ subtotal, appliedCoupon }: CouponFormProps) {
   const setCoupon = useCartStore((s) => s.setCoupon);
+  const applyCoupon = useCartStore((s) => s.applyCoupon);
+  const removeCoupon = useCartStore((s) => s.removeCoupon);
   const form = useForm<CouponValues>({ resolver: zodResolver(schema), defaultValues: { code: "" } });
   const error = form.formState.errors.code?.message;
 
-  const onSubmit = form.handleSubmit(({ code }) => {
+  const onSubmit = form.handleSubmit(async ({ code }) => {
+    if (!IS_DEMO) {
+      // Production: the API validates the coupon against the server cart (COUPON_INVALID -> field message).
+      try {
+        const cart = await callApi(() => applyCoupon(code));
+        form.reset();
+        toast.success(`কুপন প্রয়োগ হয়েছে: ${cart.couponCode ?? code.toUpperCase()}`, cart.couponDescription ? { description: cart.couponDescription } : undefined);
+      } catch (error) {
+        form.setError("code", { message: error instanceof ApiError ? error.message : errorMessage(error) });
+      }
+      return;
+    }
     const result = evaluateCoupon(code, subtotal, new Date());
     if (!result.ok) {
       form.setError("code", { message: result.error });
@@ -51,8 +67,16 @@ export function CouponForm({ subtotal, appliedCoupon }: CouponFormProps) {
           </div>
           <button
             type="button"
-            onClick={() => {
-              setCoupon(null);
+            onClick={async () => {
+              if (IS_DEMO) setCoupon(null);
+              else {
+                try {
+                  await callApi(() => removeCoupon());
+                } catch (error) {
+                  toast.error(errorMessage(error));
+                  return;
+                }
+              }
               toast("কুপন সরানো হয়েছে");
             }}
             aria-label={`${appliedCoupon.code} কুপন সরান`}
@@ -75,7 +99,7 @@ export function CouponForm({ subtotal, appliedCoupon }: CouponFormProps) {
             className="h-10 uppercase"
             {...form.register("code")}
           />
-          <Button type="submit" variant="outline" className="h-10 px-4">প্রয়োগ</Button>
+          <Button type="submit" variant="outline" disabled={form.formState.isSubmitting} className="h-10 px-4">প্রয়োগ</Button>
         </div>
         {error ? <p id="coupon-error" role="alert" className="text-xs font-medium text-danger">{error}</p> : null}
       </form>

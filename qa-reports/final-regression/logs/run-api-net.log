@@ -1,0 +1,153 @@
+exit=0 signal=
+--- stdout ---
+{
+ "net": {
+  "home": {
+   "total": 67,
+   "by": {
+    "document": 1,
+    "font": 8,
+    "image": 25,
+    "stylesheet": 1,
+    "script": 18,
+    "other": 1,
+    "rsc-prefetch": 13
+   },
+   "duplicates": [
+    "GET / x2",
+    "GET /_next/image x23",
+    "GET /category/fashion x2",
+    "GET /product/amazon-echo-plus-99 x2",
+    "GET /categories x2"
+   ],
+   "external": []
+  },
+  "category": {
+   "total": 46,
+   "by": {
+    "document": 1,
+    "font": 8,
+    "image": 15,
+    "stylesheet": 1,
+    "script": 16,
+    "other": 1,
+    "rsc-prefetch": 4
+   },
+   "duplicates": [
+    "GET /_next/image x15",
+    "GET / x2",
+    "GET /categories x2"
+   ],
+   "external": []
+  },
+  "product": {
+   "total": 49,
+   "by": {
+    "document": 1,
+    "font": 8,
+    "image": 8,
+    "stylesheet": 1,
+    "script": 19,
+    "other": 1,
+    "rsc-prefetch": 11
+   },
+   "duplicates": [
+    "GET /_next/image x8",
+    "GET / x2",
+    "GET /category/electronics x2",
+    "GET /search x4"
+   ],
+   "external": []
+  }
+ },
+ "typing": {
+  "calls": [
+   "smartwatch",
+   "ঘড়ি",
+   "FAILED(net::ERR_ABORTED):ঘড়ি",
+   "মোবাইল"
+  ],
+  "finalOptions": [
+   "Apple Watch সিরিজ ৪ গোল্ড ৳৪২,০০০",
+   "“smartwatch” এর সব ফলাফল দেখুন"
+  ]
+ },
+ "stale": {
+  "input": "মোবাইল",
+  "options": [
+   "মোবাইল অ্যাকসেসরিজ",
+   "“মোবাইল” এর সব ফলাফল দেখুন"
+  ]
+ },
+ "api": {
+  "GET": {
+   "status": 200,
+   "cors": null,
+   "allow": null
+  },
+  "POST": {
+   "status": 405,
+   "cors": null,
+   "allow": null
+  },
+  "HEAD": {
+   "status": 200,
+   "cors": null,
+   "allow": null
+  },
+  "OPTIONS": {
+   "status": 204,
+   "cors": null,
+   "allow": "GET, HEAD, OPTIONS"
+  },
+  "shape": "{\"products\":[{\"slug\":\"brown-leather-belt-watch-93\",\"name\":\"বাদামি চামড়ার বেল্ট ঘড়ি\",\"image\":\"https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/1.webp\",\"price\":10800},{\"s"
+ },
+ "rate60": {
+  "statuses": [
+   200
+  ],
+  "note": "60 rapid calls"
+ },
+ "cache": {
+  "home": {
+   "status": 200,
+   "cache": "s-maxage=3600, stale-while-revalidate=82800",
+   "enc": "gzip",
+   "type": "text/html; charset=utf-8"
+  },
+  "product": {
+   "status": 200,
+   "cache": "s-maxage=3600, stale-while-revalidate=82800",
+   "enc": "gzip",
+   "type": "text/html; charset=utf-8"
+  },
+  "staticJs": {
+   "status": 200,
+   "cache": "public, max-age=31536000, immutable",
+   "enc": "gzip",
+   "type": "application/javascript; "
+  },
+  "image": {
+   "status": 200,
+   "cache": "public, max-age=14400, must-revalidate",
+   "enc": null,
+   "type": "image/png",
+   "len": "12757"
+  },
+  "font": {
+   "status": 200,
+   "cache": "public, max-age=31536000, immutable",
+   "enc": null,
+   "type": "font/woff2",
+   "len": "7992"
+  }
+ },
+ "upstream": {
+  "total": 194,
+  "returned": 194,
+  "mapped": 184,
+  "categories": 24
+ }
+}
+
+--- stderr ---

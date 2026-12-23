@@ -1,0 +1,169 @@
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: eslint-plugin-import@2.32.0
+npm warn Found: eslint@10.17.0
+npm warn node_modules/eslint
+npm warn   dev eslint@"^10" from the root project
+npm warn   10 more (@eslint-community/eslint-utils, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import
+npm warn   eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.1
+npm warn   node_modules/eslint-config-next
+npm warn   1 more (eslint-import-resolver-typescript)
+npm warn
+npm warn Conflicting peer dependency: eslint@9.39.5
+npm warn node_modules/eslint
+npm warn   peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import
+npm warn     eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.1
+npm warn     node_modules/eslint-config-next
+npm warn     1 more (eslint-import-resolver-typescript)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: eslint-plugin-jsx-a11y@6.10.2
+npm warn Found: eslint@10.17.0
+npm warn node_modules/eslint
+npm warn   dev eslint@"^10" from the root project
+npm warn   10 more (@eslint-community/eslint-utils, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+npm warn   eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.1
+npm warn   node_modules/eslint-config-next
+npm warn
+npm warn Conflicting peer dependency: eslint@9.39.5
+npm warn node_modules/eslint
+npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+npm warn     eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.1
+npm warn     node_modules/eslint-config-next
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: eslint-plugin-react@7.37.5
+npm warn Found: eslint@10.17.0
+npm warn node_modules/eslint
+npm warn   dev eslint@"^10" from the root project
+npm warn   10 more (@eslint-community/eslint-utils, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react
+npm warn   eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.1
+npm warn   node_modules/eslint-config-next
+npm warn
+npm warn Conflicting peer dependency: eslint@9.39.5
+npm warn node_modules/eslint
+npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react
+npm warn     eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.1
+npm warn     node_modules/eslint-config-next
+add lightningcss-win32-arm64-msvc 1.32.0
+add lightningcss-linux-x64-musl 1.32.0
+add lightningcss-linux-x64-gnu 1.32.0
+add lightningcss-linux-arm64-musl 1.32.0
+add lightningcss-linux-arm64-gnu 1.32.0
+add lightningcss-linux-arm-gnueabihf 1.32.0
+add lightningcss-freebsd-x64 1.32.0
+add lightningcss-darwin-x64 1.32.0
+add lightningcss-darwin-arm64 1.32.0
+add lightningcss-android-arm64 1.32.0
+add fsevents 2.3.3
+add @unrs/resolver-binding-win32-ia32-msvc 1.13.0
+add @unrs/resolver-binding-win32-arm64-msvc 1.13.0
+add @unrs/resolver-binding-openharmony-arm64 1.13.0
+add @unrs/resolver-binding-linux-x64-musl 1.13.0
+add @unrs/resolver-binding-linux-x64-gnu 1.13.0
+add @unrs/resolver-binding-linux-s390x-gnu 1.13.0
+add @unrs/resolver-binding-linux-riscv64-musl 1.13.0
+add @unrs/resolver-binding-linux-riscv64-gnu 1.13.0
+add @unrs/resolver-binding-linux-ppc64-gnu 1.13.0
+add @unrs/resolver-binding-linux-loong64-musl 1.13.0
+add @unrs/resolver-binding-linux-loong64-gnu 1.13.0
+add @unrs/resolver-binding-linux-arm64-musl 1.13.0
+add @unrs/resolver-binding-linux-arm64-gnu 1.13.0
+add @unrs/resolver-binding-linux-arm-musleabihf 1.13.0
+add @unrs/resolver-binding-linux-arm-gnueabihf 1.13.0
+add @unrs/resolver-binding-freebsd-x64 1.13.0
+add @unrs/resolver-binding-darwin-x64 1.13.0
+add @unrs/resolver-binding-darwin-arm64 1.13.0
+add @unrs/resolver-binding-android-arm64 1.13.0
+add @unrs/resolver-binding-android-arm-eabi 1.13.0
+add @tailwindcss/oxide-win32-arm64-msvc 4.3.3
+add @tailwindcss/oxide-wasm32-wasi 4.3.3
+add @tailwindcss/oxide-linux-x64-musl 4.3.3
+add @tailwindcss/oxide-linux-x64-gnu 4.3.3
+add @tailwindcss/oxide-linux-arm64-musl 4.3.3
+add @tailwindcss/oxide-linux-arm64-gnu 4.3.3
+add @tailwindcss/oxide-linux-arm-gnueabihf 4.3.3
+add @tailwindcss/oxide-freebsd-x64 4.3.3
+add @tailwindcss/oxide-darwin-x64 4.3.3
+add @tailwindcss/oxide-darwin-arm64 4.3.3
+add @tailwindcss/oxide-android-arm64 4.3.3
+add @rolldown/binding-win32-arm64-msvc 1.4.0
+add @rolldown/binding-wasm32-wasi 1.4.0
+add @rolldown/binding-openharmony-arm64 1.4.0
+add @rolldown/binding-linux-x64-musl 1.4.0
+add @rolldown/binding-linux-x64-gnu 1.4.0
+add @rolldown/binding-linux-s390x-gnu 1.4.0
+add @rolldown/binding-linux-ppc64-gnu 1.4.0
+add @rolldown/binding-linux-arm64-musl 1.4.0
+add @rolldown/binding-linux-arm64-gnu 1.4.0
+add @rolldown/binding-linux-arm-gnueabihf 1.4.0
+add @rolldown/binding-freebsd-x64 1.4.0
+add @rolldown/binding-darwin-x64 1.4.0
+add @rolldown/binding-darwin-arm64 1.4.0
+add @rolldown/binding-android-arm64 1.4.0
+add @rolldown/binding-android-arm-eabi 1.4.0
+add @next/swc-win32-arm64-msvc 16.5.1
+add @next/swc-linux-x64-musl 16.5.1
+add @next/swc-linux-x64-gnu 16.5.1
+add @next/swc-linux-arm64-musl 16.5.1
+add @next/swc-linux-arm64-gnu 16.5.1
+add @next/swc-darwin-x64 16.5.1
+add @next/swc-darwin-arm64 16.5.1
+add @next/safe-image-optimization-win32-arm64-msvc 0.0.5
+add @next/safe-image-optimization-webcontainers-wasm 0.0.5
+add @next/safe-image-optimization-linux-x64-musl 0.0.5
+add @next/safe-image-optimization-linux-x64-gnu 0.0.5
+add @next/safe-image-optimization-linux-riscv64-gnu 0.0.5
+add @next/safe-image-optimization-linux-arm64-musl 0.0.5
+add @next/safe-image-optimization-linux-arm64-gnu 0.0.5
+add @next/safe-image-optimization-freebsd-wasm 0.0.5
+add @next/safe-image-optimization-darwin-x64 0.0.5
+add @next/safe-image-optimization-darwin-arm64 0.0.5
+add @img/sharp-win32-ia32 0.35.6
+add @img/sharp-win32-arm64 0.35.6
+add @img/sharp-webcontainers-wasm32 0.35.6
+add @img/sharp-linuxmusl-x64 0.35.6
+add @img/sharp-linuxmusl-arm64 0.35.6
+add @img/sharp-linux-x64 0.35.6
+add @img/sharp-linux-s390x 0.35.6
+add @img/sharp-linux-riscv64 0.35.6
+add @img/sharp-linux-ppc64 0.35.6
+add @img/sharp-linux-arm64 0.35.6
+add @img/sharp-linux-arm 0.35.6
+add @img/sharp-libvips-linuxmusl-x64 1.3.5
+add @img/sharp-libvips-linuxmusl-arm64 1.3.5
+add @img/sharp-libvips-linux-x64 1.3.5
+add @img/sharp-libvips-linux-s390x 1.3.5
+add @img/sharp-libvips-linux-riscv64 1.3.5
+add @img/sharp-libvips-linux-ppc64 1.3.5
+add @img/sharp-libvips-linux-arm64 1.3.5
+add @img/sharp-libvips-linux-arm 1.3.5
+add @img/sharp-libvips-darwin-x64 1.3.5
+add @img/sharp-libvips-darwin-arm64 1.3.5
+add @img/sharp-freebsd-wasm32 0.35.6
+add @img/sharp-darwin-x64 0.35.6
+add @img/sharp-darwin-arm64 0.35.6
+add lightningcss-win32-arm64-msvc 1.33.0
+add lightningcss-linux-x64-musl 1.33.0
+add lightningcss-linux-x64-gnu 1.33.0
+add lightningcss-linux-arm64-musl 1.33.0
+add lightningcss-linux-arm64-gnu 1.33.0
+add lightningcss-linux-arm-gnueabihf 1.33.0
+add lightningcss-freebsd-x64 1.33.0
+add lightningcss-darwin-x64 1.33.0
+add lightningcss-darwin-arm64 1.33.0
+add lightningcss-android-arm64 1.33.0
+
+added 108 packages in 2s

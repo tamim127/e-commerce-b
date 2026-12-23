@@ -1,0 +1,7 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3160
+- Network:       http://10.10.9.3:3160
+✓ Ready in 288ms
+✓ Running next.config.ts took 37ms
+[catalog] NEXT_PUBLIC_APP_MODE=production but API_BASE_URL is not set: serving an EMPTY catalogue (no sample data).
+[catalog] NEXT_PUBLIC_APP_MODE=production but API_BASE_URL is not set: serving an EMPTY catalogue (no sample data).

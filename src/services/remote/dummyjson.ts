@@ -4,11 +4,13 @@
  * sees the vendor's shape. Prices arrive in USD and are converted to Taka.
  */
 import { cacheLife } from "next/cache";
+import { ENV } from "@/config/env";
 import { PRODUCT_DESCRIPTIONS_BN } from "@/data/product-descriptions-bn";
 import { PRODUCT_NAMES_BN } from "@/data/product-names-bn";
 import type { Product, ProductAttribute, Review } from "@/types";
 
-const BASE_URL = "https://dummyjson.com";
+// DEMO_FEED_URL lets tests point the demo feed at a local fixture server. Demo mode only; production never reads this.
+const BASE_URL = ENV.demoFeedUrl ?? "https://dummyjson.com";
 
 /** Placeholder rate. Replace with a live rate or a fixed business rate before launch. */
 export const USD_TO_BDT = 120;
@@ -87,6 +89,8 @@ const toBdt = (usd: number) => Math.round((usd * USD_TO_BDT) / 10) * 10;
 export function mapDummyProduct(raw: DummyProduct): Product | null {
   const categoryId = CATEGORY_MAP[raw.category];
   if (!categoryId) return null;
+  // A product without a positive, finite price would be sellable for free (or show NaN): treat it as a bad record.
+  if (typeof raw.price !== "number" || !Number.isFinite(raw.price) || raw.price <= 0) return null;
 
   const brandName = raw.brand?.trim() || "অন্যান্য";
   const slug = `${slugify(raw.title)}-${raw.id}`;
@@ -156,11 +160,18 @@ export async function fetchRemoteCatalog(): Promise<RemoteCatalog> {
   const data = (await response.json()) as { products: DummyProduct[] };
   const products: Product[] = [];
   const reviews: Review[] = [];
+  let skipped = 0;
   for (const raw of data.products) {
-    const product = mapDummyProduct(raw);
-    if (!product) continue;
-    products.push(product);
-    reviews.push(...mapDummyReviews(raw, product.id));
+    // One malformed record must not discard the whole feed.
+    try {
+      const product = mapDummyProduct(raw);
+      if (!product) continue;
+      products.push(product);
+      reviews.push(...mapDummyReviews(raw, product.id));
+    } catch {
+      skipped += 1;
+    }
   }
+  if (skipped > 0) console.warn(`[catalog] Skipped ${skipped} malformed product record(s) from the feed.`);
   return { products, reviews };
 }

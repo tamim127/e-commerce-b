@@ -1,6 +1,10 @@
-import { COUPONS } from "@/data/coupons";
+import { IS_DEMO } from "@/config/app-mode";
+import { COUPONS as DEMO_COUPONS } from "@/data/coupons";
 import { formatPrice } from "@/lib/format";
 import type { Coupon } from "@/types";
+
+/** Sample coupons exist in demo mode only: discount rules are business decisions and must come from the backend. */
+const COUPONS = IS_DEMO ? DEMO_COUPONS : [];
 
 export type CouponResult = { ok: true; coupon: Coupon } | { ok: false; error: string };
 

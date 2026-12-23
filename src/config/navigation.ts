@@ -18,4 +18,3 @@ export const ACCOUNT_LINKS: NavLink[] = [
   { label: "উইশলিস্ট", href: "/wishlist" },
 ];
 
-export const FLASH_SALE_ENDS_AT = "2026-12-31T23:59:59+06:00";

@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,7 +23,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
   "include": [
@@ -28,7 +34,70 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    ".next-fx-long-title-300/types/**/*.ts",
+    ".next-fx-long-title-300/dev/types/**/*.ts",
+    ".next-fx-empty-catalogue/types/**/*.ts",
+    ".next-fx-empty-catalogue/dev/types/**/*.ts",
+    ".next-fx-missing-images/types/**/*.ts",
+    ".next-fx-missing-images/dev/types/**/*.ts",
+    ".next-fx-single-product/types/**/*.ts",
+    ".next-fx-single-product/dev/types/**/*.ts",
+    ".next-fx-missing-fields/types/**/*.ts",
+    ".next-fx-missing-fields/dev/types/**/*.ts",
+    ".next-fx-out-of-stock/types/**/*.ts",
+    ".next-fx-out-of-stock/dev/types/**/*.ts",
+    ".next-fx-api-500/types/**/*.ts",
+    ".next-fx-api-500/dev/types/**/*.ts",
+    ".next-fx-api-garbage/types/**/*.ts",
+    ".next-fx-api-garbage/dev/types/**/*.ts",
+    ".next-fx-api-slow-12s/types/**/*.ts",
+    ".next-fx-api-slow-12s/dev/types/**/*.ts",
+    ".next-fx-1000-products/types/**/*.ts",
+    ".next-fx-1000-products/dev/types/**/*.ts",
+    ".next-prod/types/**/*.ts",
+    ".next-prod/dev/types/**/*.ts",
+    ".next-dev-chk/types/**/*.ts",
+    ".next-dev-chk/dev/types/**/*.ts",
+    ".next-fx-xss-title/types/**/*.ts",
+    ".next-fx-xss-title/dev/types/**/*.ts",
+    ".next-noload/types/**/*.ts",
+    ".next-noload/dev/types/**/*.ts",
+    ".next-cold-3211/types/**/*.ts",
+    ".next-cold-3211/dev/types/**/*.ts",
+    ".next-cold-3212/types/**/*.ts",
+    ".next-cold-3212/dev/types/**/*.ts",
+    ".next-f2-zero-and-long-desc/types/**/*.ts",
+    ".next-f2-zero-and-long-desc/dev/types/**/*.ts",
+    ".next-f2-hang/types/**/*.ts",
+    ".next-f2-hang/dev/types/**/*.ts",
+    ".next-f2-slow30/types/**/*.ts",
+    ".next-f2-slow30/dev/types/**/*.ts",
+    ".next-f2-variants/types/**/*.ts",
+    ".next-f2-variants/dev/types/**/*.ts",
+    ".next-f2-price-A/types/**/*.ts",
+    ".next-f2-price-A/dev/types/**/*.ts",
+    ".next-f2-price-B/types/**/*.ts",
+    ".next-f2-price-B/dev/types/**/*.ts",
+    ".next-f2-stock-0/types/**/*.ts",
+    ".next-f2-stock-0/dev/types/**/*.ts",
+    ".next-site/types/**/*.ts",
+    ".next-site/dev/types/**/*.ts",
+    ".next-errb/types/**/*.ts",
+    ".next-errb/dev/types/**/*.ts",
+    ".next-glob/types/**/*.ts",
+    ".next-glob/dev/types/**/*.ts",
+    ".next-exp/types/**/*.ts",
+    ".next-exp/dev/types/**/*.ts",
+    ".next-a07/types/**/*.ts",
+    ".next-a07/dev/types/**/*.ts",
+    ".next-a09/types/**/*.ts",
+    ".next-a09/dev/types/**/*.ts",
+    ".next-a10/types/**/*.ts",
+    ".next-a10/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "backend"
+  ]
 }

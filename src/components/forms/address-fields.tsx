@@ -18,7 +18,7 @@ export function AddressFields() {
   const upazilas = upazilasOf(division, district);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <FormField id="fullName" label="পূর্ণ নাম" required error={errors.fullName?.message} className="sm:col-span-1">
         <Input id="fullName" autoComplete="name" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "fullName-error" : undefined} {...register("fullName")} />
       </FormField>
@@ -72,7 +72,7 @@ export function AddressFields() {
       </FormField>
 
       <FormField id="addressLine" label="সম্পূর্ণ ঠিকানা" required error={errors.addressLine?.message} className="sm:col-span-2" hint="এলাকা, রাস্তা, বাড়ি ও ফ্ল্যাট নম্বর">
-        <textarea id="addressLine" rows={3} className={`${controlClass} h-auto py-2`} aria-invalid={Boolean(errors.addressLine)} {...register("addressLine")} />
+        <textarea id="addressLine" autoComplete="street-address" rows={3} className={`${controlClass} h-auto py-2`} aria-invalid={Boolean(errors.addressLine)} {...register("addressLine")} />
       </FormField>
     </div>
   );

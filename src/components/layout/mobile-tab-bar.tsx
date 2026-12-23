@@ -1,0 +1,98 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Heart, Home, LayoutGrid, ShoppingCart, User } from "lucide-react";
+import { useIsHydrated } from "@/hooks/use-hydrated";
+import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth-store";
+import { selectCartCount, useCartStore } from "@/stores/cart-store";
+import { useWishlistStore } from "@/stores/wishlist-store";
+
+/** Screens where the bar would compete with a page's own bottom action bar or a focused form. */
+const HIDDEN_ON = ["/product/", "/checkout", "/login", "/register", "/forgot-password"];
+
+/** App-style bottom navigation for phones. Hidden from `md` up, where the header carries these links. */
+export function MobileTabBar() {
+  const pathname = usePathname();
+  const hydrated = useIsHydrated();
+  const cartCount = useCartStore((s) => selectCartCount(s.items));
+  const wishlistCount = useWishlistStore((s) => s.productIds.length);
+  const user = useAuthStore((s) => s.user);
+
+  if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const cart = hydrated ? cartCount : 0;
+  const wishlist = hydrated ? wishlistCount : 0;
+  const accountHref = hydrated && user ? "/account" : "/login";
+
+  return (
+    <nav
+      aria-label="মোবাইল নেভিগেশন"
+      className="glass-bar fixed inset-x-0 bottom-0 z-50 border-t border-ink-200/60 pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <ul className="mx-auto grid max-w-md grid-cols-5 items-end px-2">
+        <Tab href="/" label="হোম" icon={Home} active={isActive("/")} />
+        <Tab href="/categories" label="ক্যাটাগরি" icon={LayoutGrid} active={isActive("/categories") || isActive("/category")} />
+        <li className="flex justify-center">
+          <Link
+            prefetch={false}
+            href="/cart"
+            aria-label={`কার্ট, ${formatCount(cart)}টি পণ্য`}
+            aria-current={isActive("/cart") ? "page" : undefined}
+            className={cn(
+              "relative -mt-5 flex size-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-float ring-4 ring-white/80 transition active:scale-95",
+              isActive("/cart") && "bg-brand-700",
+            )}
+          >
+            <ShoppingCart className="size-6" aria-hidden />
+            {cart > 0 ? (
+              <span className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-promo-700 px-1 text-[11px] leading-5 font-bold text-white ring-2 ring-white" aria-hidden>
+                {formatCount(cart)}
+              </span>
+            ) : null}
+          </Link>
+        </li>
+        <Tab href="/wishlist" label="উইশলিস্ট" icon={Heart} active={isActive("/wishlist")} badge={wishlist} />
+        <Tab href={accountHref} label={hydrated && user ? "অ্যাকাউন্ট" : "লগইন"} icon={User} active={isActive("/account") || isActive("/login")} />
+      </ul>
+    </nav>
+  );
+}
+
+function Tab({
+  href,
+  label,
+  icon: Icon,
+  active,
+  badge = 0,
+}: {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  active: boolean;
+  badge?: number;
+}) {
+  return (
+    <li>
+      <Link
+        prefetch={false}
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={cn("relative flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition active:scale-95", active ? "text-brand-700" : "text-ink-500")}
+      >
+        <span className={cn("relative flex h-7 w-12 max-w-full items-center justify-center rounded-full transition", active && "bg-brand-100")}>
+          <Icon className="size-[22px]" aria-hidden />
+          {badge > 0 ? (
+            <span className="absolute top-0 right-1 flex min-w-4 items-center justify-center rounded-full bg-promo-700 px-1 text-[10px] leading-4 font-bold text-white" aria-hidden>
+              {formatCount(badge)}
+            </span>
+          ) : null}
+        </span>
+        {label}
+      </Link>
+    </li>
+  );
+}

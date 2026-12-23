@@ -1,10 +1,13 @@
 "use client";
 
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import { useState } from "react";
 import { Maximize2 } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
+
+// The dialog library loads the first time the image is opened (or hovered/focused).
+const ProductLightbox = dynamic(() => import("./product-lightbox").then((m) => m.ProductLightbox), { ssr: false });
 
 interface ProductGalleryProps {
   images: string[];
@@ -16,6 +19,7 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewLoaded, setPreviewLoaded] = useState(false);
   const current = images[index] ?? images[0];
 
   return (
@@ -23,7 +27,12 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
       <div className="relative min-w-0 flex-1">
         <button
           type="button"
-          onClick={() => setPreviewOpen(true)}
+          onClick={() => {
+            setPreviewLoaded(true);
+            setPreviewOpen(true);
+          }}
+          onPointerEnter={() => setPreviewLoaded(true)}
+          onFocus={() => setPreviewLoaded(true)}
           onMouseMove={(event) => {
             const rect = event.currentTarget.getBoundingClientRect();
             setZoom({
@@ -35,11 +44,13 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
           aria-label={`${alt} — বড় করে দেখুন`}
           className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl glass "
         >
-          <Image
+          <ProductImage
             src={current}
             alt={alt}
             fill
-            priority
+            preload
+            loading="eager"
+            fetchPriority="high"
             sizes="(min-width: 1024px) 560px, (min-width: 768px) 60vw, 100vw"
             className={cn("object-cover transition-transform duration-200 ease-out", zoom && "scale-[2.2]")}
             style={zoom ? { transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
@@ -64,21 +75,14 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
                   i === index ? "border-brand-600" : "border-transparent hover:border-ink-200",
                 )}
               >
-                <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+                <ProductImage src={src} alt="" fill sizes="80px" className="object-cover" />
               </button>
             </li>
           ))}
         </ul>
       ) : null}
 
-      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="max-w-3xl p-3 sm:p-4">
-          <DialogTitle className="sr-only">{alt}</DialogTitle>
-          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-white/50">
-            <Image src={current} alt={alt} fill sizes="(min-width: 768px) 768px, 100vw" className="object-contain" />
-          </div>
-        </DialogContent>
-      </Dialog>
+      {previewLoaded ? <ProductLightbox open={previewOpen} onOpenChange={setPreviewOpen} src={current} alt={alt} /> : null}
     </div>
   );
 }

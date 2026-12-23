@@ -1,6 +1,6 @@
 /*
- * Domain types. These mirror the shape a future NestJS + MongoDB API will
- * return, so the UI never depends on mock-only details.
+ * Frontend domain types. The NestJS API's wire shapes (src/lib/api/dto.ts) are mapped onto these by
+ * src/lib/api/mappers.ts, so the UI never depends on the transport or on mock-only details.
  */
 
 export type ID = string;
@@ -135,7 +135,8 @@ export type OrderStatus =
   | "processing"
   | "shipped"
   | "delivered"
-  | "cancelled";
+  | "cancelled"
+  | "returned";
 
 export type PaymentMethod = "cod" | "bkash" | "nagad" | "card";
 
@@ -151,14 +152,25 @@ export interface OrderItem {
   variantLabel?: string;
 }
 
+/** Payment state as reported by the API (never inferred in the browser). */
+export type PaymentStatus = "pending" | "authorized" | "paid" | "failed" | "refunded" | "partially_refunded" | "cancelled";
+
 export interface Order {
   id: ID;
   orderNumber: string;
   customerId: ID;
   items: OrderItem[];
   shippingAddress: Address;
-  paymentMethod: PaymentMethod;
-  deliveryMethod: DeliveryMethod;
+  /** Demo values are the PaymentMethod union; the API may use its own provider codes. */
+  paymentMethod: PaymentMethod | (string & {});
+  /** Demo values are the DeliveryMethod union; the API returns its shipping-method code. */
+  deliveryMethod: DeliveryMethod | (string & {});
+  /** Display names supplied by the API (production); demo derives them from the option lists. */
+  paymentMethodLabel?: string;
+  deliveryMethodLabel?: string;
+  paymentStatus?: PaymentStatus;
+  tax?: number;
+  canCancel?: boolean;
   status: OrderStatus;
   subtotal: number;
   discount: number;

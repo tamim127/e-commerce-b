@@ -1,0 +1,396 @@
+import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
+import type { Request } from "express";
+import { AppError, type AuthenticatedUser } from "../../common/contracts";
+import { appConfig, type AppConfig } from "../../config/app.config";
+import { Prisma, type PaymentProvider as PaymentProviderEnum } from "../../generated/prisma/client";
+import { PrismaService } from "../../prisma/prisma.service";
+import { AuditService } from "../audit/audit.service";
+import { CheckoutService, EMPTY_CART_ERROR, toQuoteView, type PricedCheckout } from "../checkout/checkout.service";
+import { paisaToDecimalString, paisaToTaka, toPaisa } from "../checkout/domain/totals";
+import type { CreateOrderDto } from "../checkout/dto/checkout.dto";
+import { CART_PORT, COMMERCE_PORT, type CartPort, type CommercePort, type StockLine } from "../checkout/ports";
+import { MailService } from "../mail/mail.service";
+import { PaymentsService } from "../payments/payments.service";
+import type { PaymentProviderCode } from "../payments/providers/payment-provider";
+import { generateOrderNumber, normalizeOrderNumber, withUniqueOrderNumber } from "./domain/order-number";
+import { initialOrderStatus, isOrderCancellable, type OrderStatusValue } from "./domain/order-state-machine";
+import { newAccessToken } from "./domain/security";
+import { findAccessibleOrder, LOOKUP_PATTERN, orderNotFound } from "./order-access";
+import { lockOrder, transitionOrder } from "./order-transitions";
+import { orderInclude, toOrderView, toTrackingView, type OrderRow, type OrderView } from "./order-view";
+import { ordersConfig, type OrdersConfig } from "./orders.config";
+
+export interface OrderCreatedView extends OrderView {
+  /** Guest orders only, returned ONCE: send as `X-Order-Token` to read the order / payment status later. */
+  accessToken?: string;
+  /** "PAY": call `POST /payments/initiate` next. null: nothing to do (COD). */
+  nextAction: "PAY" | null;
+}
+
+const isOrderNumberCollision = (err: unknown) =>
+  err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002" && JSON.stringify(err.meta ?? {}).includes("order_number");
+
+function stockLines(lines: Array<{ productId: string | null; variantId: string | null; quantity: number }>): StockLine[] {
+  return lines.filter((l) => l.productId).map((l) => ({ productId: l.productId as string, variantId: l.variantId, quantity: l.quantity }));
+}
+
+@Injectable()
+export class OrdersService {
+  private readonly logger = new Logger(OrdersService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly checkout: CheckoutService,
+    private readonly payments: PaymentsService,
+    private readonly audit: AuditService,
+    private readonly mail: MailService,
+    @Inject(COMMERCE_PORT) private readonly commerce: CommercePort,
+    @Inject(CART_PORT) private readonly cart: CartPort,
+    @Inject(ordersConfig.KEY) private readonly cfg: OrdersConfig,
+    @Inject(appConfig.KEY) private readonly app: AppConfig,
+  ) {}
+
+  // ───────────── create ─────────────
+
+  /**
+   * Places an order from the server cart in ONE transaction: re-price from the DB, revalidate the coupon
+   * (row lock + limits), decrement stock (conditional), write order + item/address snapshots + status
+   * history + coupon redemption + payment record, clear the cart. Email is sent after commit.
+   */
+  async place(dto: CreateOrderDto, req: Request, user: AuthenticatedUser | undefined): Promise<OrderCreatedView> {
+    const provider = this.payments.resolveForCheckout(dto.paymentMethod);
+    const email = (dto.customer.email ?? user?.email ?? "").trim().toLowerCase();
+    if (!email) {
+      throw new AppError(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "সঠিক ইমেইল ঠিকানা লিখুন", { fieldErrors: { "customer.email": "সঠিক ইমেইল ঠিকানা লিখুন" } });
+    }
+    const cart = await this.cart.getCart(req);
+    if (!cart || cart.lines.length === 0) throw EMPTY_CART_ERROR();
+    const userId = user?.id ?? null;
+    const guestToken = userId ? null : newAccessToken();
+    const at = new Date();
+
+    const order = await withUniqueOrderNumber(
+      () => generateOrderNumber(at, this.cfg.orderNumberPrefix),
+      (orderNumber) =>
+        this.prisma.$transaction(
+          async (tx) => {
+            const priced = await this.checkout.price(
+              {
+                lines: cart.lines,
+                couponCode: dto.couponCode ?? cart.couponCode,
+                shippingMethod: dto.shippingMethodId,
+                division: dto.shippingAddress.division,
+                district: dto.shippingAddress.district,
+                userId,
+                at,
+              },
+              tx,
+            );
+            this.assertPlaceable(priced, dto);
+            const lines = priced.lines;
+
+            const created = await tx.order.create({
+              data: {
+                orderNumber,
+                userId,
+                status: initialOrderStatus(provider),
+                paymentStatus: "PENDING",
+                paymentProvider: provider as PaymentProviderEnum,
+                customerName: dto.customer.fullName,
+                customerEmail: email,
+                customerPhone: dto.customer.phone,
+                shippingMethodId: priced.shipping.methodId,
+                shippingMethodCode: priced.shipping.code,
+                shippingMethodName: priced.shipping.name,
+                subtotal: paisaToDecimalString(priced.totals.subtotalPaisa),
+                discountTotal: paisaToDecimalString(priced.totals.discountPaisa),
+                shippingTotal: paisaToDecimalString(priced.totals.shippingPaisa),
+                taxTotal: paisaToDecimalString(priced.totals.taxPaisa),
+                grandTotal: paisaToDecimalString(priced.totals.totalPaisa),
+                couponId: priced.coupon?.ok ? (priced.coupon.couponId ?? null) : null,
+                couponCode: priced.coupon?.ok ? (priced.coupon.code ?? null) : null,
+                note: dto.note ?? null,
+                guestAccessTokenHash: guestToken?.hash ?? null,
+                placedAt: at,
+                confirmedAt: provider === "COD" ? at : null,
+                ip: req.ip?.slice(0, 64) ?? null,
+                userAgent: typeof req.headers["user-agent"] === "string" ? req.headers["user-agent"].slice(0, 512) : null,
+                items: {
+                  create: lines.map((l) => ({
+                    productId: l.productId,
+                    variantId: l.variantId,
+                    productName: l.snapshot.productName,
+                    productSlug: l.snapshot.productSlug,
+                    sku: l.snapshot.sku,
+                    variantLabel: l.snapshot.variantLabel,
+                    options: (l.snapshot.options ?? undefined) as Prisma.InputJsonValue | undefined,
+                    imageUrl: l.snapshot.imageUrl,
+                    unitPrice: paisaToDecimalString(l.unitPricePaisa),
+                    quantity: l.quantity,
+                    lineTotal: paisaToDecimalString(l.lineTotalPaisa),
+                  })),
+                },
+                addresses: {
+                  create: [
+                    { type: "SHIPPING" as const, ...dto.shippingAddress, email, postalCode: dto.shippingAddress.postalCode ?? null },
+                    ...(dto.billingAddress ? [{ type: "BILLING" as const, ...dto.billingAddress, email, postalCode: dto.billingAddress.postalCode ?? null }] : []),
+                  ],
+                },
+                statusHistory: {
+                  create: [
+                    {
+                      fromStatus: null,
+                      toStatus: initialOrderStatus(provider),
+                      note: provider === "COD" ? "অর্ডার গ্রহণ করা হয়েছে (ক্যাশ অন ডেলিভারি)" : "অর্ডার গ্রহণ করা হয়েছে, পেমেন্টের অপেক্ষায়",
+                      actorId: userId,
+                      createdAt: at,
+                    },
+                  ],
+                },
+                payments: {
+                  create: [
+                    {
+                      provider: provider as PaymentProviderEnum,
+                      status: "PENDING",
+                      amount: paisaToDecimalString(priced.totals.totalPaisa),
+                      attempt: 1,
+                      expiresAt: provider === "COD" ? null : new Date(at.getTime() + this.cfg.pendingTtlMinutes * 60_000),
+                    },
+                  ],
+                },
+              },
+              include: orderInclude,
+            });
+
+            await this.commerce.decrementForOrder(
+              tx,
+              lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity, campaignId: l.campaignId })),
+              { id: orderNumber, actorId: userId },
+            );
+
+            if (priced.coupon?.ok && priced.coupon.couponId) {
+              // A04: atomic global + per-user limit re-check and the redemption row (422 COUPON_INVALID on a lost race).
+              await this.commerce.redeemCoupon(tx, { couponId: priced.coupon.couponId, orderId: created.id, userId, amountPaisa: priced.totals.discountPaisa });
+            }
+            await this.cart.clearCart(cart.cartId, tx);
+            await this.audit.record(
+              { actorId: userId, action: "order.create", entityType: "Order", entityId: created.id, metadata: { orderNumber, provider, total: paisaToTaka(priced.totals.totalPaisa), guest: !userId } },
+              tx,
+            );
+            return created;
+          },
+          { timeout: 20_000, maxWait: 10_000 },
+        ),
+      isOrderNumberCollision,
+    );
+
+    await this.sendConfirmation(order);
+    return {
+      ...toOrderView(order),
+      ...(guestToken ? { accessToken: guestToken.token } : {}),
+      nextAction: provider === "COD" ? null : "PAY",
+    };
+  }
+
+  private assertPlaceable(priced: PricedCheckout, dto: CreateOrderDto): void {
+    if (priced.lines.length === 0) throw EMPTY_CART_ERROR();
+    const outOfStock = priced.lines.filter((l) => l.issue === "OUT_OF_STOCK");
+    const invalid = priced.lines.filter((l) => l.issue && l.issue !== "OUT_OF_STOCK");
+    if (invalid.length) {
+      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "CART_INVALID", "কার্টের কিছু পণ্য এখন কেনা যাচ্ছে না। কার্ট আপডেট করুন।", {
+        details: { lines: invalid.map((l) => ({ productId: l.productId, variantId: l.variantId, issue: l.issue })) },
+      });
+    }
+    if (outOfStock.length) {
+      throw new AppError(HttpStatus.CONFLICT, "OUT_OF_STOCK", "কিছু পণ্যের পর্যাপ্ত স্টক নেই।", {
+        details: { lines: outOfStock.map((l) => ({ productId: l.productId, variantId: l.variantId, requested: l.quantity, available: l.available })) },
+      });
+    }
+    if (priced.coupon && !priced.coupon.ok) {
+      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "COUPON_INVALID", priced.coupon.message ?? "কুপনটি প্রযোজ্য নয়।", {
+        fieldErrors: { couponCode: priced.coupon.message ?? "invalid" },
+        details: { reason: priced.coupon.reason },
+      });
+    }
+    if (dto.expectedTotal !== undefined && toPaisa(dto.expectedTotal) !== priced.totals.totalPaisa) {
+      throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, "PRICE_CHANGED", "দাম বা চার্জ পরিবর্তিত হয়েছে। নতুন মোট দেখে আবার নিশ্চিত করুন।", {
+        details: { quote: toQuoteView(priced) },
+      });
+    }
+  }
+
+  private async sendConfirmation(order: OrderRow): Promise<void> {
+    try {
+      await this.mail.send({
+        to: order.customerEmail,
+        template: "order-confirmation",
+        data: {
+          fullName: order.customerName,
+          orderNumber: order.orderNumber,
+          total: paisaToTaka(toPaisa(order.grandTotal)),
+          items: order.items.map((i) => ({ name: i.productName, quantity: i.quantity, lineTotal: paisaToTaka(toPaisa(i.lineTotal)) })),
+          paymentMethod: toOrderView(order).paymentMethod === "cod" ? "ক্যাশ অন ডেলিভারি" : order.paymentProvider,
+          trackUrl: `${this.app.appUrl}/track-order`,
+        },
+      });
+    } catch (err) {
+      // The order is committed; a mail failure must not fail it (MailService records delivery failures itself).
+      this.logger.error({ orderNumber: order.orderNumber, err: err instanceof Error ? err.message : String(err) }, "order confirmation email failed");
+    }
+  }
+
+  // ───────────── customer ─────────────
+
+  /**
+   * Ownership rule for guest orders: a guest order is attached to an account only when the account's
+   * email is VERIFIED and equals the order's customer email (case-insensitive). Runs on login and when
+   * the customer lists their orders.
+   */
+  async claimGuestOrders(userId: string): Promise<number> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { email: true, emailVerifiedAt: true } });
+    if (!user?.emailVerifiedAt) return 0;
+    const { count } = await this.prisma.order.updateMany({
+      where: { userId: null, customerEmail: user.email.toLowerCase() },
+      data: { userId, guestAccessTokenHash: null },
+    });
+    if (count > 0) await this.audit.record({ actorId: userId, action: "order.claim_guest", entityType: "User", entityId: userId, metadata: { count } });
+    return count;
+  }
+
+  async listMine(userId: string, page: number, pageSize: number) {
+    await this.claimGuestOrders(userId);
+    const where = { userId };
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.order.findMany({ where, include: orderInclude, orderBy: { placedAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+      this.prisma.order.count({ where }),
+    ]);
+    return { items: rows.map(toOrderView), total, page, pageSize };
+  }
+
+  async getMine(userId: string, orderNumber: string): Promise<OrderView> {
+    const n = normalizeOrderNumber(orderNumber);
+    if (!LOOKUP_PATTERN.test(n)) throw orderNotFound();
+    const row = await this.prisma.order.findFirst({ where: { orderNumber: n, userId }, include: orderInclude });
+    if (!row) throw orderNotFound();
+    return toOrderView(row);
+  }
+
+  /** Owner session or guest token. */
+  async getAccessible(orderNumber: string, user: AuthenticatedUser | undefined, token: string | undefined): Promise<OrderView> {
+    return toOrderView(await findAccessibleOrder(this.prisma, orderNumber, user, token));
+  }
+
+  async cancelMine(userId: string, orderNumber: string, reason: string | undefined): Promise<OrderView> {
+    const n = normalizeOrderNumber(orderNumber);
+    const row = await this.prisma.order.findFirst({ where: { orderNumber: n, userId }, select: { id: true } });
+    if (!row) throw orderNotFound();
+    return toOrderView(await this.cancel(row.id, { actorId: userId, reason: reason ?? "গ্রাহক বাতিল করেছেন", byStaff: false }));
+  }
+
+  /**
+   * Cancels an order before SHIPPED: restocks, releases the coupon use, cancels open payments and,
+   * if money was received, creates a full refund (COD: manual record; provider: PENDING, executed after commit).
+   */
+  async cancel(orderId: string, opts: { actorId: string | null; reason: string; byStaff: boolean }): Promise<OrderRow> {
+    const refundIds: string[] = [];
+    await this.prisma.$transaction(
+      async (tx) => {
+        await lockOrder(tx, orderId);
+        const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, payments: true } });
+        if (!isOrderCancellable(order.status as OrderStatusValue)) {
+          throw new AppError(HttpStatus.CONFLICT, "INVALID_STATUS_TRANSITION", "পাঠানো হয়ে গেছে এমন অর্ডার বাতিল করা যায় না।", { details: { from: order.status, to: "CANCELLED" } });
+        }
+        await transitionOrder(tx, order, "CANCELLED", { actorId: opts.actorId, note: `বাতিল: ${opts.reason}`.slice(0, 500), extra: { cancelReason: opts.reason.slice(0, 500) } });
+        await this.commerce.restockForOrder(tx, stockLines(order.items), { id: order.orderNumber, actorId: opts.actorId, reason: "ORDER_CANCELLED" });
+        // Default policy (business may change it): a cancelled order gives its coupon use back.
+        await this.commerce.releaseCoupon(tx, order.id);
+        await this.payments.cancelOpenPayments(tx, order.id);
+        for (const p of order.payments) {
+          if (p.status === "PAID" || p.status === "PARTIALLY_REFUNDED") {
+            const remaining = toPaisa(p.amount) - toPaisa(p.refundedAmount);
+            if (remaining > 0) {
+              const refund = await this.payments.createRefund(tx, { orderId: order.id, paymentId: p.id, amountPaisa: remaining, reason: `অর্ডার বাতিল: ${opts.reason}`, actorId: opts.actorId });
+              if (refund.status === "PENDING") refundIds.push(refund.id);
+            }
+          }
+        }
+        const fresh = await tx.order.findUniqueOrThrow({ where: { id: order.id }, select: { paymentStatus: true, payments: { select: { status: true } } } });
+        if (!fresh.payments.some((p) => ["PAID", "PARTIALLY_REFUNDED", "REFUNDED"].includes(p.status)) && fresh.paymentStatus !== "CANCELLED") {
+          await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "CANCELLED" } });
+        }
+        await this.audit.record(
+          { actorId: opts.actorId, action: opts.byStaff ? "order.cancel_by_staff" : "order.cancel", entityType: "Order", entityId: order.id, metadata: { orderNumber: order.orderNumber, from: order.status, reason: opts.reason } },
+          tx,
+        );
+      },
+      { timeout: 20_000, maxWait: 10_000 },
+    );
+    for (const id of refundIds) await this.payments.executeRefund(id);
+    return this.prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: orderInclude });
+  }
+
+  // ───────────── tracking ─────────────
+
+  /** Public tracking: number + phone. Wrong number and wrong phone give the same 404. */
+  async track(orderNumber: string, phone: string) {
+    const n = normalizeOrderNumber(orderNumber);
+    const notFound = new AppError(HttpStatus.NOT_FOUND, "NOT_FOUND", "এই অর্ডার নম্বর ও মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি।");
+    if (!LOOKUP_PATTERN.test(n)) throw notFound;
+    const row = await this.prisma.order.findUnique({
+      where: { orderNumber: n },
+      include: { statusHistory: { orderBy: { createdAt: "asc" } }, items: { select: { quantity: true } }, addresses: { where: { type: "SHIPPING" }, select: { phone: true } } },
+    });
+    const phones = row ? [row.customerPhone, ...row.addresses.map((a) => a.phone)] : [];
+    if (!row || !phones.includes(phone)) throw notFound;
+    return toTrackingView(row as unknown as OrderRow);
+  }
+
+  // ───────────── payments glue ─────────────
+
+  async initiatePayment(orderNumber: string, user: AuthenticatedUser | undefined, token: string | undefined) {
+    const order = await findAccessibleOrder(this.prisma, orderNumber, user, token);
+    return this.payments.initiate(order.id, this.cfg.pendingTtlMinutes);
+  }
+
+  async paymentStatus(orderNumber: string, user: AuthenticatedUser | undefined, token: string | undefined) {
+    let order = await findAccessibleOrder(this.prisma, orderNumber, user, token);
+    const latest = order.payments[0];
+    if (latest && latest.status === "PENDING" && latest.provider !== "COD") {
+      await this.payments.refreshFromProvider(latest.id);
+      order = await findAccessibleOrder(this.prisma, orderNumber, user, token);
+    }
+    const p = order.payments[0];
+    return {
+      orderNumber: order.orderNumber,
+      orderStatus: order.status,
+      paymentStatus: order.paymentStatus,
+      provider: order.paymentProvider as PaymentProviderCode,
+      amount: paisaToTaka(toPaisa(order.grandTotal)),
+      attempt: p?.attempt ?? 0,
+      canRetry: order.status === "PENDING_PAYMENT" && (!p || p.status === "FAILED" || p.status === "CANCELLED"),
+    };
+  }
+
+  /**
+   * Cancels prepaid orders still PENDING_PAYMENT whose payment window expired (releases stock).
+   * Exposed to staff as `POST /admin/orders/expire-unpaid`; schedule it in ops (cron) for production.
+   */
+  async expireUnpaid(now = new Date(), actorId: string | null = null): Promise<{ cancelled: string[] }> {
+    const cutoff = new Date(now.getTime() - this.cfg.pendingTtlMinutes * 60_000);
+    const stale = await this.prisma.order.findMany({
+      where: { status: "PENDING_PAYMENT", placedAt: { lt: cutoff }, payments: { none: { status: { in: ["PAID", "AUTHORIZED"] } } } },
+      select: { id: true, orderNumber: true },
+      take: 200,
+    });
+    const cancelled: string[] = [];
+    for (const o of stale) {
+      try {
+        await this.cancel(o.id, { actorId, reason: "নির্ধারিত সময়ে পেমেন্ট হয়নি", byStaff: actorId !== null });
+        cancelled.push(o.orderNumber);
+      } catch (err) {
+        this.logger.warn({ orderNumber: o.orderNumber, err: err instanceof Error ? err.message : String(err) }, "could not expire order");
+      }
+    }
+    return { cancelled };
+  }
+}

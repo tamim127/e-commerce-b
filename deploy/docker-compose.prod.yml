@@ -1,0 +1,92 @@
+# Reference single-host production/staging stack (used by deploy/deploy-host.sh). NOT activated anywhere.
+#
+# Lives on the host in $DEPLOY_PATH next to:
+#   api.env      runtime secrets/config for the API (DATABASE_URL with the least-privilege kb_app role, WEB_ORIGIN, ...)
+#   migrate.env  DATABASE_URL with the migration role (kb_migrator); used only by the one-off migrate job
+#   web.env      optional: STOREFRONT_REVALIDATE_SECRET for the web container
+#   backup.env   DATABASE_URL with the read-only backup role (kb_backup), BACKUP_DIR, RETENTION_DAYS
+# All three files: owner-only (chmod 600), never committed. See engineering/ENVIRONMENT_VARIABLES.md.
+#
+# TLS is terminated by a reverse proxy on the host (Caddy/nginx/cloud LB) that forwards to 127.0.0.1:3000 and adds
+# Strict-Transport-Security. PostgreSQL is expected to be a managed service (automated backups + PITR); the optional
+# `db` service (profile local-db) is for a single-VM setup only.
+#
+# Required env when running compose: REGISTRY, IMAGE_TAG, ENVIRONMENT (deploy-host.sh exports them).
+
+name: kroybela
+
+x-hardening: &hardening
+  restart: unless-stopped
+  init: true
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  api:
+    <<: *hardening
+    image: ${REGISTRY:?REGISTRY}/kroybela-api:${IMAGE_TAG:?IMAGE_TAG}
+    env_file: [api.env]
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+    tmpfs: ["/tmp"]
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "127.0.0.1:4000:4000"
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
+  web:
+    <<: *hardening
+    image: ${REGISTRY:?REGISTRY}/kroybela-web:${ENVIRONMENT:?ENVIRONMENT}-${IMAGE_TAG:?IMAGE_TAG}
+    # web.env (optional, chmod 600): STOREFRONT_REVALIDATE_SECRET (same value as in api.env)
+    env_file:
+      - path: web.env
+        required: false
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:4000
+    tmpfs: ["/tmp", "/app/.next/cache"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
+  migrate:
+    image: ${REGISTRY:?REGISTRY}/kroybela-api-migrate:${IMAGE_TAG:?IMAGE_TAG}
+    profiles: ["migrate"]
+    env_file: [migrate.env]
+    environment:
+      NODE_ENV: production
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+
+  db:
+    image: postgres:17-alpine
+    profiles: ["local-db"]
+    restart: unless-stopped
+    env_file: [db.env]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  uploads:
+  pgdata:

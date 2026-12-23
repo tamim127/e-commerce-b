@@ -4,7 +4,8 @@ import { formatPrice, toBengaliDigits } from "@/lib/format";
 import type { CartTotals } from "@/lib/cart";
 import { formatCount } from "@/lib/format";
 
-export function CartSummary({ totals }: { totals: CartTotals }) {
+/** deliveryAtCheckout: production, where delivery is priced by the API for the chosen address and method. */
+export function CartSummary({ totals, deliveryAtCheckout = false }: { totals: CartTotals; deliveryAtCheckout?: boolean }) {
   return (
     <section aria-labelledby="summary-title" className="rounded-2xl glass p-5 ">
       <h2 id="summary-title" className="text-base font-bold text-ink-900">অর্ডার সারাংশ</h2>
@@ -22,7 +23,11 @@ export function CartSummary({ totals }: { totals: CartTotals }) {
           value={totals.discount > 0 ? `− ${formatPrice(totals.discount)}` : toBengaliDigits("০")}
           valueClass={totals.discount > 0 ? "text-brand-700" : undefined}
         />
-        <Row label="ডেলিভারি চার্জ" value={totals.delivery === 0 ? "ফ্রি" : formatPrice(totals.delivery)} valueClass={totals.delivery === 0 ? "text-brand-700" : undefined} />
+        {deliveryAtCheckout ? (
+          <Row label="ডেলিভারি চার্জ" value="চেকআউটে হিসাব হবে" valueClass="text-ink-600" />
+        ) : (
+          <Row label="ডেলিভারি চার্জ" value={totals.delivery === 0 ? "ফ্রি" : formatPrice(totals.delivery)} valueClass={totals.delivery === 0 ? "text-brand-700" : undefined} />
+        )}
       </dl>
 
       <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-4">

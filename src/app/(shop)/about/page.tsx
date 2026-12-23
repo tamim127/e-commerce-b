@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Truck, Headphones, Sparkles } from "lucide-react";
+import { getSiteInfo } from "@/services/content.service";
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে",
@@ -19,7 +20,9 @@ const VALUES = [
 ];
 
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  // Owner-approved figures only (admin settings in production); none are shown until they exist.
+  const { stats } = await getSiteInfo();
   return (
     <main className="flex-1">
       <section className="glass-bar py-16 sm:py-20">
@@ -33,23 +36,23 @@ export default function AboutPage() {
       </section>
 
       <div className="container-page py-12">
-        <dl className="grid gap-4 sm:grid-cols-3">
-          {SITE_CONFIG.stats.map((stat) => (
+        {stats.length > 0 ? (<dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stats.map((stat) => (
             <div key={stat.label} className="rounded-2xl glass p-6 text-center ">
               <dt className="text-sm text-ink-500">{stat.label}</dt>
               <dd className="mt-1 text-2xl font-bold text-brand-700">{stat.value}</dd>
             </div>
           ))}
-        </dl>
+        </dl>) : null}
 
         <section aria-labelledby="values-title" className="mt-14">
           <SectionHeading eyebrow="আমাদের মূল্যবোধ" title="যা আমাদের পরিচালিত করে" />
           <h2 id="values-title" className="sr-only">মূল্যবোধ</h2>
-          <ul className="grid gap-5 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {VALUES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4 rounded-2xl glass p-6 ">
+              <li key={title} className="flex min-w-0 gap-4 rounded-2xl glass p-6 [overflow-wrap:anywhere]">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-5" aria-hidden /></span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-bold text-ink-900">{title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-ink-600">{text}</p>
                 </div>
@@ -58,13 +61,13 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="story-title" className="mt-14 max-w-3xl space-y-4 text-[15px] leading-relaxed text-ink-700">
+        <section aria-labelledby="story-title" className="mt-14 max-w-3xl space-y-4 [overflow-wrap:anywhere] text-[15px] leading-relaxed text-ink-700">
           <h2 id="story-title" className="text-2xl font-bold text-ink-900">আমাদের যাত্রা</h2>
           <p>ছোট একটি দোকান থেকে শুরু করে আমরা বুঝেছি, মানুষ চায় একই জায়গায় বিশ্বাসযোগ্যভাবে সব কিছু খুঁজে পেতে। তাই ফ্যাশন, ইলেকট্রনিকস, হোম লিভিং, গ্রোসারি, বই ও গিফট — সব ক্যাটাগরি একসাথে আনা হয়েছে।</p>
           <p>আমরা প্রতিনিয়ত ডেলিভারি সময়, পণ্যের মান ও গ্রাহক সেবা উন্নত করছি। আপনার মতামত আমাদের পথ দেখায়।</p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Button render={<Link href="/categories" />} className="bg-brand-600 text-white hover:bg-brand-700">কেনাকাটা শুরু করুন</Button>
-            <Button render={<Link href="/contact" />} variant="outline">আমাদের সাথে যোগাযোগ করুন</Button>
+            <Button render={<Link href="/contact" />} variant="outline" className="h-auto min-h-8 max-w-full shrink whitespace-normal py-2 text-center">আমাদের সাথে যোগাযোগ করুন</Button>
           </div>
         </section>
       </div>

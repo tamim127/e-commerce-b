@@ -1,0 +1,783 @@
+{
+ "menu": {
+  "320": {
+   "bb": {
+    "x": 0,
+    "y": 0,
+    "width": 240,
+    "height": 568
+   },
+   "inView": true,
+   "links": 20,
+   "closedEsc": true,
+   "closedOutside": true,
+   "closedLink": true,
+   "navTo": "/category/fashion",
+   "overflow": false
+  },
+  "375": {
+   "bb": {
+    "x": 0,
+    "y": 0,
+    "width": 281.25,
+    "height": 812
+   },
+   "inView": true,
+   "links": 20,
+   "closedEsc": true,
+   "closedOutside": true,
+   "closedLink": true,
+   "navTo": "/category/fashion",
+   "overflow": false
+  },
+  "768": {
+   "bb": {
+    "x": 0,
+    "y": 0,
+    "width": 384,
+    "height": 1024
+   },
+   "inView": true,
+   "links": 20,
+   "closedEsc": true,
+   "closedOutside": true,
+   "closedLink": true,
+   "navTo": "/category/fashion",
+   "overflow": false
+  }
+ },
+ "drawer": {
+  "320": {
+   "opened": true,
+   "inView": true,
+   "bb": {
+    "x": 0,
+    "y": 68.171875,
+    "width": 320,
+    "height": 499.828125
+   },
+   "overflow": false
+  },
+  "375": {
+   "opened": true,
+   "inView": true,
+   "bb": {
+    "x": 0,
+    "y": 97.453125,
+    "width": 375,
+    "height": 714.546875
+   },
+   "overflow": false
+  },
+  "768": {
+   "opened": true,
+   "inView": true,
+   "bb": {
+    "x": 0,
+    "y": 274,
+    "width": 768,
+    "height": 750
+   },
+   "overflow": false
+  },
+  "1440": {
+   "skipped": "desktop shows inline sidebar"
+  }
+ },
+ "lightbox": {
+  "320": {
+   "opened": true,
+   "inView": true,
+   "bb": {
+    "w": 288,
+    "h": 288
+   },
+   "closedEsc": true
+  },
+  "375": {
+   "opened": true,
+   "inView": true,
+   "bb": {
+    "w": 343,
+    "h": 343
+   },
+   "closedEsc": true
+  },
+  "768": {
+   "opened": true,
+   "inView": true,
+   "bb": {
+    "w": 768,
+    "h": 768
+   },
+   "closedEsc": true
+  },
+  "1440": {
+   "opened": true,
+   "inView": true,
+   "bb": {
+    "w": 768,
+    "h": 768
+   },
+   "closedEsc": true
+  }
+ },
+ "sticky": {
+  "320": {
+   "hdr": {
+    "top": 0,
+    "h": 154
+   },
+   "tab": {
+    "bottom": 568,
+    "top": 502
+   },
+   "headerHeightVsViewport": 0.27
+  },
+  "375": {
+   "hdr": {
+    "top": 0,
+    "h": 154
+   },
+   "tab": {
+    "bottom": 812,
+    "top": 746
+   },
+   "headerHeightVsViewport": 0.19
+  },
+  "768": {
+   "hdr": {
+    "top": 0,
+    "h": 112
+   },
+   "tab": {
+    "bottom": 0,
+    "top": 0
+   },
+   "headerHeightVsViewport": 0.11
+  },
+  "1440": {
+   "hdr": {
+    "top": 0,
+    "h": 149
+   },
+   "tab": {
+    "bottom": 0,
+    "top": 0
+   },
+   "headerHeightVsViewport": 0.17
+  }
+ },
+ "fixed": {
+  "320": {
+   "vh": 568,
+   "fixed": [
+    {
+     "cls": "glass-bar fixed inset-x-0",
+     "tag": "DIV",
+     "top": 434,
+     "bottom": 568,
+     "h": 134
+    }
+   ]
+  },
+  "375": {
+   "vh": 812,
+   "fixed": [
+    {
+     "cls": "glass-bar fixed inset-x-0",
+     "tag": "DIV",
+     "top": 738,
+     "bottom": 812,
+     "h": 74
+    }
+   ]
+  },
+  "768": {
+   "vh": 1024,
+   "fixed": []
+  },
+  "1440": {
+   "vh": 900,
+   "fixed": []
+  }
+ },
+ "orient": {
+  "812x375": {
+   "overflow": false,
+   "tab": false,
+   "buyBar": false
+  },
+  "375x812": {
+   "overflow": false,
+   "tab": false,
+   "buyBar": true
+  },
+  "375x500": {
+   "overflow": false,
+   "tab": false,
+   "buyBar": true
+  }
+ },
+ "live": {
+  "1440_0": {
+   "overflow": false,
+   "cols": 5
+  },
+  "1200_1": {
+   "overflow": false,
+   "cols": 4
+  },
+  "1024_2": {
+   "overflow": false,
+   "cols": 4
+  },
+  "900_3": {
+   "overflow": false,
+   "cols": 3
+  },
+  "768_4": {
+   "overflow": false,
+   "cols": 3
+  },
+  "600_5": {
+   "overflow": false,
+   "cols": 2
+  },
+  "414_6": {
+   "overflow": false,
+   "cols": 2
+  },
+  "320_7": {
+   "overflow": false,
+   "cols": 2
+  },
+  "600_8": {
+   "overflow": false,
+   "cols": 2
+  },
+  "1024_9": {
+   "overflow": false,
+   "cols": 4
+  },
+  "1440_10": {
+   "overflow": false,
+   "cols": 5
+  }
+ },
+ "swipe": {
+  "start": 0,
+  "afterLeftSwipe": 1,
+  "afterRightSwipe": 0
+ },
+ "hero": {
+  "320": {
+   "heroH": 496,
+   "heroVsVh": 0.87,
+   "ctxInView": true,
+   "ctaTop": 472,
+   "headFs": 30,
+   "imgInView": true,
+   "imgFit": "contain"
+  },
+  "375": {
+   "heroH": 608,
+   "heroVsVh": 0.75,
+   "ctxInView": true,
+   "ctaTop": 634,
+   "headFs": 30,
+   "imgInView": true,
+   "imgFit": "contain"
+  },
+  "768": {
+   "heroH": 544,
+   "heroVsVh": 0.53,
+   "ctxInView": true,
+   "ctaTop": 528,
+   "headFs": 48,
+   "imgInView": true,
+   "imgFit": "contain"
+  },
+  "1440": {
+   "heroH": 576,
+   "heroVsVh": 0.64,
+   "ctxInView": true,
+   "ctaTop": 501,
+   "headFs": 60,
+   "imgInView": true,
+   "imgFit": "contain"
+  },
+  "1920": {
+   "heroH": 576,
+   "heroVsVh": 0.53,
+   "ctxInView": true,
+   "ctaTop": 501,
+   "headFs": 60,
+   "imgInView": true,
+   "imgFit": "contain"
+  },
+  "3840": {
+   "heroH": 576,
+   "heroVsVh": 0.27,
+   "ctxInView": true,
+   "ctaTop": 501,
+   "headFs": 60,
+   "imgInView": true,
+   "imgFit": "contain"
+  }
+ },
+ "tables": {
+  "/": {
+   "tables": 0,
+   "iframes": 0
+  },
+  "/cart": {
+   "tables": 0,
+   "iframes": 0
+  },
+  "/checkout": {
+   "tables": 0,
+   "iframes": 0
+  },
+  "/account/orders": {
+   "tables": 0,
+   "iframes": 0
+  },
+  "/track-order": {
+   "tables": 0,
+   "iframes": 0
+  },
+  "/product/essence-mascara-lash-princess-1": {
+   "tables": 0,
+   "iframes": 0
+  },
+  "/about": {
+   "tables": 0,
+   "iframes": 0
+  },
+  "/contact": {
+   "tables": 0,
+   "iframes": 0
+  }
+ },
+ "zoom": {
+  "67": {
+   "HOME": {
+    "w": 2866,
+    "overflow": false,
+    "sw": 2866,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 2866,
+    "overflow": false,
+    "sw": 2866,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 2866,
+    "overflow": false,
+    "sw": 2866,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 2866,
+    "overflow": false,
+    "sw": 2866,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "75": {
+   "HOME": {
+    "w": 2560,
+    "overflow": false,
+    "sw": 2560,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 2560,
+    "overflow": false,
+    "sw": 2560,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 2560,
+    "overflow": false,
+    "sw": 2560,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 2560,
+    "overflow": false,
+    "sw": 2560,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "80": {
+   "HOME": {
+    "w": 2400,
+    "overflow": false,
+    "sw": 2400,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 2400,
+    "overflow": false,
+    "sw": 2400,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 2400,
+    "overflow": false,
+    "sw": 2400,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 2400,
+    "overflow": false,
+    "sw": 2400,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "90": {
+   "HOME": {
+    "w": 2133,
+    "overflow": false,
+    "sw": 2133,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 2133,
+    "overflow": false,
+    "sw": 2133,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 2133,
+    "overflow": false,
+    "sw": 2133,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 2133,
+    "overflow": false,
+    "sw": 2133,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "100": {
+   "HOME": {
+    "w": 1920,
+    "overflow": false,
+    "sw": 1920,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 1920,
+    "overflow": false,
+    "sw": 1920,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 1920,
+    "overflow": false,
+    "sw": 1920,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 1920,
+    "overflow": false,
+    "sw": 1920,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "110": {
+   "HOME": {
+    "w": 1745,
+    "overflow": false,
+    "sw": 1745,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 1745,
+    "overflow": false,
+    "sw": 1745,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 1745,
+    "overflow": false,
+    "sw": 1745,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 1745,
+    "overflow": false,
+    "sw": 1745,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "125": {
+   "HOME": {
+    "w": 1536,
+    "overflow": false,
+    "sw": 1536,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 1536,
+    "overflow": false,
+    "sw": 1536,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 1536,
+    "overflow": false,
+    "sw": 1536,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 1536,
+    "overflow": false,
+    "sw": 1536,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "150": {
+   "HOME": {
+    "w": 1280,
+    "overflow": false,
+    "sw": 1280,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 1280,
+    "overflow": false,
+    "sw": 1280,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 1280,
+    "overflow": false,
+    "sw": 1280,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 1280,
+    "overflow": false,
+    "sw": 1280,
+    "nav": {
+     "hamb": false,
+     "tab": false
+    }
+   }
+  },
+  "175": {
+   "HOME": {
+    "w": 1097,
+    "overflow": false,
+    "sw": 1097,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 1097,
+    "overflow": false,
+    "sw": 1097,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 1097,
+    "overflow": false,
+    "sw": 1097,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 1097,
+    "overflow": false,
+    "sw": 1097,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   }
+  },
+  "200": {
+   "HOME": {
+    "w": 960,
+    "overflow": false,
+    "sw": 960,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "PRODUCT": {
+    "w": 960,
+    "overflow": false,
+    "sw": 960,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 960,
+    "overflow": false,
+    "sw": 960,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 960,
+    "overflow": false,
+    "sw": 960,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   }
+  },
+  "400": {
+   "HOME": {
+    "w": 480,
+    "overflow": false,
+    "sw": 480,
+    "nav": {
+     "hamb": true,
+     "tab": true
+    }
+   },
+   "PRODUCT": {
+    "w": 480,
+    "overflow": false,
+    "sw": 480,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "CHECKOUT": {
+    "w": 480,
+    "overflow": false,
+    "sw": 480,
+    "nav": {
+     "hamb": true,
+     "tab": false
+    }
+   },
+   "CATEGORY": {
+    "w": 480,
+    "overflow": false,
+    "sw": 480,
+    "nav": {
+     "hamb": true,
+     "tab": true
+    }
+   }
+  }
+ }
+}

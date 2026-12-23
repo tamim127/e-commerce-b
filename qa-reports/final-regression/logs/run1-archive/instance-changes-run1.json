@@ -1,0 +1,1746 @@
+[
+ {
+  "instance": "UI-021-FOOTER-TABBAR-HOME-375",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 692px vs tab bar top 746px",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "UI-021-FOOTER-TABBAR-ABOUT-375",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 692px vs tab bar top 746px",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "UI-021-FOOTER-TABBAR-CATEGORY-375",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 692px vs tab bar top 746px",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-320x568",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 448px, tab bar top 502px, fixed tops [502]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-360x800",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 680px, tab bar top 734px, fixed tops [734]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-375x667",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 547px, tab bar top 601px, fixed tops [601]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-390x844",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 724px, tab bar top 778px, fixed tops [778]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-393x852",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 732px, tab bar top 786px, fixed tops [786]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-412x915",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 795px, tab bar top 849px, fixed tops [849]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-430x932",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 812px, tab bar top 866px, fixed tops [866]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-016-HOME-600x960",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "copyright bottom 840px, tab bar top 894px, fixed tops [894]",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-019-FIXED-320",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "3 page ends checked at 320x568: last content never below the first fixed bar",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "RESP-019-FIXED-375",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "3 page ends checked at 375x812: last content never below the first fixed bar",
+  "evidence": "logs/reeval.json (footer)"
+ },
+ {
+  "instance": "AI-030-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "27 footer/tab-bar cells fine; responsive sweep cells flagged: 0",
+  "evidence": "logs/reeval.json, logs/resp-sweep.json"
+ },
+ {
+  "instance": "AI-034-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "27 footer/tab-bar cells fine; responsive sweep cells flagged: 0",
+  "evidence": "logs/reeval.json, logs/resp-sweep.json"
+ },
+ {
+  "instance": "NAV-025-UNKNOWN-SLUG-FIRST",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "20 first-request unknown-slug probes across 11 cold servers: 404",
+  "evidence": "logs/coldstart3.json"
+ },
+ {
+  "instance": "SEO-022-SLUG",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "20 first-request unknown-slug probes across 11 cold servers: 404",
+  "evidence": "logs/coldstart3.json"
+ },
+ {
+  "instance": "STATE-017-SLUG-FIRST",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "20 first-request unknown-slug probes across 11 cold servers: 404",
+  "evidence": "logs/coldstart3.json"
+ },
+ {
+  "instance": "EDGE-016-SLUGS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "20 first-request unknown-slug probes across 11 cold servers: 404",
+  "evidence": "logs/coldstart3.json"
+ },
+ {
+  "instance": "STATE-017-FASHION-INTERMITTENT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "24 requests to /category/fashion over 13 cold/warm/burst/feed-down/dev starts: 0 non-200. NOT REPRODUCIBLE (BUG-037)",
+  "evidence": "logs/coldstart3.json"
+ },
+ {
+  "instance": "UI-020-CATEGORY-1440",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "clipped text inputs: 0",
+  "evidence": "logs/reeval.json (ui)"
+ },
+ {
+  "instance": "UI-020-SEARCH-1440",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "clipped text inputs: 0",
+  "evidence": "logs/reeval.json (ui)"
+ },
+ {
+  "instance": "UI-004-HOME-375",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "text nodes below 11px: 0",
+  "evidence": "logs/reeval.json (ui)"
+ },
+ {
+  "instance": "UI-004-HOME-768",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "text nodes below 11px: 0",
+  "evidence": "logs/reeval.json (ui)"
+ },
+ {
+  "instance": "UI-004-HOME-1440",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "text nodes below 11px: 0",
+  "evidence": "logs/reeval.json (ui)"
+ },
+ {
+  "instance": "UI-021-HERO-CHIP-1440",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "gap between price chip and carousel controls: 12px",
+  "evidence": "logs/reeval.json (ui)"
+ },
+ {
+  "instance": "A11Y-017-TARGETS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "axe target-size (WCAG 2.2) violations on 14 page/viewport scans: 0",
+  "evidence": "logs/reeval.json (axe)"
+ },
+ {
+  "instance": "RESP-033-HERO-SWIPE-375",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "CDP touch swipe: slide 0 -> 1 -> 0, touch-action pan-y",
+  "evidence": "logs/reeval.json (touch)"
+ },
+ {
+  "instance": "FUNC-007-SWIPE-375",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "CDP touch swipe: slide 0 -> 1 -> 0, touch-action pan-y",
+  "evidence": "logs/reeval.json (touch)"
+ },
+ {
+  "instance": "FUNC-017-LIGHTBOX-SIZE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "inline image 576px, lightbox 768x768",
+  "evidence": "logs/reeval.json (lightbox)"
+ },
+ {
+  "instance": "EDGE-022-LIGHTBOX",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "rotated to 812x375: dialog 32..343 of 375",
+  "evidence": "logs/reeval.json (lightbox)"
+ },
+ {
+  "instance": "A11Y-014-LIGHTBOX",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-063",
+  "final": "FAIL",
+  "reason": "12 Tab presses reached the page behind: 2; focus restored to \"Amazon Echo Plus — বড় করে দেখুন\"",
+  "evidence": "logs/reeval.json (lightbox)"
+ },
+ {
+  "instance": "NAV-023-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "scroll 1400 -> 1400 after Back (Chromium). Cross-browser matrix: 36/36 rows restored on 3 cycles (Chromium, Firefox, WebKit; desktop+mobile)",
+  "evidence": "logs/reeval.json, logs/scroll-matrix.json"
+ },
+ {
+  "instance": "NAV-023-CATEGORY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "scroll 1318 -> 1318 after Back (Chromium). Cross-browser matrix: 36/36 rows restored on 3 cycles (Chromium, Firefox, WebKit; desktop+mobile)",
+  "evidence": "logs/reeval.json, logs/scroll-matrix.json"
+ },
+ {
+  "instance": "NAV-026-GLOBAL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "404 page: status 404, header 1, nav 2, search 2, footer 1",
+  "evidence": "logs/reeval.json (nav)"
+ },
+ {
+  "instance": "NAV-009-DESKTOP-1440",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "aria-current link \"ফ্যাশন\" colour rgb(7, 78, 56) vs rgb(59, 56, 50), background rgb(240, 250, 246)",
+  "evidence": "logs/reeval.json (nav)"
+ },
+ {
+  "instance": "NAV-014-FOOTER",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "mailto links in footer: 1 (demo mode; production hides unset values)",
+  "evidence": "logs/reeval.json (nav)"
+ },
+ {
+  "instance": "NAV-015-FOOTER",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "tel links in footer: 1 (demo mode; production hides unset values)",
+  "evidence": "logs/reeval.json (nav)"
+ },
+ {
+  "instance": "NAV-030-SEARCH",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "search box value on /search?q=ঘড়ি: \"ঘড়ি\"",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "FUNC-002-SUGGEST",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "listbox open 1, after one Escape 0",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "FUNC-001-SEARCH-EMPTY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "empty submit focuses: search-input",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "FUNC-034-ANNOUNCE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "dismissed bar after reload: 0 copies",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "FUNC-003-KEYS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "ArrowRight x2 -> 2/3, Home -> 0/3, End -> 2/3",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "FUNC-035-CART-CLEAR",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "lines after first click 1, confirm label 1, after confirm 0",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "FUNC-035-WISH-CLEAR",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "items kept after first click 1, confirm label 1",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "EDGE-006-TWO-TABS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "second tab shows the item added in the first without reload: true",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "A11Y-028-CUSTOM",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-025",
+  "final": "FAIL",
+  "reason": "tabs (arrows/Home/End), combobox (Escape), dialog (focus trap, Escape, focus return) are fully keyboard operable",
+  "evidence": "logs/reeval.json (interact, lightbox)"
+ },
+ {
+  "instance": "STATE-013-OFFLINE-NAV",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "offline: banner 1, page kept content true, crashed 0, banner gone after reconnect true",
+  "evidence": "logs/reeval.json (offline)"
+ },
+ {
+  "instance": "RESP-034-DEFERRED",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "300-char unbroken queries (Bengali/Latin/category): overflow cases 0",
+  "evidence": "logs/reeval-d.json (longInput)"
+ },
+ {
+  "instance": "EDGE-008-SEARCH-LONG-TERM",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "300-char unbroken queries (Bengali/Latin/category): overflow cases 0",
+  "evidence": "logs/reeval-d.json (longInput)"
+ },
+ {
+  "instance": "FORM-005-REGISTER",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "+880/880/hyphen/Bengali digits/spaces accepted; foreign and invalid numbers rejected: {\"123\":\"rejected\",\"+8801712345678\":\"accepted\",\"8801712345678\":\"accepted\",\"01712-345678\":\"accepted\",\"০১৭১২৩৪৫৬৭৮\":\"accepted\",\"01712 345",
+  "evidence": "logs/reeval.json (forms)"
+ },
+ {
+  "instance": "FORM-005-CONTACT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "+880/880/hyphen/Bengali digits/spaces accepted; foreign and invalid numbers rejected: {\"123\":\"rejected\",\"+8801712345678\":\"accepted\",\"8801712345678\":\"accepted\",\"01712-345678\":\"accepted\",\"০১৭১২৩৪৫৬৭৮\":\"accepted\",\"01712 345",
+  "evidence": "logs/reeval.json (forms)"
+ },
+ {
+  "instance": "FORM-005-TRACK",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "{\"123\":\"rejected\",\"+8801712345678\":\"accepted\",\"8801712345678\":\"accepted\",\"01712-345678\":\"accepted\",\"০১৭১২৩৪৫৬৭৮\":\"accepted\",\"01712 345 678\":\"accepted\",\"+14155552671\":\"rejected\",\"01212345678\":\"rejected\"}",
+  "evidence": "logs/reeval-d.json (trackPhones)"
+ },
+ {
+  "instance": "FORM-005-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "+8801712345678 accepted true; Bengali digits accepted true; \"123\" accepted false",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-005-PROFILE",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-029",
+  "final": "FAIL",
+  "reason": "profile phone errors: {\"+8801712345678\":\"ACCEPT\",\"০১৭১২৩৪৫৬৭৮\":\"ACCEPT\",\"01712-345678\":\"ACCEPT\",\"01912345678\":\"ACCEPT\"}",
+  "evidence": "logs/forms-e.json"
+ },
+ {
+  "instance": "FORM-015-REGISTER",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "5 invalid register controls; each has aria-required/aria-describedby pointing at its message: true",
+  "evidence": "logs/reeval.json (forms)"
+ },
+ {
+  "instance": "A11Y-021-VALIDATION",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "aria-describedby targets exist for register, contact (alerts) and login",
+  "evidence": "logs/reeval.json (forms)"
+ },
+ {
+  "instance": "FORM-024-TRACK",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "track-order autocomplete tokens: orderNumber:off, phone:tel",
+  "evidence": "logs/reeval.json (forms)"
+ },
+ {
+  "instance": "FORM-008-REGISTER",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "500-char name: \"নামটি অনেক লম্বা\"",
+  "evidence": "logs/reeval.json (forms)"
+ },
+ {
+  "instance": "FORM-008-CONTACT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "contact errors: নামটি অনেক লম্বা | সঠিক ইমেইল ঠিকানা লিখুন | একটি বিষয় বেছে নিন | বার্তাটি ১০০০ অক্ষরের বেশি হতে পারবে না",
+  "evidence": "logs/reeval.json (forms)"
+ },
+ {
+  "instance": "LANG-019-NUMBERS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "order success summary: Latin digits outside order number false",
+  "evidence": "logs/reeval.json (pii)"
+ },
+ {
+  "instance": "LANG-018-DATES",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "order history dates: \"২২ ডিসে, ২০২৬, সন্ধ্যা ৬:২৩\"",
+  "evidence": "logs/reeval.json (pii)"
+ },
+ {
+  "instance": "SEC-005-PII-LOGOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "after logout: auth record {\"state\":{\"user\":null},\"version\":0}; remaining orders [\"BP-261201-1001\",\"BP-261210-2044\"] (bundled demo orders only)",
+  "evidence": "logs/reeval.json (pii)"
+ },
+ {
+  "instance": "UI-031-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: placeholder contact text false, tel 0, mailto 0, social links 0",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "NAV-013-Facebook পেজ",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: social links rendered 0 (hidden until real URLs are configured)",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "NAV-013-Instagram পেজ",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: social links rendered 0 (hidden until real URLs are configured)",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "NAV-013-YouTube পেজ",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: social links rendered 0 (hidden until real URLs are configured)",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-009-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode renders no placeholder hrefs (tel/mailto/social hidden when unset)",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-031-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: no placeholder external integrations or sample widgets",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-002-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: login/register stay on page with \"service not available\"; no fake success for forgot/contact/newsletter; track lookup shows unavailable",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-028-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: login/register stay on page with \"service not available\"; no fake success for forgot/contact/newsletter; track lookup shows unavailable",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-005-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: seeded orders false, sample catalogue cards 0",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "FORM-031-TRACK",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode track lookup: \"এই সেবাটি এখনো চালু হয়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন বা সরাসরি আমাদের সাথে য\"",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-006-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: no sample products (empty catalogue with logged error until API_BASE_URL exists)",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-007-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: no dummy reviews (no catalogue)",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-022-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: testimonials section rendered false",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "AI-023-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production mode: about-page statistics blocks 0",
+  "evidence": "logs/reeval-b.json (prod)"
+ },
+ {
+  "instance": "STATE-005-API-PARTIAL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "fixture with 8 malformed records (missing price/title/category/images, null record): home:200/35 cards, category-fashion:200/12 cards, search:200/12 cards, category-any:200/5 cards, product:200/5 cards; logged: [catalog]",
+  "evidence": "logs/fixtures.json (missing-fields)"
+ },
+ {
+  "instance": "STATE-006-API-PARTIAL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "fixture with 8 malformed records (missing price/title/category/images, null record): home:200/35 cards, category-fashion:200/12 cards, search:200/12 cards, category-any:200/5 cards, product:200/5 cards; logged: [catalog]",
+  "evidence": "logs/fixtures.json (missing-fields)"
+ },
+ {
+  "instance": "STATE-007-API-PARTIAL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "fixture with 8 malformed records (missing price/title/category/images, null record): home:200/35 cards, category-fashion:200/12 cards, search:200/12 cards, category-any:200/5 cards, product:200/5 cards; logged: [catalog]",
+  "evidence": "logs/fixtures.json (missing-fields)"
+ },
+ {
+  "instance": "STATE-018-API-PARTIAL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "fixture with 8 malformed records (missing price/title/category/images, null record): home:200/35 cards, category-fashion:200/12 cards, search:200/12 cards, category-any:200/5 cards, product:200/5 cards; logged: [catalog]",
+  "evidence": "logs/fixtures.json (missing-fields)"
+ },
+ {
+  "instance": "API-025-MISSING-PROPS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "fixture with 8 malformed records (missing price/title/category/images, null record): home:200/35 cards, category-fashion:200/12 cards, search:200/12 cards, category-any:200/5 cards, product:200/5 cards; logged: [catalog]",
+  "evidence": "logs/fixtures.json (missing-fields)"
+ },
+ {
+  "instance": "STATE-004-API-EMPTY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "empty feed: home:200, category-fashion:200, search:200, category-any:200; search shows empty state true",
+  "evidence": "logs/fixtures.json (empty-catalogue)"
+ },
+ {
+  "instance": "EDGE-008-LONG-TITLES",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "300-char title: pages home:200, category-fashion:200, search:200, category-any:200, product:200",
+  "evidence": "logs/fixtures.json (long-title-300)"
+ },
+ {
+  "instance": "EDGE-009-LONG-DESC",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "5,000-char description: status 200, scrollWidth 1440/1440",
+  "evidence": "logs/fixtures2.json (longDesc)"
+ },
+ {
+  "instance": "EDGE-010-NO-IMAGE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "20 products without images + 1 unreachable image URL: broken <img> with a src 0",
+  "evidence": "logs/fixtures.json (missing-images)"
+ },
+ {
+  "instance": "EDGE-011-ZERO-PRICE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "zero-priced record: listed false, product page 404, shown in listings false: rejected as an invalid record (cannot be sold for free)",
+  "evidence": "logs/fixtures2.json (zeroPrice)"
+ },
+ {
+  "instance": "EDGE-012-UNAVAILABLE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "every product out of stock: home:200, category-fashion:200, search:200, category-any:200, product:200; product page purchase buttons 2",
+  "evidence": "logs/fixtures.json (out-of-stock)"
+ },
+ {
+  "instance": "EDGE-015-1000-ITEMS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "1,000 synthetic products: home:200/3136ms, category-fashion:200/2286ms, search:200/3306ms, category-any:200/2474ms, product:200/9314ms",
+  "evidence": "logs/fixtures.json (1000-products)"
+ },
+ {
+  "instance": "SEO-018-ESCAPING",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "product titled with a closing script tag and onerror payload: script executed false, raw tag in HTML false, JSON-LD valid true",
+  "evidence": "logs/fixtures.json (xss-title)"
+ },
+ {
+  "instance": "SEC-008-JSONLD",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "product titled with a closing script tag and onerror payload: script executed false, raw tag in HTML false, JSON-LD valid true",
+  "evidence": "logs/fixtures.json (xss-title)"
+ },
+ {
+  "instance": "STATE-008-IMG-HOME",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-038",
+  "final": "FAIL",
+  "reason": "every /_next/image request returns 404: broken images 1, placeholders true, overflow false, h1 true",
+  "evidence": "logs/reeval.json (images)"
+ },
+ {
+  "instance": "STATE-008-IMG-CATEGORY",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-038",
+  "final": "FAIL",
+  "reason": "every /_next/image request returns 404: broken images 3, placeholders true, overflow false, h1 true",
+  "evidence": "logs/reeval.json (images)"
+ },
+ {
+  "instance": "STATE-008-IMG-PRODUCT",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-038",
+  "final": "FAIL",
+  "reason": "every /_next/image request returns 404: broken images 1, placeholders true, overflow false, h1 true",
+  "evidence": "logs/reeval.json (images)"
+ },
+ {
+  "instance": "STATE-009-INVALID-URL",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-038",
+  "final": "FAIL",
+  "reason": "unreachable images: broken images with a src across home/category/product: 5",
+  "evidence": "logs/reeval.json (images)"
+ },
+ {
+  "instance": "EDGE-029-EXTERNAL",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-038",
+  "final": "FAIL",
+  "reason": "unreachable images: broken images with a src across home/category/product: 5",
+  "evidence": "logs/reeval.json (images)"
+ },
+ {
+  "instance": "EDGE-005-30S",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "feed answering after 30s: home 200 in 2770ms (app gives up at 8s, falls back, logs), next page 3540ms",
+  "evidence": "logs/fixtures2.json (slow30)"
+ },
+ {
+  "instance": "STATE-011-HANG",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "feed that never answers: home 200 in 2707ms, next page 2951ms (circuit breaker), logged 2",
+  "evidence": "logs/fixtures2.json (hang)"
+ },
+ {
+  "instance": "STATE-010-SLOW10",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production server, feed answering after 10s: home 39ms, category 249ms, product 94ms (served from the build-time cache); feed hits 2",
+  "evidence": "logs/reeval-d.json (slowFeedProd)"
+ },
+ {
+  "instance": "EDGE-004-10S",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production server, feed answering after 10s: home 39ms, category 249ms, product 94ms (served from the build-time cache); feed hits 2",
+  "evidence": "logs/reeval-d.json (slowFeedProd)"
+ },
+ {
+  "instance": "SHOP-002-NO-DATA",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "bundled sample product with colour+size variants (desktop): selected নীল/XL, headings updated, cart line shows variant: true",
+  "evidence": "logs/fixtures2.json (variants)"
+ },
+ {
+  "instance": "SHOP-003-NO-DATA",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "bundled sample product with colour+size variants (desktop): selected নীল/XL, headings updated, cart line shows variant: true",
+  "evidence": "logs/fixtures2.json (variants)"
+ },
+ {
+  "instance": "JOURNEY-011-DESKTOP",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "bundled sample product with colour+size variants (desktop): selected নীল/XL, headings updated, cart line shows variant: true",
+  "evidence": "logs/fixtures2.json (variants)"
+ },
+ {
+  "instance": "JOURNEY-011-MOBILE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "bundled sample product with colour+size variants (mobile): selected নীল/XL, headings updated, cart line shows variant: true",
+  "evidence": "logs/fixtures2.json (variants)"
+ },
+ {
+  "instance": "SHOP-034-PRICE-CHANGE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "cart stores only productId+quantity: price in cart ৳১,২০০ -> ৳৩,০০০ after the catalogue price changed",
+  "evidence": "logs/fixtures2.json (priceA/priceB)"
+ },
+ {
+  "instance": "SHOP-035-AVAILABILITY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "after the product went out of stock: cart text \"হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (০টি) সব মুছুন Change Item ৳৩,০০০ ৳৩,৩৫০ ১০% ছাড় এই পণ্যটি এখন স্টকে নেই। সরিয়ে ফেলুন বা পরে কিনুন। ০ ৳০ অর্ড\"",
+  "evidence": "logs/fixtures2.json (stock0)"
+ },
+ {
+  "instance": "SEC-021-HEADERS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "CSP, X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy present; X-Powered-By null; HSTS not set (hosting/TLS layer)",
+  "evidence": "logs/reeval.json (http)"
+ },
+ {
+  "instance": "DEV-008-500",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "malformed percent-encoding: category 400, product 400",
+  "evidence": "logs/reeval.json (http)"
+ },
+ {
+  "instance": "STATE-024-SLOW4G",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "CDP slow-4G + 4x CPU: CLS home 0, category 0",
+  "evidence": "logs/reeval.json (slow4g)"
+ },
+ {
+  "instance": "PERF-028-SLOW4G",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-059",
+  "final": "FAIL",
+  "reason": "slow-4G + 4x CPU: LCP home 2872ms, category 1620ms; CLS 0",
+  "evidence": "logs/reeval.json (slow4g)"
+ },
+ {
+  "instance": "SEO-002-_",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_categories",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_search",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-050",
+  "final": "FAIL",
+  "reason": "meta description present; shared with another route: true",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_search_q_zzzzqqq",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-050",
+  "final": "FAIL",
+  "reason": "meta description present; shared with another route: true",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_about",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_contact",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_privacy_policy",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_terms",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_return_policy",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_track_order",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_cart",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_checkout",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_checkout_success",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_wishlist",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_login",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_register",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_forgot_password",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_account",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-050",
+  "final": "FAIL",
+  "reason": "meta description present; shared with another route: true",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_account_profile",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-050",
+  "final": "FAIL",
+  "reason": "meta description present; shared with another route: true",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_account_addresses",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-050",
+  "final": "FAIL",
+  "reason": "meta description present; shared with another route: true",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_account_orders",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-050",
+  "final": "FAIL",
+  "reason": "meta description present; shared with another route: true",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_account_orders_does_not_exist",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-050",
+  "final": "FAIL",
+  "reason": "meta description present; shared with another route: true",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_category_fashion",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_category_electronics",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_category_books",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_category_men_clothing",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_product_essence_mascara_lash_princess_1",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_product_red_nail_polish_5",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_product_tissue_paper_box_41",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_product_apple_airpods_max_silver_101",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-002-_product_women_s_wrist_watch_194",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "meta description present; shared with another route: false",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-006-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "96 successful loads, without canonical: 0",
+  "evidence": "logs/crawl.json"
+ },
+ {
+  "instance": "SEO-020-PARAMS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "canonical for parameter URLs: /category/fashion?page=2→/category/fashion; /category/fashion?sort=price-a→/category/fashion; /category/fashion?minPrice=500→/category/fashion; /search?q=a&sort=newest→/search; /category/fas",
+  "evidence": "logs/reeval-d.json (canonicalParams)"
+ },
+ {
+  "instance": "SEO-016-SEARCH",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "search results title: “ঘড়ি” এর ফলাফল | ক্রয়বেলা",
+  "evidence": "logs/reeval.json (interact)"
+ },
+ {
+  "instance": "SEO-007-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "home og tags (title,description,image,type): true,true,true,true",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "SEO-008-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "home og tags (title,description,image,type): true,true,true,true",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "SEO-009-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "home og tags (title,description,image,type): true,true,true,true",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "SEO-009-CATEGORY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "category og tags: true,true,true,true",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "CODE-033-METADATA",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "home metadata complete: og true,true,true,true, twitter true, canonical true, description true",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "SEO-017-SITE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "structured data: home [Organization+WebSite], category [BreadcrumbList], product [BreadcrumbList,Product]; raw '<' in JSON-LD: false",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "SEO-025-ALT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "product-card images without alt: 0/12; main product image alt \"এসেন্স ম্যাসকারা লাশ প্রিন্সেস\"",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "A11Y-003-PRODUCT-IMAGES",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "product-card images without alt: 0/12; main product image alt \"এসেন্স ম্যাসকারা লাশ প্রিন্সেস\"",
+  "evidence": "logs/reeval.json (seo)"
+ },
+ {
+  "instance": "SEO-013-ROBOTS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "robots.txt: Sitemap: https://shop.example.test/sitemap.xml; private paths disallowed",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "CODE-021-ENV",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "site URL comes from NEXT_PUBLIC_SITE_URL; with a test host 209 sitemap URLs on that host, localhost mentions 0; API base from API_BASE_URL (documented in .env.example)",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "API-001-ENDPOINT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "site URL comes from NEXT_PUBLIC_SITE_URL; with a test host 209 sitemap URLs on that host, localhost mentions 0; API base from API_BASE_URL (documented in .env.example)",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "API-002-ENV",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "site URL comes from NEXT_PUBLIC_SITE_URL; with a test host 209 sitemap URLs on that host, localhost mentions 0; API base from API_BASE_URL (documented in .env.example)",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "DEPLOY-021-SITEMAP-DOMAIN",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "all 209 sitemap URLs on the configured host; none on localhost",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "DEPLOY-003-DEV-URLS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "no localhost URL in the built home page; canonical https://shop.example.test/product/essence-mascara-lash-princess-1",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "SEO-012-URLS",
+  "baseline": "BLOCKED",
+  "baselineBug": "-",
+  "final": "BLOCKED",
+  "reason": "mechanism verified with a test host (209 URLs, all on it); the real production domain is not available (client value NEXT_PUBLIC_SITE_URL pending)",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "SEO-028-DOMAIN",
+  "baseline": "BLOCKED",
+  "baselineBug": "-",
+  "final": "BLOCKED",
+  "reason": "mechanism verified with a test host (209 URLs, all on it); the real production domain is not available (client value NEXT_PUBLIC_SITE_URL pending)",
+  "evidence": "logs/reeval-b.json (site)"
+ },
+ {
+  "instance": "DEPLOY-002-CONFIG",
+  "baseline": "BLOCKED",
+  "baselineBug": "-",
+  "final": "BLOCKED",
+  "reason": "site URL, contact details, legal copy and API base must be supplied by the owner (qa-reports/CLIENT_CONTENT_REQUIRED.md); configuration mechanism verified",
+  "evidence": "logs/reeval-b.json"
+ },
+ {
+  "instance": "DEPLOY-020-REQUIREMENTS",
+  "baseline": "BLOCKED",
+  "baselineBug": "-",
+  "final": "BLOCKED",
+  "reason": "site URL, contact details, legal copy and API base must be supplied by the owner (qa-reports/CLIENT_CONTENT_REQUIRED.md); configuration mechanism verified",
+  "evidence": "logs/reeval-b.json"
+ },
+ {
+  "instance": "PERF-003-MOBILE-HOME",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-059",
+  "final": "FAIL",
+  "reason": "Lighthouse 5-run median LCP 3.09s (min 3.09, max 3.67)",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-004-MOBILE-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Lighthouse 5-run median TBT 90ms (max 141); INP itself not measurable in the lab",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-008-MOBILE-HOME",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-062",
+  "final": "FAIL",
+  "reason": "median unused JavaScript 27 KB (remaining chunks are framework runtime)",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-003-DESKTOP-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Lighthouse 5-run median LCP 0.75s",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-004-DESKTOP-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "median TBT 0ms",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-008-DESKTOP-HOME",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-062",
+  "final": "FAIL",
+  "reason": "median unused JavaScript 27 KB",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-003-MOBILE-CATEGORY",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-059",
+  "final": "FAIL",
+  "reason": "Lighthouse 5-run median LCP 3.33s (min 1.81, max 3.35)",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-004-MOBILE-CATEGORY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Lighthouse 5-run median TBT 37ms (max 188); INP itself not measurable in the lab",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-008-MOBILE-CATEGORY",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-062",
+  "final": "FAIL",
+  "reason": "median unused JavaScript 28 KB (remaining chunks are framework runtime)",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-003-DESKTOP-CATEGORY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Lighthouse 5-run median LCP 0.73s",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-004-DESKTOP-CATEGORY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "median TBT 0ms",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-008-DESKTOP-CATEGORY",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-062",
+  "final": "FAIL",
+  "reason": "median unused JavaScript 28 KB",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-003-MOBILE-PRODUCT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Lighthouse 5-run median LCP 2.34s (min 2.34, max 3.29)",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-004-MOBILE-PRODUCT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Lighthouse 5-run median TBT 77ms (max 477); INP itself not measurable in the lab",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-008-MOBILE-PRODUCT",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-062",
+  "final": "FAIL",
+  "reason": "median unused JavaScript 28 KB (remaining chunks are framework runtime)",
+  "evidence": "logs/perf-final-mobile.json"
+ },
+ {
+  "instance": "PERF-003-DESKTOP-PRODUCT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Lighthouse 5-run median LCP 0.50s",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-004-DESKTOP-PRODUCT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "median TBT 0ms",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-008-DESKTOP-PRODUCT",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-062",
+  "final": "FAIL",
+  "reason": "median unused JavaScript 112 KB",
+  "evidence": "logs/perf-final-desktop.json"
+ },
+ {
+  "instance": "PERF-014-HOME",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "mobile-home: 2 images above the fold, fetchpriority=high on 1, lazy above the fold 0, preload links 2",
+  "evidence": "logs/reeval-d.json (lcpAttrs)"
+ },
+ {
+  "instance": "PERF-014-CATEGORY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "mobile-category: 5 images above the fold, fetchpriority=high on 2, lazy above the fold 0, preload links 9",
+  "evidence": "logs/reeval-d.json (lcpAttrs)"
+ },
+ {
+  "instance": "PERF-014-PRODUCT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "mobile-product: 2 images above the fold, fetchpriority=high on 1, lazy above the fold 0, preload links 2",
+  "evidence": "logs/reeval-d.json (lcpAttrs)"
+ },
+ {
+  "instance": "A11Y-019-HOME",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-064",
+  "final": "FAIL",
+  "reason": "root font 200%: scrollWidth/clientWidth 375/375 at 375px, 2037/1440 at 1440px",
+  "evidence": "logs/reeval-d.json (f200)"
+ },
+ {
+  "instance": "A11Y-019-PRODUCT",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-064",
+  "final": "FAIL",
+  "reason": "root font 200%: scrollWidth/clientWidth 375/375 at 375px, 2037/1440 at 1440px",
+  "evidence": "logs/reeval-d.json (f200)"
+ },
+ {
+  "instance": "A11Y-019-CHECKOUT",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-064",
+  "final": "FAIL",
+  "reason": "root font 200%: scrollWidth/clientWidth 375/375 at 375px, 2037/1440 at 1440px",
+  "evidence": "logs/reeval-d.json (f200)"
+ },
+ {
+  "instance": "A11Y-019-CONTACT",
+  "baseline": "FAIL",
+  "baselineBug": "BUG-064",
+  "final": "FAIL",
+  "reason": "root font 200%: scrollWidth/clientWidth 375/375 at 375px, 2037/1440 at 1440px",
+  "evidence": "logs/reeval-d.json (f200)"
+ },
+ {
+  "instance": "CODE-012-UNUSED-FILES",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "import graph over 171 source files: unreachable 0",
+  "evidence": "logs/codecheck.json"
+ },
+ {
+  "instance": "CODE-013-DUPLICATE",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "duplicate component file names: 0",
+  "evidence": "logs/codecheck.json"
+ },
+ {
+  "instance": "CODE-015-DEAD",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "unreachable files 0; unreferenced public assets 0",
+  "evidence": "logs/codecheck.json"
+ },
+ {
+  "instance": "AI-015-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "dependencies not referenced by source or config: 0",
+  "evidence": "logs/codecheck.json"
+ },
+ {
+  "instance": "AI-016-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "no duplicate component files; no unreachable duplicates",
+  "evidence": "logs/codecheck.json"
+ },
+ {
+  "instance": "AI-014-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "fully empty catch blocks: 0; 3 comment-only catches (blocked browser storage, error reporter, storage migration) are intentional",
+  "evidence": "logs/codecheck.json"
+ },
+ {
+  "instance": "AI-013-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "errors are surfaced (service layer -> FormError/toast/error boundary) or logged ([catalog]); the only silent catches are the 3 documented best-effort ones",
+  "evidence": "logs/codecheck.json"
+ },
+ {
+  "instance": "CODE-026-ERRORS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "one strategy: services throw ApiError/BackendUnavailableError, forms show FormError via errorMessage(), routes use error.tsx/global-error.tsx with retry(), server feeds use a circuit breaker and [catalog] logs",
+  "evidence": "src/services/backend.service.ts, src/lib/circuit-breaker.ts, tests/regression.test.ts"
+ },
+ {
+  "instance": "AI-032-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "fallback sample data exists only in demo mode and is logged; production mode never substitutes sample data (unit-tested)",
+  "evidence": "tests/regression.test.ts (app mode)"
+ },
+ {
+  "instance": "AUTO-002-COMPONENTS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "component tests (Testing Library + jsdom) run inside 95 passing tests",
+  "evidence": "tests/components.test.tsx"
+ },
+ {
+  "instance": "AUTO-019-CI",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": ".github/workflows/ci.yml present (lint, tsc, tests, demo + production builds); not executed on a remote runner (no push allowed). All steps pass locally",
+  "evidence": ".github/workflows/ci.yml"
+ },
+ {
+  "instance": "AUTO-020-RELIABILITY",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "vitest run x3: 95, 95, 95 tests passed each time, no flaky failures",
+  "evidence": "logs/gate-vitest-*.log"
+ },
+ {
+  "instance": "DEPLOY-016-ROLLBACK",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "rollback procedure documented in docs/DEPLOYMENT.md (immutable build, redeploy previous artifact)",
+  "evidence": "docs/DEPLOYMENT.md, src/lib/monitoring.ts"
+ },
+ {
+  "instance": "DEPLOY-025-DOCS",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "README rewritten; docs/DEPLOYMENT.md covers env, build, headers, rollback, monitoring",
+  "evidence": "docs/DEPLOYMENT.md, src/lib/monitoring.ts"
+ },
+ {
+  "instance": "DEPLOY-012-MONITORING",
+  "baseline": "BLOCKED",
+  "baselineBug": "-",
+  "final": "BLOCKED",
+  "reason": "frontend reporting hook exists (src/lib/monitoring.ts, NEXT_PUBLIC_ERROR_REPORT_URL) but no monitoring service or endpoint exists to receive reports",
+  "evidence": "docs/DEPLOYMENT.md, src/lib/monitoring.ts"
+ },
+ {
+  "instance": "DEPLOY-023-ALERTS",
+  "baseline": "BLOCKED",
+  "baselineBug": "-",
+  "final": "BLOCKED",
+  "reason": "alerting needs a hosting/monitoring provider that does not exist yet",
+  "evidence": "docs/DEPLOYMENT.md, src/lib/monitoring.ts"
+ },
+ {
+  "instance": "STATE-019-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production-mode dev server with a failing API: error UI true, retry button 1; after the API healed, retry() recovered: true (h1 \"ফ্যাশন\")",
+  "evidence": "logs/reeval-c.json"
+ },
+ {
+  "instance": "STATE-021-ALL",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "route error boundary verified end to end (above); global-error.tsx verified at component level (tests/components.test.tsx: renders alert, retry() called). A root-layout render failure cannot be injected without modifying",
+  "evidence": "logs/reeval-c.json, tests/components.test.tsx"
+ },
+ {
+  "instance": "FORM-007-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "name 1 char rejected; 80 chars accepted; 81 chars rejected (max 80 enforced: true)",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-007-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "name 80 chars accepted, 81 chars rejected; 1 char rejected",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-009-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "whitespace-only name rejected; whitespace-only address rejected",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-010-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "padded email accepted, padded name accepted",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-011-CHECKOUT",
+  "baseline": "FAIL",
+  "baselineBug": "-",
+  "final": "FAIL",
+  "reason": "HTML/special characters accepted true; script executed true; rendered as literal markup false",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-012-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "Bengali name/address accepted",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-013-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "emoji accepted",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-014-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "5,000-char address rejected: ঠিকানাটি অনেক লম্বা",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-016-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "empty submit errors 7; email error after correcting 0; after typing a bad value again 1",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-024-CHECKOUT",
+  "baseline": "FAIL",
+  "baselineBug": "-",
+  "final": "FAIL",
+  "reason": "autocomplete/required: email:email/true, fullName:name/true, phone:tel/true, addressLine:null/true",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "FORM-036-CHECKOUT",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "offline: banner shown 1; demo-mode order submit has no network leg so it completes locally (chrome-error://chromewebdata/); in production mode the service rejects (unit-tested) and errorMessage() returns the offline text",
+  "evidence": "logs/checkout-fields.json, tests/regression.test.ts"
+ },
+ {
+  "instance": "FORM-022-PROFILE",
+  "baseline": "FAIL",
+  "baselineBug": "-",
+  "final": "FAIL",
+  "reason": "Enter in the last profile field saves: false; toast \"\"",
+  "evidence": "logs/checkout-fields.json"
+ },
+ {
+  "instance": "REG-019-BUILD",
+  "baseline": "PASS",
+  "baselineBug": "-",
+  "final": "PASS",
+  "reason": "production build re-run on the final sources: completed without errors",
+  "evidence": "logs/gate-build.log"
+ }
+]

@@ -1,0 +1,17 @@
+// Re-evaluation that needs differently configured builds/servers: env-driven site URL, production mode, error boundaries.
+const { chromium } = require("playwright-core"); const http = require("http"), fs = require("fs"), path = require("path"); const { spawn, execSync, spawnSync } = require("child_process");
+const ROOT = path.resolve(__dirname, "../../.."); const OUT = path.resolve(__dirname, "../logs/reeval-c.json"); const R = {}; const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const save = () => fs.writeFileSync(OUT, JSON.stringify(R, null, 1));
+const BASH = "C:/Program Files/Git/bin/bash.exe";
+const build = (env, dist, logName) => spawnSync(`npm run build > qa-reports/final-regression/logs/${logName} 2>&1`, { shell: BASH, cwd: ROOT, env: { ...process.env, ...env, NEXT_DIST_DIR: dist }, timeout: 600000 }).status;
+const start = async (mode, port, env, dist) => { const srv = spawn("npx", ["next", mode, "-p", String(port)], { cwd: ROOT, env: { ...process.env, ...env, NEXT_DIST_DIR: dist }, shell: true, stdio: ["ignore", "pipe", "pipe"] }); let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); for (let i = 0; i < 120; i++) { try { const r = await fetch(`http://localhost:${port}/robots.txt`, { signal: AbortSignal.timeout(3000) }); if (r.status < 500) break; } catch {} await sleep(1000); } return { srv, log: () => log }; };
+const stop = async (s, dist) => { try { execSync(`taskkill /PID ${s.srv.pid} /T /F`, { stdio: "ignore" }); } catch {} await sleep(1500); try { fs.rmSync(path.join(ROOT, dist), { recursive: true, force: true }); } catch {} };
+const alerts = async (p) => (await p.locator("[role=alert]:visible").allTextContents()).join("|").slice(0, 140);
+(async () => {
+  const b = await chromium.launch({ channel: "chrome" });
+  // C. error boundary with a failing production API (dev server, own dist); recovery after the API heals
+  try { let healthy = false; const api = http.createServer((q, s) => { if (healthy) { s.writeHead(200, { "content-type": "application/json" }); s.end(JSON.stringify({ products: [], reviews: [] })); } else { s.writeHead(500, { "content-type": "application/json" }); s.end("{}"); } }).listen(3440);
+    const s = await start("dev", 3441, { NEXT_PUBLIC_APP_MODE: "production", API_BASE_URL: "http://127.0.0.1:3440", NEXT_PUBLIC_SITE_URL: "https://shop.example.test" }, ".next-errb"); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
+    await p.goto("http://localhost:3441/category/fashion", { waitUntil: "load", timeout: 120000 }).catch(() => {}); await p.waitForTimeout(2500); const bodyText = await p.locator("body").innerText(); const retry = p.locator("button:has-text('আবার চেষ্টা করুন')").first(); R.errorBoundary = { alertShown: /কিছু একটা সমস্যা হয়েছে/.test(bodyText), retryButton: await retry.count(), sampleDataShown: await p.locator("article").count() };
+    healthy = true; await sleep(31000); if (await retry.count()) { await retry.evaluate((el) => el.click()); await p.waitForTimeout(3500); } R.errorBoundary.afterRetry = { alertGone: !/কিছু একটা সমস্যা হয়েছে/.test(await p.locator("body").innerText()), h1: (await p.locator("h1").first().textContent().catch(() => ""))?.slice(0, 30) }; await ctx.close(); await stop(s, ".next-errb"); api.close(); } catch (e) { R.errorBoundary = { ...(R.errorBoundary || {}), error: String(e).slice(0, 200) }; } save();
+  await b.close(); console.log("REEVAL-C COMPLETE");
+})();

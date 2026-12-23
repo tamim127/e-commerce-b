@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="Gadget Week">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c4a6e"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
-<rect width="1200" height="520" fill="url(#g)"/><rect x="336.00000000000006" y="130" width="528" height="218.4" rx="60" fill="#fff" fill-opacity="0.25"/><rect x="432" y="171.6" width="336.00000000000006" height="62.4" rx="6" fill="#fff" fill-opacity="0.35"/>
-<text x="50%" y="478.40000000000003" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#fff" fill-opacity="0.95">Gadget Week</text>
-</svg>

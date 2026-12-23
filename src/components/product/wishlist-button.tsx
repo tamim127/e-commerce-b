@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useWishlistStore } from "@/stores/wishlist-store";
@@ -36,8 +36,8 @@ export function WishlistButton({ productId, productName, className, compact = fa
         aria-pressed={active}
         aria-label={active ? `${productName} উইশলিস্ট থেকে সরান` : `${productName} উইশলিস্টে যোগ করুন`}
         className={cn(
-          "flex size-9 items-center justify-center rounded-full bg-white/95 text-ink-600 shadow-sm transition hover:text-promo-600",
-          active && "text-promo-600",
+          "flex size-9 items-center justify-center rounded-full bg-white/95 text-ink-600 shadow-sm transition hover:text-promo-700",
+          active && "text-promo-700",
           className,
         )}
       >
@@ -52,7 +52,7 @@ export function WishlistButton({ productId, productName, className, compact = fa
       variant="outline"
       onClick={handleClick}
       aria-pressed={active}
-      className={cn("h-12 gap-2 px-5", active && "border-promo-500 text-promo-600", className)}
+      className={cn("h-12 gap-2 px-5", active && "border-promo-500 text-promo-700", className)}
     >
       <Heart className={cn("size-5", active && "fill-current")} aria-hidden />
       {active ? "উইশলিস্টে আছে" : "উইশলিস্টে যোগ করুন"}

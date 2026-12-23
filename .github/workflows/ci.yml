@@ -1,0 +1,316 @@
+name: CI
+
+# Verifies every pull request and every push to main. Deploys nothing (see deploy.yml, manual only).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly full run (all Playwright browsers + blocking dependency audit), Monday 03:00 UTC.
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "24"
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Placeholder origin for production builds in CI; never a real domain.
+  NEXT_PUBLIC_SITE_URL: https://example.test
+
+jobs:
+  # ------------------------------------------------------------------ frontend (repo root)
+  frontend:
+    name: Frontend - lint, types, unit tests, builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: ESLint
+        run: npm run lint
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Unit tests + coverage (Vitest, demo mode)
+        run: npx vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=json-summary
+      - name: Upload frontend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-frontend
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Build (demo mode)
+        run: npm run build
+      - name: Build (production mode)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_MODE: production
+          NEXT_DIST_DIR: .next-production
+          API_INTERNAL_URL: http://localhost:4000
+
+  # ------------------------------------------------------------------ backend unit (backend/)
+  backend:
+    name: Backend - lint, format, types, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kb_unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Prisma generate
+        run: npx prisma generate
+      - name: Prisma schema validate
+        run: npx prisma validate
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier check
+        run: npm run format:check
+      - name: Unit tests + coverage (Jest)
+        run: npm run test:cov -- --ci
+      - name: Upload backend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-backend
+          path: backend/coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Build
+        run: npm run build
+
+  # ------------------------------------------------------------------ backend e2e against real Postgres
+  backend-e2e:
+    name: Backend - e2e (Postgres 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+          # UTF8 is mandatory (Bengali text); kb_test is created by scripts/db-create.mjs, which enforces UTF8.
+          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kb_test
+      DB_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      WEB_ORIGIN: http://localhost:3000
+      APP_URL: http://localhost:3000
+      MAIL_TRANSPORT: outbox
+      LOG_LEVEL: warn
+      # Throwaway per-run passwords for the synthetic *@example.test accounts in this job's disposable database.
+      SEED_STAFF_PASSWORD: ci-${{ github.run_id }}-Staff
+      SEED_DEV_PASSWORD: ci-${{ github.run_id }}-Customer
+      QA_STAFF_PASSWORD: ci-${{ github.run_id }}-Staff
+      QA_WEB_ORIGIN: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate
+      - name: Create UTF8 test database
+        run: node scripts/db-create.mjs kb_test
+      - name: Apply migrations (same command as deployments)
+        run: npx prisma migrate deploy
+      - name: Migration drift check (schema.prisma vs migrations)
+        # Compares the freshly migrated database with schema.prisma; exit 2 = a model change has no migration.
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - name: Reference seed (must be idempotent - run twice)
+        run: npm run db:seed && npm run db:seed
+      - name: Database integrity suite (A02, test/db)
+        run: npm run test:db -- --ci
+        env:
+          DB_TEST_URL: postgresql://postgres:postgres@localhost:5432/kb_test
+      - name: Dev seed (synthetic catalogue + one account per role, used by the QA permission matrix)
+        run: npm run db:seed:dev
+        env:
+          NODE_ENV: development
+      - name: API e2e + A09 QA contract suites (Jest + supertest; rate-limit suite is opt-in)
+        run: npm run test:e2e -- --ci --testPathIgnorePatterns test/db
+
+  # ------------------------------------------------------------------ full-stack Playwright + axe
+  e2e:
+    name: Full-stack E2E (Playwright) + accessibility (axe)
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      CI: "true"
+      # e2e/support/global-setup.ts creates kb_a09 on this server, migrates, seeds, builds and starts API 4109 + web 3209.
+      E2E_DB_SERVER: postgresql://postgres:postgres@localhost:5432
+      DB_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      E2E_WORKERS: "2"
+      # Build once, reuse for the accessibility run.
+      E2E_KEEP_BUILDS: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Install (root + backend)
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix backend ci --no-audit --no-fund
+      - name: Prisma generate
+        run: npx prisma generate
+        working-directory: backend
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright browsers
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then npx playwright install --with-deps; else npx playwright install --with-deps chromium; fi
+      - name: Playwright journeys (chromium on PR/push; all browsers weekly)
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            npx playwright test --grep-invert @a11y
+          else
+            npx playwright test --project=chromium-desktop --project=chromium-mobile --grep-invert @a11y
+          fi
+      - name: Accessibility (axe specs in e2e/a11y, chromium-desktop, reuses the builds)
+        if: success() || failure()
+        env:
+          E2E_SKIP_API_BUILD: "1"
+          E2E_SKIP_WEB_BUILD: "1"
+        run: npx playwright test e2e/a11y --project=chromium-desktop
+      - name: Upload Playwright artifacts (reports, traces, screenshots, videos, server logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: qa-reports/fullstack/artifacts/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ------------------------------------------------------------------ container images (build only, never pushed)
+  docker:
+    name: Docker images build (no push) + compose validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate compose files
+        run: |
+          docker compose -f docker-compose.yml --profile test --profile seed config -q
+          docker compose -f docker-compose.test.yml config -q
+      - uses: docker/setup-buildx-action@v3
+      - name: Build API runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          target: runtime
+          push: false
+          tags: kroybela-api:ci
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      - name: Build API migrate image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          target: migrate
+          push: false
+          tags: kroybela-api-migrate:ci
+          cache-from: type=gha,scope=api
+      - name: Build web image (production mode)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: kroybela-web:ci
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=https://example.test
+            NEXT_PUBLIC_APP_MODE=production
+            API_INTERNAL_URL=http://api:4000
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  # ------------------------------------------------------------------ dependency advisories
+  # Policy (engineering/CI_CD_DOCUMENTATION.md): report-only on PRs/pushes (new advisories appear without any code
+  # change and must not block unrelated work); BLOCKING on the weekly scheduled run so a high/critical advisory turns
+  # the scheduled workflow red and notifies maintainers. Dependabot opens the fix PRs.
+  audit:
+    name: npm audit (high+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Audit root (production + dev)
+        id: root
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: npm audit --audit-level=high
+      - name: Audit backend (production + dev)
+        id: backend
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: npm audit --audit-level=high
+        working-directory: backend
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### npm audit (--audit-level=high)"
+            echo "- root: ${{ steps.root.outcome }}"
+            echo "- backend: ${{ steps.backend.outcome }}"
+            echo "Non-blocking on PR/push; blocking on the weekly schedule."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ক্রয়বেলা (KroyBela): storefront frontend
 
-## Getting Started
+Bengali-first, multi-category e-commerce storefront for Bangladesh. Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind 4, zustand, react-hook-form + zod, Vitest.
 
-First, run the development server:
+This repository is **frontend only**. There is no auth backend, database, payment gateway, email delivery or order management. Every server-facing operation goes through `src/services/backend.service.ts`, which is the single place to replace with real API calls.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Commands
+
+```powershell
+npm install
+npm run dev        # http://localhost:3000
+npm run build
+npm run start
+npm run lint
+npm test           # Vitest
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Modes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`NEXT_PUBLIC_APP_MODE` (see `.env.example`):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Mode | Behaviour |
+|---|---|
+| `demo` (default) | Catalogue from the public DummyJSON feed (bundled sample data if the feed fails, logged), seeded sample orders, sample testimonials, placeholder contact details, simulated form success labelled as demo. |
+| `production` | No sample data, no seeded orders, no testimonials, no placeholder business details. Forms that need a backend show "service not available yet" instead of pretending to succeed. The catalogue comes from `API_BASE_URL` (`GET /products`), and is empty (logged) until that is configured. |
 
-## Learn More
+## Environment
 
-To learn more about Next.js, take a look at the following resources:
+All variables are listed in `.env.example`. `NEXT_PUBLIC_SITE_URL` is required for production builds (canonical URLs, sitemap, Open Graph). Business details (phone, email, address, social links, support hours, flash-sale window) come from `NEXT_PUBLIC_*` variables; in production mode nothing is shown for a value that is not set.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Before launch
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See `qa-reports/CLIENT_CONTENT_REQUIRED.md` (content and legal copy the owner must supply) and `qa-reports/BACKEND_REQUIREMENTS.md` (what the backend must provide).
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Security headers (including a CSP) are set in `next.config.ts`; HSTS and TLS belong to the hosting layer.
+- Zod runs in `jitless` mode (`src/lib/zod.ts`) so the CSP needs no `unsafe-eval`. Import `z` from `@/lib/zod`.
+- `qa-reports/` holds isolated QA tooling and reports with its own `package.json`; it is excluded from the app's ESLint run.

@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Project/New Ecommerce
+
+
+ Test Files  10 passed (10)
+      Tests  95 passed (95)
+   Start at  23:39:07
+   Duration  2.43s (setup 65%, environment 15%, import 10%, tests 6%, transform 3%, worker 1%)
+

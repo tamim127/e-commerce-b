@@ -2,17 +2,22 @@
 
 import Link from "next/link";
 import { ShoppingBag, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
+import { useConfirmClick } from "@/hooks/use-confirm-click";
+import { useEffect } from "react";
+import { FormError } from "@/components/forms/form-error";
+import { serverCartTotals } from "@/lib/api/cart-view";
 import { useIsHydrated } from "@/hooks/use-hydrated";
-import { computeTotals, resolveCartLines } from "@/lib/cart";
+import { computeTotals, resolveCartLines, type CartTotals, type ResolvedLine } from "@/lib/cart";
 import { formatCount } from "@/lib/format";
 import { useCartStore } from "@/stores/cart-store";
 import type { Product } from "@/types";
 import { CartLineItem } from "./cart-line-item";
 import { CartSummary } from "./cart-summary";
+import { IS_DEMO } from "@/config/app-mode";
 import { CouponForm } from "./coupon-form";
 
 export function CartView({ products }: { products: Product[] }) {
@@ -20,17 +25,38 @@ export function CartView({ products }: { products: Product[] }) {
   const items = useCartStore((s) => s.items);
   const couponCode = useCartStore((s) => s.couponCode);
   const clear = useCartStore((s) => s.clear);
+  const server = useCartStore((s) => s.server);
+  const syncError = useCartStore((s) => s.syncError);
+  const refreshFromServer = useCartStore((s) => s.refreshFromServer);
+  // Production: re-read the server cart on every visit so prices and stock are current.
+  useEffect(() => {
+    if (!IS_DEMO) void refreshFromServer();
+  }, [refreshFromServer]);
+  const clearConfirm = useConfirmClick(() => {
+    clear();
+    toast("কার্ট খালি করা হয়েছে");
+  });
 
-  if (!hydrated) {
+  if (!hydrated || (!IS_DEMO && !server && !syncError)) {
     return (
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
         <LoadingSkeleton className="h-96" />
         <LoadingSkeleton className="h-96" />
       </div>
     );
   }
 
-  const lines = resolveCartLines(items, products);
+  if (!IS_DEMO && !server) {
+    return (
+      <div className="space-y-3">
+        <FormError message={syncError ?? undefined} />
+        <Button variant="outline" onClick={() => void refreshFromServer()}>আবার চেষ্টা করুন</Button>
+      </div>
+    );
+  }
+
+  // Production: lines, prices, stock and totals come from the server cart; demo resolves them from the catalogue.
+  const lines: ResolvedLine[] = server ? server.lines : resolveCartLines(items, products);
   if (lines.length === 0) {
     return (
       <EmptyState
@@ -46,7 +72,7 @@ export function CartView({ products }: { products: Product[] }) {
     );
   }
 
-  const totals = computeTotals(lines, couponCode, new Date());
+  const totals: CartTotals = server ? serverCartTotals(server) : computeTotals(lines, couponCode, new Date());
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
 
   return (
@@ -58,13 +84,10 @@ export function CartView({ products }: { products: Product[] }) {
           </h2>
           <button
             type="button"
-            onClick={() => {
-              clear();
-              toast("কার্ট খালি করা হয়েছে");
-            }}
+            onClick={clearConfirm.onClick}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 transition hover:text-danger"
           >
-            <Trash2 className="size-4" aria-hidden /> সব মুছুন
+            <Trash2 className="size-4" aria-hidden /> {clearConfirm.armed ? "নিশ্চিত? আবার চাপুন" : "সব মুছুন"}
           </button>
         </div>
         <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl glass ">
@@ -75,7 +98,7 @@ export function CartView({ products }: { products: Product[] }) {
       </section>
 
       <aside className="space-y-4 lg:sticky lg:top-40">
-        <CartSummary totals={totals} />
+        <CartSummary totals={totals} deliveryAtCheckout={!IS_DEMO} />
         <CouponForm subtotal={totals.subtotal} appliedCoupon={totals.appliedCoupon} />
         {totals.couponError ? (
           <p className="rounded-xl bg-promo-50 px-4 py-3 text-sm text-promo-700" role="status">

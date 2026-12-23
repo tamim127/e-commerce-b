@@ -1,0 +1,39 @@
+exit=0
+RUN phase00
+  -> phase00 exit 0 1s
+RUN phase01
+  -> phase01 exit 0 0s
+RUN phase02
+  -> phase02 exit 0 6s
+RUN phase03
+  -> phase03 exit 0 13s
+RUN phase04
+  -> phase04 exit 0 4s
+RUN phase05
+  -> phase05 exit 0 2s
+RUN phase06
+  -> phase06 exit 0 5s
+RUN phase07
+  -> phase07 exit 0 1s
+RUN phase08
+  -> phase08 exit 0 1s
+RUN phase09
+  -> phase09 exit 0 1s
+RUN phase10
+  -> phase10 exit 0 2s
+RUN phase11
+  -> phase11 exit 0 3s
+RUN phase12
+  -> phase12 exit 0 5s
+RUN phase13
+  -> phase13 exit 0 4s
+RUN phase14_16
+  -> phase14_16 exit 0 3s
+RUN phase17_23
+  -> phase17_23 exit 0 3s
+RUN phase22_23
+  -> phase22_23 exit 0 2s
+RUN phase25
+  -> phase25 exit 0 1s
+ALL STEPS FINISHED
+

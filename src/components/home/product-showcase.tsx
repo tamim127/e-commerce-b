@@ -18,7 +18,7 @@ export async function ProductShowcase() {
     <section aria-labelledby="showcase-title" className="container-page mt-16">
       <div className="mb-5 flex items-end justify-between gap-4">
         <h2 id="showcase-title" className="text-2xl font-bold tracking-tight text-ink-900 sm:text-[1.7rem]">আপনার জন্য বাছাই করা</h2>
-        <Link href="/categories" className="shrink-0 text-sm font-semibold text-brand-700 hover:underline">
+        <Link href="/categories" className="text-sm font-semibold text-brand-700 hover:underline">
           সব পণ্য →
         </Link>
       </div>
@@ -28,7 +28,7 @@ export async function ProductShowcase() {
           id: tab.id,
           label: tab.label,
           panel: (
-            <ProductGrid>
+            <ProductGrid rail>
               {collections[i].map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

@@ -1,0 +1,7 @@
+const { chromium } = require("playwright-core"); const sm = require("../logs/sitemap-paths.json");
+(async () => {
+  const b = await chromium.launch({ channel: "chrome" }); const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const routes = ["/", "/categories", "/search?q=x", "/about", "/contact", "/cart", "/checkout", "/checkout/success", "/wishlist", "/login", "/register", "/forgot-password", "/account", "/account/orders", "/account/profile", "/account/addresses", "/track-order", "/terms", "/privacy-policy", "/return-policy", sm.find((x) => x.startsWith("/category/")), sm.find((x) => x.startsWith("/product/")), "/no-such-page"];
+  for (const r of routes) { await p.goto("http://localhost:3209" + r, { waitUntil: "load" }); await p.waitForTimeout(900); const info = await p.evaluate(() => ({ mains: [...document.querySelectorAll("main")].map((m) => ({ cls: m.className.slice(0, 30), vis: m.getBoundingClientRect().height > 0, text: m.innerText.replace(/\s+/g, " ").slice(0, 30), parent: m.parentElement.id || m.parentElement.tagName })), h1: document.querySelectorAll("h1").length, landmarks: { header: document.querySelectorAll("header").length, footer: document.querySelectorAll("footer").length, nav: document.querySelectorAll("nav").length } })); console.log(r.slice(0, 34).padEnd(34), "main x" + info.mains.length, info.mains.length > 1 ? JSON.stringify(info.mains) : "", "h1:" + info.h1, JSON.stringify(info.landmarks)); }
+  await b.close();
+})();

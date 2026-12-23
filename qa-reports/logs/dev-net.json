@@ -1,0 +1,108 @@
+{
+ "home": {
+  "requests": 110,
+  "bad": [],
+  "failed": [],
+  "redirects": [],
+  "top5": [
+   "_next/image?url=https%3A%2F%2Fcdn.dummyjson.com%2Fproduct-im 73KB",
+   "chunks/0r1py9-srqer9.js 71KB",
+   "chunks/0zi2kj8mdls6d.js 46KB",
+   "_next/image?url=https%3A%2F%2Fcdn.dummyjson.com%2Fproduct-im 43KB",
+   "localhost:3100/icon.png?icon.3a5q6yyuc0s-k.png 43KB"
+  ],
+  "over200KB": 0,
+  "slowest": [
+   "chunks/1_cnz7d6ngs5y.js 62ms",
+   "chunks/1-grox21aqyz_.js 58ms"
+  ],
+  "longTasks": [
+   187
+  ],
+  "thirdParty": []
+ },
+ "category": {
+  "requests": 78,
+  "bad": [],
+  "failed": [],
+  "redirects": [],
+  "top5": [
+   "chunks/0r1py9-srqer9.js 71KB",
+   "chunks/0zi2kj8mdls6d.js 46KB",
+   "localhost:3100/icon.png?icon.3a5q6yyuc0s-k.png 43KB",
+   "media/e131d9ecb0f018bc-s.p.0nu0d1-zq0f7n.woff2 40KB",
+   "media/abedba5dcd3c56a0-s.p.43mqagctl8tum.woff2 40KB"
+  ],
+  "over200KB": 0,
+  "slowest": [
+   "chunks/1_cnz7d6ngs5y.js 65ms",
+   "chunks/0sc-vkjrdh---.js 64ms"
+  ],
+  "longTasks": [
+   84
+  ],
+  "thirdParty": []
+ },
+ "product": {
+  "requests": 74,
+  "bad": [],
+  "failed": [],
+  "redirects": [],
+  "top5": [
+   "chunks/0r1py9-srqer9.js 71KB",
+   "chunks/0zi2kj8mdls6d.js 46KB",
+   "localhost:3100/icon.png?icon.3a5q6yyuc0s-k.png 43KB",
+   "media/e131d9ecb0f018bc-s.p.0nu0d1-zq0f7n.woff2 40KB",
+   "media/abedba5dcd3c56a0-s.p.43mqagctl8tum.woff2 40KB"
+  ],
+  "over200KB": 0,
+  "slowest": [
+   "chunks/1_cnz7d6ngs5y.js 34ms",
+   "chunks/3o8akz4_eok0i.js 33ms"
+  ],
+  "longTasks": [],
+  "thirdParty": []
+ },
+ "cart": {
+  "requests": 63,
+  "bad": [],
+  "failed": [],
+  "redirects": [],
+  "top5": [
+   "chunks/0r1py9-srqer9.js 71KB",
+   "chunks/0zi2kj8mdls6d.js 46KB",
+   "localhost:3100/icon.png?icon.3a5q6yyuc0s-k.png 43KB",
+   "media/e131d9ecb0f018bc-s.p.0nu0d1-zq0f7n.woff2 40KB",
+   "media/abedba5dcd3c56a0-s.p.43mqagctl8tum.woff2 40KB"
+  ],
+  "over200KB": 0,
+  "slowest": [
+   "chunks/1-grox21aqyz_.js 55ms",
+   "chunks/3t4jpmj6g-n29.js 55ms"
+  ],
+  "longTasks": [
+   121
+  ],
+  "thirdParty": []
+ },
+ "checkout": {
+  "requests": 66,
+  "bad": [],
+  "failed": [],
+  "redirects": [],
+  "top5": [
+   "chunks/0r1py9-srqer9.js 71KB",
+   "chunks/0zi2kj8mdls6d.js 46KB",
+   "localhost:3100/icon.png?icon.3a5q6yyuc0s-k.png 43KB",
+   "media/e131d9ecb0f018bc-s.p.0nu0d1-zq0f7n.woff2 40KB",
+   "media/abedba5dcd3c56a0-s.p.43mqagctl8tum.woff2 40KB"
+  ],
+  "over200KB": 0,
+  "slowest": [
+   "chunks/1-grox21aqyz_.js 33ms",
+   "chunks/3t4jpmj6g-n29.js 33ms"
+  ],
+  "longTasks": [],
+  "thirdParty": []
+ }
+}

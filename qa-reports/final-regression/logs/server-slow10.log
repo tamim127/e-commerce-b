@@ -1,0 +1,11 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3157
+- Network:       http://10.10.9.3:3157
+✓ Ready in 262ms
+✓ Running next.config.ts took 41ms
+[qa-fetch] mode=slow10 call#1 https://dummyjson.com/products?limit=200
+⨯ [DOMException [TimeoutError]: The operation was aborted due to timeout] {
+  digest: '4101894172'
+}
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.

@@ -1,0 +1,158 @@
+exit=0 signal=
+--- stdout ---
+{
+ "tabs": [
+  {
+   "tab": "এখন ট্রেন্ডিং",
+   "selected": "true",
+   "panelVisible": 1,
+   "first": "|তুঁত|তুঁত|",
+   "cards": 10
+  },
+  {
+   "tab": "সর্বাধিক বিক্রিত",
+   "selected": "true",
+   "panelVisible": 1,
+   "first": "|এসেন্স ম্যাসকারা লাশ প্রিন্সেস|এসেন্স ম্যাসকারা লাশ প্রিন্স",
+   "cards": 10
+  },
+  {
+   "tab": "সেরা রেটিং",
+   "selected": "true",
+   "panelVisible": 1,
+   "first": "|পাউডার ক্যানিস্টার|পাউডার ক্যানিস্টার|",
+   "cards": 10
+  }
+ ],
+ "tabKeys": [
+  "false:false",
+  "true:true",
+  "false:false"
+ ],
+ "carousel": {
+  "start": 0,
+  "afterNext": 1,
+  "afterPrev": 0,
+  "wrapPrev": 3,
+  "wrapNext": 0,
+  "dot3": 2,
+  "pauseLabel": 1,
+  "heldWhilePaused": true,
+  "autoAdvanced": true,
+  "pausedOnHover": true,
+  "inertOthers": 3
+ },
+ "sort": {
+  "relevance": {
+   "selectValue": "relevance",
+   "items": 46,
+   "ascending": false,
+   "descending": false,
+   "first5": [
+    3600,
+    3000,
+    4200,
+    2400,
+    3360
+   ]
+  },
+  "popular": {
+   "selectValue": "popular",
+   "items": 46,
+   "ascending": false,
+   "descending": false,
+   "first5": [
+    3600,
+    3000,
+    4200,
+    2400,
+    3360
+   ]
+  },
+  "newest": {
+   "selectValue": "newest",
+   "items": 46,
+   "ascending": false,
+   "descending": false,
+   "first5": [
+    3600,
+    3000,
+    4200,
+    2400,
+    3360
+   ]
+  },
+  "rating": {
+   "selectValue": "rating",
+   "items": 46,
+   "ascending": false,
+   "descending": false,
+   "first5": [
+    1080000,
+    10800,
+    15600,
+    6000,
+    9600
+   ]
+  },
+  "price-asc": {
+   "selectValue": "price-asc",
+   "items": 46,
+   "ascending": true,
+   "descending": false,
+   "first5": [
+    2400,
+    2400,
+    2400,
+    2400,
+    2760
+   ]
+  },
+  "price-desc": {
+   "selectValue": "price-desc",
+   "items": 46,
+   "ascending": false,
+   "descending": true,
+   "first5": [
+    1920000,
+    1680000,
+    1560000,
+    1320000,
+    1320000
+   ]
+  }
+ },
+ "sortUi": {
+  "url": "/category/fashion?sort=price-asc",
+  "selected": "price-asc"
+ },
+ "pager": [
+  {
+   "label": "পৃষ্ঠা নম্বর",
+   "links": [
+    "পৃষ্ঠা ১*",
+    "পৃষ্ঠা ২",
+    "পৃষ্ঠা ৩",
+    "পৃষ্ঠা ৪",
+    "পরের"
+   ]
+  }
+ ],
+ "pagerNext": {
+  "url": "/category/fashion?page=2",
+  "changed": true,
+  "scrollY": 149
+ },
+ "pageOut": {
+  "cards": 10,
+  "text": "হোম\nসব ক্যাটাগরি\nফ্যাশন\nফ্যাশন\n\nপুরুষ, মহিলা ও কিডস পোশাক, জুতা ও আনুষাঙ্গিক।\n\nপ"
+ },
+ "pageBad": {
+  "cards": 12
+ },
+ "pageZero": {
+  "cards": 12
+ }
+}
+
+--- stderr ---

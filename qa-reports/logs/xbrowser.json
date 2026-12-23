@@ -1,0 +1,365 @@
+{
+ "pw-chromium": {
+  "version": "153.0.8010.12",
+  "css": {
+   "backdrop": true,
+   "glassBackdrop": "blur(24px) saturate(1.8)",
+   "oklab": true,
+   "colorMix": true,
+   "layers": true,
+   "hasSupports": true,
+   "bodyBg": "rgba(0, 0, 0, 0)",
+   "container": 1440,
+   "overflow": false,
+   "h1": "ক্রয়বেলা — সব পণ্য,"
+  },
+  "fonts": {
+   "loaded": [
+    "Hind Siliguri",
+    "Hind Siliguri Fallback"
+   ],
+   "fontFamily": "\"Hind Siliguri\", \"Hind Siliguri Fallback\", \"Segoe ",
+   "usesWebfont": true,
+   "sizeAdjust": false
+  },
+  "overflow-375": {
+   "overflow": false,
+   "cols": 2
+  },
+  "overflow-768": {
+   "overflow": false,
+   "cols": 3
+  },
+  "overflow-1440": {
+   "overflow": false,
+   "cols": 5
+  },
+  "nav-mega": {
+   "open": true,
+   "products": 4,
+   "closedEsc": true
+  },
+  "sticky": {
+   "headerTop": 0,
+   "scrollY": 1500
+  },
+  "dropdown-sort": {
+   "url": "/category/fashion?sort=price-asc"
+  },
+  "modal": {
+   "open": true,
+   "closedEsc": true
+  },
+  "forms": {
+   "emptyErrors": 4,
+   "toast": "ডেমো: বার্তা পাঠানো হয়নি ডেমো মোডে কোনো"
+  },
+  "journey": {
+   "url": "/checkout/success?order=BP-261222-5698",
+   "orders": 3
+  },
+  "history": {
+   "back": "/",
+   "forward": "/about"
+  },
+  "wishlist-persist": {
+   "pressed": "true"
+  },
+  "consoleErrors": [],
+  "mobile": {
+   "tabBar": true,
+   "overflow": false,
+   "menuOpen": true,
+   "tabNav": "/categories"
+  }
+ },
+ "chrome": {
+  "version": "159.0.8154.58",
+  "css": {
+   "backdrop": true,
+   "glassBackdrop": "blur(24px) saturate(1.8)",
+   "oklab": true,
+   "colorMix": true,
+   "layers": true,
+   "hasSupports": true,
+   "bodyBg": "rgba(0, 0, 0, 0)",
+   "container": 1440,
+   "overflow": false,
+   "h1": "ক্রয়বেলা — সব পণ্য,"
+  },
+  "fonts": {
+   "loaded": [
+    "Hind Siliguri",
+    "Hind Siliguri Fallback"
+   ],
+   "fontFamily": "\"Hind Siliguri\", \"Hind Siliguri Fallback\", \"Segoe ",
+   "usesWebfont": true,
+   "sizeAdjust": false
+  },
+  "overflow-375": {
+   "overflow": false,
+   "cols": 2
+  },
+  "overflow-768": {
+   "overflow": false,
+   "cols": 3
+  },
+  "overflow-1440": {
+   "overflow": false,
+   "cols": 5
+  },
+  "nav-mega": {
+   "open": true,
+   "products": 4,
+   "closedEsc": true
+  },
+  "sticky": {
+   "headerTop": 0,
+   "scrollY": 1500
+  },
+  "dropdown-sort": {
+   "url": "/category/fashion?sort=price-asc"
+  },
+  "modal": {
+   "open": true,
+   "closedEsc": true
+  },
+  "forms": {
+   "emptyErrors": 4,
+   "toast": "ডেমো: বার্তা পাঠানো হয়নি ডেমো মোডে কোনো"
+  },
+  "journey": {
+   "url": "/checkout/success?order=BP-261222-1010",
+   "orders": 3
+  },
+  "history": {
+   "error": "page.goForward: Protocol error (Page.getNavigationHistory): Not attached to an active page"
+  },
+  "wishlist-persist": {
+   "error": "page.goto: Navigation to \"http://localhost:3100/category/fashion\" is interrupted by another navigation to \"http://localh"
+  },
+  "consoleErrors": [],
+  "mobile": {
+   "tabBar": true,
+   "overflow": false,
+   "menuOpen": true,
+   "tabNav": "/categories"
+  }
+ },
+ "edge": {
+  "version": "159.0.4402.72",
+  "css": {
+   "backdrop": true,
+   "glassBackdrop": "blur(24px) saturate(1.8)",
+   "oklab": true,
+   "colorMix": true,
+   "layers": true,
+   "hasSupports": true,
+   "bodyBg": "rgba(0, 0, 0, 0)",
+   "container": 1440,
+   "overflow": false,
+   "h1": "ক্রয়বেলা — সব পণ্য,"
+  },
+  "fonts": {
+   "loaded": [
+    "Hind Siliguri",
+    "Hind Siliguri Fallback"
+   ],
+   "fontFamily": "\"Hind Siliguri\", \"Hind Siliguri Fallback\", \"Segoe ",
+   "usesWebfont": true,
+   "sizeAdjust": false
+  },
+  "overflow-375": {
+   "overflow": false,
+   "cols": 2
+  },
+  "overflow-768": {
+   "overflow": false,
+   "cols": 3
+  },
+  "overflow-1440": {
+   "overflow": false,
+   "cols": 5
+  },
+  "nav-mega": {
+   "open": true,
+   "products": 4,
+   "closedEsc": true
+  },
+  "sticky": {
+   "headerTop": 0,
+   "scrollY": 1500
+  },
+  "dropdown-sort": {
+   "url": "/category/fashion?sort=price-asc"
+  },
+  "modal": {
+   "open": true,
+   "closedEsc": true
+  },
+  "forms": {
+   "emptyErrors": 4,
+   "toast": "ডেমো: বার্তা পাঠানো হয়নি ডেমো মোডে কোনো"
+  },
+  "journey": {
+   "url": "/checkout/success?order=BP-261222-4958",
+   "orders": 3
+  },
+  "history": {
+   "error": "page.goForward: net::ERR_ABORTED; maybe frame was detached?"
+  },
+  "wishlist-persist": {
+   "pressed": "true"
+  },
+  "consoleErrors": [],
+  "mobile": {
+   "tabBar": true,
+   "overflow": false,
+   "menuOpen": true,
+   "tabNav": "/categories"
+  }
+ },
+ "firefox": {
+  "version": "155.0",
+  "css": {
+   "backdrop": true,
+   "glassBackdrop": "blur(24px) saturate(1.8)",
+   "oklab": true,
+   "colorMix": true,
+   "layers": true,
+   "hasSupports": true,
+   "bodyBg": "rgba(0, 0, 0, 0)",
+   "container": 1440,
+   "overflow": false,
+   "h1": "ক্রয়বেলা — সব পণ্য,"
+  },
+  "fonts": {
+   "loaded": [
+    "Hind Siliguri",
+    "Hind Siliguri Fallback"
+   ],
+   "fontFamily": "\"Hind Siliguri\", \"Hind Siliguri Fallback\", \"Segoe ",
+   "usesWebfont": true,
+   "sizeAdjust": false
+  },
+  "overflow-375": {
+   "overflow": false,
+   "cols": 2
+  },
+  "overflow-768": {
+   "overflow": false,
+   "cols": 3
+  },
+  "overflow-1440": {
+   "overflow": false,
+   "cols": 5
+  },
+  "nav-mega": {
+   "error": "page.hover: Timeout 30000ms exceeded."
+  },
+  "sticky": {
+   "headerTop": 0,
+   "scrollY": 1500
+  },
+  "dropdown-sort": {
+   "url": "/category/fashion?sort=price-asc"
+  },
+  "modal": {
+   "open": true,
+   "closedEsc": true
+  },
+  "forms": {
+   "emptyErrors": 4,
+   "toast": "ডেমো: বার্তা পাঠানো হয়নি ডেমো মোডে কোনো"
+  },
+  "journey": {
+   "url": "/checkout/success?order=BP-261222-8429",
+   "orders": 3
+  },
+  "history": {
+   "back": "/about",
+   "forward": "/about"
+  },
+  "wishlist-persist": {
+   "pressed": "true"
+  },
+  "consoleErrors": [],
+  "mobile": {
+   "skipped": "Firefox desktop has no touch/mobile emulation in Playwright"
+  }
+ },
+ "webkit": {
+  "version": "26.6",
+  "css": {
+   "backdrop": true,
+   "glassBackdrop": "blur(24px) saturate(1.8)",
+   "oklab": true,
+   "colorMix": true,
+   "layers": true,
+   "hasSupports": true,
+   "bodyBg": "rgba(0, 0, 0, 0)",
+   "container": 1440,
+   "overflow": false,
+   "h1": "ক্রয়বেলা — সব পণ্য,"
+  },
+  "fonts": {
+   "loaded": [
+    "Hind Siliguri",
+    "Hind Siliguri Fallback"
+   ],
+   "fontFamily": "Hind Siliguri, Hind Siliguri Fallback, Segoe UI, s",
+   "usesWebfont": true,
+   "sizeAdjust": false
+  },
+  "overflow-375": {
+   "overflow": false,
+   "cols": 2
+  },
+  "overflow-768": {
+   "overflow": false,
+   "cols": 3
+  },
+  "overflow-1440": {
+   "overflow": false,
+   "cols": 5
+  },
+  "nav-mega": {
+   "open": true,
+   "products": 4,
+   "closedEsc": true
+  },
+  "sticky": {
+   "headerTop": 0,
+   "scrollY": 1500
+  },
+  "dropdown-sort": {
+   "url": "/category/fashion?sort=price-asc"
+  },
+  "modal": {
+   "open": true,
+   "closedEsc": true
+  },
+  "forms": {
+   "emptyErrors": 4,
+   "toast": "ডেমো: বার্তা পাঠানো হয়নি ডেমো মোডে কোনো"
+  },
+  "journey": {
+   "url": "/checkout/success?order=BP-261222-1706",
+   "orders": 3
+  },
+  "history": {
+   "back": "/",
+   "forward": "/about"
+  },
+  "wishlist-persist": {
+   "pressed": "false"
+  },
+  "consoleErrors": [],
+  "mobile": {
+   "tabBar": true,
+   "overflow": false,
+   "menuOpen": true,
+   "tabNav": "/categories"
+  }
+ }
+}

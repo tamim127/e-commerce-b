@@ -1,0 +1,73 @@
+/*
+ * Data for the desktop mega menu: for every top-level category, its subcategories
+ * with product counts and its best-rated products. Built on the server so the
+ * client menu receives only what it renders.
+ */
+import { CATEGORIES } from "@/data/categories";
+import { discountPercent } from "@/lib/format";
+import { getAllProducts } from "@/services/catalog.service";
+import type { Category } from "@/types";
+
+export interface MegaProduct {
+  slug: string;
+  name: string;
+  image: string;
+  price: number;
+  compareAtPrice?: number;
+  discount: number;
+}
+
+export interface MegaSubcategory {
+  id: string;
+  slug: string;
+  name: string;
+  count: number;
+}
+
+export interface MegaCategory {
+  id: string;
+  slug: string;
+  name: string;
+  nameEn: string;
+  count: number;
+  subcategories: MegaSubcategory[];
+  products: MegaProduct[];
+}
+
+/** Products shown per category. The menu shows four, or five on very wide screens. */
+const PRODUCTS_PER_CATEGORY = 5;
+
+export async function getMegaMenuData(topCategories: Category[]): Promise<MegaCategory[]> {
+  const products = await getAllProducts();
+
+  return topCategories.map((category) => {
+    const subs = CATEGORIES.filter((c) => c.parentId === category.id);
+    const familyIds = new Set([category.id, ...subs.map((s) => s.id)]);
+    const members = products.filter((p) => familyIds.has(p.categoryId));
+    const ranked = members
+      .filter((p) => p.images.length > 0)
+      .sort((a, b) => b.rating - a.rating || b.reviewsCount - a.reviewsCount);
+
+    return {
+      id: category.id,
+      slug: category.slug,
+      name: category.name,
+      nameEn: category.nameEn,
+      count: members.length,
+      subcategories: subs.map((sub) => ({
+        id: sub.id,
+        slug: sub.slug,
+        name: sub.name,
+        count: products.filter((p) => p.categoryId === sub.id).length,
+      })),
+      products: ranked.slice(0, PRODUCTS_PER_CATEGORY).map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        image: p.images[0],
+        price: p.price,
+        compareAtPrice: p.compareAtPrice,
+        discount: discountPercent(p.price, p.compareAtPrice),
+      })),
+    };
+  });
+}

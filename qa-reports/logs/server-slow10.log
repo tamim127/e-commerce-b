@@ -1,0 +1,13 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3117
+- Network:       http://10.10.9.3:3117
+✓ Ready in 236ms
+✓ Running next.config.ts took 36ms
+[qa-fetch] mode=slow10 call#1 https://dummyjson.com/products?limit=200
+⨯ [DOMException [TimeoutError]: The operation was aborted due to timeout] {
+  digest: '4101894172'
+}
+[qa-fetch] mode=slow10 call#2 https://dummyjson.com/products?limit=200
+⨯ [DOMException [TimeoutError]: The operation was aborted due to timeout] {
+  digest: '4101894172'
+}

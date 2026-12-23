@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-*/
 /out/
 
 # production
@@ -32,6 +33,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +41,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated QA / test output (full-stack work)
+node_modules/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+qa-reports/fullstack/artifacts/
+# QA binary evidence stays local (reports, scripts and JSON results are committed)
+qa-reports/**/*.png
+qa-reports/**/*.jpg
+qa-reports/**/*.webm
+qa-reports/**/*.zip
+qa-reports/**/*.html

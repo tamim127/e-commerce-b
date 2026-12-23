@@ -1,0 +1,20 @@
+{
+ "failing": [
+  "unused-javascript:0.5",
+  "image-delivery-insight:0.5",
+  "legacy-javascript-insight:0.5",
+  "network-dependency-tree-insight:0",
+  "render-blocking-insight:0.5"
+ ],
+ "audits": {
+  "network-dependency-tree-insight": {
+   "title": "Network dependency tree",
+   "score": 0,
+   "items": [
+    "{\"type\":\"list-section\",\"value\":{\"type\":\"network-tree\",\"chains\":{\"5DC9724BA98876DCE40E29318CEE407B\":{",
+    "{\"type\":\"list-section\",\"title\":\"Preconnected origins\",\"description\":\"[preconnect](https://developer.",
+    "{\"type\":\"list-section\",\"title\":\"Preconnect candidates\",\"description\":\"Add [preconnect](https://devel"
+   ]
+  }
+ }
+}

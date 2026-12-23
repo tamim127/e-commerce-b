@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/shared/breadcrumb";
 import { ProductListing } from "@/components/listing/product-listing";
 import { ListingSkeleton } from "@/components/listing/listing-skeleton";
-import { CATEGORIES } from "@/data/categories";
 import {
   buildFacets,
   getFilterValues,
@@ -15,8 +14,18 @@ import {
 import type { Category } from "@/types";
 import { getAllCategories, getCategoryBySlug, getProductsByCategory } from "@/services/catalog.service";
 
-export function generateStaticParams() {
-  return CATEGORIES.map((category) => ({ slug: category.slug }));
+// Params are awaited before the Suspense boundary on purpose (the 404 decision must be made before streaming), so this route opts out of instant-navigation validation.
+export const instant = false;
+
+export async function generateStaticParams() {
+  // A backend that is down at build time must not fail the build: pages then render on demand.
+  const categories = await getAllCategories().catch((error: unknown) => {
+    console.error("[category] generateStaticParams: categories unavailable at build time:", error instanceof Error ? error.message : error);
+    return [];
+  });
+  // Cache Components requires at least one result; the sentinel resolves to the not-found page.
+  if (categories.length === 0) return [{ slug: "__no-categories__" }];
+  return categories.map((category) => ({ slug: category.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/category/[slug]">): Promise<Metadata> {

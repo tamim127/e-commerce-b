@@ -1,0 +1,156 @@
+# KroyBela local full stack (development / evaluation). NOT a production deployment.
+#
+#   cp .env.example .env            # optional: override the defaults below (never commit .env)
+#   docker compose up -d --build db # database only (use with `npm run dev` + `npm run start:dev` on the host)
+#   docker compose up -d --build    # db -> migrate (one-off) -> api -> web
+#   docker compose --profile seed run --rm seed      # reference data + synthetic demo catalogue (dev only)
+#   docker compose --profile test up -d db-test      # throwaway test database on 127.0.0.1:54330 (tmpfs)
+#   docker compose down             # stop (data kept in the `pgdata` volume); `down -v` also deletes the data
+#
+# All ports bind to 127.0.0.1 only. Credentials here are local-development defaults, never production values.
+# Status: validated with `docker compose config`; not run on the authoring machine (Docker daemon unavailable, B1).
+
+name: kroybela
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: "4000"
+  DATABASE_URL: postgresql://${POSTGRES_USER:-kroybela}:${POSTGRES_PASSWORD:-kroybela_dev_only}@db:5432/${POSTGRES_DB:-kroybela}
+  WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+  APP_URL: ${APP_URL:-http://localhost:3000}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  # The API is reached through the web container (Next rewrite). See DEPLOYMENT_GUIDE "Client IP and rate limits".
+  TRUST_PROXY: ${TRUST_PROXY:-false}
+  MAIL_TRANSPORT: outbox
+  PAYMENT_COD_ENABLED: "true"
+  PAYMENT_SANDBOX_ENABLED: ${PAYMENT_SANDBOX_ENABLED:-false}
+  PAYMENT_SANDBOX_SECRET: ${PAYMENT_SANDBOX_SECRET:-}
+  # Local http://localhost evaluation: Secure cookies are not stored over plain http by every browser.
+  # Production behind TLS must leave this unset (defaults to true when NODE_ENV=production).
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+  MEDIA_ROOT: /app/uploads
+  # Optional: on-demand storefront revalidation (same secret on api and web; >= 16 chars; empty = disabled).
+  STOREFRONT_REVALIDATE_URL: http://web:3000/api/revalidate
+  STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kroybela}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kroybela_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-kroybela}
+      # UTF8 is mandatory (Bengali text); C collation matches backend/scripts/db-create.mjs.
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # Isolated, disposable test database (data lives in RAM, gone on stop). Used by backend e2e runs from the host:
+  #   DATABASE_URL=postgresql://postgres:postgres@localhost:54330/kb_test npx prisma migrate deploy && npm run test:e2e
+  db-test:
+    image: postgres:17-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kb_test
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      TZ: UTC
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_TEST_PORT:-54330}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kb_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # One-off: applies pending migrations, then exits. The API waits for it; it never migrates on boot.
+  migrate:
+    build:
+      context: ./backend
+      target: migrate
+    image: kroybela-api-migrate:local
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kroybela}:${POSTGRES_PASSWORD:-kroybela_dev_only}@db:5432/${POSTGRES_DB:-kroybela}
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Dev-only: reference seed + synthetic demo catalogue (*@example.test users). Refuses NODE_ENV=production by design.
+  # The demo catalogue is read from the storefront's src/data (mounted read-only; seed-dev.ts resolves ../../src/data).
+  # Set SEED_STAFF_PASSWORD and SEED_DEV_PASSWORD in .env (local values you choose; the seed rejects empty ones).
+  seed:
+    image: kroybela-api-migrate:local
+    profiles: ["seed"]
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kroybela}:${POSTGRES_PASSWORD:-kroybela_dev_only}@db:5432/${POSTGRES_DB:-kroybela}
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-}
+      SEED_DEV_PASSWORD: ${SEED_DEV_PASSWORD:-}
+    volumes:
+      - ./src/data:/src/data:ro
+    command: ["sh", "-c", "npm run db:seed && npm run db:seed:dev"]
+    restart: "no"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    image: kroybela-api:local
+    init: true
+    restart: unless-stopped
+    environment: *api-env
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_APP_MODE: ${NEXT_PUBLIC_APP_MODE:-production}
+        # Baked into the routes manifest at build time (next.config.ts rewrites); must be the in-network API URL.
+        API_INTERNAL_URL: http://api:4000
+        NEXT_PUBLIC_ERROR_REPORT_URL: ${NEXT_PUBLIC_ERROR_REPORT_URL:-}
+    image: kroybela-web:local
+    init: true
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,26 @@
+exit=0 signal=
+--- stdout ---
+desktop  J-008    OK   Open product listing | /category/fashion cards 47
+desktop  J-009    OK   Find a product (search) | ১২ টি পণ্য
+desktop  J-010    OK   Open product details | Apple Watch সিরিজ ৪ গোল্ড
+desktop  J-011    FAIL Select variant | N/A: product has no variants (none exist in the live catalogue)
+desktop  J-012    OK   Add product to cart | apple-watch-series-4-gold-106x1
+desktop  J-013    OK   Update cart | qty ২
+desktop  J-014    OK   Proceed to checkout | checkout form
+desktop  J-015    OK   Complete (simulated) payment | COD only; no real payment exists
+desktop  J-016    OK   Verify order confirmation | আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-261222-1200 পণ্যের সংখ্যা ২ টি মোট
+desktop  J-017    OK   Verify order history | orders listed: 2 (incl. 2 seeded demo orders); new order present: false
+desktop  errors   OK    | 
+mobile   J-008    OK   Open product listing | /category/fashion cards 47
+mobile   J-009    OK   Find a product (search) | ১২ টি পণ্য
+mobile   J-010    OK   Open product details | Apple Watch সিরিজ ৪ গোল্ড
+mobile   J-011    FAIL Select variant | N/A: product has no variants (none exist in the live catalogue)
+mobile   J-012    OK   Add product to cart | apple-watch-series-4-gold-106x1
+mobile   J-013    OK   Update cart | qty ২
+mobile   J-014    OK   Proceed to checkout | checkout form
+mobile   J-015    OK   Complete (simulated) payment | COD only; no real payment exists
+mobile   J-016    OK   Verify order confirmation | আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-261222-5698 পণ্যের সংখ্যা ২ টি মোট
+mobile   J-017    OK   Verify order history | orders listed: 2 (incl. 2 seeded demo orders); new order present: false
+mobile   errors   OK    | 
+
+--- stderr ---

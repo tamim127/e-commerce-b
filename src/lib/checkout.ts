@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { SITE_CONFIG } from "@/config/site";
 import { computeTotals, STANDARD_DELIVERY_CHARGE, type ResolvedLine } from "@/lib/cart";
 import type { DeliveryMethod, Order, OrderItem, PaymentMethod } from "@/types";
@@ -6,9 +6,21 @@ import type { DeliveryMethod, Order, OrderItem, PaymentMethod } from "@/types";
 /** Bangladeshi mobile numbers: 11 digits starting 013–019. */
 export const BD_PHONE = /^01[3-9]\d{8}$/;
 
+/** Accepts Bengali digits, spaces/hyphens and the +880/880 prefix and returns the local 01XXXXXXXXX form. */
+export function normalizePhone(raw: string): string {
+  const digits = "০১২৩৪৫৬৭৮৯";
+  const s = raw.replace(/[০-৯]/g, (d) => String(digits.indexOf(d))).replace(/[\s\-().]/g, "");
+  if (s.startsWith("+880")) return "0" + s.slice(4);
+  if (s.startsWith("880")) return "0" + s.slice(3);
+  return s;
+}
+
+/** Required Bangladeshi mobile number; normalised before the pattern check. */
+export const bdPhone = (message: string) => z.string().trim().transform(normalizePhone).pipe(z.string().regex(BD_PHONE, message));
+
 export const addressSchema = z.object({
   fullName: z.string().trim().min(2, "পূর্ণ নাম লিখুন").max(80, "নামটি অনেক লম্বা"),
-  phone: z.string().trim().regex(BD_PHONE, "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"),
+  phone: bdPhone("সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"),
   division: z.string().min(1, "বিভাগ বেছে নিন"),
   district: z.string().min(1, "জেলা বেছে নিন"),
   upazila: z.string().min(1, "উপজেলা/থানা বেছে নিন"),
@@ -28,7 +40,7 @@ export const checkoutSchema = addressSchema
   })
   .superRefine((values, ctx) => {
     if (values.paymentMethod === "bkash" || values.paymentMethod === "nagad") {
-      if (!BD_PHONE.test(values.walletNumber)) {
+      if (!BD_PHONE.test(normalizePhone(values.walletNumber))) {
         ctx.addIssue({ code: "custom", path: ["walletNumber"], message: "সিমুলেশনের জন্য ওয়ালেট নম্বর লিখুন" });
       }
     }
@@ -47,7 +59,7 @@ export type CheckoutValues = z.infer<typeof checkoutSchema>;
 export const DELIVERY_OPTIONS: Array<{ value: DeliveryMethod; label: string; description: string }> = [
   { value: "standard", label: "স্ট্যান্ডার্ড ডেলিভারি", description: "২–৫ কার্যদিবস · ১৫০০ টাকার উপরে ফ্রি" },
   { value: "express", label: "এক্সপ্রেস ডেলিভারি", description: "ঢাকায় ২৪ ঘণ্টা, অন্যত্র ১–২ দিন · ৳১৫০" },
-  { value: "pickup", label: "স্টোর পিকআপ", description: `${SITE_CONFIG.pickupStoreName} থেকে সংগ্রহ · বিনামূল্যে` },
+  { value: "pickup", label: "স্টোর পিকআপ", description: `${SITE_CONFIG.pickupStoreName || "স্টোর"} থেকে সংগ্রহ · বিনামূল্যে` },
 ];
 
 export const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string; description: string }> = [

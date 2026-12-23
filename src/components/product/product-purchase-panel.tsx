@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Minus, Plus, ShoppingBag, Truck, RotateCcw, ShieldCheck, Zap } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { formatCount, toBengaliDigits } from "@/lib/format";
+import { formatCount, formatPrice, toBengaliDigits } from "@/lib/format";
 import { defaultSelection, resolveVariant, type VariantSelection } from "@/lib/variants";
 import { MAX_QUANTITY, useCartStore } from "@/stores/cart-store";
 import type { Product } from "@/types";
@@ -89,7 +89,7 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
             outOfStock
               ? "mt-2 text-sm font-semibold text-danger"
               : stock <= 5
-                ? "mt-2 text-sm font-semibold text-promo-600"
+                ? "mt-2 text-sm font-semibold text-promo-700"
                 : "mt-2 text-sm font-semibold text-brand-700"
           }
           role="status"
@@ -108,7 +108,7 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
 
       <div className="space-y-2">
         <p className="text-sm font-semibold text-ink-900">পরিমাণ</p>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex items-center rounded-xl border border-ink-200 bg-white/70" role="group" aria-label="পরিমাণ">
             <button
               type="button"
@@ -136,15 +136,33 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Button type="button" onClick={addToCart} disabled={outOfStock} className="h-12 gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
+      <div className="hidden gap-3 md:grid md:grid-cols-2">
+        <Button type="button" data-testid="add-to-cart" onClick={addToCart} disabled={outOfStock} className="h-12 gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
           <ShoppingBag className="size-5" aria-hidden />
           কার্টে যোগ করুন
         </Button>
-        <Button type="button" onClick={buyNow} disabled={outOfStock} className="h-12 gap-2 bg-promo-500 text-base text-white hover:bg-promo-600">
+        <Button type="button" onClick={buyNow} disabled={outOfStock} className="h-12 gap-2 bg-promo-700 text-base text-white hover:bg-promo-800">
           <Zap className="size-5" aria-hidden />
           এখনই কিনুন
         </Button>
+      </div>
+
+      {/* Phone buy bar: always reachable while scrolling, like a shopping app. */}
+      <div className="glass-bar fixed inset-x-0 bottom-0 z-50 border-t border-ink-200/60 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+        <div className="mx-auto flex max-w-md flex-wrap items-center gap-3">
+          <div className="min-w-0 shrink-0">
+            <p className="text-[11px] text-ink-500">মূল্য</p>
+            <p className="text-lg leading-tight font-bold text-ink-900">{formatPrice(price)}</p>
+          </div>
+          <Button type="button" data-testid="add-to-cart-sticky" onClick={addToCart} disabled={outOfStock} className="h-12 min-w-[7rem] flex-1 gap-1.5 bg-brand-600 text-sm text-white hover:bg-brand-700">
+            <ShoppingBag className="size-4" aria-hidden />
+            কার্টে যোগ
+          </Button>
+          <Button type="button" onClick={buyNow} disabled={outOfStock} className="h-12 min-w-[7rem] flex-1 gap-1.5 bg-promo-700 text-sm text-white hover:bg-promo-800">
+            <Zap className="size-4" aria-hidden />
+            কিনুন
+          </Button>
+        </div>
       </div>
       <WishlistButton productId={product.id} productName={product.name} className="w-full" />
 

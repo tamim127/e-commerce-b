@@ -1,0 +1,33 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3112
+- Network:       http://10.10.9.3:3112
+✓ Ready in 292ms
+✓ Running next.config.ts took 42ms
+[qa-fetch] mode=http500 call#1 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 500
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:83828)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7) {
+  digest: '757575881'
+}
+[qa-fetch] mode=http500 call#2 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 500
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:83828) {
+  digest: '4071695658'
+}
+[qa-fetch] mode=http500 call#3 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 500
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:83828)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7) {
+  digest: '757575881'
+}
+[qa-fetch] mode=http500 call#4 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 500
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:83828) {
+  digest: '4071695658'
+}

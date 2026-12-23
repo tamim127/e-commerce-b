@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.build.json",
+  "compilerOptions": {
+    "outDir": "./.dist-a09",
+    "tsBuildInfoFile": "./.dist-a09/tsconfig.tsbuildinfo",
+    "sourceMap": false
+  },
+  "include": ["../../src/**/*"],
+  "exclude": ["../../node_modules", "../../dist", "../../test", "../../src/**/*.spec.ts", "../../src/**/*.e2e-spec.ts"]
+}

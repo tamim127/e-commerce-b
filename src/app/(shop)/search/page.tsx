@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { ProductListing } from "@/components/listing/product-listing";
 import { ListingSkeleton } from "@/components/listing/listing-skeleton";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
+import { SearchQueryPublisher } from "@/components/search/search-query-publisher";
 import { EmptyState } from "@/components/shared/empty-state";
 import { getAllProducts } from "@/services/catalog.service";
 import {
@@ -15,9 +16,17 @@ import {
   type RawSearchParams,
 } from "@/lib/product-query";
 
-export const metadata: Metadata = {
+export async function generateMetadata({ searchParams }: PageProps<"/search">): Promise<Metadata> {
+  const raw = (await searchParams).q;
+  const q = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 60);
+  return { ...baseMetadata, title: q ? `“${q}” এর ফলাফল` : baseMetadata.title, ...(q ? { description: `“${q}” খুঁজে পাওয়া পণ্যের তালিকা: দাম, রেটিং ও ডেলিভারির তথ্যসহ।` } : {}) };
+}
+
+const baseMetadata: Metadata = {
   title: "পণ্য খুঁজুন",
   description: "নাম, ব্র্যান্ড বা ক্যাটাগরি দিয়ে পণ্য খুঁজুন।",
+  // Result pages are thin/duplicate by nature: keep them out of the index but let crawlers follow product links.
+  robots: { index: false, follow: true },
 };
 
 const POPULAR_TERMS = ["পাঞ্জাবি", "পাওয়ার ব্যাংক", "বাসমতী চাল", "স্মার্টওয়াচ", "যোগা ম্যাট", "মধু"];
@@ -52,10 +61,11 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawSearch
 
   return (
     <>
+      <SearchQueryPublisher query={query.q} />
       <h1 className="mt-3 mb-6 text-3xl font-bold tracking-tight text-ink-900">
         {query.q ? (
           <>
-            “{query.q}” এর ফলাফল
+            <span className="[overflow-wrap:anywhere]">“{query.q}”</span> এর ফলাফল
           </>
         ) : (
           "পণ্য খুঁজুন"

@@ -1,0 +1,10 @@
+exit=0 signal=
+--- stdout ---
+LOGIN done 25 trials
+REGISTER done 49 trials
+FORGOT done 21 trials
+CONTACT done 52 trials
+NEWSLETTER done 21 trials
+TRACK done 21 trials
+
+--- stderr ---

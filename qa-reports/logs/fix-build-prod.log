@@ -1,0 +1,71 @@
+
+> new-ecommerce@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 97ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.6s
+  Running TypeScript ...
+  Finished TypeScript in 3.5s ...
+  Collecting page data using 11 workers ...
+[catalog] NEXT_PUBLIC_APP_MODE=production but API_BASE_URL is not set: serving an EMPTY catalogue (no sample data).
+  Generating static pages using 11 workers (0/49) ...
+[catalog] NEXT_PUBLIC_APP_MODE=production but API_BASE_URL is not set: serving an EMPTY catalogue (no sample data).
+[catalog] NEXT_PUBLIC_APP_MODE=production but API_BASE_URL is not set: serving an EMPTY catalogue (no sample data).
+  Generating static pages using 11 workers (12/49) 
+  Generating static pages using 11 workers (24/49) 
+[catalog] NEXT_PUBLIC_APP_MODE=production but API_BASE_URL is not set: serving an EMPTY catalogue (no sample data).
+  Generating static pages using 11 workers (36/49) 
+✓ Generating static pages using 11 workers (49/49) in 1555ms
+  Finalizing page optimization ...
+
+Route (app)                         Revalidate  Expire
+┌ ○ /                                       1m      1h
+├ ○ /_not-found
+├ ○ /about
+├ ○ /account
+├ ○ /account/addresses
+├ ○ /account/orders
+├   /account/orders/[id]
+│ └ ◐ /account/orders/[id]
+├ ○ /account/profile
+├ ○ /api/product-slugs
+├ ƒ /api/search/suggestions
+├ ○ /apple-icon.png
+├ ○ /cart
+├ ○ /categories
+├   /category/[slug]
+│ ├ ◐ /category/[slug]
+│ ├ ◐ /category/fashion
+│ ├ ◐ /category/electronics
+│ └ ◐ [+14 more paths]
+├ ○ /checkout
+├ ○ /checkout/success
+├ ○ /contact
+├ ○ /forgot-password
+├ ○ /icon.png
+├ ○ /login
+├ ○ /privacy-policy
+├   /product/[slug]
+│ ├ ◐ /product/[slug]
+│ └ ○ /product/__empty-catalogue__
+├ ○ /register
+├ ○ /return-policy
+├ ○ /robots.txt
+├ ◐ /search
+├ ƒ /sitemap.xml
+├ ○ /terms
+├ ○ /track-order
+└ ○ /wishlist
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

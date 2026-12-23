@@ -7,7 +7,7 @@ export function SortSelect({ basePath, query }: { basePath: string; query: Produ
   const router = useRouter();
 
   return (
-    <label className="flex items-center gap-2 text-sm text-ink-600">
+    <label className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
       <span className="whitespace-nowrap">সাজান:</span>
       <select
         value={query.sort}

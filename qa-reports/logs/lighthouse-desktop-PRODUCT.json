@@ -1,0 +1,29 @@
+{
+ "failing": [
+  "unused-javascript:0.5",
+  "bf-cache:0",
+  "image-delivery-insight:0.5",
+  "legacy-javascript-insight:0.5",
+  "network-dependency-tree-insight:0",
+  "render-blocking-insight:0.5"
+ ],
+ "audits": {
+  "bf-cache": {
+   "title": "Page prevented back/forward cache restoration",
+   "score": 0,
+   "display": "1 failure reason",
+   "items": [
+    "{\"reason\":\"CacheLimitPrunedOnCriticalMemoryPressure\",\"failureType\":\"Not actionable\",\"subItems\":{\"typ"
+   ]
+  },
+  "network-dependency-tree-insight": {
+   "title": "Network dependency tree",
+   "score": 0,
+   "items": [
+    "{\"type\":\"list-section\",\"value\":{\"type\":\"network-tree\",\"chains\":{\"292DBC82D7DA2A95287B1BC8471CA5D4\":{",
+    "{\"type\":\"list-section\",\"title\":\"Preconnected origins\",\"description\":\"[preconnect](https://developer.",
+    "{\"type\":\"list-section\",\"title\":\"Preconnect candidates\",\"description\":\"Add [preconnect](https://devel"
+   ]
+  }
+ }
+}

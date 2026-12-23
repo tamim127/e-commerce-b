@@ -6,6 +6,7 @@ import { getAllProducts } from "@/services/catalog.service";
 export const metadata: Metadata = {
   title: "শপিং কার্ট",
   description: "আপনার কার্টের পণ্য, পরিমাণ ও মোট মূল্য দেখুন।",
+  robots: { index: false, follow: false },
 };
 
 export default async function CartPage() {

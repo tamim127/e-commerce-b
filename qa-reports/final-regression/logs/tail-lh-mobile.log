@@ -1,0 +1,5 @@
+exit=0
+mobile-HOME perf 90 [81-93] LCP 3559 [3090-3611] FCP 1060 TBT 85 CLS 0.000 JS 206 IMG 463 TOT 949 reqs 68 LT 4 parts {"timeToFirstByte":12,"resourceLoadDelay":48,"resourceLoadDuration":12,"elementRenderDelay":447}
+mobile-CATEGORY perf 91 [75-92] LCP 3348 [3214-3477] FCP 1062 TBT 89 CLS 0.000 JS 206 IMG 198 TOT 686 reqs 45 LT 4 parts {"timeToFirstByte":10,"resourceLoadDelay":70,"resourceLoadDuration":13,"elementRenderDelay":467}
+mobile-PRODUCT perf 98 [87-99] LCP 2341 [2263-3355] FCP 1061 TBT 84 CLS 0.000 JS 215 IMG 91 TOT 597 reqs 40 LT 4 parts {"timeToFirstByte":13,"resourceLoadDelay":28,"resourceLoadDuration":14,"elementRenderDelay":232}
+

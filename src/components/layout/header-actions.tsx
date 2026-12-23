@@ -21,16 +21,16 @@ export function HeaderActions() {
 
   return (
     <nav aria-label="অ্যাকাউন্ট ও কার্ট" className="flex items-center gap-1 sm:gap-2">
-      <Link href={accountHref} className="group hidden flex-col items-center rounded-xl px-3 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 md:flex">
+      <Link prefetch={false} href={accountHref} className="group hidden flex-col items-center rounded-xl px-3 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 md:flex">
         <User className="size-5" aria-hidden />
         <span className="mt-0.5 max-w-20 truncate text-[11px] font-medium">{accountLabel}</span>
       </Link>
-      <Link href="/wishlist" aria-label={`উইশলিস্ট, ${formatCount(shownWishlist)}টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
+      <Link prefetch={false} href="/wishlist" aria-label={`উইশলিস্ট, ${formatCount(shownWishlist)}টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
         <Heart className="size-5" aria-hidden />
         <span className="mt-0.5 hidden text-[11px] font-medium md:block">উইশলিস্ট</span>
         {shownWishlist > 0 ? <CountBadge count={shownWishlist} /> : null}
       </Link>
-      <Link href="/cart" aria-label={`কার্ট, ${formatCount(shownCart)}টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
+      <Link prefetch={false} data-testid="cart-link" href="/cart" aria-label={`কার্ট, ${formatCount(shownCart)}টি পণ্য`} className="relative flex flex-col items-center rounded-xl px-2 py-1.5 text-ink-700 transition hover:bg-ink-100 hover:text-brand-700 sm:px-3">
         <ShoppingCart className="size-5" aria-hidden />
         <span className="mt-0.5 hidden text-[11px] font-medium md:block">কার্ট</span>
         {shownCart > 0 ? <CountBadge count={shownCart} /> : null}
@@ -41,7 +41,7 @@ export function HeaderActions() {
 
 function CountBadge({ count }: { count: number }) {
   return (
-    <span className="absolute top-0 right-0 flex min-w-4 items-center justify-center rounded-full bg-promo-500 px-1 text-[10px] font-bold leading-4 text-white" aria-hidden>
+    <span className="absolute top-0 right-0 flex min-w-4 items-center justify-center rounded-full bg-promo-700 px-1 text-[10px] font-bold leading-4 text-white" aria-hidden>
       {formatCount(count)}
     </span>
   );

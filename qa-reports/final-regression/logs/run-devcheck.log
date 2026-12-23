@@ -1,0 +1,7 @@
+exit=0 signal=
+--- stdout ---
+dev loads 34 with messages 11
+ - warning: Image with src "/brand/footer-bg.jpg" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold. Read more: https://nextjs.
+ - warning: Image with src "/brand/kroybela-logo.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold. Read more: https://nex
+
+--- stderr ---

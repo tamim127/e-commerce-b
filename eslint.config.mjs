@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Isolated QA builds/dev servers (NEXT_DIST_DIR=.next-*) are build output too.
+    ".next-*/**",
+    // Isolated QA tooling (CommonJS scripts with their own package.json); linted separately if ever needed.
+    "qa-reports/**",
+    "backend/**",
   ]),
 ]);
 

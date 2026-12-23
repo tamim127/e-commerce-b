@@ -1,0 +1,212 @@
+{
+ "longInput": {
+  "search": [
+   1440,
+   1440
+  ],
+  "searchLatin": [
+   1440,
+   1440
+  ],
+  "category": [
+   1440,
+   1440
+  ]
+ },
+ "canonicalParams": {
+  "/category/fashion?page=2": {
+   "status": 200,
+   "canonical": "http://localhost:3000/category/fashion",
+   "robots": null
+  },
+  "/category/fashion?sort=price-asc&page=3": {
+   "status": 200,
+   "canonical": "http://localhost:3000/category/fashion",
+   "robots": null
+  },
+  "/category/fashion?minPrice=500": {
+   "status": 200,
+   "canonical": "http://localhost:3000/category/fashion",
+   "robots": null
+  },
+  "/search?q=a&sort=newest": {
+   "status": 200,
+   "canonical": "http://localhost:3000/search",
+   "robots": "noindex, follow"
+  },
+  "/category/fashion?page=9999": {
+   "status": 200,
+   "canonical": "http://localhost:3000/category/fashion",
+   "robots": null
+  }
+ },
+ "lcpAttrs": {
+  "mobile-home": {
+   "aboveFold": 2,
+   "lazyAboveFold": 0,
+   "high": 1,
+   "preloads": 2
+  },
+  "mobile-category": {
+   "aboveFold": 5,
+   "lazyAboveFold": 0,
+   "high": 2,
+   "preloads": 9
+  },
+  "mobile-product": {
+   "aboveFold": 2,
+   "lazyAboveFold": 0,
+   "high": 1,
+   "preloads": 2
+  },
+  "desktop-home": {
+   "aboveFold": 2,
+   "lazyAboveFold": 0,
+   "high": 1,
+   "preloads": 2
+  },
+  "desktop-category": {
+   "aboveFold": 11,
+   "lazyAboveFold": 2,
+   "high": 2,
+   "preloads": 9
+  },
+  "desktop-product": {
+   "aboveFold": 2,
+   "lazyAboveFold": 0,
+   "high": 1,
+   "preloads": 2
+  }
+ },
+ "f200": {
+  "home-375": [
+   375,
+   375
+  ],
+  "product-375": [
+   375,
+   375
+  ],
+  "checkout-375": [
+   375,
+   375
+  ],
+  "contact-375": [
+   375,
+   375
+  ],
+  "category-375": [
+   375,
+   375
+  ],
+  "cart-375": [
+   375,
+   375
+  ],
+  "login-375": [
+   375,
+   375
+  ],
+  "about-375": [
+   375,
+   375
+  ],
+  "home-1440": [
+   1440,
+   1440
+  ],
+  "product-1440": [
+   1440,
+   1440
+  ],
+  "checkout-1440": [
+   1440,
+   1440
+  ],
+  "contact-1440": [
+   1440,
+   1440
+  ],
+  "category-1440": [
+   1440,
+   1440
+  ],
+  "cart-1440": [
+   1440,
+   1440
+  ],
+  "login-1440": [
+   1440,
+   1440
+  ],
+  "about-1440": [
+   1440,
+   1440
+  ]
+ },
+ "trackPhones": {
+  "123": "rejected",
+  "+8801712345678": "accepted",
+  "8801712345678": "accepted",
+  "01712-345678": "accepted",
+  "০১৭১২৩৪৫৬৭৮": "accepted",
+  "01712 345 678": "accepted",
+  "+14155552671": "rejected",
+  "01212345678": "rejected"
+ },
+ "otherBrowsers": {
+  "firefox": {
+   "tabBar": {
+    "visible": true,
+    "top": 746,
+    "bottom": 812,
+    "vh": 812
+   },
+   "stickyBuy": {
+    "top": 738,
+    "bottom": 812,
+    "vh": 812,
+    "inView": true
+   },
+   "swipe": "touch swipe not emulated in Firefox by Playwright"
+  },
+  "webkit": {
+   "tabBar": {
+    "visible": true,
+    "top": 746,
+    "bottom": 812,
+    "vh": 812
+   },
+   "stickyBuy": {
+    "top": 738,
+    "bottom": 812,
+    "vh": 812,
+    "inView": true
+   },
+   "swipe": "n/a"
+  }
+ },
+ "slowFeedProd": {
+  "/": {
+   "status": 200,
+   "ms": 35,
+   "cards": 35
+  },
+  "/category/fashion": {
+   "status": 200,
+   "ms": 219,
+   "cards": 12
+  },
+  "/product/essence-mascara-lash-princess-1": {
+   "status": 200,
+   "ms": 66,
+   "cards": 5
+  },
+  "/search?q=a": {
+   "status": 200,
+   "ms": 83,
+   "cards": 12
+  },
+  "feedHits": 0
+ }
+}

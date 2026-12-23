@@ -1,0 +1,139 @@
+RUN write-build-001-engines.log
+  -> write-build-001-engines.log exit 0 0s
+RUN build-002
+  -> build-002 exit 0 4s
+RUN build-003
+  -> build-003 exit 0 3s
+RUN build-006-lint
+  -> build-006-lint exit 0 47s
+RUN build-007-tsc
+  -> build-007-tsc exit 0 8s
+RUN build-008-vitest
+  -> build-008-vitest exit 0 5s
+RUN build-019
+  -> build-019 exit 1 2s
+RUN copy-logs
+  -> copy-logs exit 0 0s
+RUN curl-artifacts
+  -> curl-artifacts exit 0 0s
+RUN write-sitemap-paths.json
+  -> write-sitemap-paths.json exit 0 0s
+RUN crawl
+  -> crawl exit 0 257s
+RUN devcheck
+  -> devcheck exit 0 116s
+RUN ui-metrics
+  -> ui-metrics exit 0 107s
+RUN ui-metrics2
+  -> ui-metrics2 exit 0 142s
+RUN ui-extra
+  -> ui-extra exit 0 36s
+RUN resp-sweep
+  -> resp-sweep exit 0 352s
+RUN resp-interact
+  -> resp-interact exit 0 92s
+RUN nav
+  -> nav exit 0 54s
+RUN nav2
+  -> nav2 exit 0 35s
+RUN nav3
+  -> nav3 exit 0 6s
+RUN func-a
+  -> func-a exit 0 121s
+RUN func-b
+  -> func-b exit 0 54s
+RUN func-c
+  -> func-c exit 0 24s
+RUN func-d
+  -> func-d exit 0 25s
+RUN func-e
+  -> func-e exit 0 19s
+RUN forms
+  -> forms exit 1 365s
+RUN forms-b
+  -> forms-b exit 0 38s
+RUN forms-c
+  -> forms-c exit 0 25s
+RUN forms-d
+  -> forms-d exit 0 17s
+RUN forms-e
+  -> forms-e exit 1 39s
+RUN state2
+  -> state2 exit 0 40s
+RUN api-modes
+  -> api-modes exit 0 173s
+RUN api-http
+  -> api-http exit 1 13s
+RUN api-net
+  -> api-net exit 0 20s
+RUN edge-a
+  -> edge-a exit 1 14s
+RUN edge-b
+  -> edge-b exit 1 83s
+RUN edge-c
+  -> edge-c exit 0 36s
+RUN a11y
+  -> a11y exit 1 2s
+RUN a11y2
+  -> a11y2 exit 0 8s
+RUN oos
+  -> oos exit 0 10s
+RUN journey
+  -> journey exit 0 20s
+RUN dev-net
+  -> dev-net exit 0 12s
+RUN lang
+  -> lang exit 0 2s
+RUN variants-scan
+  -> variants-scan exit 0 2s
+RUN inventory
+  -> inventory exit 0 0s
+RUN sec-browser
+  -> sec-browser exit 0 10s
+RUN seo30
+  -> seo30 exit 1 5s
+RUN perf-browser
+  -> perf-browser exit 0 33s
+RUN xbrowser
+  -> xbrowser exit 0 118s
+RUN xb2
+  -> xb2 exit 0 38s
+RUN lighthouse
+  -> lighthouse exit 0 219s
+RUN phase00
+  -> phase00 exit 0 0s
+RUN phase01
+  -> phase01 exit 0 0s
+RUN phase02
+  -> phase02 exit 0 3s
+RUN phase03
+  -> phase03 exit 0 8s
+RUN phase04
+  -> phase04 exit 0 3s
+RUN phase05
+  -> phase05 exit 0 2s
+RUN phase06
+  -> phase06 exit 1 0s
+RUN phase07
+  -> phase07 exit 1 0s
+RUN phase08
+  -> phase08 exit 1 0s
+RUN phase09
+  -> phase09 exit 1 0s
+RUN phase10
+  -> phase10 exit 1 0s
+RUN phase11
+  -> phase11 exit 0 3s
+RUN phase12
+  -> phase12 exit 1 0s
+RUN phase13
+  -> phase13 exit 0 4s
+RUN phase14_16
+  -> phase14_16 exit 0 3s
+RUN phase17_23
+  -> phase17_23 exit 1 4s
+RUN phase22_23
+  -> phase22_23 exit 0 3s
+RUN phase25
+  -> phase25 exit 0 1s
+ALL STEPS FINISHED

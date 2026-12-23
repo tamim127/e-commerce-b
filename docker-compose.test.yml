@@ -1,0 +1,41 @@
+# Self-contained backend test run in containers (mirrors the CI "backend-e2e" job).
+#
+#   docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from api-e2e
+#   docker compose -f docker-compose.test.yml down -v
+#
+# The database is disposable (tmpfs) and never shares a volume with the development stack.
+
+name: kroybela-test
+
+services:
+  db-test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kb_test
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      TZ: UTC
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kb_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Uses the migrate image (full dependencies, Prisma CLI, Jest) to apply migrations and run unit + e2e tests.
+  api-e2e:
+    build:
+      context: ./backend
+      target: migrate
+    environment:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@db-test:5432/kb_test
+      MAIL_TRANSPORT: outbox
+      LOG_LEVEL: warn
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run db:seed && npm test && npm run test:db && npm run test:e2e -- --testPathIgnorePatterns test/db"]
+    depends_on:
+      db-test:
+        condition: service_healthy

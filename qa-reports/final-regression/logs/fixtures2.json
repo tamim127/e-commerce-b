@@ -1,0 +1,103 @@
+{
+ "zeroPrice": {
+  "listedInSlugs": false,
+  "productPageStatus": 404
+ },
+ "zeroPriceCard": {
+  "nan": false,
+  "zeroPriceText": false,
+  "cards": 12
+ },
+ "longDesc": {
+  "status": 200,
+  "sw": 1440,
+  "cw": 1440,
+  "descLen": 6447,
+  "errs": []
+ },
+ "hang": {
+  "homeStatus": 200,
+  "homeMs": 3131,
+  "cards": 35,
+  "h1": "ক্রয়বেলা — সব পণ্য, এক জায়গা",
+  "secondLoadMs": 5730,
+  "logged": [
+   "[catalog] Feed failed; skipping it for 30s: The operation was aborted due to timeout",
+   "[catalog] Feed failed; skipping it for 30s: The operation was aborted due to timeout"
+  ]
+ },
+ "slow30": {
+  "homeStatus": 200,
+  "homeMs": 2879,
+  "cards": 35,
+  "h1": "ক্রয়বেলা — সব পণ্য, এক জায়গা",
+  "secondLoadMs": 2567,
+  "logged": [
+   "[catalog] Feed failed; skipping it for 30s: The operation was aborted due to timeout",
+   "[catalog] Feed failed; skipping it for 30s: The operation was aborted due to timeout"
+  ]
+ },
+ "variantsDom": [
+  "রং: সাদা:<legend class=\"text-sm font-semibold text-ink-900\">রং<!-- -->: <span class=\"font-normal text-ink-600\">সাদা</span></legend><div class=\"flex flex-wrap gap-2\" role=\"radiogroup\" aria-label=\"রং\"><label class=\"relative cursor-pointer\"><input type=\"radio\" class=\"peer",
+  "রং:<label class=\"relative cursor-pointer\"><input type=\"radio\" class=\"peer sr-only\" name=\"variant-color\" checked=\"\" value=\"সাদা\"><span class=\"inline-flex min-w-11 items-center justify-center rounded-xl border px-3.5 py-2 text-sm font-medium transition peer-focus-v"
+ ],
+ "variants": {
+  "desktop": {
+   "status": 200,
+   "before": {
+    "price": [
+     "৳১,২৯০",
+     "৳১,৮০০"
+    ],
+    "selectedPressed": 0
+   },
+   "hasColor": 1,
+   "hasSize": 1,
+   "after": {
+    "pressed": [],
+    "mainText": "হোম ফ্যাশন পুরুষদের পোশাক প্রিমিয়াম কটন পাঞ্জাবি KroyBela Basics প্রিমিয়াম কটন পাঞ্জাবি ৩৪২ টি রিভিউ ৳১,২৯০ ৳১,৮০০ ২৮% ছাড় স্টকে আছে (১০টি) রং: নীল সাদা নীল খয়েরি সাইজ: XL M L XL XXL পরিমাণ ১ সর্বোচ্চ ১০টি কার্টে যোগ করুন এখনই কিনুন উইশলিস্টে যোগ করুন ডেলিভারি: ঢাকায় ১–২ দিন, সারা দেশে ৩–৫ দিন। আনুমানিক ৩ দিনে পৌঁছাবে। রিটার্ন: ৭ দিনের মধ্যে অক্ষত অবস্থায় পণ্য ফেরত দেওয়া যাবে। নিরাপদ পেমেন্"
+   },
+   "cart": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (১টি) সব মুছুন প্রিমিয়াম কটন পাঞ্জাবি রং: নীল · সাইজ: XL ৳১,২৯০ ৳১,৮০০ ২৮% ছাড় ১ ৳১,২৯০ অর্ডার সারাংশ আর ৳২১০ যোগ করলেই ফ্রি ডেলিভারি পাবেন। সাবটোটাল (১টি পণ্য) ৳১,২৯০ ছাড় ০ ডেলিভারি চার্জ ৳৬০ মোট ৳১,৩৫০ চেকআউটে যান কেনাকাটা চালিয়ে যান কুপন কোড কুপন কোড প্র",
+   "variantInCart": true
+  },
+  "mobile": {
+   "status": 200,
+   "before": {
+    "price": [
+     "৳১,২৯০",
+     "৳১,৮০০"
+    ],
+    "selectedPressed": 0
+   },
+   "hasColor": 1,
+   "hasSize": 1,
+   "after": {
+    "pressed": [],
+    "mainText": "হোম ফ্যাশন পুরুষদের পোশাক প্রিমিয়াম কটন পাঞ্জাবি KroyBela Basics প্রিমিয়াম কটন পাঞ্জাবি ৩৪২ টি রিভিউ ৳১,২৯০ ৳১,৮০০ ২৮% ছাড় স্টকে আছে (১০টি) রং: নীল সাদা নীল খয়েরি সাইজ: XL M L XL XXL পরিমাণ ১ সর্বোচ্চ ১০টি মূল্য ৳১,২৯০ কার্টে যোগ কিনুন উইশলিস্টে যোগ করুন ডেলিভারি: ঢাকায় ১–২ দিন, সারা দেশে ৩–৫ দিন। আনুমানিক ৩ দিনে পৌঁছাবে। রিটার্ন: ৭ দিনের মধ্যে অক্ষত অবস্থায় পণ্য ফেরত দেওয়া যাবে। নিরাপদ পেম"
+   },
+   "cart": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (১টি) সব মুছুন প্রিমিয়াম কটন পাঞ্জাবি রং: নীল · সাইজ: XL ৳১,২৯০ ৳১,৮০০ ২৮% ছাড় ১ ৳১,২৯০ অর্ডার সারাংশ আর ৳২১০ যোগ করলেই ফ্রি ডেলিভারি পাবেন। সাবটোটাল (১টি পণ্য) ৳১,২৯০ ছাড় ০ ডেলিভারি চার্জ ৳৬০ মোট ৳১,৩৫০ চেকআউটে যান কেনাকাটা চালিয়ে যান কুপন কোড কুপন কোড প্র",
+   "variantInCart": true
+  }
+ },
+ "priceA": {
+  "cart": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (১টি) সব মুছুন Change Item ৳১,২০০ ৳১,৩৪০ ১০% ছাড় ১ ৳১,২০০ অর্ডার সারাংশ আর ৳৩০০ যোগ করলেই ফ্রি ডেলিভারি পাবেন। সাবটোটাল (১টি পণ্য) ৳১,২০০ ছাড় ০ ডেলিভারি চার্জ ",
+  "slug": "change-item-99100"
+ },
+ "priceB": {
+  "cart": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (১টি) সব মুছুন Change Item ৳৩,০০০ ৳৩,৩৫০ ১০% ছাড় ১ ৳৩,০০০ অর্ডার সারাংশ সাবটোটাল (১টি পণ্য) ৳৩,০০০ ছাড় ০ ডেলিভারি চার্জ ফ্রি মোট ৳৩,০০০ চেকআউটে যান কেনাকাটা চালিয়ে যান কুপন কোড কুপন কোড প্রয়োগ",
+  "checkoutDisabled": [
+   {
+    "t": "চেকআউটে যান"
+   }
+  ]
+ },
+ "stock0": {
+  "cart": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (০টি) সব মুছুন Change Item ৳৩,০০০ ৳৩,৩৫০ ১০% ছাড় এই পণ্যটি এখন স্টকে নেই। সরিয়ে ফেলুন বা পরে কিনুন। ০ ৳০ অর্ডার সারাংশ সাবটোটাল (০টি পণ্য) ৳০ ছাড় ০ ডেলিভারি চার্জ ফ্রি মোট ৳০ চেকআউটে যান কেনাকাটা চালিয়ে যান কুপন কোড কুপন কোড প্রয়োগ",
+  "checkoutDisabled": [
+   {
+    "t": "চেকআউটে যান",
+    "dis": "true"
+   }
+  ]
+ }
+}

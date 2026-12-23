@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useConfirmClick } from "@/hooks/use-confirm-click";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
-import { z } from "zod";
-import { toast } from "sonner";
+import { z } from "@/lib/zod";
+import { toast } from "@/lib/toast";
 import { MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -14,7 +15,10 @@ import { FormField } from "@/components/forms/form-field";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
-import { useIsHydrated } from "@/hooks/use-hydrated";
+import { useAuthReady } from "@/hooks/use-auth-ready";
+import { FormError } from "@/components/forms/form-error";
+import { applyFieldErrors } from "@/lib/api/form-errors";
+import { errorMessage } from "@/services/backend.service";
 import { addressSchema } from "@/lib/checkout";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Address } from "@/types";
@@ -37,7 +41,7 @@ const EMPTY: AddressDialogValues = {
 };
 
 export function AddressesManager() {
-  const hydrated = useIsHydrated();
+  const hydrated = useAuthReady();
   const user = useAuthStore((s) => s.user);
   const saveAddress = useAuthStore((s) => s.saveAddress);
   const deleteAddress = useAuthStore((s) => s.deleteAddress);
@@ -58,7 +62,7 @@ export function AddressesManager() {
       {user.addresses.length === 0 ? (
         <EmptyState icon={MapPin} title="কোনো ঠিকানা সংরক্ষিত নেই" description="একটি ঠিকানা যোগ করুন, পরের অর্ডারে সময় বাঁচবে।" />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {user.addresses.map((address) => (
             <li key={address.id} className="flex flex-col rounded-2xl glass p-5 ">
               <div className="flex items-center justify-between gap-2">
@@ -70,9 +74,9 @@ export function AddressesManager() {
               <div className="mt-4 flex flex-wrap gap-2 border-t border-ink-100 pt-4">
                 <Button size="sm" variant="outline" onClick={() => setEditing(address)} className="gap-1.5"><Pencil className="size-3.5" aria-hidden /> সম্পাদনা</Button>
                 {!address.isDefault ? (
-                  <Button size="sm" variant="outline" onClick={() => { setDefault(address.id); toast.success("ডিফল্ট ঠিকানা পরিবর্তন হয়েছে"); }} className="gap-1.5"><Star className="size-3.5" aria-hidden /> ডিফল্ট করুন</Button>
+                  <Button size="sm" variant="outline" onClick={async () => { try { await setDefault(address.id); toast.success("ডিফল্ট ঠিকানা পরিবর্তন হয়েছে"); } catch (error) { toast.error(errorMessage(error)); } }} className="gap-1.5"><Star className="size-3.5" aria-hidden /> ডিফল্ট করুন</Button>
                 ) : null}
-                <Button size="sm" variant="ghost" onClick={() => { deleteAddress(address.id); toast("ঠিকানাটি মুছে ফেলা হয়েছে"); }} className="gap-1.5 text-danger hover:text-danger"><Trash2 className="size-3.5" aria-hidden /> মুছুন</Button>
+                <DeleteAddressButton onConfirm={async () => { try { await deleteAddress(address.id); toast("ঠিকানাটি মুছে ফেলা হয়েছে"); } catch (error) { toast.error(errorMessage(error)); } }} />
               </div>
             </li>
           ))}
@@ -83,8 +87,9 @@ export function AddressesManager() {
         open={editing !== null}
         address={editing && editing !== "new" ? editing : null}
         onClose={() => setEditing(null)}
-        onSave={(values, id) => {
-          saveAddress(id, values, values.isDefault);
+        onSave={async (values, id) => {
+          const { isDefault, ...input } = values;
+          await saveAddress(id, input, isDefault);
           toast.success(id ? "ঠিকানা হালনাগাদ হয়েছে" : "নতুন ঠিকানা যোগ হয়েছে");
           setEditing(null);
         }}
@@ -102,7 +107,7 @@ function AddressDialog({
   open: boolean;
   address: Address | null;
   onClose: () => void;
-  onSave: (values: AddressDialogValues, id: string | null) => void;
+  onSave: (values: AddressDialogValues, id: string | null) => Promise<void>;
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -123,7 +128,7 @@ function AddressDialogForm({
 }: {
   address: Address | null;
   onClose: () => void;
-  onSave: (values: AddressDialogValues, id: string | null) => void;
+  onSave: (values: AddressDialogValues, id: string | null) => Promise<void>;
 }) {
   const form = useForm<AddressDialogValues>({
     resolver: zodResolver(dialogSchema),
@@ -137,7 +142,14 @@ function AddressDialogForm({
     <FormProvider {...form}>
       <form
         noValidate
-        onSubmit={form.handleSubmit((values) => onSave(values, address?.id ?? null))}
+        onSubmit={form.handleSubmit(async (values) => {
+          try {
+            await onSave(values, address?.id ?? null);
+          } catch (error) {
+            const fields = ["label", "fullName", "phone", "division", "district", "upazila", "addressLine"];
+            if (!applyFieldErrors(error, form.setError, fields)) form.setError("root", { message: errorMessage(error) });
+          }
+        })}
         className="mt-4 space-y-5"
       >
         <FormField id="label" label="ঠিকানার নাম" required error={errors.label?.message} hint="যেমন: বাসা, অফিস">
@@ -148,11 +160,22 @@ function AddressDialogForm({
           <input type="checkbox" className="size-4 accent-brand-600" {...form.register("isDefault")} />
           এটি আমার ডিফল্ট ঠিকানা
         </label>
+        <FormError message={errors.root?.message} />
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" onClick={onClose}>বাতিল</Button>
-          <Button type="submit" className="bg-brand-600 text-white hover:bg-brand-700">সংরক্ষণ করুন</Button>
+          <Button type="submit" disabled={form.formState.isSubmitting} className="bg-brand-600 text-white hover:bg-brand-700">সংরক্ষণ করুন</Button>
         </DialogFooter>
       </form>
     </FormProvider>
+  );
+}
+
+/** Deleting needs a second click: an address cannot be restored. */
+function DeleteAddressButton({ onConfirm }: { onConfirm: () => void | Promise<void> }) {
+  const { armed, onClick } = useConfirmClick(onConfirm);
+  return (
+    <Button size="sm" variant="ghost" onClick={onClick} className="gap-1.5 text-danger hover:text-danger">
+      <Trash2 className="size-3.5" aria-hidden /> {armed ? "নিশ্চিত? আবার চাপুন" : "মুছুন"}
+    </Button>
   );
 }

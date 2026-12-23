@@ -1,0 +1,145 @@
+exit=0
+--- stdout ---
+RUN write-build-001-engines.log
+  -> write-build-001-engines.log exit 0 0s
+RUN build-002
+  -> build-002 exit 0 2s
+RUN build-003
+  -> build-003 exit 0 2s
+RUN build-006-lint
+  -> build-006-lint exit 0 45s
+RUN build-007-tsc
+  -> build-007-tsc exit 0 8s
+RUN build-008-vitest
+  -> build-008-vitest exit 0 4s
+RUN build-019
+  -> build-019 exit 1 2s
+RUN copy-logs
+  -> copy-logs exit 0 0s
+RUN curl-artifacts
+  -> curl-artifacts exit 0 1s
+RUN write-sitemap-paths.json
+  -> write-sitemap-paths.json exit 0 0s
+RUN crawl
+  -> crawl exit 0 232s
+RUN devcheck
+  -> devcheck exit 0 94s
+RUN ui-metrics
+  -> ui-metrics exit 0 98s
+RUN ui-metrics2
+  -> ui-metrics2 exit 0 134s
+RUN ui-extra
+  -> ui-extra exit 0 31s
+RUN resp-sweep
+  -> resp-sweep exit 0 320s
+RUN resp-interact
+  -> resp-interact exit 0 85s
+RUN nav
+  -> nav exit 0 50s
+RUN nav2
+  -> nav2 exit 0 35s
+RUN nav3
+  -> nav3 exit 0 6s
+RUN func-a
+  -> func-a exit 0 122s
+RUN func-b
+  -> func-b exit 0 54s
+RUN func-c
+  -> func-c exit 0 25s
+RUN func-d
+  -> func-d exit 0 26s
+RUN func-e
+  -> func-e exit 0 18s
+RUN forms
+  -> forms exit 0 445s
+RUN forms-b
+  -> forms-b exit 0 36s
+RUN forms-c
+  -> forms-c exit 0 25s
+RUN forms-d
+  -> forms-d exit 0 18s
+RUN forms-e
+  -> forms-e exit 0 20s
+RUN state2
+  -> state2 exit 0 41s
+RUN api-modes
+  -> api-modes exit 0 161s
+RUN api-http
+  -> api-http exit 0 2s
+RUN api-net
+  -> api-net exit 0 20s
+RUN edge-a
+  -> edge-a exit 0 18s
+RUN edge-b
+  -> edge-b exit 0 51s
+RUN edge-c
+  -> edge-c exit 0 36s
+RUN a11y
+  -> a11y exit 0 69s
+RUN a11y2
+  -> a11y2 exit 0 8s
+RUN oos
+  -> oos exit 0 10s
+RUN journey
+  -> journey exit 0 21s
+RUN dev-net
+  -> dev-net exit 0 12s
+RUN lang
+  -> lang exit 0 2s
+RUN variants-scan
+  -> variants-scan exit 0 2s
+RUN inventory
+  -> inventory exit 0 0s
+RUN sec-browser
+  -> sec-browser exit 0 10s
+RUN seo30
+  -> seo30 exit 0 8s
+RUN perf-browser
+  -> perf-browser exit 0 34s
+RUN xbrowser
+  -> xbrowser exit 0 161s
+RUN xb2
+  -> xb2 exit 0 39s
+RUN api-modes-recheck
+  -> api-modes-recheck exit 0 14s
+RUN lighthouse
+  -> lighthouse exit 0 181s
+RUN phase00
+  -> phase00 exit 0 0s
+RUN phase01
+  -> phase01 exit 0 0s
+RUN phase02
+  -> phase02 exit 0 1s
+RUN phase03
+  -> phase03 exit 0 5s
+RUN phase04
+  -> phase04 exit 0 2s
+RUN phase05
+  -> phase05 exit 0 1s
+RUN phase06
+  -> phase06 exit 0 3s
+RUN phase07
+  -> phase07 exit 0 1s
+RUN phase08
+  -> phase08 exit 0 1s
+RUN phase09
+  -> phase09 exit 0 1s
+RUN phase10
+  -> phase10 exit 0 2s
+RUN phase11
+  -> phase11 exit 0 2s
+RUN phase12
+  -> phase12 exit 0 4s
+RUN phase13
+  -> phase13 exit 0 3s
+RUN phase14_16
+  -> phase14_16 exit 0 2s
+RUN phase17_23
+  -> phase17_23 exit 0 3s
+RUN phase22_23
+  -> phase22_23 exit 0 2s
+RUN phase25
+  -> phase25 exit 0 1s
+ALL STEPS FINISHED
+
+--- stderr ---

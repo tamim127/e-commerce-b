@@ -1,0 +1,12 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3152
+- Network:       http://10.10.9.3:3152
+✓ Ready in 268ms
+✓ Running next.config.ts took 42ms
+[qa-fetch] mode=http500 call#1 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 500
+    at n (C:\Project\New Ecommerce\.next\server\chunks\_0i457z8dh9c5j._.js:20:102366) {
+  digest: '3484105508'
+}
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.

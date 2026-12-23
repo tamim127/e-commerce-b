@@ -1,0 +1,228 @@
+[
+ {
+  "vp": "375x812",
+  "route": "/",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/categories",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/category/fashion",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/category/electronics",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/product/essence-mascara-lash-princess-1",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/product/rolex-cellini-date-black-dial-95",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/search?q=%E0%A6%98%E0%A6%A1%E0%A6%BC%E0%A6%BF",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/cart",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/checkout",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/wishlist",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/login",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/register",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/forgot-password",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/contact",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/track-order",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/account",
+  "msgs": [
+   "warning: Image with src \"/brand/kroybela-logo.png\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "375x812",
+  "route": "/about",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/categories",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/category/fashion",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/category/electronics",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/product/essence-mascara-lash-princess-1",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/product/rolex-cellini-date-black-dial-95",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/search?q=%E0%A6%98%E0%A6%A1%E0%A6%BC%E0%A6%BF",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/cart",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/checkout",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/wishlist",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/login",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/register",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/forgot-password",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/contact",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/track-order",
+  "msgs": [
+   "warning: Image with src \"/brand/footer-bg.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold. Read more: https://nextjs.org/docs/app/api-reference/components/image#loading"
+  ],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/account",
+  "msgs": [],
+  "errs": []
+ },
+ {
+  "vp": "1440x900",
+  "route": "/about",
+  "msgs": [],
+  "errs": []
+ }
+]

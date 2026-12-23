@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { formatCount } from "@/lib/format";
@@ -20,14 +20,14 @@ export default async function CategoriesPage() {
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink-900">সব ক্যাটাগরি</h1>
       <p className="mt-2 max-w-2xl text-ink-500">আপনার প্রয়োজনীয় পণ্য খুঁজে নিতে ক্যাটাগরি বেছে নিন।</p>
 
-      <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {top.map((category, index) => {
           const subs = all.filter((c) => c.parentId === category.id);
           return (
-            <section key={category.id} aria-labelledby={`cat-${category.slug}`} className="flex flex-col rounded-2xl glass p-5 ">
+            <section key={category.id} aria-labelledby={`cat-${category.slug}`} className="flex min-w-0 flex-col rounded-2xl glass p-5 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-4">
                 <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-white/50 ring-1 ring-ink-200">
-                  <Image src={category.image} alt="" fill sizes="64px" className="object-contain p-2" />
+                  <ProductImage src={category.image} alt="" fill sizes="64px" className="object-contain p-2" />
                 </span>
                 <div className="min-w-0">
                   <h2 id={`cat-${category.slug}`} className="text-lg font-bold text-ink-900">{category.name}</h2>

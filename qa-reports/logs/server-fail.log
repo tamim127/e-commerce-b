@@ -1,0 +1,16 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3152
+- Network:       http://10.10.9.3:3152
+✓ Ready in 285ms
+✓ Running next.config.ts took 40ms
+[qa-fetch] mode=fail call#1 https://dummyjson.com/products?limit=200
+⨯ TypeError: fetch failed (QA simulated network failure)
+    at globalThis.fetch (C:\Project\New Ecommerce\qa-reports\tests\fetch-patch.cjs:7:30)
+    at e (C:\Project\New Ecommerce\.next\server\chunks\ssr\[root-of-the-server]__0xyyulaamq5tm._.js:10:16335)
+    at C:\Project\New Ecommerce\.next\server\chunks\ssr\[root-of-the-server]__0xyyulaamq5tm._.js:10:22512
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7) {
+  digest: '1990568403'
+}

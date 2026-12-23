@@ -1,5 +1,7 @@
 "use client";
 
+import { STORAGE_KEYS } from "./storage-keys";
+import { syncAcrossTabs } from "./sync-tabs";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -17,6 +19,8 @@ export const useRecentlyViewedStore = create<RecentlyViewedState>()(
       record: (slug) =>
         set((state) => ({ slugs: [slug, ...state.slugs.filter((s) => s !== slug)].slice(0, MAX_ITEMS) })),
     }),
-    { name: "bajarplus-recently-viewed", storage: createJSONStorage(() => localStorage) },
+    { name: STORAGE_KEYS.recentlyViewed, storage: createJSONStorage(() => localStorage) },
   ),
 );
+
+syncAcrossTabs(STORAGE_KEYS.recentlyViewed, useRecentlyViewedStore);

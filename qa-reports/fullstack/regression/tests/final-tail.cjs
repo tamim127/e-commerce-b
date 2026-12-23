@@ -1,0 +1,10 @@
+const { spawnSync } = require("child_process"); const path = require("path"); const HERE = __dirname; const NODE_PATH = path.resolve(HERE, "../../../tests/node_modules"); const LOGS = path.resolve(HERE, "../logs");
+const run = (name, args, cwd = HERE, env = {}) => { const t0 = Date.now(); console.log("RUN", name, new Date().toISOString()); const r = spawnSync(process.execPath, args, { cwd, encoding: "utf8", timeout: 3000000, maxBuffer: 1 << 28, env: { ...process.env, NODE_PATH, ...env } }); require("fs").writeFileSync(path.join(LOGS, "tail-" + name + ".log"), `exit=${r.status}\n${(r.stdout || "").slice(-15000)}\n${(r.stderr || "").slice(-6000)}`); console.log("  ->", name, r.status, Math.round((Date.now() - t0) / 1000) + "s"); };
+run("run-all-rerun", ["run-all.cjs", "crawl,a11y,a11y2,journey,func-b,func-c,xb2"], HERE);
+// force the selected steps even though they are marked done
+run("gate-vitest", ["-e", "const {spawnSync}=require('child_process');const r=spawnSync('npx vitest run',{shell:true,cwd:'C:/Project/New Ecommerce',encoding:'utf8'});require('fs').writeFileSync('../logs/gate-vitest-final.log',r.stdout+r.stderr);process.exit(r.status)"]);
+run("phases", ["run-all.cjs", "phase00,phase01,phase02,phase03,phase04,phase05,phase06,phase07,phase08,phase09,phase10,phase11,phase12,phase13,phase14_16,phase17_23,phase22_23,phase25"]);
+run("reeval", ["reeval.cjs"]); run("reeval-d", ["reeval-d.cjs"]); run("checkout-fields", ["checkout-fields.cjs"]); run("codecheck", ["codecheck.cjs"]);
+run("lh-mobile", [path.resolve(HERE, "../../../tests/lh5.mjs")], path.resolve(HERE, "../../../tests"), { FORMS: "mobile", PAGES: "HOME:/,CATEGORY:/category/fashion,PRODUCT:/product/essence-mascara-lash-princess-1", N: "5", OUT: path.join(LOGS, "perf-final-mobile.json") });
+run("lh-desktop", [path.resolve(HERE, "../../../tests/lh5.mjs")], path.resolve(HERE, "../../../tests"), { FORMS: "desktop", PAGES: "HOME:/,CATEGORY:/category/fashion,PRODUCT:/product/essence-mascara-lash-princess-1", N: "5", OUT: path.join(LOGS, "perf-final-desktop.json") });
+run("phase26", ["phase26-reeval.cjs"]); console.log("TAIL FINISHED");

@@ -1,0 +1,7 @@
+const { chromium } = require("playwright-core");
+(async () => { const b = await chromium.launch({ channel: "chrome" });
+ for (const [name, opt, thr] of [["desktop", { viewport: { width: 1350, height: 940 } }, false], ["mobile-throttled", { viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true }, true]]) {
+  const ctx = await b.newContext(opt); const p = await ctx.newPage(); if (thr) { const cdp = await ctx.newCDPSession(p); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 400, downloadThroughput: (400 * 1024) / 8, uploadThroughput: (400 * 1024) / 8 }); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); }
+  await p.addInitScript(() => { window.__sh = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__sh.push({ v: +e.value.toFixed(4), t: Math.round(e.startTime), src: e.sources.map((s) => (s.node ? (s.node.tagName + "." + (s.node.className + "").slice(0, 50)) : "?") + " " + JSON.stringify([s.previousRect.y | 0, s.previousRect.height | 0]) + "->" + JSON.stringify([s.currentRect.y | 0, s.currentRect.height | 0])).slice(0, 3) }); }).observe({ type: "layout-shift", buffered: true }); });
+  await p.goto("http://localhost:3100/", { waitUntil: "load" }); await p.waitForTimeout(thr ? 6000 : 3000); console.log(name, JSON.stringify(await p.evaluate(() => window.__sh), null, 0).slice(0, 1400)); await ctx.close(); }
+ await b.close(); })();

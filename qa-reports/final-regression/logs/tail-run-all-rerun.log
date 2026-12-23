@@ -1,0 +1,17 @@
+exit=0
+RUN crawl
+  -> crawl exit 0 230s
+RUN func-b
+  -> func-b exit 0 54s
+RUN func-c
+  -> func-c exit 0 25s
+RUN a11y
+  -> a11y exit 0 69s
+RUN a11y2
+  -> a11y2 exit 0 8s
+RUN journey
+  -> journey exit 0 21s
+RUN xb2
+  -> xb2 exit 0 50s
+ALL STEPS FINISHED
+

@@ -1,0 +1,302 @@
+{
+ "mobile-HOME": {
+  "n": 3,
+  "errors": [],
+  "median": {
+   "perf": 83,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 100,
+   "fcp": 1060,
+   "lcp": 4599,
+   "cls": 0,
+   "tbt": 121,
+   "si": 2047,
+   "ttfb": 11,
+   "bytesKB": 1186,
+   "dom": 0,
+   "unusedJsKB": 100,
+   "unusedCssKB": 0
+  },
+  "runs": [
+   {
+    "performance": 73,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 93,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 83,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ],
+  "failing": [
+   "largest-contentful-paint:0.33",
+   "total-blocking-time:0.65",
+   "max-potential-fid:0.2",
+   "interactive:0.59",
+   "mainthread-work-breakdown:0",
+   "unused-javascript:0.5",
+   "bf-cache:0",
+   "image-delivery-insight:0",
+   "legacy-javascript-insight:0.5",
+   "network-dependency-tree-insight:0",
+   "render-blocking-insight:0"
+  ]
+ },
+ "mobile-CATEGORY": {
+  "n": 3,
+  "errors": [],
+  "median": {
+   "perf": 88,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 100,
+   "fcp": 1166,
+   "lcp": 3920,
+   "cls": 0,
+   "tbt": 117,
+   "si": 1716,
+   "ttfb": 12,
+   "bytesKB": 946,
+   "dom": 0,
+   "unusedJsKB": 110,
+   "unusedCssKB": 0
+  },
+  "runs": [
+   {
+    "performance": 88,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 92,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 86,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ],
+  "failing": [
+   "largest-contentful-paint:0.52",
+   "interactive:0.71",
+   "unused-javascript:0.5",
+   "bf-cache:0",
+   "image-delivery-insight:0.5",
+   "legacy-javascript-insight:0.5",
+   "network-dependency-tree-insight:0",
+   "render-blocking-insight:0"
+  ]
+ },
+ "mobile-PRODUCT": {
+  "n": 3,
+  "errors": [],
+  "median": {
+   "perf": 98,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 100,
+   "fcp": 1058,
+   "lcp": 2339,
+   "cls": 0,
+   "tbt": 59,
+   "si": 1059,
+   "ttfb": 9,
+   "bytesKB": 729,
+   "dom": 0,
+   "unusedJsKB": 110,
+   "unusedCssKB": 0
+  },
+  "runs": [
+   {
+    "performance": 87,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 98,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 98,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ],
+  "failing": [
+   "largest-contentful-paint:0.6",
+   "total-blocking-time:0.89",
+   "max-potential-fid:0.85",
+   "interactive:0.73",
+   "unused-javascript:0.5",
+   "bf-cache:0",
+   "image-delivery-insight:0.5",
+   "legacy-javascript-insight:0.5",
+   "network-dependency-tree-insight:0",
+   "render-blocking-insight:0"
+  ]
+ },
+ "desktop-HOME": {
+  "n": 3,
+  "errors": [],
+  "median": {
+   "perf": 100,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 100,
+   "fcp": 292,
+   "lcp": 599,
+   "cls": 0,
+   "tbt": 0,
+   "si": 513,
+   "ttfb": 14,
+   "bytesKB": 1198,
+   "dom": 0,
+   "unusedJsKB": 100,
+   "unusedCssKB": 0
+  },
+  "runs": [
+   {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ],
+  "failing": [
+   "unused-javascript:0.5",
+   "bf-cache:0",
+   "image-delivery-insight:0",
+   "legacy-javascript-insight:0.5",
+   "network-dependency-tree-insight:0",
+   "render-blocking-insight:0.5"
+  ]
+ },
+ "desktop-CATEGORY": {
+  "n": 3,
+  "errors": [],
+  "median": {
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 100,
+   "fcp": 293,
+   "lcp": 885,
+   "cls": 0,
+   "tbt": 0,
+   "si": 612,
+   "ttfb": 8,
+   "bytesKB": 958,
+   "dom": 0,
+   "unusedJsKB": 110,
+   "unusedCssKB": 0
+  },
+  "runs": [
+   {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ],
+  "failing": [
+   "unused-javascript:0.5",
+   "bf-cache:0",
+   "image-delivery-insight:0",
+   "lcp-discovery-insight:0",
+   "legacy-javascript-insight:0.5",
+   "network-dependency-tree-insight:0",
+   "render-blocking-insight:0.5"
+  ]
+ },
+ "desktop-PRODUCT": {
+  "n": 3,
+  "errors": [],
+  "median": {
+   "perf": 100,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 100,
+   "fcp": 291,
+   "lcp": 497,
+   "cls": 0,
+   "tbt": 0,
+   "si": 393,
+   "ttfb": 9,
+   "bytesKB": 842,
+   "dom": 0,
+   "unusedJsKB": 110,
+   "unusedCssKB": 0
+  },
+  "runs": [
+   {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ],
+  "failing": [
+   "unused-javascript:0.5",
+   "bf-cache:0",
+   "image-delivery-insight:0.5",
+   "legacy-javascript-insight:0.5",
+   "network-dependency-tree-insight:0",
+   "render-blocking-insight:0.5"
+  ]
+ }
+}

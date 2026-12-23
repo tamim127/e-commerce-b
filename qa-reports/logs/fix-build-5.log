@@ -1,0 +1,105 @@
+
+> new-ecommerce@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 35ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.6s
+  Running TypeScript ...
+  Finished TypeScript in 3.8s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/232) ...
+  Generating static pages using 11 workers (58/232) 
+  Generating static pages using 11 workers (116/232) 
+  Generating static pages using 11 workers (174/232) 
+[catalog] Demo feed unavailable, using bundled sample data: Error: During prerendering, "use cache" called after prerender ended rejects when the prerender is complete. Typically these errors are handled by React but if you move "use cache" called after prerender ended to a different context by using `setTimeout`, `after`, or similar functions you may observe this error and you should handle it in that context. This occurred at route "/sitemap.xml".
+    at <unknown> (src\services\remote\dummyjson.ts:147:8)
+    at <unknown> (src\services\catalog.service.ts:44:36)
+    at l (src\services\catalog.service.ts:50:1)
+    at <unknown> (src\services\catalog.service.ts:112:10)
+    at f (src\app\sitemap.ts:10:40)
+    at <unknown> (src\app\sitemap--route-entry.js:14:24)
+  145 |  * Throws on failure so the caller can fall back; failures are not cached.
+  146 |  */
+> 147 | export async function fetchRemoteCatalog(): Promise<RemoteCatalog> {
+      |        ^
+  148 |   "use cache";
+  149 |   cacheLife("hours");
+  150 | {
+  route: '/sitemap.xml',
+  expression: '"use cache" called after prerender ended',
+  digest: 'HANGING_PROMISE_REJECTION'
+}
+[catalog] Demo feed unavailable, using bundled sample data: Error: During prerendering, "use cache" called after prerender ended rejects when the prerender is complete. Typically these errors are handled by React but if you move "use cache" called after prerender ended to a different context by using `setTimeout`, `after`, or similar functions you may observe this error and you should handle it in that context. This occurred at route "/sitemap.xml".
+    at <unknown> (src\services\remote\dummyjson.ts:147:8)
+    at <unknown> (src\services\catalog.service.ts:44:36)
+    at l (src\services\catalog.service.ts:50:1)
+    at <unknown> (src\services\catalog.service.ts:112:10)
+    at f (src\app\sitemap.ts:10:40)
+    at <unknown> (src\app\sitemap--route-entry.js:14:24)
+  145 |  * Throws on failure so the caller can fall back; failures are not cached.
+  146 |  */
+> 147 | export async function fetchRemoteCatalog(): Promise<RemoteCatalog> {
+      |        ^
+  148 |   "use cache";
+  149 |   cacheLife("hours");
+  150 | {
+  route: '/sitemap.xml',
+  expression: '"use cache" called after prerender ended',
+  digest: 'HANGING_PROMISE_REJECTION'
+}
+✓ Generating static pages using 11 workers (232/232) in 13.4s
+  Finalizing page optimization ...
+
+Route (app)                                     Revalidate  Expire
+┌ ○ /                                                   1m      1h
+├ ○ /_not-found                                         1h      1d
+├ ○ /about                                              1h      1d
+├ ○ /account                                            1h      1d
+├ ○ /account/addresses                                  1h      1d
+├ ○ /account/orders                                     1h      1d
+├   /account/orders/[id]                                1h      1d
+│ └ ◐ /account/orders/[id]                              1h      1d
+├ ○ /account/profile                                    1h      1d
+├ ○ /api/product-slugs                                  1h      1d
+├ ƒ /api/search/suggestions
+├ ○ /apple-icon.png
+├ ○ /cart                                               1h      1d
+├ ○ /categories                                         1h      1d
+├   /category/[slug]                                    1h      1d
+│ ├ ◐ /category/[slug]                                  1h      1d
+│ ├ ◐ /category/fashion                                 1h      1d
+│ ├ ◐ /category/electronics                             1h      1d
+│ └ ◐ [+14 more paths]
+├ ○ /checkout                                           1h      1d
+├ ○ /checkout/success                                   1h      1d
+├ ○ /contact                                            1h      1d
+├ ○ /forgot-password                                    1h      1d
+├ ○ /icon.png
+├ ○ /login                                              1h      1d
+├ ○ /privacy-policy                                     1h      1d
+├   /product/[slug]                                     1h      1d
+│ ├ ◐ /product/[slug]                                   1h      1d
+│ ├ ○ /product/essence-mascara-lash-princess-1          1h      1d
+│ ├ ○ /product/eyeshadow-palette-with-mirror-2          1h      1d
+│ └ ○ [+182 more paths]
+├ ○ /register                                           1h      1d
+├ ○ /return-policy                                      1h      1d
+├ ○ /robots.txt
+├ ◐ /search                                             1h      1d
+├ ƒ /sitemap.xml
+├ ○ /terms                                              1h      1d
+├ ○ /track-order                                        1h      1d
+└ ○ /wishlist                                           1h      1d
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { ArrowRight, Heart, Package, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,29 +8,37 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { OrderStatusBadge, OrderTimeline } from "./order-status";
 import { useIsHydrated } from "@/hooks/use-hydrated";
+import { useCustomerOrder, useCustomerOrders, invalidateOrders } from "@/hooks/use-orders";
+import { useConfirmClick } from "@/hooks/use-confirm-click";
+import { FormError } from "@/components/forms/form-error";
+import { toast } from "@/lib/toast";
+import { ordersApi } from "@/lib/api/storefront";
+import { callApi, errorMessage } from "@/services/backend.service";
 import { formatDateBn } from "@/lib/date";
 import { formatCount, formatPrice } from "@/lib/format";
-import { ordersForCustomer, orderItemCount, ORDER_STATUS_LABELS } from "@/lib/orders";
+import { orderItemCount, ORDER_STATUS_LABELS } from "@/lib/orders";
 import { PAYMENT_OPTIONS, DELIVERY_OPTIONS } from "@/lib/checkout";
 import { useAuthStore } from "@/stores/auth-store";
-import { useOrdersStore } from "@/stores/orders-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
 import type { Order } from "@/types";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 
-function useCustomerOrders(): Order[] | null {
-  const hydrated = useIsHydrated();
-  const user = useAuthStore((s) => s.user);
-  const orders = useOrdersStore((s) => s.orders);
-  if (!hydrated) return null;
-  return ordersForCustomer(orders, user);
+/** Load failure with a retry button (production: the orders API could not be reached). */
+function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="space-y-3">
+      <FormError message={message} />
+      <Button variant="outline" onClick={onRetry}>আবার চেষ্টা করুন</Button>
+    </div>
+  );
 }
 
 export function AccountDashboard() {
   const hydrated = useIsHydrated();
   const user = useAuthStore((s) => s.user);
-  const orders = useCustomerOrders();
+  const { orders, error, reload } = useCustomerOrders();
   const wishlistCount = useWishlistStore((s) => s.productIds.length);
+  if (!orders && error) return <LoadError message={error} onRetry={reload} />;
   if (!hydrated || !orders) return <LoadingSkeleton className="h-96" />;
 
   return (
@@ -39,7 +47,7 @@ export function AccountDashboard() {
         <h1 className="text-2xl font-bold text-ink-900">স্বাগতম, {user?.fullName}</h1>
         <p className="mt-1 text-sm text-ink-600">আপনার অর্ডার, উইশলিস্ট ও ঠিকানা এখান থেকে পরিচালনা করুন।</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat icon={Package} label="মোট অর্ডার" value={formatCount(orders.length)} />
         <Stat icon={Heart} label="উইশলিস্টে পণ্য" value={formatCount(wishlistCount)} />
         <Stat icon={Truck} label="চলমান অর্ডার" value={formatCount(orders.filter((o) => o.status !== "delivered" && o.status !== "cancelled").length)} />
@@ -72,7 +80,8 @@ function Stat({ icon: Icon, label, value }: { icon: React.ComponentType<{ classN
 }
 
 export function OrdersList() {
-  const orders = useCustomerOrders();
+  const { orders, error, reload } = useCustomerOrders();
+  if (!orders && error) return <LoadError message={error} onRetry={reload} />;
   if (!orders) return <LoadingSkeleton className="h-96" />;
   return (
     <div className="space-y-5">
@@ -101,13 +110,13 @@ function OrderCards({ orders }: { orders: Order[] }) {
           <div className="mt-4 flex -space-x-3 overflow-hidden">
             {order.items.slice(0, 4).map((item) => (
               <span key={item.productId + (item.variantId ?? "")} className="relative size-14 overflow-hidden rounded-xl border-2 border-white bg-white/50">
-                <Image src={item.image} alt={item.name} fill sizes="56px" className="object-cover" />
+                <ProductImage src={item.image} alt={item.name} fill sizes="56px" className="object-cover" />
               </span>
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink-100 pt-4">
             <p className="text-sm text-ink-600">মোট: <span className="font-bold text-ink-900">{formatPrice(order.total)}</span></p>
-            <Link href={`/account/orders/${order.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+            <Link href={`/account/orders/${encodeURIComponent(order.orderNumber)}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
               বিস্তারিত দেখুন <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
@@ -119,14 +128,14 @@ function OrderCards({ orders }: { orders: Order[] }) {
 
 export function OrderDetail({ id }: { id: string }) {
   const hydrated = useIsHydrated();
-  const orders = useCustomerOrders();
-  if (!hydrated || !orders) return <LoadingSkeleton className="h-96" />;
-  const order = orders.find((o) => o.id === id);
+  const { order, error, reload, replace } = useCustomerOrder(decodeURIComponent(id));
+  if (order === undefined && error) return <LoadError message={error} onRetry={reload} />;
+  if (!hydrated || order === undefined) return <LoadingSkeleton className="h-96" />;
   if (!order) {
     return <EmptyState title="অর্ডারটি পাওয়া যায়নি" description="এই অর্ডারটি আপনার অ্যাকাউন্টে নেই।" action={<Button render={<Link href="/account/orders" />} variant="outline">সব অর্ডার</Button>} />;
   }
-  const payment = PAYMENT_OPTIONS.find((p) => p.value === order.paymentMethod)?.label;
-  const delivery = DELIVERY_OPTIONS.find((d) => d.value === order.deliveryMethod)?.label;
+  const payment = order.paymentMethodLabel ?? PAYMENT_OPTIONS.find((p) => p.value === order.paymentMethod)?.label ?? order.paymentMethod;
+  const delivery = order.deliveryMethodLabel ?? DELIVERY_OPTIONS.find((d) => d.value === order.deliveryMethod)?.label ?? order.deliveryMethod;
 
   return (
     <div className="space-y-6">
@@ -139,7 +148,7 @@ export function OrderDetail({ id }: { id: string }) {
         <OrderStatusBadge status={order.status} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <section className="rounded-2xl glass p-5 ">
             <h2 className="mb-4 font-bold text-ink-900">পণ্যসমূহ</h2>
@@ -147,7 +156,7 @@ export function OrderDetail({ id }: { id: string }) {
               {order.items.map((item) => (
                 <li key={item.productId + (item.variantId ?? "")} className="flex items-center gap-4 py-4">
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-white/50">
-                    <Image src={item.image} alt="" fill sizes="64px" className="object-cover" />
+                    <ProductImage src={item.image} alt="" fill sizes="64px" className="object-cover" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 font-medium text-ink-900">{item.name}</p>
@@ -162,6 +171,7 @@ export function OrderDetail({ id }: { id: string }) {
               <Row label="সাবটোটাল" value={formatPrice(order.subtotal)} />
               <Row label={`ছাড়${order.couponCode ? ` (${order.couponCode})` : ""}`} value={order.discount ? `− ${formatPrice(order.discount)}` : formatPrice(0)} />
               <Row label="ডেলিভারি" value={order.deliveryCharge === 0 ? "ফ্রি" : formatPrice(order.deliveryCharge)} />
+              {order.tax ? <Row label="ভ্যাট/কর" value={formatPrice(order.tax)} /> : null}
               <div className="flex justify-between pt-2 text-base font-bold"><dt>মোট</dt><dd>{formatPrice(order.total)}</dd></div>
             </dl>
           </section>
@@ -182,11 +192,42 @@ export function OrderDetail({ id }: { id: string }) {
             <h2 className="mb-3 font-bold text-ink-900">পেমেন্ট ও ডেলিভারি</h2>
             <p className="text-ink-700">পেমেন্ট: {payment}</p>
             <p className="text-ink-700">ডেলিভারি: {delivery}</p>
+            {order.paymentStatus ? <p className="text-ink-700">পেমেন্টের অবস্থা: {PAYMENT_STATUS_LABELS[order.paymentStatus]}</p> : null}
             <p className="mt-2 text-xs text-ink-500">স্ট্যাটাস: {ORDER_STATUS_LABELS[order.status]}</p>
           </section>
+          {order.canCancel ? <CancelOrderButton orderNumber={order.orderNumber} onCancelled={replace} /> : null}
         </aside>
       </div>
     </div>
+  );
+}
+
+const PAYMENT_STATUS_LABELS: Record<NonNullable<Order["paymentStatus"]>, string> = {
+  pending: "অপেক্ষমাণ",
+  authorized: "অনুমোদিত",
+  paid: "পরিশোধিত",
+  failed: "ব্যর্থ",
+  refunded: "ফেরত দেওয়া হয়েছে",
+  partially_refunded: "আংশিক ফেরত",
+  cancelled: "বাতিল",
+};
+
+/** Production: POST /me/orders/:orderNumber/cancel (only shown when the API says the order can still be cancelled). */
+function CancelOrderButton({ orderNumber, onCancelled }: { orderNumber: string; onCancelled: (order: Order) => void }) {
+  const confirm = useConfirmClick(async () => {
+    try {
+      const order = await callApi(() => ordersApi.cancel(orderNumber));
+      invalidateOrders();
+      onCancelled(order);
+      toast("অর্ডারটি বাতিল করা হয়েছে");
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  });
+  return (
+    <Button variant="outline" onClick={confirm.onClick} className="w-full text-danger hover:text-danger">
+      {confirm.armed ? "নিশ্চিত? আবার চাপুন" : "অর্ডার বাতিল করুন"}
+    </Button>
   );
 }
 

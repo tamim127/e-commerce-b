@@ -1,0 +1,1861 @@
+{
+ "LOGIN": {
+  "empty": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন",
+    "password": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"
+   },
+   "invalid": [
+    "email",
+    "password"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "",
+    "password": ""
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "missing-email": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "missing-password": {
+   "errs": {
+    "password": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"
+   },
+   "invalid": [
+    "password"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": ""
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-bad-0": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "plainaddress",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-bad-1": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "a@b",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-bad-2": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "a@@b.com",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-bad-3": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "a b@c.com",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-bad-4": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "ঘ@example.com",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-bad-5": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "@example.com",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-ok-0": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "qa",
+    "Q",
+    "qa user+tag",
+    "qa.user+tag@example.test"
+   ],
+   "values": {
+    "email": "qa.user+tag@example.test",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-ok-1": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "UPPER",
+    "U",
+    "UPPER",
+    "UPPER@Example.TEST"
+   ],
+   "values": {
+    "email": "UPPER@Example.TEST",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-ok-2": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "x",
+    "X",
+    "x",
+    "x@sub.domain.example.org"
+   ],
+   "values": {
+    "email": "x@sub.domain.example.org",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "email-ok-3": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "qa",
+    "Q",
+    "qa user",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "pw-short": {
+   "errs": {
+    "password": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"
+   },
+   "invalid": [
+    "password"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "aaaaa"
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "pw-min": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "qa",
+    "Q",
+    "qa user",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "aaaaaa"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "pw-spaces": {
+   "errs": {
+    "password": "পাসওয়ার্ড ফাঁকা হতে পারবে না"
+   },
+   "invalid": [
+    "password"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "        "
+   },
+   "url": "/login",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "ok": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "qa",
+    "Q",
+    "qa user",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "ok-double": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "qa",
+    "Q",
+    "qa user",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "ok-enter": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "qa",
+    "Q",
+    "qa user",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন",
+   "net": []
+  },
+  "ok-early": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "লগইন হচ্ছে…"
+   ],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "Passw0rd!x"
+   },
+   "url": "/login",
+   "btnDisabled": true,
+   "btnText": "লগইন হচ্ছে…",
+   "net": []
+  },
+  "offline": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো লগইন এটি একটি ডেমো সেশন, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "মূল কনটেন্টে যান",
+    "নতুন",
+    "১৫০০ টাকার উপরে অর্ডারে ফ্রি ডেলিভারি — ঢাকায় ২৪ ঘণ্টায় পৌঁছে যাবে",
+    "পণ্য খুঁজুন"
+   ],
+   "values": {
+    "email": "qa.user@example.test",
+    "password": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "লগইন করুন"
+  },
+  "tab-order": [
+   "email:INPUT",
+   "password:INPUT",
+   "A:A",
+   "BUTTON:BUTTON",
+   "A:A",
+   "A:A",
+   "A:A",
+   "A:A",
+   "A:A"
+  ],
+  "attrs": [
+   {
+    "id": "email",
+    "type": "email",
+    "ac": "email",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   },
+   {
+    "id": "password",
+    "type": "password",
+    "ac": "current-password",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   }
+  ],
+  "error-clear": {
+   "before": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "after": {},
+   "valuesKept": {
+    "email": "bad",
+    "password": "Passw0rd!x"
+   }
+  },
+  "error-live": {
+   "afterTypingBad": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   }
+  }
+ },
+ "REGISTER": {
+  "empty": {
+   "errs": {
+    "fullName": "পূর্ণ নাম লিখুন",
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন",
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)",
+    "password": "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে",
+    "terms": "শর্তাবলি মেনে নিতে হবে"
+   },
+   "invalid": [
+    "fullName",
+    "email",
+    "phone",
+    "password",
+    "terms"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "",
+    "email": "",
+    "phone": "",
+    "password": "",
+    "confirmPassword": ""
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "missing-fullName": {
+   "errs": {
+    "fullName": "পূর্ণ নাম লিখুন"
+   },
+   "invalid": [
+    "fullName"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "missing-email": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "missing-phone": {
+   "errs": {
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"
+   },
+   "invalid": [
+    "phone"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "missing-password": {
+   "errs": {
+    "password": "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে",
+    "confirmPassword": "দুটি পাসওয়ার্ড মিলছে না"
+   },
+   "invalid": [
+    "password",
+    "confirmPassword"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "missing-confirmPassword": {
+   "errs": {
+    "confirmPassword": "দুটি পাসওয়ার্ড মিলছে না"
+   },
+   "invalid": [
+    "confirmPassword"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": ""
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "missing-terms": {
+   "errs": {
+    "terms": "শর্তাবলি মেনে নিতে হবে"
+   },
+   "invalid": [
+    "terms"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-bad-0": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "plainaddress",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-bad-1": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "a@b",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-bad-2": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "a@@b.com",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-bad-3": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "a b@c.com",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-bad-4": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "ঘ@example.com",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-bad-5": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "@example.com",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-ok-0": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user+tag@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user+tag@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-ok-1": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "UPPER@Example.TEST"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "UPPER@Example.TEST",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-ok-2": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "x@sub.domain.example.org"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "x@sub.domain.example.org",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "email-ok-3": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-intl-0": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "+8801712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-intl-1": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "8801712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-intl-2": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712-345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-intl-3": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "০১৭১২৩৪৫৬৭৮",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-intl-4": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712 345 678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-intl-5": {
+   "errs": {
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"
+   },
+   "invalid": [
+    "phone"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "+14155552671",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-bad-0": {
+   "errs": {
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"
+   },
+   "invalid": [
+    "phone"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "123",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-bad-1": {
+   "errs": {
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"
+   },
+   "invalid": [
+    "phone"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "abcdefghijk",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-bad-2": {
+   "errs": {
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"
+   },
+   "invalid": [
+    "phone"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01212345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-bad-3": {
+   "errs": {
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"
+   },
+   "invalid": [
+    "phone"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "0171234567",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "phone-bad-4": {
+   "errs": {
+    "phone": "সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"
+   },
+   "invalid": [
+    "phone"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "017123456789",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-1char": {
+   "errs": {
+    "fullName": "পূর্ণ নাম লিখুন"
+   },
+   "invalid": [
+    "fullName"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "A",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-2char": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "রহ",
+    "র",
+    "রহ",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "রহ",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-ws": {
+   "errs": {
+    "fullName": "পূর্ণ নাম লিখুন"
+   },
+   "invalid": [
+    "fullName"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "     ",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-trim": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA Trim",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "   QA Trim   ",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-special": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "O'Brien",
+    "O",
+    "O'Brien <b>&\"x\"</b>",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "O'Brien <b>&\"x\"</b>",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-bengali": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "মোঃ",
+    "ম",
+    "মোঃ রহিম উদ্দিন",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "মোঃ রহিম উদ্দিন",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-emoji": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA 😀 User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA 😀 User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "name-500": {
+   "errs": {
+    "fullName": "নামটি অনেক লম্বা"
+   },
+   "invalid": [
+    "fullName"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "কককককককককককককককককককককককককককককক",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "pw-short": {
+   "errs": {
+    "password": "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে"
+   },
+   "invalid": [
+    "password"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "aaaaaaa",
+    "confirmPassword": "aaaaaaa"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "pw-min": {
+   "errs": {
+    "password": "পাসওয়ার্ডে অক্ষর ও সংখ্যা থাকতে হবে এবং শুরুতে বা শেষে ফাঁক"
+   },
+   "invalid": [
+    "password"
+   ],
+   "toasts": [],
+   "newText": [
+    "পাসওয়ার্ডে অক্ষর ও সংখ্যা থাকতে হবে এবং শুরুতে বা শেষে ফাঁকা থাকা যাবে না"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "aaaaaaaa",
+    "confirmPassword": "aaaaaaaa"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "pw-mismatch": {
+   "errs": {
+    "confirmPassword": "দুটি পাসওয়ার্ড মিলছে না"
+   },
+   "invalid": [
+    "confirmPassword"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!xx"
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "pw-spaces": {
+   "errs": {
+    "password": "পাসওয়ার্ডে অক্ষর ও সংখ্যা থাকতে হবে এবং শুরুতে বা শেষে ফাঁক"
+   },
+   "invalid": [
+    "password"
+   ],
+   "toasts": [],
+   "newText": [
+    "পাসওয়ার্ডে অক্ষর ও সংখ্যা থাকতে হবে এবং শুরুতে বা শেষে ফাঁকা থাকা যাবে না"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "        ",
+    "confirmPassword": "        "
+   },
+   "url": "/register",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "ok": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "ok-double": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "ok-enter": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "QA",
+    "Q",
+    "QA User",
+    "qa.user@example.test"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন",
+   "net": []
+  },
+  "ok-early": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "তৈরি হচ্ছে…"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/register",
+   "btnDisabled": true,
+   "btnText": "তৈরি হচ্ছে…",
+   "net": []
+  },
+  "offline": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [
+    "ডেমো অ্যাকাউন্ট এটি শুধু এই ব্রাউজারে সংরক্ষিত, প্রকৃত অ্যাকাউন্ট নয়।"
+   ],
+   "newText": [
+    "মূল কনটেন্টে যান",
+    "নতুন",
+    "১৫০০ টাকার উপরে অর্ডারে ফ্রি ডেলিভারি — ঢাকায় ২৪ ঘণ্টায় পৌঁছে যাবে",
+    "পণ্য খুঁজুন"
+   ],
+   "values": {
+    "fullName": "QA User",
+    "email": "qa.user@example.test",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   },
+   "url": "/account",
+   "btnDisabled": false,
+   "btnText": "অ্যাকাউন্ট তৈরি করুন"
+  },
+  "tab-order": [
+   "fullName:INPUT",
+   "email:INPUT",
+   "phone:INPUT",
+   "password:INPUT",
+   "confirmPassword:INPUT",
+   "terms:INPUT",
+   "A:A",
+   "A:A",
+   "BUTTON:BUTTON"
+  ],
+  "attrs": [
+   {
+    "id": "fullName",
+    "type": "text",
+    "ac": "name",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   },
+   {
+    "id": "email",
+    "type": "email",
+    "ac": "email",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   },
+   {
+    "id": "phone",
+    "type": "tel",
+    "ac": "tel",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   },
+   {
+    "id": "password",
+    "type": "password",
+    "ac": "new-password",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   },
+   {
+    "id": "confirmPassword",
+    "type": "password",
+    "ac": "new-password",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   },
+   {
+    "id": "terms",
+    "type": "checkbox",
+    "ac": "",
+    "req": false,
+    "ariaReq": null,
+    "maxLen": -1,
+    "label": true
+   }
+  ],
+  "error-clear": {
+   "before": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "after": {},
+   "valuesKept": {
+    "fullName": "QA User",
+    "email": "bad",
+    "phone": "01712345678",
+    "password": "Passw0rd!x",
+    "confirmPassword": "Passw0rd!x"
+   }
+  },
+  "error-live": {
+   "afterTypingBad": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   }
+  }
+ },
+ "FORGOT": {
+  "empty": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": ""
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "missing-email": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": ""
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "email-bad-0": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "plainaddress"
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "email-bad-1": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "a@b"
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "email-bad-2": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "a@@b.com"
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "email-bad-3": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "a b@c.com"
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "email-bad-4": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "ঘ@example.com"
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "email-bad-5": {
+   "errs": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "invalid": [
+    "email"
+   ],
+   "toasts": [],
+   "newText": [],
+   "values": {
+    "email": "@example.com"
+   },
+   "url": "/forgot-password",
+   "btnDisabled": false,
+   "btnText": "রিসেট লিংক পাঠান",
+   "net": []
+  },
+  "email-ok-0": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "ডেমো: কোনো ইমেইল পাঠানো হয়নি",
+    "ডেমো মোডে কোনো লিংক পাঠানো হয় না। প্রকৃত সেবা চালু হলে ইমেইলে নির্দেশনা আসবে।"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null,
+   "net": []
+  },
+  "email-ok-1": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "ডেমো: কোনো ইমেইল পাঠানো হয়নি",
+    "ডেমো মোডে কোনো লিংক পাঠানো হয় না। প্রকৃত সেবা চালু হলে ইমেইলে নির্দেশনা আসবে।"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null,
+   "net": []
+  },
+  "email-ok-2": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "ডেমো: কোনো ইমেইল পাঠানো হয়নি",
+    "ডেমো মোডে কোনো লিংক পাঠানো হয় না। প্রকৃত সেবা চালু হলে ইমেইলে নির্দেশনা আসবে।"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null,
+   "net": []
+  },
+  "email-ok-3": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "ডেমো: কোনো ইমেইল পাঠানো হয়নি",
+    "ডেমো মোডে কোনো লিংক পাঠানো হয় না। প্রকৃত সেবা চালু হলে ইমেইলে নির্দেশনা আসবে।"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null,
+   "net": []
+  },
+  "ok": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "ডেমো: কোনো ইমেইল পাঠানো হয়নি",
+    "ডেমো মোডে কোনো লিংক পাঠানো হয় না। প্রকৃত সেবা চালু হলে ইমেইলে নির্দেশনা আসবে।"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null,
+   "net": []
+  },
+  "ok-double": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "ডেমো: কোনো ইমেইল পাঠানো হয়নি",
+    "ডেমো মোডে কোনো লিংক পাঠানো হয় না। প্রকৃত সেবা চালু হলে ইমেইলে নির্দেশনা আসবে।"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null,
+   "net": []
+  },
+  "ok-enter": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "ডেমো: কোনো ইমেইল পাঠানো হয়নি",
+    "ডেমো মোডে কোনো লিংক পাঠানো হয় না। প্রকৃত সেবা চালু হলে ইমেইলে নির্দেশনা আসবে।"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null,
+   "net": []
+  },
+  "ok-early": {
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "পাঠানো হচ্ছে…"
+   ],
+   "values": {
+    "email": "qa.user@example.test"
+   },
+   "url": "/forgot-password",
+   "btnDisabled": true,
+   "btnText": "পাঠানো হচ্ছে…",
+   "net": []
+  },
+  "offline": {
+   "gone": true,
+   "errs": {},
+   "invalid": [],
+   "toasts": [],
+   "newText": [
+    "মূল কনটেন্টে যান",
+    "নতুন",
+    "১৫০০ টাকার উপরে অর্ডারে ফ্রি ডেলিভারি — ঢাকায় ২৪ ঘণ্টায় পৌঁছে যাবে",
+    "পণ্য খুঁজুন"
+   ],
+   "values": {},
+   "url": "/forgot-password",
+   "btnDisabled": null,
+   "btnText": null
+  },
+  "tab-order": [
+   "email:INPUT",
+   "BUTTON:BUTTON",
+   "A:A",
+   "A:A",
+   "A:A",
+   "A:A",
+   "A:A",
+   "A:A",
+   "A:A"
+  ],
+  "attrs": [
+   {
+    "id": "email",
+    "type": "email",
+    "ac": "email",
+    "req": false,
+    "ariaReq": "true",
+    "maxLen": -1,
+    "label": true
+   }
+  ],
+  "error-clear": {
+   "before": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   },
+   "after": {},
+   "valuesKept": {
+    "email": "bad"
+   }
+  },
+  "error-live": {
+   "afterTypingBad": {
+    "email": "সঠিক ইমেইল ঠিকানা লিখুন"
+   }
+  }
+ }
+}

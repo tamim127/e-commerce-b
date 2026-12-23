@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
 
-export const metadata: Metadata = { title: "লগইন" };
+export const metadata: Metadata = { title: "লগইন", description: "আপনার অ্যাকাউন্টে প্রবেশ করে অর্ডার ও উইশলিস্ট দেখুন।", robots: { index: false, follow: false }, };
 
 export default function LoginPage() {
   return (

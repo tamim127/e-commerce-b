@@ -1,0 +1,51 @@
+exit=0 signal=
+--- stdout ---
+{
+ "slug": "/product/apple-macbook-pro-14-inch-space-grey-78",
+ "low": "/product/dolce-shine-eau-de-9",
+ "oos": {
+  "status": [
+   "স্টকে আছে (২৪টি)"
+  ],
+  "addDisabled": [
+   "কার্টে যোগ করু:false",
+   "এখনই কিনুন:false"
+  ],
+  "qtyDisabled": [
+   true,
+   false
+  ]
+ },
+ "lowStock": {
+  "status": [
+   "শুধু ৪টি বাকি আছে"
+  ],
+  "max": "সর্বোচ্চ ৪টি",
+  "qtyReached": "৪"
+ },
+ "cartMath": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (৩টি) সব মুছুন এসেন্স ম্যাসকারা লাশ প্রিন্সেস ৳১,২০০ ৳১,৩৪০ ১০% ছাড় ৩ ৳৩,৬০০ অর্ডার সারাংশ সাবটোটাল (৩টি পণ্য) ৳৩,৬০০ ছাড় ০ ডেলিভারি চার্জ ফ্রি মোট ৳৩,৬০০ চেকআউটে যান কেনাকাটা চালিয়ে যান কুপন কোড কুপন কোড প্রয়োগ",
+ "currency": {
+  "/": {
+   "taka": 35,
+   "dollar": 0
+  },
+  "/category/fashion": {
+   "taka": 26,
+   "dollar": 0
+  },
+  "/product/essence-mascara-lash-princess-1": {
+   "taka": 13,
+   "dollar": 0
+  },
+  "/cart": {
+   "taka": 6,
+   "dollar": 0
+  },
+  "/checkout": {
+   "taka": 11,
+   "dollar": 0
+  }
+ }
+}
+
+--- stderr ---

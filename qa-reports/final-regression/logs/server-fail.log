@@ -1,0 +1,14 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3151
+- Network:       http://10.10.9.3:3151
+✓ Ready in 353ms
+✓ Running next.config.ts took 100ms
+[qa-fetch] mode=fail call#1 https://dummyjson.com/products?limit=200
+⨯ TypeError: fetch failed (QA simulated network failure)
+    at globalThis.fetch (C:\Project\New Ecommerce\qa-reports\final-regression\tests\fetch-patch.cjs:7:30)
+    at e (C:\Project\New Ecommerce\.next\server\chunks\ssr\[root-of-the-server]__0xyyulaamq5tm._.js:10:16335)
+    at C:\Project\New Ecommerce\.next\server\chunks\ssr\[root-of-the-server]__0xyyulaamq5tm._.js:10:22512 {
+  digest: '1566150370'
+}
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.
+[catalog] Feed failed; skipping it for 30s: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.

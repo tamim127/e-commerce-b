@@ -40,7 +40,7 @@ export function ProductListing({ basePath, query, baseProducts, facets, emptyTit
   const currentQuery: ProductQuery = { ...query, page };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="hidden lg:sticky lg:top-40 lg:block lg:self-start">
         <div className="max-h-[calc(100vh-11rem)] overflow-y-auto rounded-2xl glass p-5 ">
           <FilterPanel key={hrefWith(basePath, query)} basePath={basePath} query={query} facets={facets} />
@@ -73,7 +73,7 @@ export function ProductListing({ basePath, query, baseProducts, facets, emptyTit
         ) : (
           <ProductGrid>
             {items.map((product, index) => (
-              <ProductCard key={product.id} product={product} priority={index < 2} />
+              <ProductCard key={product.id} product={product} priority={index < 2} eager={index < 8} headingLevel={2} />
             ))}
           </ProductGrid>
         )}

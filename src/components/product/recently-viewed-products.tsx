@@ -26,7 +26,7 @@ export function RecentlyViewedProducts({ products, currentSlug }: { products: Pr
     <section aria-labelledby="recently-viewed-title" className="mt-14">
       <SectionHeading eyebrow="সম্প্রতি দেখা" title="আপনি সম্প্রতি যা দেখেছেন" action={<Link href="/categories" className="text-sm font-semibold text-brand-700 hover:underline">আরও দেখুন →</Link>} />
       <h2 id="recently-viewed-title" className="sr-only">সম্প্রতি দেখা পণ্য</h2>
-      <ProductGrid>
+      <ProductGrid rail>
         {items.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

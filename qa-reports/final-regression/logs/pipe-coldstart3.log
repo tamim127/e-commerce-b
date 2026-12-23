@@ -1,0 +1,21 @@
+exit=0
+--- stdout ---
+prod cold sequential #1    start 3220ms c:fashion=200/229ms  c:men-clothing=200/73ms  c:beauty=200/66ms  p:essence-mascara-lash=200/39ms  p:iphone-x-124=200/21ms  c:fashion=200/54ms  c:does-not-exist=404/16ms  p:does-not-exist=404/6ms 
+prod cold sequential #2    start 1902ms c:fashion=200/199ms  c:men-clothing=200/70ms  c:beauty=200/63ms  p:essence-mascara-lash=200/35ms  p:iphone-x-124=200/21ms  c:fashion=200/55ms  c:does-not-exist=404/12ms  p:does-not-exist=404/4ms 
+prod cold sequential #3    start 1841ms c:fashion=200/215ms  c:men-clothing=200/80ms  c:beauty=200/53ms  p:essence-mascara-lash=200/34ms  p:iphone-x-124=200/18ms  c:fashion=200/54ms  c:does-not-exist=404/12ms  p:does-not-exist=404/5ms 
+prod cold sequential #4    start 1854ms c:fashion=200/212ms  c:men-clothing=200/69ms  c:beauty=200/69ms  p:essence-mascara-lash=200/37ms  p:iphone-x-124=200/18ms  c:fashion=200/50ms  c:does-not-exist=404/12ms  p:does-not-exist=404/4ms 
+prod cold burst #1         start 1848ms c:fashion=200/450ms  c:men-clothing=200/447ms  c:beauty=200/454ms  p:essence-mascara-lash=200/470ms  p:iphone-x-124=200/467ms  c:fashion=200/451ms  c:does-not-exist=404/441ms  p:does-not-exist=404/443ms 
+prod cold burst #2         start 1819ms c:fashion=200/419ms  c:men-clothing=200/413ms  c:beauty=200/420ms  p:essence-mascara-lash=200/429ms  p:iphone-x-124=200/431ms  c:fashion=200/417ms  c:does-not-exist=404/408ms  p:does-not-exist=404/409ms 
+prod cold burst #3         start 1826ms c:fashion=200/416ms  c:men-clothing=200/409ms  c:beauty=200/414ms  p:essence-mascara-lash=200/424ms  p:iphone-x-124=200/430ms  c:fashion=200/412ms  c:does-not-exist=404/406ms  p:does-not-exist=404/406ms 
+prod feed DOWN #1          start 1855ms c:fashion=200/208ms  c:men-clothing=200/85ms  c:beauty=200/70ms  p:essence-mascara-lash=200/58ms  p:iphone-x-124=200/19ms  c:fashion=200/27ms  c:does-not-exist=404/16ms  p:does-not-exist=404/8ms | LOG: ⨯ [TypeError: fetch failed] { ; Error: bad port ; Error (node:internal/deps/undici/undici:11898:35) ; error occurred in the Server Components render. The specif
+prod feed DOWN #2          start 2113ms c:fashion=200/201ms  c:men-clothing=200/47ms  c:beauty=200/41ms  p:essence-mascara-lash=200/44ms  p:iphone-x-124=200/17ms  c:fashion=200/30ms  c:does-not-exist=404/11ms  p:does-not-exist=404/6ms | LOG: ⨯ [TypeError: fetch failed] { ; Error: bad port ; Error (node:internal/deps/undici/undici:11898:35) ; error occurred in the Server Components render. The specif
+prod prod-mode no API #1   start 1879ms c:fashion=200/132ms  p:anything=404/38ms  /=200/33ms  c:does-not-exist=404/5ms 
+prod prod-mode no API #2   start 1823ms c:fashion=200/131ms  p:anything=404/39ms  /=200/23ms  c:does-not-exist=404/6ms 
+dev cold #1                start 2971ms c:fashion=200/13069ms  c:men-clothing=200/447ms  p:essence-mascara-lash=200/3049ms  c:fashion=200/249ms 
+dev cold #2                start 4177ms c:fashion=200/11650ms  c:men-clothing=200/964ms  p:essence-mascara-lash=200/3532ms  c:fashion=200/308ms 
+
+/category/fashion non-200 responses: 0 of 24
+
+--- stderr ---
+(node:42584) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

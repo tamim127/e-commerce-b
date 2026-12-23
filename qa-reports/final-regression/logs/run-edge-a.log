@@ -1,0 +1,74 @@
+exit=0 signal=
+--- stdout ---
+{
+ "sugg": 1,
+ "edge": {
+  "longTitleList": {
+   "status": 0,
+   "h1": "“লম্বা” এর ফলাফল",
+   "overflow": false,
+   "sw": 375,
+   "cards": 1,
+   "text": "হোম অনুসন্ধান “লম্বা” এর ফলাফল ফিল্টার ১ টি পণ্য সাজান: প্রাসঙ্গিকতা জনপ্রিয়তা নতুন রেটিং দাম: কম থেকে বেশি দাম: বেশি থ"
+  },
+  "longSlugs": 1,
+  "longTitleProduct": {
+   "status": 0,
+   "h1": "পাতাটি খুঁজে পাওয়া যায়নি",
+   "overflow": false,
+   "sw": 375,
+   "cards": 0,
+   "text": "ভুল ঠিকানা পাতাটি খুঁজে পাওয়া যায়নি লিংকটি হয়তো সরানো হয়েছে বা ভুল লেখা হয়েছে। হোমপেজ থেকে আবার খুঁজে দেখুন। হোমপেজ",
+   "slugLen": 6
+  },
+  "sampleCards": 36,
+  "noImageCards": 0,
+  "zeroPrice": [],
+  "xss": [],
+  "alert": false,
+  "pageErrors": []
+ },
+ "many": {
+  "search-a": {
+   "status": 200,
+   "ttfbMs": 227,
+   "htmlKB": 684,
+   "cards": 12,
+   "dom": 1960,
+   "count": "১৭৪",
+   "pages": 4
+  },
+  "category": {
+   "status": 200,
+   "ttfbMs": 80,
+   "htmlKB": 577,
+   "cards": 12,
+   "dom": 1101,
+   "count": "৪৬",
+   "pages": 5
+  },
+  "category-p20": {
+   "status": 200,
+   "ttfbMs": 47,
+   "htmlKB": 531,
+   "cards": 10,
+   "dom": 999,
+   "count": "৪৬",
+   "pages": 5
+  },
+  "searchAll": {
+   "status": 200,
+   "ttfbMs": 27,
+   "htmlKB": 272,
+   "cards": 0,
+   "dom": 308,
+   "pages": 0
+  },
+  "home": {
+   "ms": 648,
+   "cards": 35
+  }
+ }
+}
+
+--- stderr ---

@@ -13,19 +13,32 @@ import { Breadcrumb, type BreadcrumbItem } from "@/components/shared/breadcrumb"
 import { ProductGrid } from "@/components/shared/product-grid";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
+import { ReviewForm } from "@/components/reviews/review-form";
 import { SITE_CONFIG } from "@/config/site";
-import { CATEGORIES } from "@/data/categories";
+import { IS_DEMO } from "@/config/app-mode";
 import { formatCount } from "@/lib/format";
 import {
+  getAllCategories,
   getAllProducts,
   getProductBySlug,
   getProductReviews,
   getRelatedProducts,
 } from "@/services/catalog.service";
+import { getSiteInfo } from "@/services/content.service";
 import type { Product } from "@/types";
 
+// Params are awaited before the Suspense boundary on purpose (the 404 decision must be made before streaming), so this route opts out of instant-navigation validation.
+export const instant = false;
+
 export async function generateStaticParams() {
-  const products = await getAllProducts();
+  // A backend that is down at build time must not fail the build: pages then render on demand.
+  const products = await getAllProducts().catch((error: unknown) => {
+    console.error("[product] generateStaticParams: catalogue unavailable at build time:", error instanceof Error ? error.message : error);
+    return [];
+  });
+  // Cache Components requires at least one result; an empty catalogue (production without a backend yet)
+  // gets a sentinel slug that resolves to the not-found page.
+  if (products.length === 0) return [{ slug: "__empty-catalogue__" }];
   return products.map((p) => ({ slug: p.slug }));
 }
 
@@ -37,7 +50,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   return {
     title: product.name,
     description: product.description,
-    openGraph: { title: product.name, description: product.description, images: product.images },
+    openGraph: { type: "website", title: product.name, description: product.description, images: product.images },
     ...(brand ? { keywords: [brand, ...product.tags] } : {}),
   };
 }
@@ -47,8 +60,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const category = CATEGORIES.find((c) => c.id === product.categoryId);
-  const parent = category?.parentId ? CATEGORIES.find((c) => c.id === category.parentId) : undefined;
+  const [categories, site] = await Promise.all([getAllCategories(), getSiteInfo()]);
+  const category = categories.find((c) => c.id === product.categoryId);
+  const parent = category?.parentId ? categories.find((c) => c.id === category.parentId) : undefined;
   const brand = { name: product.brandName };
 
   const crumbs: BreadcrumbItem[] = [{ label: "হোম", href: "/" }];
@@ -61,14 +75,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       <RecordProductView slug={product.slug} />
       <Breadcrumb items={crumbs} />
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
+      <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
         <ProductGallery images={product.images} alt={product.name} />
         <ProductPurchasePanel product={product} brandName={brand?.name} categoryName={category?.name} />
       </div>
 
       <ProductJsonLd product={product} brandName={brand?.name} />
 
-      <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-12">
           <section id="description" aria-labelledby="description-title" className="scroll-mt-40">
             <SectionHeading title="পণ্যের বিবরণ" />
@@ -79,7 +93,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {product.tags.map((tag) => (
                     <li key={tag}>
-                      <Link href={`/search?q=${encodeURIComponent(tag)}`} className="rounded-full bg-ink-100 px-3 py-1 text-xs font-medium text-ink-700 hover:bg-brand-50 hover:text-brand-700">
+                      <Link prefetch={false} href={`/search?q=${encodeURIComponent(tag)}`} className="rounded-full bg-ink-100 px-3 py-1 text-xs font-medium text-ink-700 hover:bg-brand-50 hover:text-brand-700">
                         #{tag}
                       </Link>
                     </li>
@@ -111,7 +125,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
           <div className="rounded-2xl bg-brand-50 p-5 text-sm text-brand-900">
             <p className="font-semibold">প্রশ্ন আছে?</p>
-            <p className="mt-1 text-brand-800">{SITE_CONFIG.supportPhone} নম্বরে কল করুন, অথবা <Link href="/contact" className="font-semibold underline underline-offset-4">যোগাযোগ পাতায়</Link> যান।</p>
+            <p className="mt-1 text-brand-800">{site.supportPhone ? `${site.supportPhone} নম্বরে কল করুন, অথবা ` : ""} <Link prefetch={false} href="/contact" className="font-semibold underline underline-offset-4">যোগাযোগ পাতায়</Link> যান।</p>
           </div>
         </aside>
       </div>
@@ -128,13 +142,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 }
 
 async function ReviewsSection({ product }: { product: Product }) {
-  const reviews = await getProductReviews(product.id);
+  const reviews = await getProductReviews(product.id, product.slug);
   const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : product.rating;
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-40">
       <SectionHeading title="গ্রাহকের রিভিউ" subtitle="ক্রেতাদের অভিজ্ঞতা" />
       <h2 id="reviews-title" className="sr-only">গ্রাহকের রিভিউ</h2>
       <ProductReviews reviews={reviews} average={average} total={product.reviewsCount} />
+      {IS_DEMO ? null : <ReviewForm productSlug={product.slug} productName={product.name} />}
     </section>
   );
 }
@@ -179,5 +194,5 @@ function ProductJsonLd({ product, brandName }: { product: Product; brandName?: s
       ? { "@type": "AggregateRating", ratingValue: product.rating, reviewCount: product.reviewsCount }
       : undefined,
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }

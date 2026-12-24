@@ -38,6 +38,15 @@ describe("resolveCartLines", () => {
     const [resolved] = resolveCartLines([line(panjabi.id, 1, variant.id)], PRODUCTS);
     expect(resolved.unitPrice).toBe(variant.price);
   });
+
+  it("carries a running sale (list price + end) so the cart shows the product page's sale price", () => {
+    const endsAt = "2026-12-31T17:59:00.000Z";
+    const onSale = { ...honey, price: 336, compareAtPrice: 600, sale: { campaignId: "c1", endsAt, listPrice: 480 } };
+    const [resolved] = resolveCartLines([line(honey.id, 1)], [onSale]);
+    expect(resolved.sale).toEqual({ listPrice: 480, endsAt });
+    const [plain] = resolveCartLines([line(honey.id, 1)], PRODUCTS);
+    expect(plain.sale).toBeUndefined();
+  });
 });
 
 describe("computeTotals", () => {

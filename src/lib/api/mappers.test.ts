@@ -174,6 +174,30 @@ describe("cart, wishlist, quote", () => {
     expect(gone).toMatchObject({ quantity: 0, stock: 0, issueCode: "OUT_OF_STOCK" });
     expect(gone.issue).toBeTruthy();
   });
+  it("keeps a sale line's list price (not the compare-at price), so the cart shows the product page's percentage", () => {
+    const endsAt = "2026-12-31T17:59:00.000Z";
+    const c = mapCart({
+      lines: [
+        {
+          id: "s1",
+          product: product({ id: "s", slug: "gift", price: 770, compareAtPrice: 1400, listPrice: 1100, flashSale: { campaignId: "c1", endsAt } }),
+          quantity: 2,
+          unitPrice: 770,
+          compareAtPrice: 1400,
+          listPrice: 1100,
+          lineTotal: 1540,
+          available: true,
+        },
+        { id: "n1", product: product({ id: "n", slug: "plain", price: 900, compareAtPrice: 1000 }), quantity: 1, unitPrice: 900, compareAtPrice: 1000, lineTotal: 900, available: true },
+      ],
+      subtotal: 2440,
+      discount: 0,
+      itemCount: 3,
+    });
+    expect(c.lines[0].sale).toEqual({ listPrice: 1100, endsAt });
+    expect(c.lines[1].sale).toBeUndefined();
+    expect(c.lines[1].compareAtPrice).toBe(1000);
+  });
   it("handles an empty cart", () => {
     expect(mapCart(null)).toMatchObject({ lines: [], subtotal: 0, couponCode: null });
   });

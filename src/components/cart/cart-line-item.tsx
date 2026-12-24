@@ -41,7 +41,7 @@ export function CartLineItem({ line }: { line: ResolvedLine }) {
           </button>
         </div>
 
-        <ProductPrice price={line.unitPrice} compareAtPrice={line.compareAtPrice} />
+        <ProductPrice price={line.unitPrice} compareAtPrice={line.compareAtPrice} sale={line.sale} />
 
         {outOfStock ? (
           <p className="text-xs font-semibold text-danger" role="status">এই পণ্যটি এখন স্টকে নেই। সরিয়ে ফেলুন বা পরে কিনুন।</p>

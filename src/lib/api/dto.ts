@@ -222,6 +222,8 @@ export interface CartLineDto {
   quantity: number;
   unitPrice: number | string;
   compareAtPrice?: number | string | null;
+  /** Price of this line without the running sale campaign (the "before" price the product page shows). */
+  listPrice?: number | string | null;
   lineTotal: number | string;
   available: boolean | number;
   /** A04: how many of the requested units can be bought now. */

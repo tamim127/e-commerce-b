@@ -15,8 +15,19 @@ export interface ResolvedLine {
   stock: number;
   unitPrice: number;
   compareAtPrice?: number;
+  /**
+   * Running sale campaign on this line: `listPrice` is the price without it. Shown instead of `compareAtPrice`, exactly
+   * like the product page, so the cart never shows a different "before" price or percentage than the product page.
+   */
+  sale?: { listPrice: number; endsAt: string };
   lineTotal: number;
   optionLabel: string;
+}
+
+/** The line's sale (see ResolvedLine.sale) when a campaign prices the product and the list price is above the unit price. */
+export function lineSale(product: Product, listPrice: number | undefined, unitPrice: number): { sale?: ResolvedLine["sale"] } {
+  if (!product.sale || listPrice === undefined || !(listPrice > unitPrice)) return {};
+  return { sale: { listPrice, endsAt: product.sale.endsAt } };
 }
 
 /** Join stored cart lines with live product data. Drops lines whose product or variant no longer exists. */
@@ -47,6 +58,7 @@ export function resolveCartLines(items: CartLine[], products: Product[]): Resolv
         stock,
         unitPrice,
         compareAtPrice: variant?.compareAtPrice ?? product.compareAtPrice,
+        ...lineSale(product, variant ? variant.listPrice : product.sale?.listPrice, unitPrice),
         lineTotal: unitPrice * quantity,
         optionLabel,
       },

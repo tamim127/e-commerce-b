@@ -527,6 +527,10 @@ export function mapCartLine(dto: CartLineDto): ServerCartLine | null {
     : "";
   const issueCode = typeof dto.issue === "string" ? dto.issue : dto.issue?.code;
   const compareAt = optionalNumber(dto.compareAtPrice) ?? variant?.compareAtPrice ?? product.compareAtPrice;
+  // Sale campaign: the line's own list price (variant price before the sale), as on the product page. Inlined rather than
+  // imported from lib/cart (lineSale), which would close an import cycle through the cart store.
+  const listPrice = optionalNumber(dto.listPrice) ?? (variant ? variant.listPrice : product.sale?.listPrice);
+  const sale = product.sale && listPrice !== undefined && listPrice > unitPrice ? { listPrice, endsAt: product.sale.endsAt } : undefined;
   return {
     lineId: lineIdFor(dto.productId ?? product.id, variantId),
     serverId: dto.id,
@@ -537,6 +541,7 @@ export function mapCartLine(dto: CartLineDto): ServerCartLine | null {
     stock: quantity === 0 ? 0 : Math.max(stock, quantity),
     unitPrice,
     ...(compareAt !== undefined && compareAt > unitPrice ? { compareAtPrice: compareAt } : {}),
+    ...(sale ? { sale } : {}),
     lineTotal: quantity === requested ? toNumber(dto.lineTotal, unitPrice * quantity) : unitPrice * quantity,
     optionLabel,
     ...((dto.issueMessage || cartIssueMessage(dto.issue)) ? { issue: (dto.issueMessage || cartIssueMessage(dto.issue)) as string } : {}),

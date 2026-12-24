@@ -6,7 +6,7 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { API_PORT, ARTIFACTS, BACKEND, DATABASE_URL, DB_NAME, ROOT, STAFF_PASSWORD, WEB_PORT, runId } from "./env";
+import { API_PORT, ARTIFACTS, BACKEND, DATABASE_URL, DB_NAME, REVALIDATE_SECRET, ROOT, STAFF_PASSWORD, WEB_PORT, runId } from "./env";
 
 export const STATE_FILE = path.join(ARTIFACTS, ".a09-servers.json");
 export const A09_API_DIST = path.join(BACKEND, "test", "qa", ".dist-a09");
@@ -107,6 +107,9 @@ export async function startBackend(state: State): Promise<void> {
     // Simulated sandbox provider: no money moves, refused when NODE_ENV=production. Test-only secret, not a real credential.
     PAYMENT_SANDBOX_ENABLED: "true",
     PAYMENT_SANDBOX_SECRET: process.env.E2E_SANDBOX_SECRET ?? "e2e-only-sandbox-secret-0000",
+    // Campaign/catalogue writes expire the storefront cache at once (sale spec), as in production.
+    STOREFRONT_REVALIDATE_URL: `http://localhost:${WEB_PORT}/api/revalidate`,
+    STOREFRONT_REVALIDATE_SECRET: REVALIDATE_SECRET,
   };
   if (process.env.E2E_KEEP_DB !== "1") {
     runStep("db-drop-create", [path.join(BACKEND, "scripts", "db-create.mjs"), DB_NAME, "--drop"], BACKEND, env);
@@ -134,6 +137,7 @@ export async function startWeb(state: State, mode: "production" | "demo"): Promi
     NEXT_PUBLIC_APP_MODE: mode,
     NEXT_TELEMETRY_DISABLED: "1",
     NEXT_PUBLIC_SITE_URL: `http://localhost:${WEB_PORT}`,
+    STOREFRONT_REVALIDATE_SECRET: REVALIDATE_SECRET,
   };
   if (mode === "production") env.API_INTERNAL_URL = `http://localhost:${API_PORT}`;
   const buildMarker = path.join(ROOT, A09_NEXT_DIST, `.a09-mode-${mode}`);

@@ -49,6 +49,8 @@ export interface VariantDto {
   compareAtPrice?: number | string | null;
   /** Effective (campaign) price, when the backend applies a flash sale. */
   salePrice?: number | string | null;
+  /** Price before any campaign (the API's `price` is already the effective price). */
+  listPrice?: number | string | null;
   stock?: number | null;
   image?: string | ImageDto | null;
 }
@@ -87,6 +89,10 @@ export interface ProductSummaryDto {
   attributes?: AttributeDto[] | null;
   variantOptions?: VariantOptionDto[] | null;
   variants?: VariantDto[] | null;
+  /** Price before any campaign. */
+  listPrice?: number | string | null;
+  /** The running flash-sale campaign that prices this product, if any. */
+  flashSale?: { campaignId: string; endsAt: string } | null;
 }
 
 /** `GET /products/:slug`. */
@@ -149,11 +155,14 @@ export interface CampaignsDto {
   flashSale?: {
     id?: string;
     name?: string;
+    title?: string | null;
+    subtitle?: string | null;
     startsAt: string;
     endsAt: string;
     products?: ProductSummaryDto[];
   } | null;
   banners?: Array<{ id: string; title?: string; subtitle?: string | null; image?: string | ImageDto | null; href?: string | null; position?: string | null }>;
+  serverTime?: string;
 }
 
 // ---------- auth / account ----------

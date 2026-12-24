@@ -197,7 +197,15 @@ async function getSuggestionsCached(q: string): Promise<Suggestions> {
 }
 
 export interface ActiveCampaigns {
-  flashSale: { startsAt: string; endsAt: string; products: Product[] } | null;
+  flashSale: {
+    id: string;
+    name: string;
+    title: string | null;
+    subtitle: string | null;
+    startsAt: string;
+    endsAt: string;
+    products: Product[];
+  } | null;
   banners: Array<{ id: string; title: string; subtitle: string; image?: string; href?: string }>;
 }
 
@@ -218,7 +226,17 @@ async function getActiveCampaignsCached(): Promise<ActiveCampaigns> {
   const sale = data?.flashSale;
   return {
     flashSale:
-      sale && sale.startsAt && sale.endsAt ? { startsAt: sale.startsAt, endsAt: sale.endsAt, products: mapProducts(sale.products) } : null,
+      sale && sale.startsAt && sale.endsAt
+        ? {
+            id: sale.id ?? "",
+            name: sale.name ?? "",
+            title: sale.title ?? null,
+            subtitle: sale.subtitle ?? null,
+            startsAt: sale.startsAt,
+            endsAt: sale.endsAt,
+            products: mapProducts(sale.products),
+          }
+        : null,
     banners: (data?.banners ?? []).map((b) => ({
       id: b.id,
       title: b.title ?? "",

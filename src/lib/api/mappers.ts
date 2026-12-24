@@ -79,12 +79,14 @@ function mapVariant(dto: VariantDto, fallbackStock: number): ProductVariant | nu
   const price = sale !== undefined && sale > 0 && sale < base ? sale : base;
   if (!dto.id || !Number.isFinite(price) || price <= 0) return null;
   const listed = optionalNumber(dto.compareAtPrice) ?? (price < base ? base : undefined);
+  const listPrice = optionalNumber(dto.listPrice);
   return {
     id: dto.id,
     sku: dto.sku ?? dto.id,
     options: dto.options ?? {},
     price,
     ...(listed !== undefined && listed > price ? { compareAtPrice: listed } : {}),
+    ...(listPrice !== undefined && listPrice > price ? { listPrice } : {}),
     stock: Math.max(0, Math.trunc(toNumber(dto.stock, fallbackStock))),
     ...(imageUrl(dto.image) ? { image: imageUrl(dto.image) } : {}),
   };
@@ -162,7 +164,17 @@ export function mapProduct(dto: ProductSummaryDto): Product | null {
     isActive: dto.isActive ?? (status ? status === "PUBLISHED" || status === "ACTIVE" : true),
     createdAt: dto.publishedAt ?? dto.createdAt ?? new Date(0).toISOString(),
     deliveryDays: Math.max(0, Math.trunc(toNumber(dto.deliveryDays, 0))),
+    ...mapSale(dto, price),
   };
+}
+
+/** `sale` only when the API says a campaign prices the product AND the price is really below the list price. */
+function mapSale(dto: ProductSummaryDto, price: number): { sale?: Product["sale"] } {
+  const listPrice = optionalNumber(dto.listPrice);
+  const campaign = dto.flashSale;
+  if (!campaign?.campaignId || !campaign.endsAt || Number.isNaN(new Date(campaign.endsAt).getTime())) return {};
+  if (listPrice === undefined || !(listPrice > price)) return {};
+  return { sale: { campaignId: campaign.campaignId, endsAt: campaign.endsAt, listPrice } };
 }
 
 export function mapProducts(list: ProductSummaryDto[] | null | undefined): Product[] {

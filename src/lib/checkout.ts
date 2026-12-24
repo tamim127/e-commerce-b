@@ -1,5 +1,6 @@
 import { z } from "@/lib/zod";
 import { SITE_CONFIG } from "@/config/site";
+import { toBengaliDigits } from "@/lib/format";
 import { computeTotals, STANDARD_DELIVERY_CHARGE, type ResolvedLine } from "@/lib/cart";
 import type { DeliveryMethod, Order, OrderItem, PaymentMethod } from "@/types";
 
@@ -69,10 +70,15 @@ export const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string; descr
   { value: "card", label: "ডেবিট / ক্রেডিট কার্ড", description: "সিমুলেশন — কার্ডের তথ্য সংরক্ষিত হয় না" },
 ];
 
-export function shippingCost(method: DeliveryMethod, subtotal: number): number {
+/** Standard delivery copy; the free-delivery amount is the owner setting, not a fixed text. */
+export function standardDeliveryDescription(threshold: number | null): string {
+  return threshold === null ? "২–৫ কার্যদিবস" : `২–৫ কার্যদিবস · ${toBengaliDigits(threshold)} টাকার উপরে ফ্রি`;
+}
+
+export function shippingCost(method: DeliveryMethod, subtotal: number, freeDeliveryThreshold: number | null): number {
   if (method === "pickup") return 0;
   if (method === "express") return 150;
-  return subtotal === 0 || subtotal >= SITE_CONFIG.freeShippingThreshold ? 0 : STANDARD_DELIVERY_CHARGE;
+  return subtotal === 0 || (freeDeliveryThreshold !== null && subtotal >= freeDeliveryThreshold) ? 0 : STANDARD_DELIVERY_CHARGE;
 }
 
 export interface CheckoutTotals {
@@ -85,10 +91,16 @@ export interface CheckoutTotals {
 }
 
 /** Totals for the chosen delivery method. A delivery coupon waives shipping for any method. */
-export function checkoutTotals(lines: ResolvedLine[], couponCode: string | null, method: DeliveryMethod, now: Date): CheckoutTotals {
-  const base = computeTotals(lines, couponCode, now);
+export function checkoutTotals(
+  lines: ResolvedLine[],
+  couponCode: string | null,
+  method: DeliveryMethod,
+  now: Date,
+  freeDeliveryThreshold: number | null,
+): CheckoutTotals {
+  const base = computeTotals(lines, couponCode, now, freeDeliveryThreshold);
   const waived = base.appliedCoupon?.type === "delivery";
-  const shipping = waived ? 0 : shippingCost(method, base.subtotal);
+  const shipping = waived ? 0 : shippingCost(method, base.subtotal, freeDeliveryThreshold);
   return {
     subtotal: base.subtotal,
     discount: base.discount,

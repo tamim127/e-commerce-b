@@ -1,6 +1,9 @@
 import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import type { Request } from "express";
 import { AppError, type AuthenticatedUser } from "../../common/contracts";
+import { RateLimitService } from "../../common/rate-limit.service";
+import type { AuthRateLimiter } from "../auth/rate-limiter";
+import { readIntSetting } from "../settings/setting-reader";
 import { appConfig, type AppConfig } from "../../config/app.config";
 import { Prisma, type PaymentProvider as PaymentProviderEnum } from "../../generated/prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -20,6 +23,9 @@ import { INVOICE_SHOP_KEYS, shopFromSettings, toInvoiceView, type InvoiceShop, t
 import { lockOrder, transitionOrder } from "./order-transitions";
 import { orderInclude, toOrderView, toTrackingView, type OrderRow, type OrderView } from "./order-view";
 import { ordersConfig, type OrdersConfig } from "./orders.config";
+
+/** Default for the `orderMaxOpenPerPhone` business setting (also the registry default). */
+export const DEFAULT_MAX_OPEN_ORDERS_PER_PHONE = 3;
 
 export interface OrderCreatedView extends OrderView {
   /** Guest orders only, returned ONCE: send as `X-Order-Token` to read the order / payment status later. */
@@ -42,6 +48,9 @@ function stockLines(
 @Injectable()
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
+  /** Order ATTEMPTS per phone and per email (counted before any work is done; the per-IP cap is a route throttle). */
+  private readonly phoneLimiter: AuthRateLimiter;
+  private readonly emailLimiter: AuthRateLimiter;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -53,7 +62,11 @@ export class OrdersService {
     @Inject(CART_PORT) private readonly cart: CartPort,
     @Inject(ordersConfig.KEY) private readonly cfg: OrdersConfig,
     @Inject(appConfig.KEY) private readonly app: AppConfig,
-  ) {}
+    rateLimits: RateLimitService,
+  ) {
+    this.phoneLimiter = rateLimits.create("orders-phone", cfg.contactLimit, cfg.contactWindowMs);
+    this.emailLimiter = rateLimits.create("orders-email", cfg.contactLimit, cfg.contactWindowMs);
+  }
 
   // ───────────── create ─────────────
 
@@ -70,6 +83,7 @@ export class OrdersService {
         fieldErrors: { "customer.email": "সঠিক ইমেইল ঠিকানা লিখুন" },
       });
     }
+    await this.enforceContactLimits(dto.customer.phone, email);
     const cart = await this.cart.getCart(req);
     if (!cart || (cart.lines.length === 0 && cart.issues.length === 0)) throw EMPTY_CART_ERROR();
     if (cart.issues.length > 0) {
@@ -86,6 +100,8 @@ export class OrdersService {
       (orderNumber) =>
         this.prisma.$transaction(
           async (tx) => {
+            // Serialises concurrent orders of one phone, so the open-order cap cannot be beaten by parallel requests.
+            await this.assertOpenOrderCap(tx, dto.customer.phone);
             const priced = await this.checkout.price(
               {
                 lines: cart.lines,
@@ -216,6 +232,68 @@ export class OrdersService {
       ...(guestToken ? { accessToken: guestToken.token } : {}),
       nextAction: provider === "COD" ? null : "PAY",
     };
+  }
+
+  /** 429 when the same phone or email keeps submitting orders (bots, a competitor hoarding stock). */
+  private async enforceContactLimits(phone: string, email: string): Promise<void> {
+    for (const [limiter, key] of [
+      [this.phoneLimiter, phone],
+      [this.emailLimiter, email],
+    ] as const) {
+      const retryAfter = await limiter.hit(key);
+      if (retryAfter > 0) {
+        throw new AppError(
+          HttpStatus.TOO_MANY_REQUESTS,
+          "RATE_LIMITED",
+          "এই নম্বর বা ইমেইল থেকে অনেকবার অর্ডারের চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+          {
+            details: { retryAfter },
+          },
+        );
+      }
+    }
+  }
+
+  /**
+   * Open (unconfirmed) orders one phone may hold: prepaid orders still waiting for payment and COD orders staff have not
+   * moved to PROCESSING. Limit = business setting `orderMaxOpenPerPhone` (default 3). Runs inside the order transaction
+   * under a per-phone advisory lock, so parallel requests are counted one after the other.
+   */
+  private async assertOpenOrderCap(tx: Prisma.TransactionClient, phone: string): Promise<void> {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`order-open:${phone}`}))`;
+    const max = (await readIntSetting(tx, "orderMaxOpenPerPhone")) ?? DEFAULT_MAX_OPEN_ORDERS_PER_PHONE;
+    const open = await tx.order.count({
+      where: {
+        customerPhone: phone,
+        OR: [{ status: "PENDING_PAYMENT" }, { status: "CONFIRMED", paymentProvider: "COD" }],
+      },
+    });
+    if (open >= max) {
+      throw new AppError(
+        HttpStatus.TOO_MANY_REQUESTS,
+        "ORDER_LIMIT_REACHED",
+        "এই মোবাইল নম্বরে আগের কয়েকটি অর্ডার এখনও নিশ্চিত হয়নি। সেগুলো নিশ্চিত বা সম্পন্ন হওয়ার পর নতুন অর্ডার দিন, অথবা আমাদের সাপোর্টে যোগাযোগ করুন।",
+        { details: { open, max } },
+      );
+    }
+  }
+
+  /**
+   * Idempotent replay of POST /orders: the stored response has no access token (it is a bearer secret and is not kept in
+   * `idempotency_keys`), so a guest order gets a NEW token and the old hash is replaced. The client of the first call that
+   * received its token never replays; a client that lost the first response needs the new one.
+   */
+  async reissueRedactedGuestToken<T extends object>(result: T): Promise<T> {
+    const r = result as { accessTokenRedacted?: boolean; orderNumber?: string; accessToken?: string };
+    if (!r.accessTokenRedacted || !r.orderNumber) return result;
+    const fresh = newAccessToken();
+    const { count } = await this.prisma.order.updateMany({
+      where: { orderNumber: r.orderNumber, userId: null, guestAccessTokenHash: { not: null } },
+      data: { guestAccessTokenHash: fresh.hash },
+    });
+    const { accessTokenRedacted: _flag, ...rest } = r;
+    void _flag;
+    return (count === 1 ? { ...rest, accessToken: fresh.token } : rest) as unknown as T;
   }
 
   private assertPlaceable(priced: PricedCheckout, dto: CreateOrderDto): void {
@@ -391,13 +469,25 @@ export class OrdersService {
    */
   async cancel(
     orderId: string,
-    opts: { actorId: string | null; reason: string; byStaff: boolean; byCustomer?: boolean },
+    opts: { actorId: string | null; reason: string; byStaff: boolean; byCustomer?: boolean; onlyIfStatus?: OrderStatusValue },
   ): Promise<OrderRow> {
     const refundIds: string[] = [];
     await this.prisma.$transaction(
       async (tx) => {
         await lockOrder(tx, orderId);
         const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true, payments: true } });
+        if (order.status === "CANCELLED") {
+          // A repeat cancel is a conflict with a clear reason, not the "already being prepared" message below.
+          throw new AppError(HttpStatus.CONFLICT, "ORDER_ALREADY_CANCELLED", "অর্ডারটি ইতিমধ্যে বাতিল করা হয়েছে।", {
+            details: { from: order.status, to: "CANCELLED" },
+          });
+        }
+        if (opts.onlyIfStatus && order.status !== opts.onlyIfStatus) {
+          // A background job must never cancel an order staff moved on in the meantime.
+          throw new AppError(HttpStatus.CONFLICT, "INVALID_STATUS_TRANSITION", "অর্ডারের অবস্থা বদলে গেছে।", {
+            details: { from: order.status, to: "CANCELLED" },
+          });
+        }
         if (opts.byCustomer && !isOrderCancellableByCustomer(order.status as OrderStatusValue)) {
           throw new AppError(
             HttpStatus.CONFLICT,
@@ -522,7 +612,7 @@ export class OrdersService {
 
   /**
    * Cancels prepaid orders still PENDING_PAYMENT whose payment window expired (releases stock).
-   * Exposed to staff as `POST /admin/orders/expire-unpaid`; schedule it in ops (cron) for production.
+   * Exposed to staff as `POST /admin/orders/expire-unpaid` and run by JobsService every ORDER_JOBS_INTERVAL_MINUTES.
    */
   async expireUnpaid(now = new Date(), actorId: string | null = null): Promise<{ cancelled: string[] }> {
     const cutoff = new Date(now.getTime() - this.cfg.pendingTtlMinutes * 60_000);
@@ -534,12 +624,58 @@ export class OrdersService {
     const cancelled: string[] = [];
     for (const o of stale) {
       try {
-        await this.cancel(o.id, { actorId, reason: "নির্ধারিত সময়ে পেমেন্ট হয়নি", byStaff: actorId !== null });
+        await this.cancel(o.id, {
+          actorId,
+          reason: "নির্ধারিত সময়ে পেমেন্ট হয়নি",
+          byStaff: actorId !== null,
+          onlyIfStatus: "PENDING_PAYMENT",
+        });
         cancelled.push(o.orderNumber);
       } catch (err) {
         this.logger.warn({ orderNumber: o.orderNumber, err: err instanceof Error ? err.message : String(err) }, "could not expire order");
       }
     }
+    return { cancelled };
+  }
+
+  /**
+   * Owner setting `codAutoCancelHours` (default OFF): cancels COD orders that are still CONFIRMED (staff never phone-confirmed
+   * or moved them to PROCESSING) after that many hours, which releases their stock and coupon use. Never touches an order
+   * staff already moved on (the cancel re-checks the status under the order lock). Returns the cancelled order numbers.
+   */
+  async autoCancelUnconfirmedCod(now = new Date()): Promise<{ cancelled: string[] }> {
+    const hours = await readIntSetting(this.prisma, "codAutoCancelHours");
+    if (hours === null) return { cancelled: [] };
+    const cutoff = new Date(now.getTime() - hours * 3_600_000);
+    const stale = await this.prisma.order.findMany({
+      where: {
+        status: "CONFIRMED",
+        paymentProvider: "COD",
+        placedAt: { lt: cutoff },
+        payments: { none: { status: { in: ["PAID", "AUTHORIZED"] } } },
+      },
+      select: { id: true, orderNumber: true },
+      orderBy: { placedAt: "asc" },
+      take: 200,
+    });
+    const cancelled: string[] = [];
+    for (const o of stale) {
+      try {
+        await this.cancel(o.id, {
+          actorId: null,
+          reason: `COD অর্ডার ${hours} ঘণ্টার মধ্যে নিশ্চিত করা হয়নি (স্বয়ংক্রিয় বাতিল)`,
+          byStaff: false,
+          onlyIfStatus: "CONFIRMED",
+        });
+        cancelled.push(o.orderNumber);
+      } catch (err) {
+        this.logger.warn(
+          { orderNumber: o.orderNumber, err: err instanceof Error ? err.message : String(err) },
+          "could not auto-cancel COD order",
+        );
+      }
+    }
+    if (cancelled.length) this.logger.log(`auto-cancelled ${cancelled.length} unconfirmed COD order(s) (older than ${hours} h)`);
     return { cancelled };
   }
 }

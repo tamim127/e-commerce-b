@@ -52,3 +52,23 @@ storefront behaves exactly as before. No SHARED_EDITS / DECISION_LOG lines added
    - DECISION_LOG Requests: A07 festival tokens under `html[data-festival=...]`.
 3. Vitest for each lib file + components; Playwright `e2e/customer/features-v2-a12.spec.ts` (dev server port 3112, demo mode).
 4. typecheck, vitest, eslint; screenshots desktop + 360/414 px.
+
+## RESUMED 2026-12-24 (Agent 12, second session)
+
+Done and verified:
+- #1 free-delivery bar mounted in cart-summary.tsx (FreeDeliveryProgress).
+- #2 welcome popup: `welcome-offer-popup.tsx`, loaded lazily after idle by `storefront-extras.tsx`; guests only, 7-day cap, copy button. Browser: shows after ~7 s on home, dismisses, localStorage marked.
+- #3 floating chat: `floating-chat.tsx` (1 channel = direct link, several = menu; Esc/outside click close; hidden on checkout/auth; lifts above tab bar and sticky bar). Browser: menu with Messenger, WhatsApp (wa.me with encoded greeting), call.
+- #4 bottom nav: wishlist tab replaced by Search tab (`mobile-tab-bar.tsx`, exports `MOBILE_TAB_BAR_HIDDEN_ON`). Browser mobile home screenshot shows it.
+- #5 sticky buy bar mounted in product-purchase-panel.tsx; main buttons now on all sizes. Browser: appears on mobile after the buttons scroll away.
+- #6 voice button in search-bar.tsx (hidden where Web Speech is missing). Visible in the Chromium pane.
+- #7 DeliveryEstimate replaces the static delivery line. Browser: "ঢাকার ভেতরে ১–২ দিন".
+- #8 festival: `festival-decor.tsx` (bunting, winter snow) uses A07's `FestivalThemeAttribute`. Unit tests only; demo mode always gives "none", so not visible in browser.
+
+Verification: tsc clean; eslint clean on touched files; Vitest full suite 36 files / 273 tests pass (new: conversion.test.ts, features-a12.test.ts, conversion-components.test.tsx).
+
+Not done: #8 visual check (needs a production-style setting); Playwright spec `e2e/customer/features-v2-a12.spec.ts` not written; wishlist now reachable on mobile only via Account pages (not from the mobile menu sheet).
+
+Notes: Turbopack dev with NEXT_DIST_DIR failed for a while (junction/path issue), worked on retry with `.next-a12`. Dev server on 3112 stopped; `.next-a12` removed. tsconfig lines added by that dev run removed (A06/A08 lines left as they are).
+
+Cross-agent: `src/lib/cart` computes its own free-delivery remaining with a hard-coded threshold; the bar now uses the owner setting, so the two can disagree (A08 to align with `FeatureSettings.freeDeliveryThreshold`).

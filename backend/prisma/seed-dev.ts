@@ -1,7 +1,7 @@
 /*
- * DEVELOPMENT / DEMO data. Refuses to run when NODE_ENV=production.
+ * DEVELOPMENT / DEMO data. Refuses to run when NODE_ENV=production, and refuses unless SEED_DEMO_CATALOGUE=1.
  *
- *   DATABASE_URL=... SEED_DEV_PASSWORD=... npx tsx prisma/seed-dev.ts
+ *   DATABASE_URL=... SEED_DEMO_CATALOGUE=1 SEED_STAFF_PASSWORD=... SEED_DEV_PASSWORD=... npx tsx prisma/seed-dev.ts
  *
  * - Runs the reference seed first (roles, permissions, shipping, tax, settings).
  * - Imports the storefront demo catalogue from ../../src/data (categories, brands, products,
@@ -152,6 +152,21 @@ function variantLabel(options: Record<string, string>, defs: DemoOptionDefinitio
 export function assertNotProduction(): void {
   if (process.env.NODE_ENV === "production") {
     throw new Error("seed-dev refuses to run with NODE_ENV=production (demo catalogue and synthetic accounts)");
+  }
+}
+
+/**
+ * Second lock (ARCHITECTURE_REVIEW_V2 risk 1): the demo catalogue and the *@example.test accounts are only ever loaded
+ * on purpose. Without SEED_DEMO_CATALOGUE=1 the script refuses, so a wrong NODE_ENV, a copied command or a CI step
+ * pointed at the wrong DATABASE_URL cannot fill a real shop with demo data. Production is refused regardless.
+ */
+export function assertDemoSeedAllowed(): void {
+  assertNotProduction();
+  if (process.env.SEED_DEMO_CATALOGUE !== "1") {
+    throw new Error(
+      "seed-dev refuses to run: set SEED_DEMO_CATALOGUE=1 to confirm you want the DEMO catalogue and synthetic *@example.test accounts in " +
+        "THIS database (never a real shop database). The live stack does not use this script.",
+    );
   }
 }
 
@@ -365,7 +380,7 @@ async function seedAccounts(prisma: PrismaClient, passwords: { staff: string; cu
 }
 
 async function main(): Promise<void> {
-  assertNotProduction();
+  assertDemoSeedAllowed();
   const valid = (p: string | undefined): p is string => !!p && p.length >= 8 && /\d/.test(p) && /\D/.test(p);
   const customer = process.env.SEED_DEV_PASSWORD;
   const staff = process.env.SEED_STAFF_PASSWORD;

@@ -26,7 +26,10 @@ Status: workflows are YAML-validated (js-yaml) and reviewed; they have **not run
 | `backend-e2e` | Postgres 17 + Redis 7.4 services (`REDIS_URL`) -> `npm ci` -> `prisma generate` -> `db-create.mjs kb_test` (enforces UTF8) -> **`prisma migrate deploy`** (same command as deployments) -> drift check (`prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code`; fails when a schema change has no migration) -> reference seed twice (proves idempotency) -> `npm run test:db` (A02 integrity suite) -> module e2e suites (`test:e2e` excluding `test/db`, `test/qa`; they truncate the DB themselves) -> re-seed reference + dev (per-run synthetic passwords from `github.run_id`) -> A09 QA contract + permission matrix (`jest -c test/qa/jest-qa.config.cjs`) | yes |
 | `e2e` | needs frontend+backend; Postgres 17 + Redis 7.4 services; installs root + backend; `prisma generate`; Playwright browsers (cached); A09's global setup creates `kb_a09`, migrates, seeds (reference + dev), builds and starts API 4109 + production web 3209, stops them after. PR/push: `chromium-desktop` + `chromium-mobile`; weekly: all 4 projects (adds Firefox, WebKit). Then the axe run: `npx playwright test e2e/a11y --project=chromium-desktop`, reusing the builds (`E2E_KEEP_BUILDS=1`, `E2E_SKIP_*_BUILD=1`). Artifacts `playwright-artifacts` (HTML + JSON reports, traces, screenshots, videos, server logs) kept 14 days, uploaded even on failure | yes |
 | `docker` | `docker compose config` for both compose files; Buildx builds of API runtime, API migrate and web images, **never pushed**, GHA layer cache | yes |
-| `audit` | `npm audit --audit-level=high` for root and backend | see policy |
+| `audit` | `npm audit --omit=dev --audit-level=high` for root and backend (production dependencies, BLOCKING on every run; backend adds `--omit=optional`, see FS-103); full tree report-only | blocking |
+| `secret-scan` | gitleaks 8.21.2 over the full git history, config `.gitleaks.toml` | blocking |
+| `sast` | semgrep 1.99.0, rulesets `p/ci` + `p/typescript`, fails on ERROR severity, ignore list `.semgrepignore` | blocking |
+| `docker` (trivy step) | trivy 0.58.2 on the built API and web images, HIGH/CRITICAL fixable vulnerabilities | blocking |
 
 ### npm audit policy (decision)
 

@@ -81,7 +81,8 @@ async function readAllPages(filter: ProductListFilter): Promise<Product[]> {
   const out: ProductSummaryDto[] = [];
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const data = await apiFetch<ProductListDto>("/products", {
-      query: { ...filter, page, pageSize: PAGE_SIZE, sort: filter.q ? "relevance" : "newest" },
+      // facets=false: the storefront filters client-side and only reads `items`; the API skips the 4 facet queries.
+      query: { ...filter, page, pageSize: PAGE_SIZE, sort: filter.q ? "relevance" : "newest", facets: false },
       timeoutMs: READ_TIMEOUT_MS,
       internalCaller: true,
     });

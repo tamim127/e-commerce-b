@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { AuthenticatedUser } from "@/common/contracts";
 import { PrismaService } from "@/prisma/prisma.service";
-import { AUTH_CONFIG, type AuthConfig } from "./auth.config";
+import { AUTH_CONFIG, CUSTOMER_ROLE_NAME, type AuthConfig } from "./auth.config";
 import { clientIp, setSessionCookie, userAgent } from "./cookie.util";
 import { generateToken, hashToken, isPlausibleToken } from "./crypto.util";
 
@@ -19,6 +19,11 @@ export interface SessionView {
 /** Sliding expiry capped by the absolute expiry. Exported for unit tests. */
 export function nextExpiry(now: Date, idleMs: number, absoluteExpiresAt: Date): Date {
   return new Date(Math.min(now.getTime() + idleMs, absoluteExpiresAt.getTime()));
+}
+
+/** Staff = any role other than `customer`. */
+export function isStaffRoles(roles: readonly string[]): boolean {
+  return roles.some((r) => r !== CUSTOMER_ROLE_NAME);
 }
 
 export function isSessionLive(s: { revokedAt: Date | null; expiresAt: Date; absoluteExpiresAt: Date }, now: Date): boolean {
@@ -49,12 +54,16 @@ export class SessionService {
   /** Creates a session, sets the cookie and returns the session id. The raw token never leaves this method except in the cookie. */
   async create(userId: string, req: Request, res: Response, now = new Date()): Promise<string> {
     const token = generateToken();
-    const absoluteExpiresAt = new Date(now.getTime() + this.config.sessionAbsoluteMs);
+    // H4: staff/admin sessions are shorter than customer sessions (8 h idle / 7 d absolute by default).
+    const staff = (await this.prisma.userRole.count({ where: { userId, role: { name: { not: CUSTOMER_ROLE_NAME } } } })) > 0;
+    const idleMs = staff ? this.config.staffSessionIdleMs : this.config.sessionIdleMs;
+    const absoluteMs = staff ? this.config.staffSessionAbsoluteMs : this.config.sessionAbsoluteMs;
+    const absoluteExpiresAt = new Date(now.getTime() + absoluteMs);
     const session = await this.prisma.session.create({
       data: {
         userId,
         tokenHash: hashToken(token),
-        expiresAt: nextExpiry(now, this.config.sessionIdleMs, absoluteExpiresAt),
+        expiresAt: nextExpiry(now, idleMs, absoluteExpiresAt),
         absoluteExpiresAt,
         lastSeenAt: now,
         ip: clientIp(req)?.slice(0, 64),
@@ -62,7 +71,7 @@ export class SessionService {
       },
       select: { id: true },
     });
-    setSessionCookie(res, token, this.config);
+    setSessionCookie(res, token, this.config, absoluteMs);
     return session.id;
   }
 
@@ -77,13 +86,22 @@ export class SessionService {
     const user = session.user;
     if (user.status !== "ACTIVE" || user.deletedAt) return null;
 
+    const { roles, permissions } = flattenRoles(user.roles);
+    const staff = isStaffRoles(roles);
+    if (staff) {
+      // Also applies to sessions created before the staff limits existed (e.g. issued while the account was a customer).
+      if (now.getTime() - session.createdAt.getTime() > this.config.staffSessionAbsoluteMs) return null;
+      if (now.getTime() - session.lastSeenAt.getTime() > this.config.staffSessionIdleMs) return null;
+    }
     if (now.getTime() - session.lastSeenAt.getTime() > this.config.sessionTouchIntervalMs) {
       await this.prisma.session.update({
         where: { id: session.id },
-        data: { lastSeenAt: now, expiresAt: nextExpiry(now, this.config.sessionIdleMs, session.absoluteExpiresAt) },
+        data: {
+          lastSeenAt: now,
+          expiresAt: nextExpiry(now, staff ? this.config.staffSessionIdleMs : this.config.sessionIdleMs, session.absoluteExpiresAt),
+        },
       });
     }
-    const { roles, permissions } = flattenRoles(user.roles);
     return { id: user.id, email: user.email, fullName: user.fullName, roles, permissions, sessionId: session.id };
   }
 

@@ -15,6 +15,8 @@ const initial: SettingsValues = {
   festivalTheme: "none",
   lowStockThreshold: 5,
   highValueOrderThreshold: 10000,
+  orderMaxOpenPerPhone: 3,
+  codAutoCancelHours: null,
 };
 
 describe("settings form model", () => {
@@ -35,6 +37,18 @@ describe("settings form model", () => {
     const r = buildPayload(d, initial);
     expect(r.errors).toEqual({});
     expect(r.body).toEqual({ lowStockThreshold: 8, welcomeOfferEnabled: false, freeDeliveryThreshold: null, festivalTheme: "eid" });
+  });
+
+  it("order-spam settings: COD auto-cancel is empty (= off) by default, bounds are checked, hint warns the owner", () => {
+    const d = toDraft(initial);
+    expect(d.codAutoCancelHours).toBe("");
+    expect(d.orderMaxOpenPerPhone).toBe("3");
+    expect(buildPayload(d, initial).body).toEqual({});
+    expect(buildPayload({ ...d, codAutoCancelHours: "48", orderMaxOpenPerPhone: "5" }, initial).body).toEqual({ codAutoCancelHours: 48, orderMaxOpenPerPhone: 5 });
+    expect(buildPayload({ ...d, codAutoCancelHours: "0" }, initial).errors).toHaveProperty("codAutoCancelHours");
+    expect(buildPayload({ ...d, orderMaxOpenPerPhone: "51" }, initial).errors).toHaveProperty("orderMaxOpenPerPhone");
+    const field = SETTINGS_GROUPS.flatMap((g) => g.fields).find((f) => f.key === "codAutoCancelHours");
+    expect(field?.hint).toMatch(/বাতিল/);
   });
 
   it("normalises WhatsApp numbers and coupon codes", () => {

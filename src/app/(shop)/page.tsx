@@ -4,6 +4,8 @@ import { BentoPromos } from "@/components/home/bento-promos";
 import { FeaturedBrands } from "@/components/home/featured-brands";
 import { FeaturedCategories } from "@/components/home/featured-categories";
 import { FlashSaleSection } from "@/components/home/flash-sale-section";
+import { RecentlyViewed } from "@/components/discovery/recently-viewed";
+import { TodayDealSection } from "@/components/discovery/today-deal-section";
 import { HeroSection } from "@/components/home/hero-section";
 import { NewsletterSection } from "@/components/home/newsletter-section";
 import { ProductShowcase } from "@/components/home/product-showcase";
@@ -55,6 +57,9 @@ export default function HomePage() {
       <Suspense fallback={<BlockSkeleton className="h-36 w-full" />}>
         <FeaturedCategories />
       </Suspense>
+      <Suspense fallback={null}>
+        <TodayDealSection />
+      </Suspense>
       <Suspense fallback={<ProductSectionSkeleton />}>
         <FlashSaleSection />
       </Suspense>
@@ -67,6 +72,9 @@ export default function HomePage() {
       <Suspense fallback={<BlockSkeleton className="h-32 w-full" />}>
         <FeaturedBrands />
       </Suspense>
+      <div className="container-page">
+        <RecentlyViewed />
+      </div>
       {IS_DEMO ? <SpecialOffers /> : null}
       <Testimonials />
       <NewsletterSection />

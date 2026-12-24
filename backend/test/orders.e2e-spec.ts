@@ -174,11 +174,21 @@ describe("A05 orders, checkout, payments (e2e)", () => {
         SSLCOMMERZ_SANDBOX: "true",
         SSLCOMMERZ_ALLOW_LIVE: "false",
         PAYMENT_CALLBACK_BASE_URL: "https://api.example.test",
+        // Order-spam caps (hardening, H2) are covered by test/hardening-orders.e2e-spec.ts; this suite places ~40 orders
+        // from one IP/phone/email, so the per-IP and per-contact limits are raised here.
+        THROTTLE_ORDER_LIMIT: "10000",
+        ORDER_CONTACT_LIMIT: "10000",
+        THROTTLE_CART_CREATE_LIMIT: "10000",
       },
     });
     gateway.install(t.app.get(SslcommerzPaymentProvider));
     await truncateAll(t.prisma);
     await seedReference(t.prisma);
+    await t.prisma.businessSetting.upsert({
+      where: { key: "orderMaxOpenPerPhone" },
+      create: { key: "orderMaxOpenPerPhone", value: 50, isPublic: false },
+      update: { value: 50 },
+    });
     categoryId = (await t.prisma.category.create({ data: { slug: "test-cat", name: "টেস্ট" } })).id;
     await makeUser("admin@example.test", "admin");
     await makeUser("support@example.test", "support");
@@ -410,7 +420,10 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       expect(res.body).toMatchObject({ status: "CANCELLED", paymentStatus: "CANCELLED", cancellable: false });
       expect(await stockOf(productId)).toBe(4);
       const again = await customerAgent.post(`${API}/me/orders/${orderNumber}/cancel`).send({}).expect(409);
-      expect(again.body.code).toBe("INVALID_STATUS_TRANSITION");
+      expect(again.body.code).toBe("ORDER_ALREADY_CANCELLED");
+      expect(again.body.message).toBe("অর্ডারটি ইতিমধ্যে বাতিল করা হয়েছে।");
+      expect(again.body.message).not.toContain("প্রস্তুত");
+      expect(await stockOf(productId)).toBe(4); // a repeat cancel restocks nothing
     });
 
     it("attaches guest orders only to a VERIFIED matching email on login", async () => {
@@ -932,7 +945,9 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       const mail = await t.prisma.emailOutbox.findFirst({ where: { to: "v2-cancel@example.test", template: "order-cancelled" } });
       expect(mail?.subject).toContain(o.orderNumber);
       expect(mail?.subject).toContain("বাতিল");
-      expect((await cancelAs(o, o.accessToken).expect(409)).body.code).toBe("INVALID_STATUS_TRANSITION");
+      const twice = await cancelAs(o, o.accessToken).expect(409);
+      expect(twice.body.code).toBe("ORDER_ALREADY_CANCELLED");
+      expect(twice.body.message).toBe("অর্ডারটি ইতিমধ্যে বাতিল করা হয়েছে।");
     });
 
     it("#17 refused once processing started (409); staff can still cancel", async () => {
@@ -1008,7 +1023,8 @@ describe("A05 orders, checkout, payments (e2e)", () => {
       const first = await guestOrder("v2-risk-1", { phone });
       await cancelAs(first.o, first.o.accessToken).expect(200);
       await guestOrder("v2-risk-2", { phone });
-      const third = await guestOrder("v2-risk-3", { phone, shipping: { addressLine: "ঢাকা" } });
+      // Passes the DTO (min 10 chars) but is a single word, so the risk rule flags it as incomplete.
+      const third = await guestOrder("v2-risk-3", { phone, shipping: { addressLine: "অসম্পূর্ণঠিকানা" } });
       const list = await admin.get(`${API}/admin/orders`).query({ q: phone, pageSize: 50 }).expect(200);
       const row = list.body.items.find((i: { orderNumber: string }) => i.orderNumber === third.o.orderNumber);
       const codes = row.riskFlags.map((f: { code: string }) => f.code).sort();

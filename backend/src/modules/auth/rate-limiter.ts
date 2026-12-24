@@ -13,6 +13,8 @@ export interface HitResult {
 export interface RateLimitStore {
   readonly kind: "memory" | "redis";
   hit(key: string, windowMs: number): Promise<HitResult>;
+  /** Current count without counting (count 0 when the key does not exist). */
+  peek(key: string): Promise<HitResult>;
   reset(key: string): Promise<void>;
 }
 
@@ -32,6 +34,13 @@ export class MemoryRateLimitStore implements RateLimitStore {
       return { count: 1, ttlMs: windowMs };
     }
     entry.count += 1;
+    return { count: entry.count, ttlMs: entry.resetAt - t };
+  }
+
+  async peek(key: string): Promise<HitResult> {
+    const entry = this.hits.get(key);
+    const t = this.now();
+    if (!entry || entry.resetAt <= t) return { count: 0, ttlMs: 0 };
     return { count: entry.count, ttlMs: entry.resetAt - t };
   }
 
@@ -64,12 +73,24 @@ end
 return {c, t}
 `;
 
+/** Reads count and TTL without changing anything: [count, pttl]. */
+export const PEEK_LUA = `
+local c = redis.call('GET', KEYS[1])
+if not c then return {0, 0} end
+return {tonumber(c), redis.call('PTTL', KEYS[1])}
+`;
+
 export class RedisRateLimitStore implements RateLimitStore {
   readonly kind = "redis" as const;
   constructor(private readonly client: RedisLike) {}
 
   async hit(key: string, windowMs: number): Promise<HitResult> {
     const reply = (await this.client.eval(FIXED_WINDOW_LUA, 1, key, windowMs)) as [number | string, number | string];
+    return { count: Number(reply[0]), ttlMs: Math.max(0, Number(reply[1])) };
+  }
+
+  async peek(key: string): Promise<HitResult> {
+    const reply = (await this.client.eval(PEEK_LUA, 1, key)) as [number | string, number | string];
     return { count: Number(reply[0]), ttlMs: Math.max(0, Number(reply[1])) };
   }
 
@@ -90,6 +111,8 @@ export class FallbackRateLimitStore implements RateLimitStore {
   constructor(
     private readonly getRedis: () => RedisLike | null | undefined,
     private readonly memory: RateLimitStore = new MemoryRateLimitStore(),
+    /** Circuit-breaker hooks (RedisService.reportSuccess / reportFailure). */
+    private readonly hooks: { onSuccess?: () => void; onFailure?: () => void } = {},
   ) {}
 
   get kind(): "memory" | "redis" {
@@ -100,12 +123,30 @@ export class FallbackRateLimitStore implements RateLimitStore {
     const client = this.getRedis();
     if (client) {
       try {
-        return await new RedisRateLimitStore(client).hit(key, windowMs);
+        const r = await new RedisRateLimitStore(client).hit(key, windowMs);
+        this.hooks.onSuccess?.();
+        return r;
       } catch (err) {
+        this.hooks.onFailure?.();
         this.warn(err);
       }
     }
     return this.memory.hit(key, windowMs);
+  }
+
+  async peek(key: string): Promise<HitResult> {
+    const client = this.getRedis();
+    if (client) {
+      try {
+        const r = await new RedisRateLimitStore(client).peek(key);
+        this.hooks.onSuccess?.();
+        return r;
+      } catch (err) {
+        this.hooks.onFailure?.();
+        this.warn(err);
+      }
+    }
+    return this.memory.peek(key);
   }
 
   async reset(key: string): Promise<void> {
@@ -113,7 +154,9 @@ export class FallbackRateLimitStore implements RateLimitStore {
     if (client) {
       try {
         await new RedisRateLimitStore(client).reset(key);
+        this.hooks.onSuccess?.();
       } catch (err) {
+        this.hooks.onFailure?.();
         this.warn(err);
       }
     }
@@ -158,6 +201,24 @@ export class AuthRateLimiter {
   /** Throws 429 RATE_LIMITED (retryAfter in details; the controller sets the Retry-After header). */
   async consume(key: string): Promise<void> {
     const retryAfter = await this.hit(key);
+    if (retryAfter > 0) {
+      throw new AppError(429, "RATE_LIMITED", "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", { details: { retryAfter } });
+    }
+  }
+
+  /**
+   * Blocked check WITHOUT counting: seconds until reset when `limit` or more hits are already recorded, else 0.
+   * Pair with `hit()` on failures only (login lockout: count wrong passwords, block before verifying the next one).
+   */
+  async blocked(key: string): Promise<number> {
+    if (!this.enabled) return 0;
+    const { count, ttlMs } = await this.store.peek(rateLimitKey(this.name, key));
+    return count >= this.limit ? Math.max(1, Math.ceil(ttlMs / 1000)) : 0;
+  }
+
+  /** Like `consume` but only checks (does not count). Throws 429 RATE_LIMITED when blocked. */
+  async assertNotBlocked(key: string): Promise<void> {
+    const retryAfter = await this.blocked(key);
     if (retryAfter > 0) {
       throw new AppError(429, "RATE_LIMITED", "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", { details: { retryAfter } });
     }

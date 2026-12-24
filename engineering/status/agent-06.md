@@ -100,3 +100,23 @@ State: every touched file compiles (root tsc: no admin errors; backend tsc: only
 
 ## Runtime cleanup
 - API (PID 22748) and Next dev (PID 19152) I started were stopped; .next-a06 deleted. Nothing of mine left running.
+
+## Resumed session 2 (2026-12-24): features v2 admin screens
+### Done (tested)
+- Risk flags: warning badge on the orders list; "ঝুঁকির সংকেত" card on the order detail (server label kept, it carries the count).
+- Print: `/admin/print/invoice/[orderNumber]` and `/admin/print/label/[orderNumber]` (outside the panel shell, Suspense-wrapped), data from `GET /admin/orders/:n/invoice` (shop block: name / nameEn / phone / email / address). QR code via qrcode-generator (`src/lib/admin/v2.ts` `qrPath`, one SVG path). Links on the order detail.
+- Inventory: "স্টক অ্যালার্ট" tab (`GET /admin/stock-alerts`, read only), shown with `products:read`.
+- Coupons: "শুধু প্রথম অর্ডারে প্রযোজ্য" checkbox (`firstOrderOnly`), badge in the list.
+- Marketing: "আজকের ডিল" tab on A14's `GET|PUT|DELETE /admin/deals/today` (`{ deal }` response, `ProductPicker` reused from campaigns-panel). 404 shows a plain message. Browser-checked create + end.
+- Abandoned carts: `/admin/abandoned-carts` on `GET /admin/carts/abandoned` (customers:read), call and WhatsApp links only for valid BD mobile numbers; nav item added.
+- Helpers + tests: `src/lib/admin/v2.ts`, `v2.test.ts` (riskFlagsOf, BD phone, WhatsApp/tel links, codAmountOf, qrPath, validateDeal). Admin Vitest 25/25.
+- Playwright `e2e/admin/admin.spec.ts`: new case "prints an invoice and delivery label ..., opens the v2 marketing and stock tabs". Desktop 6 passed + 1 skipped (sandbox reconcile), mobile 6 passed + 1 skipped.
+- Bug found and fixed: invoice print read `shop.storeName` but the API sends `shop.name`.
+
+### Environment notes
+- Worktree Turbopack cannot resolve `next` through the node_modules junction; a TEMPORARY `turbopack.root` in next.config.ts was used for the e2e run and reverted (SHARED_EDITS 09:45 and 10:05).
+- Login limit (5/min) trips when two projects run back to back: wait ~90 s between them.
+
+### Left
+- Not browser-checked: the abandoned-carts list with real carts, the deal's product name when the user lacks products:read.
+- Cross-agent: see DECISION_LOG (A05 ADDRESS_INCOMPLETE on a store-pickup order; A14 deal/carts endpoints verified against the running API).

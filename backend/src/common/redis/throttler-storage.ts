@@ -18,7 +18,7 @@ export class ResilientThrottlerStorage implements ThrottlerStorage, OnApplicatio
   private lastWarn = 0;
 
   constructor(
-    redisService: RedisService,
+    private readonly redisService: RedisService,
     private readonly keyPrefix = "kb:throttle:",
   ) {
     // Passing the shared client means the storage never closes it; RedisService owns its lifecycle.
@@ -30,10 +30,13 @@ export class ResilientThrottlerStorage implements ThrottlerStorage, OnApplicatio
   }
 
   async increment(key: string, ttl: number, limit: number, blockDuration: number, throttlerName: string): Promise<ThrottlerStorageRecord> {
-    if (this.redis) {
+    if (this.redis && this.redisService.usable()) {
       try {
-        return await this.redis.increment(this.keyPrefix + key, ttl, limit, blockDuration, throttlerName);
+        const record = await this.redis.increment(this.keyPrefix + key, ttl, limit, blockDuration, throttlerName);
+        this.redisService.reportSuccess();
+        return record;
       } catch (err) {
+        this.redisService.reportFailure();
         const now = Date.now();
         if (now - this.lastWarn > 30_000) {
           this.lastWarn = now;

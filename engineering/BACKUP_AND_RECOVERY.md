@@ -1,8 +1,55 @@
 # Backup and recovery
 
-Scripts: `deploy/backup.sh`, `deploy/restore.sh`, `deploy/db-roles.sql`. Status: scripts verified locally against
+Scripts: `deploy/backup.sh`, `deploy/restore.sh`, `deploy/db-roles.sql`, and for the PC stack `deploy/local-tunnel/backup.ps1`. Status: scripts verified locally against
 throwaway PostgreSQL databases (evidence below); no production schedule exists yet because there is no production
 database (B6).
+
+## Live PC stack (deploy/local-tunnel): encrypted backups and the restore drill (2026-12-24)
+
+This section is the procedure for the stack that runs on the owner's PC. The generic host procedure below
+(`deploy/backup.sh`) now also encrypts: it requires `BACKUP_PASSPHRASE` (or `BACKUP_ALLOW_PLAINTEXT=1` for a throwaway test), writes
+`.dump.enc`, applies the same daily/weekly retention (`KEEP_DAILY`, `KEEP_WEEKLY`) and supports `OFFSITE_DIR`; `restore.sh` opens `.dump.enc` with `BACKUP_PASSPHRASE`.
+
+| Item | Value |
+|---|---|
+| Tool | `deploy\local-tunnel\backup.ps1` (manual: `backup.ps1 before-update`; daily 02:30 by `register-tasks.ps1`) |
+| Format | pg_dump custom format, compressed, then openssl aes-256-cbc (PBKDF2 600000, salt); file `kroybela-<UTC>[-label].dump.enc` + `.sha256` + `.manifest.tsv` |
+| Key | `BACKUP_PASSPHRASE` in `deploy\local-tunnel\.env.live`. **Store a copy in a password manager, never in the same place as the backups.** Lost passphrase = unreadable backups. |
+| Retention | newest backup of each of the last 7 days + each of the last 4 weeks; labelled backups 30 days. Same rule in `OFFSITE_DIR` |
+| Offsite | `OFFSITE_DIR=<second drive or synced cloud folder>` in `.env.live` (files are encrypted, safe to sync) |
+| Self-check | every run restores the new file into a throwaway database and compares all row counts; exit 0 only if it matches |
+| RPO / RTO | up to 24 h of orders lost (daily dump; run `backup.ps1` before risky changes) / about 30 minutes |
+
+### Monthly restore drill (live PC stack)
+
+1. Pick the newest file in `deploy\local-tunnel\backups` **and** the newest copy in `OFFSITE_DIR` (the offsite copy is the one that matters when the PC is gone).
+2. Run the drill. It verifies the checksum, decrypts, restores into a throwaway database inside the db container and compares row counts:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\backup.ps1 -DrillFile "E:\kroybela-backups\kroybela-20261224T023000Z.dump.enc"
+   ```
+   Expect `DRILL PASSED` (exit code 0). `DRILL FAILED` means: wrong `BACKUP_PASSPHRASE`, damaged file, or incompatible archive: take a new backup now and investigate.
+3. Once a quarter, do the drill from the **offsite copy on a different PC** with only the passphrase from the password manager
+   (Docker + Git for Windows' openssl): `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:KB_BACKUP_PASSPHRASE -in X.dump.enc | pg_restore --list`.
+4. Write the date, file name and result in the operations log. Check `Get-ScheduledTask -TaskName 'KroyBela*' | Get-ScheduledTaskInfo` (`LastTaskResult` must be 0).
+
+### Disaster recovery (live PC stack): database lost or damaged
+
+1. Stop the app, keep the database running: `docker compose -p kroybela-live -f deploy\local-tunnel\compose.yml --env-file deploy\local-tunnel\.env.live stop web api`.
+2. Take a backup of what is left (`backup.ps1 damaged`) unless the database cannot start.
+3. Recreate the database and restore (PowerShell; the passphrase comes from `.env.live`, do not paste it into the command):
+   ```powershell
+   $db = (docker ps -q --filter "label=com.docker.compose.project=kroybela-live" --filter "label=com.docker.compose.service=db")
+   docker exec $db psql -U kroybela -d postgres -c "DROP DATABASE IF EXISTS kroybela WITH (FORCE)" -c "CREATE DATABASE kroybela WITH TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'"
+   $env:KB_BACKUP_PASSPHRASE = ((Get-Content deploy\local-tunnel\.env.live | Select-String '^BACKUP_PASSPHRASE=').Line -replace '^BACKUP_PASSPHRASE=','')
+   cmd /c "openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:KB_BACKUP_PASSPHRASE -in <backup>.dump.enc | docker exec -i $db pg_restore -U kroybela -d kroybela --no-owner --no-privileges --exit-on-error --single-transaction"
+   Remove-Item Env:KB_BACKUP_PASSPHRASE
+   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\apply-db-roles.ps1 -Verify   # re-applies ownership and grants
+   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\start.ps1
+   ```
+   (`openssl` is the one from Git for Windows: `C:\Program Files\Git\usr\bin\openssl.exe` if it is not on the PATH. If the volume is gone
+   completely, start the stack once so the database is created with its roles, then restore as above.)
+4. Restore uploaded images from `uploads.tgz` (DEPLOY_LOCAL_TUNNEL.md, Backups) if the volume was lost.
+5. Check the shop, place a test order, then reconcile orders placed after the backup time (SSLCommerz dashboard, COD records).
 
 ## What must be protected
 

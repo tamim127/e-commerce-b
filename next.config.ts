@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { privateCacheHeaderRules, publicCacheHeaderRules } from "./src/lib/edge-cache";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -59,10 +60,23 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self)" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          // HSTS is intentionally left to the hosting layer (it must only be sent over HTTPS on the real domain).
-          ...(isProd ? [{ key: "Content-Security-Policy", value: csp }] : []),
+          // Cross-origin isolation of the window (popups opened by the page keep working; the payment gateway is a redirect).
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+          ...(isProd
+            ? [
+                // HSTS: browsers honour it only over HTTPS (the public Cloudflare hostname) and ignore it on http://127.0.0.1.
+                // 6 months, no includeSubDomains/preload (the hostname sits under a shared public suffix; raise later on a real domain).
+                { key: "Strict-Transport-Security", value: "max-age=15552000" },
+                { key: "Content-Security-Policy", value: csp },
+              ]
+            : []),
         ],
       },
+      // Anonymous public pages: CDN-cacheable HTML (rules and conditions: src/lib/edge-cache.ts). Declared after the
+      // catch-all rule so its Cache-Control wins; every other route keeps Next's private/no-store default.
+      ...privateCacheHeaderRules(),
+      ...publicCacheHeaderRules(),
     ];
   },
   turbopack: {

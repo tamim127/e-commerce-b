@@ -5,6 +5,9 @@ import { AppError, CurrentUser, OptionalAuth, Public, RequirePermissions, type A
 import { hashRequest, IdempotencyService, requireIdempotencyKey } from "../../common/idempotency.service";
 import { appConfig, type AppConfig } from "../../config/app.config";
 import { RedisService } from "../../common/redis/redis.service";
+import { ipRateKey } from "../../common/client-ip";
+import { OrderThrottle } from "../../common/throttle";
+import type { Prisma } from "../../generated/prisma/client";
 import { TrackOrderLimiter } from "./track-limiter";
 import { CreateOrderDto } from "../checkout/dto/checkout.dto";
 import {
@@ -19,6 +22,16 @@ import { ORDER_TOKEN_HEADER, orderTokenFrom } from "./order-access";
 import { ordersConfig, type OrdersConfig } from "./orders.config";
 import { OrdersAdminService } from "./orders-admin.service";
 import { OrdersService } from "./orders.service";
+
+/** Removes the one-time `accessToken` from a response before it is persisted for idempotent replays. */
+export function stripGuestToken(body: Prisma.InputJsonValue): Prisma.InputJsonValue {
+  if (body && typeof body === "object" && !Array.isArray(body) && "accessToken" in body) {
+    const { accessToken: _dropped, ...rest } = body as Record<string, Prisma.InputJsonValue>;
+    void _dropped;
+    return { ...rest, accessTokenRedacted: true };
+  }
+  return body;
+}
 
 @ApiTags("orders")
 @Controller()
@@ -35,26 +48,31 @@ export class OrdersController {
   ) {
     // THROTTLE_ENABLED=false (A01 AppConfig.throttle) disables it, e.g. for QA sweeps.
     this.trackLimiter = new TrackOrderLimiter(
-      () => (redis.client && redis.client.status === "ready" ? redis.client : null),
+      () => redis.usable(),
       cfg.trackOrderLimit,
       10 * 60_000,
       app.throttle.enabled,
       Date.now,
       app.throttle.keyPrefix,
+      { onSuccess: () => redis.reportSuccess(), onFailure: () => redis.reportFailure() },
     );
   }
 
   @Post("orders")
+  @OrderThrottle()
   @OptionalAuth()
   @ApiHeader({ name: "Idempotency-Key", required: true })
   @ApiOperation({ summary: "Place an order from the server cart (guest or customer). Totals are computed by the server." })
-  place(@Body() dto: CreateOrderDto, @Req() req: Request, @CurrentUser() user?: AuthenticatedUser) {
+  async place(@Body() dto: CreateOrderDto, @Req() req: Request, @CurrentUser() user?: AuthenticatedUser) {
     const key = requireIdempotencyKey(req);
     const hash = hashRequest({ body: dto, userId: user?.id ?? null, cart: req.cookies?.kb_cart ? hashRequest(req.cookies.kb_cart) : null });
-    return this.idempotency.execute(key, "POST /orders", hash, () => this.orders.place(dto, req, user), {
+    const result = await this.idempotency.execute(key, "POST /orders", hash, () => this.orders.place(dto, req, user), {
       userId: user?.id ?? null,
       responseStatus: 201,
+      // The guest access token is a bearer secret: it is never written to idempotency_keys (replays re-issue it, below).
+      sanitize: stripGuestToken,
     });
+    return this.orders.reissueRedactedGuestToken(result);
   }
 
   @Get("orders/:orderNumber")
@@ -79,7 +97,7 @@ export class OrdersController {
   @ApiOperation({ summary: "Public tracking by order number + phone (rate limited, minimal data)" })
   async track(@Body() dto: TrackOrderDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     // Counted per IP before the lookup, so failed guesses use up the budget too. Keys are hashed (no IP stored in Redis).
-    const retryAfter = await this.trackLimiter.hit(`track:${req.ip ?? "unknown"}`);
+    const retryAfter = await this.trackLimiter.hit(`track:${ipRateKey(req.ip)}`);
     if (retryAfter > 0) {
       res.setHeader("Retry-After", String(retryAfter));
       throw new AppError(429, "RATE_LIMITED", "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", { details: { retryAfter } });

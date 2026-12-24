@@ -77,3 +77,12 @@ Everything compiles: `npx tsc --noEmit` exit 0; eslint clean on all touched file
 2. Log shared edits in SHARED_EDITS: order-success.tsx (A08), product-purchase-panel.tsx, wishlist-button.tsx, mobile-tab-bar.tsx (all re-read before editing).
 3. Build the motion variant from `src-M0` plus only the A07 motion files. Then: screenshots/short notes per effect; check view transitions (see "Page transitions"); Lighthouse mobile home M0 vs motion (5 runs x 2, interleaved); scroll-matrix and a11y rerun.
 4. Full Vitest, tsc, eslint and the dead-API build (`.next-a07`, delete it afterwards, restore tsconfig.json byte-for-byte if it changed).
+
+## Resume pass 2026-12-24 (A07)
+- Countdown test fixed: the component was right (display = floor(remaining)); the test expected a tick that happens 1 s later. Vitest 28 files / 207 tests pass.
+- ViewTransition wrapper REMOVED (measured, see SHARED_EDITS 09:40). Demo build, Playwright mobile 390x844, 7 runs, no throttling: home LCP median 256 ms with wrapper vs 184 ms without; categories 192 vs 144; CLS 0 in both. Wrapper also fired view transitions on first load. Dead `.kb-page` CSS removed.
+- Browser checks (demo build, Playwright): fly-to-cart flyer present mid-flight in normal motion, none with prefers-reduced-motion; scroll-reveal sections fade in (opacity 0.77 mid-entry) and show at opacity 1 with reduced motion; no page errors. Screenshots: scratchpad `shots/fly-to-cart-midflight.png`, `shots/home-reveal.png`.
+- 404 pages (/zzz, /product/x, /category/x): one header and one footer each.
+- Production build, API_INTERNAL_URL=http://127.0.0.1:4999, Turbopack, in a snapshot of HEAD: exit 0, 0 "Unexpected cache miss" lines.
+- NOT checked in a browser yet: confetti on order success, wishlist heart burst, badge bounce (my probe was inconclusive), festival tokens, flip countdown on a real deal (the today-deal section is another agent's untracked file), FEATURES_V2 "Changes" publish for FlipCountdown and data-festival.
+- Tooling note: a webpack build of a snapshot does not run Tailwind (no postcss config; Tailwind runs via the turbopack loader in next.config.ts), so use Turbopack for visual checks. Junction node_modules needs `turbopack.root` set to "C:/" in the snapshot only.

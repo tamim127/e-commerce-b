@@ -206,6 +206,11 @@ export class RolesService {
 
       await tx.userRole.deleteMany({ where: { userId, roleId: { in: removed.map((r) => r.id) } } });
       if (added.length) await tx.userRole.createMany({ data: added.map((r) => ({ userId, roleId: r.id, grantedById: actor.id })) });
+      // A role change ends every session of that user (H4): a session issued under the old privileges (or with the
+      // customer-length lifetime) must not survive; they sign in again and get the lifetime of their new role.
+      if (added.length || removed.length) {
+        await tx.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+      }
       const after = roles.map((r) => r.name).sort();
       await this.audit.record(
         {

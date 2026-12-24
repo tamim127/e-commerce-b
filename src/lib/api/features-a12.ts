@@ -10,7 +10,9 @@
  *  - chat links are never invented: empty or invalid values hide that button.
  */
 import { IS_DEMO } from "@/config/app-mode";
+import { SITE_CONFIG } from "@/config/site";
 import { apiFetch } from "./client";
+import type { ShippingMethodDto } from "./dto";
 
 export const FESTIVAL_THEMES = ["none", "eid", "boishakh", "victory", "winter"] as const;
 export type FestivalTheme = (typeof FESTIVAL_THEMES)[number];
@@ -80,7 +82,7 @@ export const DEFAULT_DELIVERY_ESTIMATES = {
   outsideDhaka: { minDays: 3, maxDays: 5 },
 } as const satisfies FeatureSettings["deliveryEstimates"];
 
-export const DEFAULT_FREE_DELIVERY_THRESHOLD = 1500;
+export const DEFAULT_FREE_DELIVERY_THRESHOLD = SITE_CONFIG.freeShippingThreshold;
 
 // ---------- validation helpers ----------
 
@@ -196,10 +198,30 @@ export function mapFeatureSettings(dto: FeatureSettingsDto | null | undefined): 
 }
 
 /** Browser read of the public settings. Never throws: failures give the defaults (welcome offer off). */
+/**
+ * Free delivery is waived only for a method whose own `freeShippingThreshold` is set (backend
+ * `freeDeliveryThresholdFor`, shipping-rules.ts). The bar and cart describe the standard method, so a standard
+ * method with a null threshold switches the bar off, even when the owner setting has an amount. Methods that are
+ * not sent (read failed or no standard method listed) leave the owner value unchanged: the checkout quote decides.
+ */
+export function applyStandardMethodWaiver(
+  settings: FeatureSettings,
+  methods: ReadonlyArray<{ code?: string | null; freeShippingThreshold?: number | string | null }> | null | undefined,
+): FeatureSettings {
+  const standard = methods?.find((m) => m.code === "standard");
+  if (!standard || settings.freeDeliveryThreshold === null) return settings;
+  return standard.freeShippingThreshold == null ? { ...settings, freeDeliveryThreshold: null } : settings;
+}
+
 export async function fetchFeatureSettings(): Promise<FeatureSettings> {
   if (IS_DEMO) return defaultFeatureSettings(true);
   try {
-    return mapFeatureSettings(await apiFetch<FeatureSettingsDto>("/content/site", { timeoutMs: 8_000 }));
+    const [site, methods] = await Promise.all([
+      apiFetch<FeatureSettingsDto>("/content/site", { timeoutMs: 8_000 }),
+      apiFetch<ShippingMethodDto[] | { items: ShippingMethodDto[] }>("/shipping/methods", { timeoutMs: 8_000 }).catch(() => null),
+    ]);
+    const list = Array.isArray(methods) ? methods : methods?.items;
+    return applyStandardMethodWaiver(mapFeatureSettings(site), list);
   } catch {
     return defaultFeatureSettings(false);
   }

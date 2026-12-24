@@ -8,13 +8,15 @@ import { RequirePermission } from "../require-permission";
 import { Card, PageHeader } from "../ui";
 import { CampaignsPanel } from "./campaigns-panel";
 import { CouponsPanel } from "./coupons-panel";
+import { TodayDealPanel } from "./today-deal-panel";
 
-type Tab = "coupons" | "flash-sales" | "banners";
+type Tab = "coupons" | "flash-sales" | "banners" | "deal";
 
 const TABS: { id: Tab; label: string; perm: string }[] = [
   { id: "coupons", label: "কুপন", perm: "coupons:write" },
   { id: "flash-sales", label: "ফ্ল্যাশ সেল", perm: "campaigns:write" },
   { id: "banners", label: "প্রচারণা ব্যানার", perm: "campaigns:write" },
+  { id: "deal", label: "আজকের ডিল", perm: "campaigns:write" },
 ];
 
 export function MarketingScreen() {
@@ -67,7 +69,10 @@ function Marketing() {
       </div>
       <div role="tabpanel" id={`mkt-panel-${active}`} aria-labelledby={`mkt-tab-${active}`}>
         <Card>
-          {active === "coupons" ? <CouponsPanel /> : active === "flash-sales" ? <CampaignsPanel key="flash" type="FLASH_SALE" /> : <CampaignsPanel key="banner" type="BANNER" />}
+          {active === "coupons" ? <CouponsPanel /> : null}
+          {active === "flash-sales" ? <CampaignsPanel key="flash" type="FLASH_SALE" /> : null}
+          {active === "banners" ? <CampaignsPanel key="banner" type="BANNER" /> : null}
+          {active === "deal" ? <TodayDealPanel /> : null}
         </Card>
       </div>
     </>

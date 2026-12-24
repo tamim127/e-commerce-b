@@ -82,6 +82,11 @@ describe("Redis (e2e)", () => {
       });
       try {
         // createTestApp assigns a random prefix, then applies env overrides: the explicit prefix wins.
+        // The connection is opened in the background at boot; until it is `ready` limits are counted in memory
+        // (requests never wait for a connecting/down Redis), so wait for it like a warmed-up instance.
+        const redis = t2.app.get(RedisService);
+        for (let i = 0; i < 100 && redis.client?.status !== "ready"; i++) await new Promise((r) => setTimeout(r, 50));
+        expect(redis.client?.status).toBe("ready");
         const res = await t2.http().get(PROBE);
         expect(res.status).toBe(429);
       } finally {
@@ -108,6 +113,14 @@ describe("Redis (e2e)", () => {
     it("requests are still served (throttler falls back to memory)", async () => {
       await t.http().get("/health").expect(200);
       await t.http().get(PROBE).expect(200);
+    });
+
+    it("a dead Redis adds no per-request wait: 40 requests finish in well under one old command timeout each", async () => {
+      const started = Date.now();
+      for (let i = 0; i < 40; i++) await t.http().get(PROBE).expect(200);
+      // before the breaker/readiness gate each request could wait for the 1 s Redis command timeout
+      expect(Date.now() - started).toBeLessThan(4000);
+      expect(t.app.get(RedisService).usable()).toBeNull();
     });
   });
 

@@ -99,7 +99,7 @@ export const accountApi = {
   async profile(): Promise<ProfileDto> {
     return apiFetch<ProfileDto>("/me/profile");
   },
-  async updateProfile(input: { fullName?: string; email?: string; phone?: string }): Promise<ProfileDto> {
+  async updateProfile(input: { fullName?: string; email?: string; phone?: string; currentPassword?: string }): Promise<ProfileDto> {
     return apiFetch<ProfileDto>("/me/profile", { method: "PATCH", json: input });
   },
   async addresses(): Promise<AddressDto[]> {

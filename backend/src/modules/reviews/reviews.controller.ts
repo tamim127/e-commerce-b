@@ -2,20 +2,26 @@ import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, P
 import { ApiCookieAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
 import { CurrentUser, Public, RequirePermissions, type AuthenticatedUser } from "../../common/contracts";
+import { cacheKey, PublicCacheService } from "../../common/public-cache.service";
 import { AdminReviewsQueryDto, CreateReviewDto, ModerateReviewDto, ReviewsQueryDto } from "./dto/reviews.dto";
 import { ReviewsService } from "./reviews.service";
 
 @ApiTags("reviews")
 @Controller("products/:slug/reviews")
 export class ReviewsController {
-  constructor(private readonly reviews: ReviewsService) {}
+  constructor(
+    private readonly reviews: ReviewsService,
+    private readonly cache: PublicCacheService,
+  ) {}
 
   @Public()
   @Get()
   @Header("Cache-Control", "public, max-age=60, stale-while-revalidate=300")
   @ApiOperation({ summary: "Approved reviews with a rating summary" })
   list(@Param("slug") slug: string, @Query() q: ReviewsQueryDto) {
-    return this.reviews.listForProduct(slug, q);
+    const key = cacheKey("reviews", { slug, q }, 400);
+    const load = () => this.reviews.listForProduct(slug, q);
+    return key ? this.cache.wrap(key, ["catalog"], 30_000, load) : load();
   }
 
   @Get("eligibility")

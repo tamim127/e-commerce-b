@@ -34,6 +34,7 @@ export type AdminIcon =
   | "brands"
   | "orders"
   | "customers"
+  | "carts"
   | "inventory"
   | "marketing"
   | "content"
@@ -73,6 +74,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { href: "/admin/orders", label: "অর্ডার", icon: "orders", anyOf: ["orders:read"] },
       { href: "/admin/customers", label: "গ্রাহক", icon: "customers", anyOf: ["customers:read"] },
+      { href: "/admin/abandoned-carts", label: "পরিত্যক্ত কার্ট", icon: "carts", anyOf: ["customers:read"] },
       { href: "/admin/marketing", label: "মার্কেটিং", icon: "marketing", anyOf: ["coupons:write", "campaigns:write"] },
     ],
   },

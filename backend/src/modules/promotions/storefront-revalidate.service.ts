@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
+import { PublicCacheService } from "../../common/public-cache.service";
 import { commerceConfig, type CommerceConfig } from "../catalog/commerce.config";
 
 /**
@@ -12,10 +13,15 @@ import { commerceConfig, type CommerceConfig } from "../catalog/commerce.config"
 export class StorefrontRevalidateService {
   private readonly logger = new Logger(StorefrontRevalidateService.name);
 
-  constructor(@Inject(commerceConfig.KEY) private readonly cfg: CommerceConfig) {}
+  constructor(
+    @Inject(commerceConfig.KEY) private readonly cfg: CommerceConfig,
+    private readonly publicCache: PublicCacheService,
+  ) {}
 
   notify(tags: string[], reason: string): void {
     const unique = [...new Set(tags)].filter(Boolean);
+    // The API's own read cache is dropped whether or not the Next revalidation is configured.
+    if (unique.length > 0) this.publicCache.invalidate();
     if (!this.cfg.revalidateUrl || !this.cfg.revalidateSecret || unique.length === 0) {
       this.logger.debug({ tags: unique, reason }, "storefront revalidation not configured; skipped");
       return;

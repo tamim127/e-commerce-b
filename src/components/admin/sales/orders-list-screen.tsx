@@ -8,6 +8,7 @@ import { count, dateTime, ORDER_STATUS, PAYMENT_PROVIDER, PAYMENT_STATUS, status
 import { dhakaDayEndIso, dhakaDayStartIso, ORDER_STATUSES, PAYMENT_STATUSES, type AdminOrderListItem } from "@/lib/admin/sales-types";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
 import { useDebounced } from "@/lib/admin/use-debounced";
+import { riskFlagsOf } from "@/lib/admin/v2";
 import { RequirePermission } from "../require-permission";
 import { Card, FilterSelect, PageHeader, Pagination, QueryBoundary, SearchBox, StatusBadge, Table, Td, Th, Toolbar } from "../ui";
 
@@ -142,6 +143,11 @@ function OrdersList() {
                           {o.customerPhone}
                           {o.isGuest ? " · অতিথি" : ""}
                         </p>
+                        {riskFlagsOf(o).length > 0 ? (
+                          <p className="mt-1">
+                            <StatusBadge tone="warning" label={`সতর্কতা: ${count(riskFlagsOf(o).length)}`} />
+                          </p>
+                        ) : null}
                       </Td>
                       <Td className="whitespace-nowrap">{dateTime(o.placedAt)}</Td>
                       <Td>

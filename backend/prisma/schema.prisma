@@ -193,6 +193,9 @@ model User {
 
   @@index([status, createdAt])
   @@index([phone])
+  /// Admin customer search (ILIKE on email and name).
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "users_email_trgm_idx")
+  @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "users_full_name_trgm_idx")
   @@map("users")
 }
 
@@ -369,6 +372,7 @@ model Brand {
 
   products Product[]
 
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "brands_name_trgm_idx")
   @@map("brands")
 }
 
@@ -428,6 +432,9 @@ model Product {
   /// Trigram indexes for ILIKE search on names (pg_trgm).
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_name_trgm_idx")
   @@index([nameEn(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_name_en_trgm_idx")
+  /// Hardening: the remaining ILIKE columns of public and admin product search.
+  @@index([sku(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_sku_trgm_idx")
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_slug_trgm_idx")
   @@map("products")
 }
 
@@ -456,6 +463,7 @@ model ProductVariant {
   stockAlerts        StockAlert[]
 
   @@index([productId, position])
+  @@index([sku(ops: raw("gin_trgm_ops"))], type: Gin, map: "product_variants_sku_trgm_idx")
   @@map("product_variants")
 }
 
@@ -642,6 +650,8 @@ model Order {
   @@index([status, createdAt])
   @@index([paymentStatus, createdAt])
   @@index([customerPhone])
+  /// Guest-order claiming and first-order coupon checks look orders up by email.
+  @@index([customerEmail])
   @@index([shippingMethodId])
   @@index([couponId])
   @@index([createdAt])

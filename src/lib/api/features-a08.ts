@@ -196,33 +196,127 @@ export const orderActionsApi = {
 
 // ---------- #18 invoice ----------
 
+/** GET /me/orders/:n/invoice (backend InvoiceView). Money in Taka. */
 export interface InvoiceDto {
+  invoiceNumber?: string | null;
+  orderNumber?: string | null;
+  invoiceDate?: string | null;
   shop?: { name?: string | null; address?: string | null; phone?: string | null; email?: string | null } | null;
+  order?: { status?: string | null; statusLabel?: string | null; placedAt?: string | null } | null;
+  customer?: { fullName?: string | null; email?: string | null; phone?: string | null } | null;
+  shippingAddress?: { fullName?: string | null; phone?: string | null; addressLine?: string | null; upazila?: string | null; district?: string | null; division?: string | null } | null;
+  shippingMethod?: string | null;
+  payment?: { method?: string | null; methodLabel?: string | null; status?: string | null; statusLabel?: string | null } | null;
+  lines?: Array<{ name?: string | null; variantLabel?: string | null; sku?: string | null; unitPrice?: number | string | null; quantity?: number | string | null; lineTotal?: number | string | null }> | null;
+  subtotal?: number | string | null;
+  discount?: number | string | null;
+  shipping?: number | string | null;
+  tax?: number | string | null;
+  total?: number | string | null;
+  amountDue?: number | string | null;
+  currency?: string | null;
+  couponCode?: string | null;
   amountInWordsBn?: string | null;
   trackingUrl?: string | null;
-  order?: OrderDto | null;
-  paymentStatus?: string | null;
 }
 
-export interface InvoiceExtras {
+export interface InvoiceLine {
+  name: string;
+  variantLabel: string | null;
+  sku: string | null;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface InvoiceView {
+  invoiceNumber: string;
+  orderNumber: string;
+  invoiceDate: string;
+  /** Shop facts from business settings; null when none are set. */
   shop: { name: string; address: string; phone: string; email: string } | null;
+  status: string;
+  statusLabel: string;
+  placedAt: string;
+  customer: { fullName: string; email: string; phone: string };
+  shippingAddress: { fullName: string; phone: string; addressLine: string; upazila: string; district: string; division: string };
+  shippingMethod: string;
+  paymentMethodLabel: string;
+  paymentStatus: string;
+  paymentStatusLabel: string;
+  lines: InvoiceLine[];
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  tax: number;
+  total: number;
+  amountDue: number;
+  currency: string;
+  couponCode: string | null;
+  /** Amount in Bangla words (server); null when the API does not send it. */
   amountInWordsBn: string | null;
   trackingUrl: string | null;
-  order: Order | null;
+}
+
+const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+const textOrNull = (v: unknown): string | null => text(v) || null;
+
+export function mapInvoice(dto: InvoiceDto): InvoiceView {
+  const shopName = text(dto.shop?.name);
+  const shopAddress = text(dto.shop?.address);
+  const shopPhone = text(dto.shop?.phone);
+  const shopEmail = text(dto.shop?.email);
+  const shop = shopName || shopAddress || shopPhone || shopEmail ? { name: shopName, address: shopAddress, phone: shopPhone, email: shopEmail } : null;
+  const orderNumber = text(dto.orderNumber);
+  const addr = dto.shippingAddress;
+  return {
+    invoiceNumber: text(dto.invoiceNumber) || `INV-${orderNumber}`,
+    orderNumber,
+    invoiceDate: text(dto.invoiceDate),
+    shop,
+    status: text(dto.order?.status),
+    statusLabel: text(dto.order?.statusLabel),
+    placedAt: text(dto.order?.placedAt) || text(dto.invoiceDate),
+    customer: { fullName: text(dto.customer?.fullName), email: text(dto.customer?.email), phone: text(dto.customer?.phone) },
+    shippingAddress: {
+      fullName: text(addr?.fullName),
+      phone: text(addr?.phone),
+      addressLine: text(addr?.addressLine),
+      upazila: text(addr?.upazila),
+      district: text(addr?.district),
+      division: text(addr?.division),
+    },
+    shippingMethod: text(dto.shippingMethod),
+    paymentMethodLabel: text(dto.payment?.methodLabel) || text(dto.payment?.method),
+    paymentStatus: text(dto.payment?.status),
+    paymentStatusLabel: text(dto.payment?.statusLabel),
+    lines: (dto.lines ?? []).map((l) => ({
+      name: text(l.name),
+      variantLabel: textOrNull(l.variantLabel),
+      sku: textOrNull(l.sku),
+      unitPrice: toNumber(l.unitPrice),
+      quantity: Math.max(0, Math.trunc(toNumber(l.quantity))),
+      lineTotal: toNumber(l.lineTotal),
+    })),
+    subtotal: toNumber(dto.subtotal),
+    discount: toNumber(dto.discount),
+    shipping: toNumber(dto.shipping),
+    tax: toNumber(dto.tax),
+    total: toNumber(dto.total),
+    amountDue: toNumber(dto.amountDue, toNumber(dto.total)),
+    currency: text(dto.currency) || "BDT",
+    couponCode: textOrNull(dto.couponCode),
+    amountInWordsBn: textOrNull(dto.amountInWordsBn),
+    trackingUrl: textOrNull(dto.trackingUrl),
+  };
 }
 
 export const invoiceApi = {
-  /** GET /me/orders/:n/invoice (owner or token). null = endpoint not available or no access. */
-  async get(orderNumber: string, token?: string, opts: Signal = {}): Promise<InvoiceExtras | null> {
+  /** GET /me/orders/:n/invoice (owner cookie, or the guest order token). null = not available or no access. */
+  async get(orderNumber: string, token?: string, opts: Signal = {}): Promise<InvoiceView | null> {
     try {
       const dto = await apiFetch<InvoiceDto>(`/me/orders/${encodeURIComponent(orderNumber)}/invoice`, { signal: opts.signal, ...tokenHeader(token) });
-      const shop = dto?.shop;
-      return {
-        shop: shop ? { name: shop.name?.trim() ?? "", address: shop.address?.trim() ?? "", phone: shop.phone?.trim() ?? "", email: shop.email?.trim() ?? "" } : null,
-        amountInWordsBn: dto?.amountInWordsBn?.trim() || null,
-        trackingUrl: dto?.trackingUrl?.trim() || null,
-        order: dto?.order ? mapOrder(dto.order) : null,
-      };
+      return dto ? mapInvoice(dto) : null;
     } catch (error) {
       if (isMissingEndpoint(error) || (error instanceof ApiError && (error.status === 401 || error.status === 403))) return null;
       throw error;

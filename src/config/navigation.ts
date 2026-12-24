@@ -7,6 +7,7 @@ export interface NavLink {
 export const UTILITY_LINKS: NavLink[] = [
   { label: "নতুন পণ্য", href: "/category/fashion" },
   { label: "অফার", href: "/#flash-sale" },
+  { label: "উপহার খুঁজুন", href: "/gift-finder" },
   { label: "ব্র্যান্ড", href: "/#brands" },
   { label: "অর্ডার ট্র্যাক করুন", href: "/track-order" },
 ];

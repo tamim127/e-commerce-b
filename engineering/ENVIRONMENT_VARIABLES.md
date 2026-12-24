@@ -40,7 +40,10 @@ Per-environment columns: dev = local, test = CI/e2e, stg/prod = staging/producti
 | `APP_URL` | O | N | `http://localhost:3000` | same | same | public https origin | links in emails |
 | `COOKIE_SECURE` | O | N | true in production | `false` | unset | **unset/true** | never false over https |
 | `COOKIE_DOMAIN` | O | N | host-only | empty | empty | empty unless subdomains must share | (A03) |
-| `SESSION_IDLE_DAYS` / `SESSION_ABSOLUTE_DAYS` | O | N | 30 / 90 | | | contract values | (A03) |
+| `SESSION_IDLE_DAYS` / `SESSION_ABSOLUTE_DAYS` | O | N | 30 / 90 | | | contract values | customers (A03) |
+| `STAFF_SESSION_IDLE_HOURS` / `STAFF_SESSION_ABSOLUTE_DAYS` | O | N | 8 / 7 | | | 8 / 7 | staff/admin = any role other than `customer`; existing longer staff sessions are cut to this at the next request (H4) |
+| `AUTH_LOCKOUT_FAILURES` / `_WINDOW_MINUTES` | O | N | 10 / 15 | | | 10 / 15 | failed logins per ACCOUNT (any IP) before logins for that email get 429 until the window ends |
+| `AUTH_IP_FAILURE_LIMIT` / `_WINDOW_MINUTES` | O | N | 30 / 10 | | | 30 / 10 | failed logins per IP (IPv6 /64) across ALL emails: credential stuffing |
 | `TRUST_PROXY` | O | N | `false` | `false` | `false` | `1` behind TLS proxy -> Next -> API (see DEPLOYMENT_GUIDE "Client IP") | wrong value = shared rate-limit bucket or spoofable IP |
 | `LOG_LEVEL` | O | N | `info` | `info`/`debug` | `warn` | `info` | |
 | `LOG_PRETTY` | O | N | false | `true` optional | false | false (ignored in production) | needs dev dep pino-pretty |
@@ -51,6 +54,25 @@ Per-environment columns: dev = local, test = CI/e2e, stg/prod = staging/producti
 | `THROTTLE_INTERNAL_LIMIT` | O | N | 3000 | | | 3000 (tune with traffic) | D15: requests per `THROTTLE_GLOBAL_TTL_MS` window per route for the shared internal-caller bucket (all web servers together) |
 | `THROTTLE_AUTH_LIMIT` / `_TTL_MS` | O | N | 5 / 60000 | | | contract | per IP+email (A03) |
 | `TRACK_ORDER_LIMIT` | O | N | 10 | | | 10 | per 10 min per IP (A05) |
+| `THROTTLE_ORDER_LIMIT` / `_TTL_MS` | O | N | 10 / 600000 | | raise for sweeps | 10 / 600000 | `POST /orders` per IP (IPv6 /64) |
+| `ORDER_CONTACT_LIMIT` / `ORDER_CONTACT_WINDOW_MINUTES` | O | N | 6 / 60 | | raise for sweeps | 6 / 60 | order attempts per phone and per email |
+| `THROTTLE_COUPON_LIMIT` / `_TTL_MS` | O | N | 10 / 600000 | | | 10 / 600000 | `POST /cart/coupon` per IP |
+| `THROTTLE_CART_ADD_LIMIT` / `_TTL_MS` | O | N | 60 / 60000 | | | 60 / 60000 | `POST /cart/items` per IP |
+| `THROTTLE_CART_CREATE_LIMIT` / `_TTL_MS` | O | N | 120 / 3600000 | | | 120 / 3600000 | NEW cookie-less guest carts per IP (rows created). Mobile carrier NAT: raise if real shoppers get 429 |
+| `ORDER_JOBS_INTERVAL_MINUTES` | O | N | 5 | | | 5 | expire-unpaid and COD auto-cancel job interval |
+| `DB_POOL_MAX` / `DB_POOL_TIMEOUT_MS` | O | N | 30 / 3000 (or `connection_limit` / `pool_timeout` in `DATABASE_URL`) | | | 30; Postgres `max_connections` is 100: leave about 10 for migrate, backup, admin sessions | per API instance |
+| `DB_IDLE_TIMEOUT_MS` | O | N | 30000 | | | 30000 | |
+| `DB_STATEMENT_TIMEOUT_MS` / `DB_IDLE_IN_TRANSACTION_TIMEOUT_MS` | O | N | 15000 / 30000 | | | 15000 / 30000 | server-side, per connection; 0 = none |
+| `DB_POOL_QUEUE_MAX` / `LOAD_SHED_RETRY_AFTER_S` | O | N | 120 / 3 | | | 120 / 3 | load shedding: 503 + Retry-After when more requests wait for a connection (0 = off). Cached public GET hits are never shed, only their misses |
+| `DB_MAX_PARALLEL_WORKERS_PER_GATHER` | O | N | 0 | | | 0 | session option on every API connection; parallel workers cost more than they save for storefront queries |
+| `WEB_WORKERS` / `WEB_WORKER_HEAP_MB` | O | N | auto (max 2) / 384 | | | 2 / 384 | web container only (scripts/web-cluster.mjs): number of Next processes behind port 3000 and V8 heap cap of each |
+| `WEB_MICROCACHE` / `WEB_MICROCACHE_TTL_S` / `WEB_MICROCACHE_STALE_S` | O | N | on / 30 / 300 | | | on / 30 / 300 | web container: in-process cache of anonymous public pages (scripts/web-microcache.cjs); `0` switches it off |
+| `HTTP_HANDLER_TIMEOUT_MS` / `HTTP_REQUEST_RECEIVE_TIMEOUT_MS` | O | N | 30000 / 120000 | | | 30000 / 120000 | handler timeout answers 503; receive timeout = Node `server.requestTimeout` |
+| `REDIS_COMMAND_TIMEOUT_MS` / `REDIS_BREAKER_FAILURES` / `REDIS_BREAKER_COOLDOWN_MS` | O | N | 500 / 3 / 10000 | | | 500 / 3 / 10000 | Redis-down behaviour: memory fallback, circuit breaker |
+| `ALLOW_UNSAFE_PRODUCTION_CONFIG` | O | N | unset | | | **unset** | with `NODE_ENV=production` the API refuses unsafe values (TRUST_PROXY=false, COOKIE_SECURE=false, SWAGGER_ENABLED=true, THROTTLE_ENABLED=false, PAYMENT_SANDBOX_ENABLED=true, localhost APP_URL); `true` is a logged, temporary opt-out |
+| `JOBS_ENABLED` | O | N | on (off when `NODE_ENV=test`) | | off | on | background jobs |
+| `RETENTION_EXPIRED_TOKENS_DAYS` / `_IDEMPOTENCY_HOURS` / `_GUEST_CARTS_DAYS` / `_EMAIL_OUTBOX_DAYS` / `_TOKEN_MAIL_HOURS` | O | N | 7 / 48 / 30 / 30 / 48 | | | 7 / 48 / 30 / 30 / 48 | purge windows, see `contracts/ops-retention.md` |
+| `MEDIA_ALLOWED_IMAGE_HOSTS` | O | N | empty | any https in dev | | **list the image CDN hosts** | admin-entered image URLs: `/media/...` always, remote https only from these hosts (`*.example.com` ok); empty in production = no remote host |
 | `MAIL_TRANSPORT` | O | N | `outbox` | `outbox` | `outbox` | `smtp` only once a provider is approved (B5) | |
 | `MAIL_FROM` | P (smtp) | N | - | - | - | sender address | |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` | P (smtp) | N | - | - | - | provider | |
@@ -98,7 +120,11 @@ Every database MUST be UTF8 (Bengali text). `backend/scripts/db-create.mjs` crea
 |---|---|---|---|
 | `DATABASE_URL` | backup.sh | **Y** | `kb_backup` role; prefer `~/.pgpass` |
 | `TARGET_DATABASE_URL`, `ALLOW_NON_EMPTY_TARGET`, `APP_ROLE` | restore.sh | **Y** | |
-| `BACKUP_DIR`, `RETENTION_DAYS`, `MIN_KEEP`, `BACKUP_UPLOAD_CMD`, `PG_BIN` | backup.sh | N | |
+| `BACKUP_PASSPHRASE` | backup.sh, restore.sh, local-tunnel/backup.ps1 | **Y** | required: backups are encrypted (openssl aes-256-cbc); keep a copy in a password manager. `BACKUP_ALLOW_PLAINTEXT=1` = explicit test-only opt-out |
+| `OFFSITE_DIR`, `KEEP_DAILY` (7), `KEEP_WEEKLY` (4) | backup.sh, local-tunnel/backup.ps1 | N | second drive / synced folder; daily + weekly retention |
+| `KB_APP_PASSWORD`, `KB_MIGRATOR_PASSWORD`, `KB_BACKUP_PASSWORD` | local-tunnel (compose, new-env.ps1, apply-db-roles.ps1) | **Y** | least-privilege Postgres roles (db-roles.sql); the API/seed use kb_app, only `migrate` uses kb_migrator |
+| `SEED_DEMO_CATALOGUE=1` | backend/prisma/seed-dev.ts | N | explicit confirmation required to load demo data; never with NODE_ENV=production; not used by the live compose |
+| `BACKUP_DIR`, `RETENTION_DAYS`, `MIN_KEEP`, `BACKUP_UPLOAD_CMD`, `PG_BIN` | backup.sh | N | `MIN_KEEP` is the legacy name of `KEEP_DAILY`; `RETENTION_DAYS` is ignored |
 | `REGISTRY`, `ENVIRONMENT`, `IMAGE_TAG`, `RUN_MIGRATIONS` | deploy-host.sh, docker-compose.prod.yml | N | |
 | `HEALTH_RETRIES`, `HEALTH_DELAY`, `HEALTH_TIMEOUT` | healthcheck.sh | N | |
 

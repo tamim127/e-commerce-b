@@ -9,7 +9,11 @@
  * current storefront assumptions and are marked UNCONFIRMED until the owner confirms them.
  */
 import { Prisma, type PrismaClient } from "../src/generated/prisma/client";
+import { assertSeedableAccount, isDemoAccountEmail } from "../src/common/demo-accounts";
 import { createSeedClient, describeTarget } from "./seed-client";
+
+// Re-exported so every seed script can use the same guard (demo/example.test accounts are refused when NODE_ENV=production).
+export { assertSeedableAccount, isDemoAccountEmail };
 
 /** Permission catalogue from engineering/API_CONTRACTS.md. */
 export const PERMISSIONS: Record<string, string> = {
@@ -193,12 +197,54 @@ export async function seedReference(prisma: PrismaClient): Promise<void> {
       create: { key: s.key, value: s.value, isPublic: s.isPublic, description: s.description },
     });
   }
+
+  // Welcome offer (Features v2 #2): 10% off a first order, create-only so an admin's edits are never overwritten.
+  const welcome = await prisma.coupon.findUnique({ where: { code: "WELCOME10" }, select: { id: true } });
+  if (!welcome) {
+    await prisma.coupon.create({
+      data: {
+        code: "WELCOME10",
+        type: "PERCENT",
+        value: new Prisma.Decimal(10),
+        minSubtotal: new Prisma.Decimal(500),
+        maxDiscount: new Prisma.Decimal(200),
+        description: "প্রথম অর্ডারে ১০% ছাড়",
+        expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+        isActive: true,
+        firstOrderOnly: true,
+        isPublic: true,
+      },
+    });
+  }
+}
+
+/**
+ * NODE_ENV=production: demo/example staff accounts must not exist or be created. This script creates no accounts itself;
+ * it (1) refuses if an operator asks it to seed one through SEED_ADMIN_EMAIL, and (2) reports demo staff that are
+ * already present, so they get suspended before real customers arrive. Existing rows are never changed here.
+ */
+export async function guardDemoAccounts(prisma: PrismaClient, nodeEnv: string | undefined = process.env.NODE_ENV): Promise<number> {
+  if (nodeEnv !== "production") return 0;
+  if (process.env.SEED_ADMIN_EMAIL) assertSeedableAccount(process.env.SEED_ADMIN_EMAIL, nodeEnv);
+  const staff = await prisma.user.findMany({
+    where: { deletedAt: null, status: "ACTIVE", roles: { some: { role: { name: { not: "customer" } } } } },
+    select: { email: true },
+    take: 500,
+  });
+  const demo = staff.filter((u) => isDemoAccountEmail(u.email));
+  if (demo.length > 0) {
+    console.error(
+      `seed: WARNING ${demo.length} active demo/example staff account(s) exist in a PRODUCTION database. Suspend or delete them before real use (audit M7).`,
+    );
+  }
+  return demo.length;
 }
 
 async function main(): Promise<void> {
   const prisma = createSeedClient();
   try {
     console.log(`seed: reference data -> ${describeTarget()}`);
+    await guardDemoAccounts(prisma);
     await seedReference(prisma);
     const [permissions, roles, shipping, settings] = await Promise.all([
       prisma.permission.count(),

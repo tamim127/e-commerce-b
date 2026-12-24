@@ -12,6 +12,7 @@ import { FormError } from "@/components/forms/form-error";
 import { serverCartTotals } from "@/lib/api/cart-view";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { computeTotals, resolveCartLines, type CartTotals, type ResolvedLine } from "@/lib/cart";
+import { useFeatureSettings } from "@/components/conversion/use-feature-settings";
 import { formatCount } from "@/lib/format";
 import { useCartStore } from "@/stores/cart-store";
 import type { Product } from "@/types";
@@ -22,6 +23,7 @@ import { CouponForm } from "./coupon-form";
 
 export function CartView({ products }: { products: Product[] }) {
   const hydrated = useIsHydrated();
+  const { settings: featureSettings } = useFeatureSettings();
   const items = useCartStore((s) => s.items);
   const couponCode = useCartStore((s) => s.couponCode);
   const clear = useCartStore((s) => s.clear);
@@ -72,7 +74,7 @@ export function CartView({ products }: { products: Product[] }) {
     );
   }
 
-  const totals: CartTotals = server ? serverCartTotals(server) : computeTotals(lines, couponCode, new Date());
+  const totals: CartTotals = server ? serverCartTotals(server) : computeTotals(lines, couponCode, new Date(), featureSettings.freeDeliveryThreshold);
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
 
   return (

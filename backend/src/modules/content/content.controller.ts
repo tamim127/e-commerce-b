@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Public, RequirePermissions } from "@/common/contracts";
+import { cacheKey, PublicCacheService } from "@/common/public-cache.service";
 import { Audit, type AuditContext } from "../admin-dashboard/audit-context";
 import {
   CreateBannerDto,
@@ -17,7 +18,10 @@ import { ContentService } from "./content.service";
 @ApiTags("content")
 @Controller("content")
 export class PublicContentController {
-  constructor(private readonly content: ContentService) {}
+  constructor(
+    private readonly content: ContentService,
+    private readonly cache: PublicCacheService,
+  ) {}
 
   @Get("home")
   @Public()
@@ -25,14 +29,16 @@ export class PublicContentController {
     summary: "Live hero banners and enabled home sections (products are resolved by the storefront from each section's config)",
   })
   home() {
-    return this.content.getPublicHome();
+    return this.cache.wrap("content:home", ["content"], 30_000, () => this.content.getPublicHome());
   }
 
   @Get("pages/:slug")
   @Public()
   @ApiOperation({ summary: "A published page / policy by slug (404 when missing or unpublished)" })
   page(@Param("slug") slug: string) {
-    return this.content.getPublishedPage(slug);
+    const key = cacheKey("content:page", slug, 200);
+    const load = () => this.content.getPublishedPage(slug);
+    return key ? this.cache.wrap(key, ["content"], 60_000, load) : load();
   }
 }
 

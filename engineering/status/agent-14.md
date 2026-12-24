@@ -64,3 +64,15 @@ Lint, format:check and e2e have NOT been run yet.
    - api-commerce.md: add the endpoints
    - SHARED_EDITS: templates.ts, cart.service, inventory, commerce.module
 4. Run typecheck, lint, format:check, unit and e2e.
+
+## Resume 2026-12-24: all #2, #10, #14, #15, #16, #19 items done
+- #16 back in stock: StockAlertsModule imported by InventoryModule and CommerceModule. InventoryService.adjust, restockForOrder and recordInitial (variant) call onStockChanged in the same transaction. templates.ts logged in SHARED_EDITS.
+- #15 wallet and best coupon: `cart/coupon-wallet.service.ts`, `cart/coupon-wallet.controller.ts` (GET /me/coupons, GET /cart/coupons/best).
+- #14 today's deal: `promotions/deals.service.ts`, `deals.controller.ts`, `dto/deals.dto.ts`. Admin GET returns `{ deal }`.
+- #10 bought together: `catalog/bought-together.service.ts` and controller (co-purchase SQL, then same category by soldCount).
+- #19 abandoned carts: `cart/abandoned-carts.service.ts`, `cart/admin-abandoned-carts.controller.ts`, `cart/dto/abandoned-carts.dto.ts`.
+- #2 WELCOME10: create-only in `seedReference` (seed-dev calls it, so no separate seed-dev edit).
+- Tests: unit (stock-alerts domain, deals calendar, coupon-wallet lines; suites for stock-alerts, promotions, cart, catalog, inventory, mail = 9 suites, 73 tests pass). E2E `test/commerce-v2.e2e-spec.ts` on kb_a14: 16 pass. Existing commerce.e2e and orders.e2e on kb_a14: 57 pass. Typecheck exit 0. ESLint clean on the touched areas. Prettier: new files formatted; the repo's CRLF working-tree copies show prettier `endOfLine` warnings (also on untouched files).
+- Docs: engineering/contracts/api-commerce.md (Features v2 section), FEATURES_V2 Changes, SHARED_EDITS.
+- Not run: full `npm run lint` and `format:check` over the whole backend; `prisma/seed-dev` itself (needs SEED_DEV_PASSWORD).
+- The `backend/.env` file was left as it is (not opened). The e2e runs used DATABASE_URL on the command line.

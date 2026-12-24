@@ -120,3 +120,24 @@ State: every touched file compiles (typecheck 0, eslint clean on them). No serve
 - #18 invoice UI (/account/orders/[id]/invoice + guest page with token, print CSS, amount in words, tracking QR): NOT STARTED.
 Files touched in v2: src/lib/api/catalog.ts, src/lib/api/dto.ts, src/lib/api/mappers.ts, src/services/content.service.ts, src/lib/api/features-a08.ts (new), src/lib/bangla-words.ts (new), src/lib/qr.ts (new). Not yet logged in SHARED_EDITS (all in A08 area except src/lib/*.ts new files).
 Next steps on resume: 1) npx vitest run; 2) finish qr.ts verification + tests; 3) tests for mapSiteFeatures, features-a08 mappers, bangla-words; 4) build #17, #15, #16, #18 UI in that order; 5) typecheck/eslint/vitest; dead-API build to recheck 0 cache-miss warnings.
+
+## Features v2 resume pass (2026-12-24)
+Done and verified:
+- QR encoder (#18) verified: `src/lib/qr.ts` matches an independent reference encoder (qrcode-generator, fed UTF-8 bytes; its own default byte mode is Latin-1 only) for 3 strings under the same mask. Auto mask choice can differ from the reference (both valid). Regression test `src/lib/qr.test.ts` (reference SHA-256 of the module matrices). Tell A06: reuse `src/lib/qr.ts` (no dependency).
+- Tests: `src/lib/bangla-words.test.ts`, `src/lib/api/site-features.test.ts` (mapSiteFeatures), `src/lib/api/features-a08.test.ts` (wallet, stock alert, invoice mapping, isMissingEndpoint), `src/components/account/cancel-order-dialog.test.tsx` (3).
+- #17 cancel UI: `src/components/account/cancel-order-dialog.tsx` (reason, confirm step, `orderActionsApi.cancel`), used by account order page and guest success page (`order-success.tsx`, `replaceOrder`). Old one-click cancel removed.
+- #18 invoice: `src/app/invoice/page.tsx` (+ `instant = false`), `src/components/invoice/invoice-document.tsx`. Invoice API shape is InvoiceView (lines, totals, payment labels), mapped by `mapInvoice`. Linked from account order and success page.
+- #15 coupon wallet: `src/app/(shop)/account/coupons/page.tsx`, `src/components/account/coupon-wallet.tsx`; best coupon auto-apply in `src/components/cart/coupon-form.tsx` (`kb_coupon_auto_off` when removed in this tab). Verified in browser as guest: cart auto-applied GIFT200, remove sticks after reload.
+- #16 back in stock: `src/components/product/back-in-stock-alert.tsx` (in `product-purchase-panel.tsx`, shown only when out of stock), `src/app/(shop)/account/stock-alerts/page.tsx`, `src/components/account/stock-alerts-view.tsx`. Account nav has "কুপন" and "স্টক অ্যালার্ট".
+- API checked with curl on the running compiled backend (port 4108, kb_a08): `/me/coupons`, `/me/stock-alerts`, `/cart/coupons/best`, `/me/orders/:n/invoice`, `POST /me/orders/:n/cancel` (needs an allowed Origin header; returns CANCELLED). Test customer: a08-1798002904@example.test (its order KB-261223-9X5KKD was cancelled by this test).
+- Referrer-Policy/CSRF (status item): already fixed in code. `payments.controller.ts` sets `Referrer-Policy: strict-origin` on the sandbox page; helmet default `no-referrer` remains elsewhere (no other API HTML form found). Not changed by me (A05/A01 files).
+- Dev verification: `next dev` on port 3208 (NEXT_DIST_DIR=.next-a08, production API mode). Pages checked in browser as guest: /invoice (unavailable state, no console errors after `instant = false`), /account/coupons (guest prompt), /product/gf-gift-box (add to cart), /cart (auto-apply and remove).
+Typecheck: `npx tsc --noEmit` clean. Eslint: clean on all touched files. Vitest: full suite run (see final report).
+
+Not done / blocked:
+- Browser sign-in for the signed-in checks (cancel dialog, owner invoice, wallet list, stock-alert list). The auto-mode permission check blocked reading a local test password from the scratchpad, so I stopped there. The API calls above cover the server side. Needs the user's OK for a different approach (for example, the user signs in and checks, or an approved test password).
+- Back-in-stock button: no out-of-stock product in kb_a08 to see it in the browser; not visually verified.
+- Production build (`next build`, .next-a08) blocked by another agent's route `src/app/admin/print/invoice/[orderNumber]` (useParams outside Suspense during prerender). Not my file; the build has not passed in this tree yet.
+- Admin invoice and delivery label (A06 UI) not touched. Admin risk flags etc. not touched.
+- Next steps for owner: sign in with the test account in the browser; check cancel, invoice print (print preview), wallet and stock-alert lists; then re-run production build once the admin route is fixed.
+

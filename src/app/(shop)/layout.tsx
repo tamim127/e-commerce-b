@@ -1,8 +1,9 @@
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 import { OfflineBanner } from "@/components/layout/offline-banner";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { StorefrontExtras } from "@/components/conversion/storefront-extras";
 
 export default function ShopLayout({ children }: LayoutProps<"/">) {
   return (
@@ -17,16 +18,14 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
       {/* Not wrapped in <Suspense>: the header must be part of the first paint (see SiteHeader). */}
       <SiteHeader />
       {/*
-        Page transition: on client navigations the content crossfades with a small rise (CSS .kb-page in globals.css).
-        default="none" keeps it out of unrelated transitions; header, footer and tab bar stay put. Browser back/forward
-        is never animated (React skips popstate), so scroll restoration is unaffected.
+        No <ViewTransition> around the content: measured on the demo build (A07), it started view transitions on the
+        first load (streamed Suspense reveals) and added about 50-70 ms to LCP with no CLS gain. Route changes are plain.
       */}
-      <ViewTransition name="kb-page" update="kb-page" default="none">
-        <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-          {children}
-        </div>
-      </ViewTransition>
+      <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+        {children}
+      </div>
       <SiteFooter />
+      <StorefrontExtras />
       <Suspense fallback={null}>
         <MobileTabBar />
       </Suspense>

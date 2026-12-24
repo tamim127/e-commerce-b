@@ -545,36 +545,14 @@ html[data-festival="winter"] {
     }
   }
 
-  /* Page transitions (React <ViewTransition> around the storefront content, see (shop)/layout.tsx):
-   * a short crossfade with a small rise; the header, footer and bottom bar are outside it and do not move. */
-  ::view-transition {
-    pointer-events: none;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
-  @keyframes kb-page-out {
-    to { opacity: 0; }
-  }
-  @keyframes kb-page-in {
-    from { opacity: 0; transform: translateY(10px); }
-  }
-  ::view-transition-old(.kb-page) {
-    animation: kb-page-out 120ms ease-in both;
-  }
-  ::view-transition-new(.kb-page) {
-    animation: kb-page-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both;
-  }
-  ::view-transition-group(.kb-page) {
-    animation-duration: 0ms;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(*),
-    ::view-transition-new(*),
-    ::view-transition-group(*) {
-      animation-duration: 0s !important;
-      animation-delay: 0s !important;
-    }
-  }
+}
+
+/* Sonner rich-colour toasts (sonner.tsx uses richColors): the library's light-theme text shades give 4.3:1 or less on
+ * the tinted toast backgrounds, below WCAG AA for the 14px description text. Same hues, darker text, light theme only
+ * (dark theme keeps the library values, which already pass). */
+.toaster[data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: hsl(140, 100%, 23%);
+  --info-text: hsl(210, 92%, 39%);
+  --warning-text: hsl(31, 92%, 32%);
+  --error-text: hsl(360, 100%, 39%);
 }

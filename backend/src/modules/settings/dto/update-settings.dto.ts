@@ -179,4 +179,24 @@ export class UpdateSettingsDto {
   @Min(0, { message: INT_MSG })
   @Max(100_000, { message: "অনেক বড় অঙ্ক।" })
   lowStockThreshold?: number;
+
+  @ApiPropertyOptional({ description: "Open unconfirmed orders one phone number may hold at once (1-50, default 3); more are refused with 429 ORDER_LIMIT_REACHED" })
+  @ValidateIf(present)
+  @IsInt({ message: "১ থেকে ৫০ এর মধ্যে পূর্ণসংখ্যা দিন।" })
+  @Min(1, { message: "১ থেকে ৫০ এর মধ্যে পূর্ণসংখ্যা দিন।" })
+  @Max(50, { message: "১ থেকে ৫০ এর মধ্যে পূর্ণসংখ্যা দিন।" })
+  orderMaxOpenPerPhone?: number;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description:
+      "COD auto-cancel: cancel COD orders that staff never moved past CONFIRMED after this many hours (1-720). null = off (default). " +
+      "Cancelled orders release their stock and coupon use.",
+  })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsInt({ message: "১ থেকে ৭২০ ঘণ্টার মধ্যে দিন।" })
+  @Min(1, { message: "১ থেকে ৭২০ ঘণ্টার মধ্যে দিন।" })
+  @Max(720, { message: "১ থেকে ৭২০ ঘণ্টার মধ্যে দিন।" })
+  codAutoCancelHours?: number | null;
 }

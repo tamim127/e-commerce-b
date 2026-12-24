@@ -34,6 +34,29 @@ export function prismaErrorCode(err: unknown): string | undefined {
   return typeof code === "string" ? code : undefined;
 }
 
+/**
+ * Database saturation as seen by the app: no pool connection within DB_POOL_TIMEOUT_MS (pg "timeout exceeded when trying to
+ * connect", Prisma P2024), server-side statement timeout (SQLSTATE 57014) or "too many connections" (53300). These are
+ * overload, not bugs: answered 503 + Retry-After (like the load-shedding guard) so browsers, Cloudflare and the Next server
+ * back off instead of treating them as an application crash.
+ */
+export function isDatabaseOverload(err: unknown, depth = 0): boolean {
+  if (!err || typeof err !== "object" || depth > 3) return false;
+  const e = err as { code?: unknown; message?: unknown; cause?: unknown; meta?: unknown };
+  if (e.code === "P2024" || e.code === "57014" || e.code === "53300") return true;
+  const message = typeof e.message === "string" ? e.message : "";
+  if (
+    /timeout exceeded when trying to connect|Timed out fetching a new connection|canceling statement due to statement timeout|too many clients already/i.test(
+      message,
+    )
+  )
+    return true;
+  return isDatabaseOverload(e.cause, depth + 1);
+}
+
+/** Seconds sent in Retry-After with an overload 503 (same default as LOAD_SHED_RETRY_AFTER_S). */
+export const OVERLOAD_RETRY_AFTER_S = 3;
+
 function isBodyParserError(err: unknown): err is Error & { status: number; type: string } {
   return (
     err instanceof Error && typeof (err as { type?: unknown }).type === "string" && typeof (err as { status?: unknown }).status === "number"
@@ -66,6 +89,9 @@ export function normalizeException(exception: unknown): Normalized {
     const code = exception.type === "entity.parse.failed" ? ErrorCode.BAD_REQUEST : codeForStatus(exception.status);
     return { status: exception.status, code, message: DEFAULT_MESSAGES[code] };
   }
+  if (isDatabaseOverload(exception)) {
+    return { status: HttpStatus.SERVICE_UNAVAILABLE, code: ErrorCode.SERVICE_UNAVAILABLE, message: DEFAULT_MESSAGES.SERVICE_UNAVAILABLE };
+  }
   return { status: HttpStatus.INTERNAL_SERVER_ERROR, code: ErrorCode.INTERNAL, message: DEFAULT_MESSAGES.INTERNAL };
 }
 
@@ -92,6 +118,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const body: ErrorBody = { code: n.code, message: n.message, requestId };
     if (n.fieldErrors && Object.keys(n.fieldErrors).length) body.fieldErrors = n.fieldErrors;
     if (n.details !== undefined) body.details = n.details;
+    if (n.status === HttpStatus.SERVICE_UNAVAILABLE && !res.getHeader("Retry-After")) {
+      const configured = (exception as { retryAfterSeconds?: unknown }).retryAfterSeconds;
+      res.setHeader("Retry-After", String(typeof configured === "number" && configured > 0 ? configured : OVERLOAD_RETRY_AFTER_S));
+    }
     res.status(n.status).json(body);
   }
 }

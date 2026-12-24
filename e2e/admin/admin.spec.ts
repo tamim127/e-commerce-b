@@ -164,4 +164,28 @@ test.describe("admin dashboard", () => {
     const reconcile = await page.request.post(`/api/v1/admin/payments/${randomUUID()}/reconcile`, { data: {}, headers: { Origin: BASE_URL } });
     expect(reconcile.status()).toBe(403);
   });
+
+  test("admin prints an invoice and delivery label with a tracking QR, and opens the v2 marketing and stock tabs", async ({ page }) => {
+    await signIn(page, ADMIN, "/admin/orders");
+    const list = await page.request.get("/api/v1/admin/orders?pageSize=1");
+    expect(list.ok()).toBe(true);
+    const orderNumber = ((await list.json()) as { items: { orderNumber: string }[] }).items[0]?.orderNumber;
+    test.skip(!orderNumber, "the seed has no order to print");
+    const qr = page.getByRole("img", { name: "অর্ডার ট্র্যাক করার QR কোড" });
+
+    await page.goto(`/admin/print/invoice/${encodeURIComponent(orderNumber as string)}`);
+    await expect(qr).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(`অর্ডার: ${orderNumber}`)).toBeVisible();
+
+    await page.goto(`/admin/print/label/${encodeURIComponent(orderNumber as string)}`);
+    await expect(qr).toBeVisible({ timeout: 30_000 });
+
+    await page.goto("/admin/marketing?tab=deal");
+    await expect(page.getByRole("tab", { name: "আজকের ডিল" })).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: /নতুন ডিল/ })).toBeVisible({ timeout: 30_000 });
+
+    await page.goto("/admin/inventory");
+    await page.getByRole("tab", { name: "স্টক অ্যালার্ট" }).click();
+    await expect(page.getByRole("tabpanel")).toContainText(/স্টকে ফিরলে|এখনো কোনো স্টক অ্যালার্ট/, { timeout: 30_000 });
+  });
 });

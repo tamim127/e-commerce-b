@@ -4,6 +4,7 @@ import { AppError, type AuthenticatedUser, type Page } from "../../common/contra
 import { Prisma, type InventoryReason } from "../../generated/prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AuditService, auditContext } from "../audit/audit.service";
+import { StockAlertsService } from "../stock-alerts/stock-alerts.service";
 import type { AdjustInventoryDto, InventoryListQueryDto, MovementsQueryDto } from "./dto/inventory.dto";
 
 type Tx = Prisma.TransactionClient;
@@ -50,6 +51,7 @@ export class InventoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly stockAlerts: StockAlertsService,
   ) {}
 
   /** INITIAL movement for stock given when a product/variant is created (A04 catalogue only). */
@@ -70,6 +72,15 @@ export class InventoryService {
         actorId: input.actorId ?? null,
       },
     });
+    // A new variant with stock can answer "any variant" back-in-stock alerts of its product.
+    if (input.variantId) {
+      await this.stockAlerts.onStockChanged(tx, {
+        productId: input.productId,
+        variantId: input.variantId,
+        before: 0,
+        after: input.quantity,
+      });
+    }
   }
 
   /**
@@ -174,6 +185,12 @@ export class InventoryService {
       if (line.quantity <= 0) continue;
       const after = await this.applyDelta(tx, line.productId, line.variantId, line.quantity);
       if (after === null) continue;
+      await this.stockAlerts.onStockChanged(tx, {
+        productId: line.productId,
+        variantId: line.variantId,
+        before: after - line.quantity,
+        after,
+      });
       await tx.inventoryMovement.create({
         data: {
           productId: line.productId,
@@ -227,6 +244,9 @@ export class InventoryService {
         if (delta === 0) throw new AppError(409, "CONFLICT", "স্টক আগে থেকেই এই পরিমাণে আছে");
       }
       const after = await this.applyDelta(tx, product.id, variantId, delta);
+      if (after !== null) {
+        await this.stockAlerts.onStockChanged(tx, { productId: product.id, variantId, before: after - delta, after });
+      }
       if (after === null) {
         throw new AppError(409, "OUT_OF_STOCK", "স্টক শূন্যের নিচে নামানো যায় না", {
           details: {

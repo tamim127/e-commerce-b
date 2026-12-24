@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "@/lib/zod";
@@ -9,11 +10,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { evaluateCoupon } from "@/lib/coupons";
+import { couponWalletApi } from "@/lib/api/features-a08";
 import { IS_DEMO } from "@/config/app-mode";
 import { ApiError } from "@/types/api";
 import { callApi, errorMessage } from "@/services/backend.service";
 import { useCartStore } from "@/stores/cart-store";
 import type { Coupon } from "@/types";
+
+/** Set when the shopper removes a coupon in this tab, so the best-coupon auto-apply does not put it back. */
+const AUTO_OFF_KEY = "kb_coupon_auto_off";
 
 const schema = z.object({
   code: z.string().trim().min(1, "কুপন কোড লিখুন").max(20, "কুপন কোডটি অনেক লম্বা"),
@@ -31,6 +36,28 @@ export function CouponForm({ subtotal, appliedCoupon }: CouponFormProps) {
   const applyCoupon = useCartStore((s) => s.applyCoupon);
   const removeCoupon = useCartStore((s) => s.removeCoupon);
   const form = useForm<CouponValues>({ resolver: zodResolver(schema), defaultValues: { code: "" } });
+  const autoTried = useRef(false);
+
+  // Feature #15: when no coupon is applied, the server picks the best one for this cart and it is applied once.
+  useEffect(() => {
+    if (IS_DEMO || appliedCoupon || autoTried.current) return;
+    autoTried.current = true;
+    try {
+      if (sessionStorage.getItem(AUTO_OFF_KEY)) return;
+    } catch {
+      // Storage blocked: auto-apply still runs once per page view.
+    }
+    void couponWalletApi.best().then(async (best) => {
+      if (!best?.code) return;
+      try {
+        const cart = await applyCoupon(best.code);
+        toast.success(`সেরা কুপন প্রয়োগ হয়েছে: ${cart.couponCode ?? best.code}`, cart.couponDescription ? { description: cart.couponDescription } : undefined);
+      } catch {
+        // Not applicable after all: the shopper can still type a code.
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per mount; applyCoupon is a stable store action
+  }, [appliedCoupon]);
   const error = form.formState.errors.code?.message;
 
   const onSubmit = form.handleSubmit(async ({ code }) => {
@@ -68,6 +95,11 @@ export function CouponForm({ subtotal, appliedCoupon }: CouponFormProps) {
           <button
             type="button"
             onClick={async () => {
+              try {
+                sessionStorage.setItem(AUTO_OFF_KEY, "1");
+              } catch {
+                // Storage blocked: nothing to remember.
+              }
               if (IS_DEMO) setCoupon(null);
               else {
                 try {

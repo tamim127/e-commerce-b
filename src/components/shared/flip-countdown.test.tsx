@@ -26,8 +26,11 @@ describe("FlipCountdown", () => {
     expect(digits()).toBe("০২০৩০৪");
     const timer = screen.getByRole("timer");
     expect(timer.getAttribute("aria-label")).toBe("অফার শেষ হতে বাকি: ২ ঘণ্টা ৩ মিনিট");
+    // Display is floor(remaining): 4 s -> 3 s at +1 s, so 1010 ms in it reads 2.99 s -> 02 (one tick, not two).
     act(() => vi.advanceTimersByTime(1010));
-    expect(digits()).toBe("০২০৩০৩");
+    expect(digits()).toBe("০২০৩০২");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(digits()).toBe("০২০৩০১");
     expect(screen.queryByText("দিন")).toBeNull();
   });
 

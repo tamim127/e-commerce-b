@@ -112,14 +112,17 @@ export function GalleryViewer({ open, onOpenChange, images, alt, index, onIndexC
       pinched: false,
     };
     g.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    gesture.current = g;
     if (g.pointers.size === 2) {
-      g.startDistance = distance([...g.pointers.values()]) || 1;
-      g.startScale = scale;
-      g.startPan = pan;
-      g.pinched = true;
+      gesture.current = {
+        ...g,
+        startDistance: distance([...g.pointers.values()]) || 1,
+        startScale: scale,
+        startPan: pan,
+        pinched: true,
+      };
       setDragX(0);
     }
-    gesture.current = g;
     setGesturing(true);
   }
 

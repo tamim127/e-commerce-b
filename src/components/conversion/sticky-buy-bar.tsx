@@ -64,10 +64,11 @@ export function StickyBuyBar({ targetRef, name, image, price, compareAtPrice, va
   const isDesktop = useIsDesktop();
   const visible = target !== null && !target.inView && (isDesktop ? target.above && !footerInView : true);
 
+  // The chat button lifts above this bar on every size, so it never covers the buy buttons.
   useEffect(() => {
-    setBuyBarVisible(visible && !isDesktop);
+    setBuyBarVisible(visible);
     return () => setBuyBarVisible(false);
-  }, [visible, isDesktop, setBuyBarVisible]);
+  }, [visible, setBuyBarVisible]);
 
   function chooseOptions() {
     targetRef.current?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });

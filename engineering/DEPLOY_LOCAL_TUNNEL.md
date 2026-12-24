@@ -50,14 +50,16 @@ Files: `deploy/local-tunnel/` (`compose.yml`, `new-env.ps1`, `start.ps1`, `stop.
 2. Open PowerShell in the project folder (`C:\Project\New Ecommerce`).
 3. Create the secrets file (strong random passwords, generated on your PC):
    ```powershell
-   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\new-env.ps1 -DemoCatalogue true
+   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\new-env.ps1
    ```
    - It writes `deploy\local-tunnel\.env.live` (ignored by git, readable only by your Windows user). Nothing secret is
      printed. Open it with Notepad to read your admin login: `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
    - Optional: `-AdminEmail you@yourmail.com -AdminName "Your Name"` (only on the very first run; no mail is sent).
-   - `-DemoCatalogue true` loads the demo products once, on the next start (decided by the owner on 2026-12-23).
-     `false` = empty shop. `force` = load again on every start (also resets the demo accounts' passwords to the
-     values in `.env.live` and re-activates them; normally not wanted).
+   - The live stack has **no demo seed mode** any more (2026-12-24): a start creates the reference data (roles, settings,
+     shipping, tax) and the single owner admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD`, nothing else. `-DemoCatalogue` was
+     removed. Use a real e-mail for `-AdminEmail` (an `@example.test` address prints a warning).
+   - It also generates `KB_APP_PASSWORD`, `KB_MIGRATOR_PASSWORD`, `KB_BACKUP_PASSWORD` (database roles) and
+     `BACKUP_PASSPHRASE` (backup encryption). **Copy `BACKUP_PASSPHRASE` to your password manager now**: without it no backup can be opened.
    - Running it again never changes existing passwords; it only adds missing values.
 4. First start (builds the images, 5-10 minutes the first time):
    ```powershell
@@ -125,24 +127,100 @@ Undo later with e.g. `powercfg /change standby-timeout-ac 30`. The screen may st
 Also turn off "restart automatically" for Windows Update during the hours you need the site (Settings > Windows
 Update > Advanced options > Active hours).
 
+## Database roles (least privilege, one-time switch for the EXISTING live database)
+
+Why: until now the API connected to PostgreSQL as the superuser, so one SQL injection bug could drop tables or read
+every database. Now the API and the seed step connect as `kb_app` (SELECT/INSERT/UPDATE/DELETE only: cannot DROP,
+TRUNCATE, create tables, `CREATE ROLE`, or connect to other databases), migrations connect as `kb_migrator` (owns the schema, used only by the
+`migrate` step), backups read as `kb_backup` (read-only). The superuser is used only inside the database container.
+
+A NEW database (fresh volume) gets the roles automatically (init script). Your existing database needs this once.
+Steps, in this order (about 5 minutes; the site keeps running during steps 1-4):
+
+```powershell
+cd "C:\Project\New Ecommerce"
+# 1. adds the missing keys to .env.live (existing values are kept; nothing secret is printed)
+powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\new-env.ps1
+# 2. copy BACKUP_PASSPHRASE from .env.live into your password manager, then take a backup
+powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\backup.ps1 before-roles
+# 3. switch the existing database to the roles and prove it
+powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\apply-db-roles.ps1 -Verify
+# 4. rebuild and restart with the new compose file (API now connects as kb_app, migrations as kb_migrator)
+powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\start.ps1 -Build
+```
+
+What step 3 changes (inside the database container only, no data is touched): creates the three roles if missing;
+transfers ownership of the existing tables/enum types/functions in schema `public` to `kb_migrator`; grants `kb_app` DML
+and `kb_backup` SELECT; sets the three passwords from `.env.live` (never printed); revokes the default "anyone may connect"
+right on the databases `postgres` and `template1`. It is safe to run again. The running API keeps working on the old superuser
+connection until step 4. If step 3 prints an error, nothing else changed: send the message to the developer.
+If you run step 4 before step 3, the migrate step fails on the login and the old API keeps running; run step 3 and retry.
+Rollback: the old superuser still works; `git checkout` the old compose file and `start.ps1 -Build`.
+
+Verified on throwaway databases (2026-12-24): migrations apply with `kb_migrator`; `kb_app` runs the reference seed, creates the
+admin and answers the API, and is refused `DROP TABLE`, `TRUNCATE`, `CREATE TABLE`, `ALTER TABLE`, `CREATE ROLE`,
+`CREATE EXTENSION` and connections to other databases.
+
+## Remove the demo data (owner decision, nothing is deleted automatically)
+
+The live database still contains the demo catalogue and the `*@example.test` accounts from the earlier demo seed. New starts
+never add more. To see exactly what is left (read-only report, deletes nothing):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\demo-report.ps1
+```
+
+It lists the demo accounts (with orders and staff roles), the demo products (and which have order history) and the
+demo coupons. Then, when you are ready: take a backup (`backup.ps1 before-cleanup`), add your real products, archive demo
+products that have orders (delete only products with 0 order items), **suspend** demo accounts (staff roles included), deactivate the demo
+coupons, and run the report again. Do this before real customers arrive: `admin@example.test` is a full admin account.
+The demo seed itself (`backend/prisma/seed-dev.ts`) refuses to run unless `SEED_DEMO_CATALOGUE=1` is set and never runs
+with `NODE_ENV=production`; the live compose file does not call it.
+
 ## Backups
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\backup.ps1            # or: backup.ps1 before-update
 ```
 
-Uses the existing `deploy/backup.sh` inside the database container (pg_dump + checksum + row-count manifest, keeps at
-least 7, deletes ones older than 14 days). Files go to `deploy\local-tunnel\backups\` (ignored by git). Copy that
-folder to another disk or cloud drive regularly: if the PC's disk dies, the shop's data is gone.
+`backup.ps1` makes an **encrypted** dump (`kroybela-<UTC time>[-label].dump.enc`, openssl aes-256-cbc, key from
+`BACKUP_PASSPHRASE` in `.env.live`; the plain dump is never written to disk), writes a checksum and a row-count manifest, **restores it
+into a throwaway database to prove it works** (exit code 0 only if that passes), keeps the newest backup of each of the last 7 days and
+of each of the last 4 weeks (`KEEP_DAILY` / `KEEP_WEEKLY` in `.env.live`; labelled backups 30 days) and, if set, copies everything to a second place.
+Files are in `deploy\local-tunnel\backups\` (ignored by git). Exit codes: 0 ok, 2 restore check failed, 3 offsite copy failed.
 
-Uploaded images (volume `kroybela-live_uploads`) can be copied with:
+**Second place (OFFSITE_DIR).** The local folder is on the same disk as the database: if the PC dies, both are lost. Add one line to `.env.live`:
+
+- second disk or USB drive: `OFFSITE_DIR=E:\kroybela-backups`
+- cloud drive (the files are already encrypted, so this is safe): install Google Drive / OneDrive / Dropbox for desktop and point at its synced folder, e.g. `OFFSITE_DIR=C:\Users\<you>\OneDrive\kroybela-backups`
+- if the drive is not connected, the backup still succeeds locally and prints "OFFSITE COPY FAILED" (exit code 3).
+
+**Daily schedule and autostart after a reboot** (elevated PowerShell, once):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\register-tasks.ps1            # backup 02:30 daily + start at sign-in
+powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\register-tasks.ps1 -Remove    # undo
+```
+
+It creates "KroyBela Backup Daily" (runs `backup.ps1`; a missed run happens when the PC is back) and "KroyBela Autostart" (2 minutes
+after sign-in, waits for Docker, runs `start.ps1`, retries). Check with `Get-ScheduledTask -TaskName 'KroyBela*' | Get-ScheduledTaskInfo`
+(`LastTaskResult` 0 = ok). You must still turn on, by hand: Docker Desktop > Settings > General > "Start Docker Desktop when you sign in",
+and either automatic Windows sign-in or signing in yourself after each restart (the tasks only run while you are signed in). Restore drill: see
+`engineering/BACKUP_AND_RECOVERY.md`.
+
+Uploaded images (volume `kroybela-live_uploads`) are not in the database dump; copy them with:
 
 ```powershell
 docker run --rm -v kroybela-live_uploads:/u:ro -v "${PWD}\deploy\local-tunnel\backups:/b" postgres:17-alpine tar czf /b/uploads.tgz -C /u .
 ```
 
-Restore (disaster recovery) follows `engineering/BACKUP_AND_RECOVERY.md` with `deploy/restore.sh`, which is also
-mounted in the db container at `/opt/kb/restore.sh`.
+## Container limits (2026-12-24)
+
+Web 1.5 GB (Node heap capped at 1 GB), API 1 GB (heap 768 MB), database 1.5 GB, redis 256 MB, cloudflared 256 MB; CPU caps 2 / 2 / 2 / 0.5 / 0.5.
+All services rotate their logs (10 MB x 5 files), restart `unless-stopped`, drop all Linux capabilities and have `no-new-privileges`;
+web, api, db (data volume aside), redis and cloudflared run with a read-only root file system (tmpfs for `/tmp` and the Next image cache). The only
+published port is `127.0.0.1:3390` (web). Docker does not restart a container that is running but "unhealthy": check
+`docker ps` if the site misbehaves. Do not run a second copy of the stack on the same PC (the limits add up to about 5 GB).
 
 ## Security notes
 
@@ -150,10 +228,8 @@ mounted in the db container at `/opt/kb/restore.sh`.
 - Keep `.env.live` private: it contains the admin password and all internal secrets. Never commit it, never paste it.
 - Change the admin password in the admin panel if you ever showed the file to someone. If `.env.live` leaks, stop the
   site, delete the file's secret lines except `POSTGRES_*`, run `new-env.ps1` again and `start.ps1`.
-- Demo catalogue accounts (only when `SEED_DEMO_CATALOGUE=true`): `admin@`, `catalog-manager@`, `order-manager@`,
-  `support@example.test` (password `SEED_STAFF_PASSWORD`) and `customer@example.test` (password `SEED_DEV_PASSWORD`).
-  They have strong random passwords from `.env.live`, but they exist: `admin@example.test` is a full admin. Suspend
-  them in the admin panel if you do not need them.
+- Demo accounts (`admin@`, `catalog-manager@`, `order-manager@`, `support@`, `customer@example.test`) exist in the database loaded
+  before 2026-12-24 and are not removed automatically: `admin@example.test` is a full admin. See "Remove the demo data" above.
 - Anyone with the URL can register and place COD or sandbox-paid orders. Treat orders as test data.
 - Keep Windows and Docker Desktop updated; use a Windows account with a password.
 - The demo runs in production mode: Secure cookies, rate limits in Redis per visitor IP, no Swagger, sandbox payment

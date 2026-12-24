@@ -23,3 +23,19 @@ export function readSecret(headers: Headers): string | null {
   if (auth && auth.toLowerCase().startsWith("bearer ")) return auth.slice(7).trim();
   return headers.get("x-revalidate-secret");
 }
+
+/** Marks a fan-out request between sibling web workers (scripts/web-cluster.mjs); never forwarded again. */
+export const FANOUT_HEADER = "x-kb-fanout";
+
+/**
+ * Loopback ports of the OTHER web workers (env KB_WORKER_PORTS / KB_WORKER_INDEX set by scripts/web-cluster.mjs).
+ * Each worker has its own in-memory "use cache" store, so a revalidation received by one worker must be repeated on all.
+ * Empty when running a single process (no launcher) or when this request already is a fan-out.
+ */
+export function siblingWorkerPorts(env: Record<string, string | undefined>, alreadyFanned: boolean): number[] {
+  if (alreadyFanned) return [];
+  const own = Number(env.KB_WORKER_INDEX);
+  const ports = (env.KB_WORKER_PORTS ?? "").split(",").map((p) => Number(p.trim()));
+  if (!Number.isInteger(own) || ports.length < 2 || ports.some((p) => !Number.isInteger(p) || p < 1 || p > 65535)) return [];
+  return ports.filter((_, index) => index !== own);
+}

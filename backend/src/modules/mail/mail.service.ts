@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "@/prisma/prisma.service";
 import { MAIL_TRANSPORT, type MailTransport } from "./mail.transport";
+import { redactedMailFields, TOKEN_MAIL_TEMPLATES } from "./mail-redaction";
 import { renderMail, type MailTemplateName, type MailTemplates } from "./templates";
 
 export interface SendMailInput<K extends MailTemplateName = MailTemplateName> {
@@ -56,7 +57,14 @@ export class MailService {
       const status = sent ? "SENT" : "CAPTURED";
       await this.prisma.emailOutbox.update({
         where: { id: row.id },
-        data: { status, attempts: { increment: 1 }, sentAt: sent ? new Date() : null },
+        data: {
+          status,
+          attempts: { increment: 1 },
+          sentAt: sent ? new Date() : null,
+          // A really delivered token mail needs no stored link any more. (Outbox/CAPTURED mails keep it for the
+          // retention window: the stored link is then the only way to deliver it, see mail-redaction.ts.)
+          ...(sent && (TOKEN_MAIL_TEMPLATES as readonly string[]).includes(input.template) ? redactedMailFields(input.data) : {}),
+        },
       });
       return { id: row.id, status };
     } catch (err) {

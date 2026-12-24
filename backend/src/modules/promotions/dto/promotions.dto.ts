@@ -21,7 +21,7 @@ import {
 } from "class-validator";
 import { ToBoolean, ToNumber, Trim } from "../../../common/transforms";
 import { SLUG_PATTERN } from "../../catalog/domain/catalog-query";
-import { IMAGE_URL_PATTERN } from "../../catalog/dto/admin-catalog.dto";
+import { IsAdminImageUrl } from "../../catalog/domain/image-url";
 
 const UpperTrim = () => Transform(({ value }: { value: unknown }) => (typeof value === "string" ? value.trim().toUpperCase() : value));
 const MONEY = { maxDecimalPlaces: 2 };
@@ -95,7 +95,7 @@ export class CreateCampaignDto {
   slug?: string | null;
   @IsOptional() @Trim() @IsString() @MaxLength(200) title?: string;
   @IsOptional() @Trim() @IsString() @MaxLength(300) subtitle?: string;
-  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @Trim() @Matches(IMAGE_URL_PATTERN) imageUrl?:
+  @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @Trim() @IsAdminImageUrl() imageUrl?:
     string | null;
   @ApiPropertyOptional({ nullable: true, description: "Relative storefront path (/category/x) or https URL" })
   @IsOptional()

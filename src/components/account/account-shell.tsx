@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, MapPin, Package, Settings, UserRound, LayoutDashboard, Heart } from "lucide-react";
+import { Bell, LogOut, MapPin, Package, Settings, Ticket, UserRound, LayoutDashboard, Heart } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,6 +18,8 @@ const NAV = [
   { href: "/account/orders", label: "আমার অর্ডার", icon: Package },
   { href: "/account/profile", label: "প্রোফাইল", icon: UserRound },
   { href: "/account/addresses", label: "ঠিকানা", icon: MapPin },
+  { href: "/account/coupons", label: "কুপন", icon: Ticket },
+  { href: "/account/stock-alerts", label: "স্টক অ্যালার্ট", icon: Bell },
   { href: "/wishlist", label: "উইশলিস্ট", icon: Heart },
   { href: "/track-order", label: "অর্ডার ট্র্যাক", icon: Settings },
 ];

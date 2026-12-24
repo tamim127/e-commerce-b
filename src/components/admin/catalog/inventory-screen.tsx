@@ -16,6 +16,7 @@ import { RequirePermission } from "../require-permission";
 import { Card, FilterSelect, InlineError, PageHeader, Pagination, QueryBoundary, SearchBox, SelectField, StatusBadge, Table, Td, TextAreaField, TextField, Th, Toolbar } from "../ui";
 import type { InventoryMovement, InventoryRow } from "./types";
 import { useDebounced } from "@/lib/admin/use-debounced";
+import { StockAlertsTab } from "./stock-alerts-tab";
 
 const ADJUST_REASONS = ["RESTOCK", "ADJUSTMENT", "DAMAGE", "RETURN"] as const;
 
@@ -264,11 +265,13 @@ function MovementsTab({ productId }: { productId?: string }) {
 function Inventory() {
   const search = useSearchParams();
   const productId = search.get("productId") ?? undefined;
-  const [tab, setTab] = useState<"stock" | "movements">(productId ? "movements" : "stock");
-  const tabs = [
+  const canSeeAlerts = useCan("products:read");
+  const [tab, setTab] = useState<"stock" | "movements" | "alerts">(productId ? "movements" : "stock");
+  const tabs: { key: "stock" | "movements" | "alerts"; label: string }[] = [
     { key: "stock", label: "স্টক" },
     { key: "movements", label: "পরিবর্তনের ইতিহাস" },
-  ] as const;
+    ...(canSeeAlerts ? [{ key: "alerts" as const, label: "স্টক অ্যালার্ট" }] : []),
+  ];
 
   return (
     <>
@@ -295,7 +298,9 @@ function Inventory() {
       <Card>
         <div role="tabpanel" id={`inv-panel-${tab}`} aria-labelledby={`inv-tab-${tab}`}>
           {/* Each tab mounts fresh, so the history always reflects adjustments made on the stock tab. */}
-          {tab === "stock" ? <StockTab /> : <MovementsTab productId={productId} />}
+          {tab === "stock" ? <StockTab /> : null}
+          {tab === "movements" ? <MovementsTab productId={productId} /> : null}
+          {tab === "alerts" && canSeeAlerts ? <StockAlertsTab /> : null}
         </div>
       </Card>
     </>

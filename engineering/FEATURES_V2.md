@@ -91,4 +91,14 @@ Admin edits these in Settings. Validation: URLs https only, WhatsApp digits with
 3. A09 adds e2e coverage after the features land; A11 redeploys.
 
 ## Changes
-(append here)
+- A05 (2026-12-24): `riskFlags` items carry an optional `count`. The invoice view adds `amountDue` and `amountDueInWordsBn`. Customer cancel is refused with 409 `PAYMENT_UNDER_REVIEW` while a payment is held AUTHORIZED. Full contract in `engineering/contracts/api-orders.md`.
+- [A14] `coupons.is_public` (bool, default true) was not in the contract. It marks coupons shown in the wallet and used for the best coupon. Migration `20261223150349_features_v2_commerce`.
+- [A14] `coupons.first_order_only` and `CampaignType.DAILY_DEAL` come with the same migration. Back-in-stock table `stock_alerts`.
+- [A14] Admin stock-alert list uses `products:read`; the contract said `catalog:read`, which does not exist in the permission list.
+- [A14] Subscribing to an in-stock item returns 409 `IN_STOCK` (the contract did not say).
+- [A14] Today's deal is a `DAILY_DEAL` campaign with one product, so cart, quote and order use the existing campaign pricing. Admin GET returns `{ deal }` (the contract did not give a shape). Admin PUT/DELETE as in api-commerce.md.
+- [A14] Abandoned carts: paged response (`total`, `page`, `pageSize`) on top of `items`; statuses ACTIVE and ABANDONED; permission `customers:read`.
+- [A14] Coupon wallet items carry `title` (the coupon description or code) and `endsAt`.
+- [A14] Not covered by e2e: a real prior order blocking WELCOME10 at order placement (unit tests cover the rule; the e2e covers the cart rejection with FIRST_ORDER_ONLY).
+- A08 (2026-12-24): invoice (#18) follows the API as built, not the draft contract: `GET /me/orders/:n/invoice` returns an InvoiceView (`lines`, `subtotal`, `discount`, `shipping`, `tax`, `total`, `amountDue`, `payment{methodLabel,status,statusLabel}`, `shippingMethod` text, `amountInWordsBn`, `trackingUrl`, `shop` null when settings are empty). Client: `mapInvoice` in src/lib/api/features-a08.ts. Route: `/invoice?order=<number>` (outside the shop layout, prints without site chrome).
+- A08 (2026-12-24): cancel (#17) response is the full order (`status: CANCELLED`, `cancellable: false`). A second cancel answers 409 `INVALID_STATUS_TRANSITION` with the text "অর্ডারটি প্রস্তুত করা শুরু হয়ে গেছে" (being prepared), which is wrong for an already cancelled order. For A05 to fix (message text).

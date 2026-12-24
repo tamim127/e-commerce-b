@@ -2,7 +2,11 @@ import { Inject, Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import { ModuleRef } from "@nestjs/core";
 import { createHash, randomBytes } from "node:crypto";
 import type { CookieOptions, Request, Response } from "express";
+import { ipRateKey } from "../../common/client-ip";
 import { AppError, type AuthenticatedUser } from "../../common/contracts";
+import { consumeLimit, RateLimitService } from "../../common/rate-limit.service";
+import { appConfig, type AppConfig } from "../../config/app.config";
+import type { AuthRateLimiter } from "../auth/rate-limiter";
 import { Prisma } from "../../generated/prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AuthEventsService } from "../auth/auth-events.service";
@@ -94,6 +98,8 @@ const ISSUE_MESSAGES: Record<LineIssue, string> = {
 @Injectable()
 export class CartService implements OnModuleInit {
   private readonly logger = new Logger(CartService.name);
+  /** New cookie-less guest carts per IP (/64 for IPv6): every first add-to-cart without a cookie inserts a row. */
+  private readonly cartCreateLimiter: AuthRateLimiter;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -101,7 +107,11 @@ export class CartService implements OnModuleInit {
     private readonly coupons: CouponService,
     private readonly moduleRef: ModuleRef,
     @Inject(commerceConfig.KEY) private readonly cfg: CommerceConfig,
-  ) {}
+    @Inject(appConfig.KEY) app: AppConfig,
+    rateLimits: RateLimitService,
+  ) {
+    this.cartCreateLimiter = rateLimits.create("cart-create", app.throttle.cartCreate.limit, app.throttle.cartCreate.ttlMs);
+  }
 
   /** Merge the guest cart on every sign-in (A03 AuthEventsService.onLogin). */
   onModuleInit(): void {
@@ -176,6 +186,8 @@ export class CartService implements OnModuleInit {
         throw err;
       }
     }
+    // Cap guest cart rows per IP before inserting (bots add to cart without ever sending the cookie back).
+    await consumeLimit(this.cartCreateLimiter, ipRateKey(req.ip), res);
     const token = randomBytes(32).toString("base64url");
     const cart = await this.prisma.cart.create({
       data: { guestTokenHash: hashCartToken(token), status: "ACTIVE", expiresAt: this.expiry() },

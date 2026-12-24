@@ -132,3 +132,26 @@ describe("SettingsService.update", () => {
     expect(audit.record).not.toHaveBeenCalled();
   });
 });
+
+describe("order-spam settings (hardening H2)", () => {
+  it("have safe defaults: 3 open orders per phone, COD auto-cancel OFF", () => {
+    const d = defaultSettings();
+    expect(d.orderMaxOpenPerPhone).toBe(3);
+    expect(d.codAutoCancelHours).toBeNull();
+    expect(JSON.stringify(toPublicSiteInfo(d))).not.toMatch(/orderMaxOpen|codAutoCancel/);
+  });
+  it("validate their bounds (1-50 open orders, 1-720 hours or null)", () => {
+    expect(errorsOf({ orderMaxOpenPerPhone: 3, codAutoCancelHours: null })).toEqual([]);
+    expect(errorsOf({ codAutoCancelHours: 48 })).toEqual([]);
+    expect(errorsOf({ orderMaxOpenPerPhone: 0 })).toEqual(["orderMaxOpenPerPhone"]);
+    expect(errorsOf({ orderMaxOpenPerPhone: 51 })).toEqual(["orderMaxOpenPerPhone"]);
+    expect(errorsOf({ orderMaxOpenPerPhone: null })).toEqual(["orderMaxOpenPerPhone"]);
+    expect(errorsOf({ codAutoCancelHours: 0 })).toEqual(["codAutoCancelHours"]);
+    expect(errorsOf({ codAutoCancelHours: 721 })).toEqual(["codAutoCancelHours"]);
+  });
+  it("coerces stored junk back to the default", () => {
+    expect(coerceSettingValue("orderMaxOpenPerPhone", "many")).toBe(3);
+    expect(coerceSettingValue("codAutoCancelHours", "soon")).toBeNull();
+    expect(coerceSettingValue("codAutoCancelHours", 24)).toBe(24);
+  });
+});

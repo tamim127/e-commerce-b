@@ -134,3 +134,11 @@ Everything compiles (tsc 0); eslint clean on orders and mail. No A05 process is 
   3. DECISION_LOG requests: to A06, add setting `highValueOrderThreshold` (number, default 10000) to the settings registry and admin UI, and show `riskFlags` on the order list and detail; to A08 and A06, invoice/cancel UI against the contract.
   4. Update `engineering/contracts/api-orders.md` (cancel by token, the customer status rule, `PAYMENT_UNDER_REVIEW`, the invoice routes and view, `riskFlags`).
   5. FEATURES_V2.md "Changes": `riskFlags` items also carry an optional `count`; the invoice adds `amountDue` and `amountDueInWordsBn`; customer cancel is refused (409 `PAYMENT_UNDER_REVIEW`) while a payment is AUTHORIZED.
+
+## Features v2 resumed (2026-12-24): #17 / #18 / #19 closed
+- **#19 e2e fixed in the TEST, not the assertion.** The address `"ঢাকা"` (4 chars) failed the CreateOrderDto minimum of 10 characters, so `place()` returned 400. The test now uses the 10+ character single word `অসম্পূর্ণঠিকানা`, which passes the DTO and trips `ADDRESS_INCOMPLETE`. Code unchanged.
+- **Runs:** `prisma generate` in the worktree (src/generated was missing); `tsc --noEmit` exit 0; eslint clean on A05 areas and the e2e file; unit `npx jest src/modules/{orders,checkout,payments,shipping,tax}` 106 passed, 2 skipped (live-Redis opt-in); orders e2e 42/42 including #17, #18 and #19.
+- **Docs:** `engineering/contracts/api-orders.md` has the customer cancel by token and its 409s, the invoice routes and view, risk flags, `PAYMENT_UNDER_REVIEW`, and known limits.
+- **.env.example:** SSLCOMMERZ keys and PAYMENT_CALLBACK_BASE_URL already present (sandbox true, allow-live false). No edit needed.
+- **Logged:** SHARED_EDITS (A03 `mail/templates.ts`, `order-cancelled`). DECISION_LOG requests to A06 (highValueOrderThreshold setting, riskFlags UI, invoice/cancel buttons) and to A08 (customer cancel and invoice UI).
+- **Still open:** the threshold setting is not in the A06 settings screen yet; the A08 cancel/invoice UI is not built yet.

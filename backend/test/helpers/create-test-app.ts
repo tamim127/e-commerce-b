@@ -7,6 +7,7 @@ import type TestAgent from "supertest/lib/agent";
 import { AppModule } from "../../src/app.module";
 import { configureApp } from "../../src/app.setup";
 import { PrismaService } from "../../src/prisma/prisma.service";
+import { resetThrottleConfigCache } from "../../src/common/throttle";
 
 /** Defaults applied to process.env for e2e tests unless the caller (or the shell) already set them. */
 export const TEST_ENV_DEFAULTS: Record<string, string> = {
@@ -57,6 +58,8 @@ export async function createTestApp(options: CreateTestAppOptions = {}): Promise
   // Isolate Redis rate-limit counters per test app (CI shares one Redis across suites).
   process.env.THROTTLE_KEY_PREFIX = `kb:test:${randomUUID().slice(0, 8)}:`;
   Object.assign(process.env, options.env ?? {});
+  // Route-level limits (@OrderThrottle, ...) read a lazily cached config snapshot: forget it so this app's env applies.
+  resetThrottleConfigCache();
 
   let builder = Test.createTestingModule({ imports: [AppModule, ...(options.imports ?? [])] });
   if (options.override) builder = options.override(builder);

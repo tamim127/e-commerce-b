@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 import { FormError } from "@/components/forms/form-error";
+import { CancelOrderDialog } from "@/components/account/cancel-order-dialog";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 import { IS_DEMO } from "@/config/app-mode";
@@ -107,7 +108,9 @@ function useServerOrder(orderNumber: string | null) {
     };
   }, [orderNumber, ready, signedIn]);
 
-  return orderNumber ? state : { order: null, error: null };
+  // After a customer cancels (feature #17) the page shows the returned order without another request.
+  const replaceOrder = (order: Order) => setState((prev) => ({ ...prev, order }));
+  return orderNumber ? { ...state, replaceOrder } : { order: null, error: null, replaceOrder };
 }
 
 export function OrderSuccess({ orderNumber }: { orderNumber: string | null }) {
@@ -179,8 +182,21 @@ export function OrderSuccess({ orderNumber }: { orderNumber: string | null }) {
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Button render={<Link href={detailsHref} />} className="bg-brand-600 text-white hover:bg-brand-700">অর্ডারের বিবরণ দেখুন</Button>
+        {!IS_DEMO && (signedIn || readOrderToken(order.orderNumber)) ? (
+          <Button render={<Link href={`/invoice?order=${encodeURIComponent(order.orderNumber)}`} />} variant="outline">ইনভয়েস দেখুন</Button>
+        ) : null}
         <Button render={<Link href="/categories" />} variant="outline">কেনাকাটা চালিয়ে যান</Button>
       </div>
+      {!IS_DEMO && order.canCancel ? (
+        <div className="mt-4">
+          <CancelOrderDialog
+            orderNumber={order.orderNumber}
+            token={signedIn ? undefined : readOrderToken(order.orderNumber)}
+            onCancelled={remote.replaceOrder}
+            className="text-danger hover:text-danger"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

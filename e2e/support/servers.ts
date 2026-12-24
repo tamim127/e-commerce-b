@@ -116,7 +116,7 @@ export async function startBackend(state: State): Promise<void> {
   // `prisma generate` is NOT run here: the generated client in backend/src/generated is shared (A02 owns it).
   runStep("prisma-migrate-deploy", [bin.prisma, "migrate", "deploy"], BACKEND, env);
   if (fs.existsSync(path.join(BACKEND, "prisma", "seed.ts"))) runStep("seed", [bin.tsx, "prisma/seed.ts"], BACKEND, env);
-  if (fs.existsSync(path.join(BACKEND, "prisma", "seed-dev.ts"))) runStep("seed-dev", [bin.tsx, "prisma/seed-dev.ts"], BACKEND, { ...env, NODE_ENV: "development" });
+  if (fs.existsSync(path.join(BACKEND, "prisma", "seed-dev.ts"))) runStep("seed-dev", [bin.tsx, "prisma/seed-dev.ts"], BACKEND, { ...env, NODE_ENV: "development", SEED_DEMO_CATALOGUE: "1" });
   if (process.env.E2E_SKIP_API_BUILD !== "1" || !fs.existsSync(path.join(A09_API_DIST, "main.js"))) {
     runStep("api-build", [bin.nest, "build", "-p", "test/qa/tsconfig.a09-build.json"], BACKEND, env);
     state.createdDirs.push(A09_API_DIST);

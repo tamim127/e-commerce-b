@@ -73,7 +73,7 @@ services:
         npm run test:db -- --ci
         npm run test:e2e -- --ci --testPathIgnorePatterns test/db test/qa
         NODE_ENV=development npm run db:seed
-        NODE_ENV=development npm run db:seed:dev
+        SEED_DEMO_CATALOGUE=1 NODE_ENV=development npm run db:seed:dev
         npx jest -c test/qa/jest-qa.config.cjs --ci --runInBand
     depends_on:
       db-test:

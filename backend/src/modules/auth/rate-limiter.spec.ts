@@ -137,3 +137,55 @@ describe("AuthRateLimiter", () => {
     expect(hit).not.toHaveBeenCalled();
   });
 });
+
+describe("lockout primitives (peek / blocked, failures only)", () => {
+  it("MemoryRateLimitStore.peek does not count and expires with the window", async () => {
+    let t = 1000;
+    const store = new MemoryRateLimitStore(() => t);
+    expect(await store.peek("k")).toEqual({ count: 0, ttlMs: 0 });
+    await store.hit("k", 5000);
+    await store.hit("k", 5000);
+    expect((await store.peek("k")).count).toBe(2);
+    expect((await store.peek("k")).count).toBe(2);
+    t = 6000;
+    expect((await store.peek("k")).count).toBe(0);
+  });
+
+  it("AuthRateLimiter.blocked is true once `limit` hits are recorded, without counting itself", async () => {
+    let t = 0;
+    const limiter = new AuthRateLimiter("lock", new MemoryRateLimitStore(() => t), 3, 60_000);
+    for (let i = 0; i < 3; i++) {
+      expect(await limiter.blocked("a@example.test")).toBe(0);
+      await limiter.hit("a@example.test");
+    }
+    expect(await limiter.blocked("a@example.test")).toBeGreaterThan(0);
+    expect(await limiter.blocked("a@example.test")).toBeGreaterThan(0);
+    expect(await limiter.blocked("other@example.test")).toBe(0);
+    await expect(limiter.assertNotBlocked("a@example.test")).rejects.toMatchObject({ code: "RATE_LIMITED" });
+    await limiter.reset("a@example.test");
+    expect(await limiter.blocked("a@example.test")).toBe(0);
+    t = 61_000;
+    expect(await limiter.blocked("a@example.test")).toBe(0);
+  });
+
+  it("FallbackRateLimitStore reports Redis success/failure to the breaker hooks and peeks in memory when Redis fails", async () => {
+    const onSuccess = jest.fn();
+    const onFailure = jest.fn();
+    const failing = { eval: jest.fn().mockRejectedValue(new Error("down")), del: jest.fn() };
+    const store = new FallbackRateLimitStore(() => failing, undefined, { onSuccess, onFailure });
+    expect((await store.hit("k", 1000)).count).toBe(1); // counted in memory
+    expect(onFailure).toHaveBeenCalledTimes(1);
+    expect((await store.peek("k")).count).toBe(1);
+    expect(onFailure).toHaveBeenCalledTimes(2);
+    const ok = { eval: jest.fn().mockResolvedValue([1, 1000]), del: jest.fn() };
+    const store2 = new FallbackRateLimitStore(() => ok, undefined, { onSuccess, onFailure });
+    await store2.hit("k", 1000);
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it("RedisRateLimitStore.peek reads count and ttl through the PEEK script", async () => {
+    const client = { eval: jest.fn().mockResolvedValue(["4", 2500]), del: jest.fn() };
+    expect(await new RedisRateLimitStore(client).peek("k")).toEqual({ count: 4, ttlMs: 2500 });
+    expect(client.eval.mock.calls[0][0]).toContain("redis.call('GET'");
+  });
+});

@@ -2,6 +2,9 @@ import { parseAllowedOrigins } from "./origin.util";
 
 export const SESSION_COOKIE = "kb_session";
 export const DAY_MS = 24 * 60 * 60 * 1000;
+export const HOUR_MS = 60 * 60 * 1000;
+/** The one role that is NOT staff. Any other role makes an account staff/admin (shorter sessions, H4). */
+export const CUSTOMER_ROLE_NAME = "customer";
 
 export interface AuthConfig {
   allowedOrigins: string[];
@@ -11,6 +14,15 @@ export interface AuthConfig {
   sessionIdleMs: number;
   /** Absolute lifetime regardless of activity. */
   sessionAbsoluteMs: number;
+  /** Staff/admin accounts (any role other than `customer`): shorter idle and absolute lifetime than customers (H4). */
+  staffSessionIdleMs: number;
+  staffSessionAbsoluteMs: number;
+  /** Per-account lockout: this many FAILED logins for one email within the window lock logins for that email (any IP) until the window ends. */
+  lockoutFailures: number;
+  lockoutWindowMs: number;
+  /** Credential stuffing: FAILED logins from one IP (IPv6: /64) across ALL emails within the window; then 429 for that IP. */
+  ipFailureLimit: number;
+  ipFailureWindowMs: number;
   /** lastSeenAt/expiresAt are only written when older than this, to avoid a DB write per request. */
   sessionTouchIntervalMs: number;
   verifyTokenTtlMs: number;
@@ -34,17 +46,27 @@ export interface CoreAuthInputs {
 /**
  * Core values come from A01's validated appConfig: WEB_ORIGIN, COOKIE_SECURE, APP_URL and the auth
  * limiter THROTTLE_ENABLED / THROTTLE_AUTH_LIMIT / THROTTLE_AUTH_TTL_MS (default 5 per 60000 ms, per IP+email).
- * Auth-specific optional keys read here: COOKIE_DOMAIN, SESSION_IDLE_DAYS (30), SESSION_ABSOLUTE_DAYS (90).
+ * Auth-specific optional keys read here: COOKIE_DOMAIN, SESSION_IDLE_DAYS (30), SESSION_ABSOLUTE_DAYS (90) for customers;
+ * STAFF_SESSION_IDLE_HOURS (8) and STAFF_SESSION_ABSOLUTE_DAYS (7) for staff/admin accounts;
+ * AUTH_LOCKOUT_FAILURES (10) / AUTH_LOCKOUT_WINDOW_MINUTES (15) per account; AUTH_IP_FAILURE_LIMIT (30) /
+ * AUTH_IP_FAILURE_WINDOW_MINUTES (10) per IP across emails.
  */
 export function buildAuthConfig(core: CoreAuthInputs, env: NodeJS.ProcessEnv = process.env): AuthConfig {
   const idleDays = int(env.SESSION_IDLE_DAYS, 30);
   const absoluteDays = Math.max(idleDays, int(env.SESSION_ABSOLUTE_DAYS, 90));
+  const staffIdleMs = int(env.STAFF_SESSION_IDLE_HOURS, 8) * HOUR_MS;
   return {
     allowedOrigins: parseAllowedOrigins(core.webOrigins.join(",")),
     cookieSecure: core.cookieSecure,
     cookieDomain: env.COOKIE_DOMAIN || undefined,
     sessionIdleMs: idleDays * DAY_MS,
     sessionAbsoluteMs: absoluteDays * DAY_MS,
+    staffSessionIdleMs: staffIdleMs,
+    staffSessionAbsoluteMs: Math.max(staffIdleMs, int(env.STAFF_SESSION_ABSOLUTE_DAYS, 7) * DAY_MS),
+    lockoutFailures: int(env.AUTH_LOCKOUT_FAILURES, 10),
+    lockoutWindowMs: int(env.AUTH_LOCKOUT_WINDOW_MINUTES, 15) * 60_000,
+    ipFailureLimit: int(env.AUTH_IP_FAILURE_LIMIT, 30),
+    ipFailureWindowMs: int(env.AUTH_IP_FAILURE_WINDOW_MINUTES, 10) * 60_000,
     sessionTouchIntervalMs: 60 * 1000,
     verifyTokenTtlMs: 24 * 60 * 60 * 1000,
     resetTokenTtlMs: 30 * 60 * 1000,

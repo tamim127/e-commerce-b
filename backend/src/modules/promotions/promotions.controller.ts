@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, 
 import { ApiCookieAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
 import { CurrentUser, Public, RequirePermissions, type AuthenticatedUser } from "../../common/contracts";
+import { PublicCacheService } from "../../common/public-cache.service";
 import { CampaignsService } from "./campaigns.service";
 import { CouponService } from "./coupon.service";
 import {
@@ -18,14 +19,18 @@ const uuid = new ParseUUIDPipe();
 @ApiTags("promotions")
 @Controller("campaigns")
 export class CampaignsController {
-  constructor(private readonly campaigns: CampaignsService) {}
+  constructor(
+    private readonly campaigns: CampaignsService,
+    private readonly cache: PublicCacheService,
+  ) {}
 
   @Public()
   @Get("active")
   @Header("Cache-Control", "public, max-age=30, stale-while-revalidate=60")
   @ApiOperation({ summary: "Running flash sale (with priced products) and banners" })
   active() {
-    return this.campaigns.active();
+    // 15 s: a flash sale starting or ending is visible within that time even without an admin write.
+    return this.cache.wrap("campaigns:active", ["catalog"], 15_000, () => this.campaigns.active());
   }
 }
 

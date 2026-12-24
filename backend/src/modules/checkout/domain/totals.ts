@@ -3,43 +3,23 @@
  * DB Decimal(12,2) values are converted with `toPaisa`, JSON responses with `paisaToTaka`.
  */
 
-/** Converts a Prisma Decimal / numeric string / number in Taka to integer paisa without float drift. */
-export function toPaisa(value: { toString(): string } | number | string): number {
-  const raw = typeof value === "number" ? value.toFixed(2) : value.toString();
-  const s = raw.trim();
-  const match = /^(-)?(\d+)(?:\.(\d{1,}))?$/.exec(s);
-  if (!match) throw new RangeError(`not a money amount: ${s}`);
-  const [, neg, whole, frac = ""] = match;
-  if (frac.length > 2 && /[1-9]/.test(frac.slice(2))) throw new RangeError(`more than 2 decimals: ${s}`);
-  const paisa = Number(whole) * 100 + Number((frac + "00").slice(0, 2));
-  if (!Number.isSafeInteger(paisa)) throw new RangeError(`amount too large: ${s}`);
-  return neg ? -paisa : paisa;
-}
+import {
+  assertSafePaisa as assertPaisa,
+  legacyToPaisa,
+  percentOfBps,
+  safePaisaToDecimalString,
+  safePaisaToTaka,
+} from "../../../common/money";
 
+// The money helpers live in ONE place (common/money.ts); these are the names the order/checkout/payments code uses.
+export { assertSafePaisa as assertPaisa } from "../../../common/money";
+export const toPaisa = (value: { toString(): string } | number | string): number => legacyToPaisa(value, "order");
 /** Integer paisa -> Taka number with at most 2 decimals (API JSON). */
-export function paisaToTaka(paisa: number): number {
-  assertPaisa(paisa);
-  return Math.round(paisa) / 100;
-}
-
+export const paisaToTaka = safePaisaToTaka;
 /** Integer paisa -> "123.45" string for Prisma Decimal columns. */
-export function paisaToDecimalString(paisa: number): string {
-  assertPaisa(paisa);
-  const neg = paisa < 0;
-  const abs = Math.abs(paisa);
-  return `${neg ? "-" : ""}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
-}
-
-export function assertPaisa(paisa: number): void {
-  if (!Number.isSafeInteger(paisa)) throw new RangeError(`paisa must be a safe integer, got ${paisa}`);
-}
-
-/** Basis-point percentage of an amount, rounded half away from zero (to the nearest paisa). */
-export function percentOf(amountPaisa: number, basisPoints: number): number {
-  assertPaisa(amountPaisa);
-  if (!Number.isInteger(basisPoints) || basisPoints < 0) throw new RangeError("basis points must be a non-negative integer");
-  return Math.round((amountPaisa * basisPoints) / 10_000);
-}
+export const paisaToDecimalString = safePaisaToDecimalString;
+/** Basis-point percentage of an amount (Math.round). */
+export const percentOf = percentOfBps;
 
 export interface TotalsLine {
   unitPricePaisa: number;

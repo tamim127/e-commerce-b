@@ -62,6 +62,9 @@ export const SETTING_KEYS = [
   "festivalTheme",
   "highValueOrderThreshold",
   "lowStockThreshold",
+  // order-spam protection (hardening, H2)
+  "orderMaxOpenPerPhone",
+  "codAutoCancelHours",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -117,6 +120,10 @@ export const SETTING_DEFINITIONS: Record<SettingKey, SettingDefinition> = {
   festivalTheme: { key: "festivalTheme", group: "appearance", kind: "enum", public: true, options: FESTIVAL_THEMES, defaultValue: "none" },
   highValueOrderThreshold: int("highValueOrderThreshold", "operations", 0, 10_000_000, 10000, { public: false }),
   lowStockThreshold: int("lowStockThreshold", "operations", 0, 100_000, 5, { public: false }),
+  /** Open (unconfirmed) orders one phone number may hold at once: PENDING_PAYMENT orders and COD orders staff have not moved to PROCESSING. */
+  orderMaxOpenPerPhone: int("orderMaxOpenPerPhone", "operations", 1, 50, 3, { public: false }),
+  /** null = off (default). Otherwise COD orders still CONFIRMED (never phone-confirmed / processed by staff) after this many hours are cancelled and their stock released. */
+  codAutoCancelHours: int("codAutoCancelHours", "operations", 1, 720, null, { nullable: true, public: false }),
 };
 
 /** Pairs that must satisfy min <= max (checked on the merged result of an update). */

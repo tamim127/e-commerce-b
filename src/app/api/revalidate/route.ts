@@ -1,6 +1,6 @@
 import { revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
-import { isAllowedTag, MAX_REVALIDATE_TAGS, readSecret, secretMatches } from "@/lib/api/revalidate";
+import { FANOUT_HEADER, isAllowedTag, MAX_REVALIDATE_TAGS, readSecret, secretMatches, siblingWorkerPorts } from "@/lib/api/revalidate";
 
 /**
  * POST /api/revalidate — called by the backend (Agent 04 catalogue, Agent 06 content) after a change, so cached
@@ -34,5 +34,23 @@ export async function POST(request: NextRequest) {
 
   const unique = [...new Set(tags as string[])];
   for (const tag of unique) revalidateTag(tag, { expire: 0 });
-  return json(200, { revalidated: unique });
+  // The worker's in-process page cache (scripts/web-microcache.cjs) is dropped with it, so the next visitor gets fresh HTML.
+  (globalThis as { __kbMicroCacheClear?: () => void }).__kbMicroCacheClear?.();
+  // Several web workers (scripts/web-cluster.mjs) each hold their own in-memory cache: repeat the call on every sibling
+  // over loopback. The marker header stops the siblings from forwarding it again.
+  const siblings = siblingWorkerPorts(process.env, request.headers.has(FANOUT_HEADER));
+  const results = await Promise.allSettled(
+    siblings.map((port) =>
+      fetch(`http://127.0.0.1:${port}/api/revalidate`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-revalidate-secret": secret, [FANOUT_HEADER]: "1" },
+        body: JSON.stringify({ tags: unique }),
+        signal: AbortSignal.timeout(3000),
+      }).then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+      }),
+    ),
+  );
+  const fanoutFailed = results.filter((x) => x.status === "rejected").length;
+  return json(200, { revalidated: unique, workers: siblings.length + 1, ...(fanoutFailed ? { fanoutFailed } : {}) });
 }

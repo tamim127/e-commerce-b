@@ -34,6 +34,10 @@ export const PUBLIC_ROUTES = new Set<string>([
   "GET /brands",
   "GET /search/suggestions",
   "GET /campaigns/active",
+  // @Public: the storefront deal of the day (promotions/deals.controller.ts)
+  "GET /deals/today",
+  // @Public: frequently bought together, in-stock public products only (catalog/bought-together.controller.ts)
+  "GET /products/{slug}/bought-together",
   // guest cart (OptionalAuth)
   "GET /cart",
   "DELETE /cart",
@@ -43,6 +47,13 @@ export const PUBLIC_ROUTES = new Set<string>([
   "POST /cart/coupon",
   "DELETE /cart/coupon",
   "POST /cart/merge",
+  // @OptionalAuth: best applicable public coupon for the cart; guest or signed-in, no data beyond the code (coupon-wallet.controller.ts)
+  "GET /cart/coupons/best",
+  // @OptionalAuth: back-in-stock subscription; guest or signed-in, owner check only for listing/removing (stock-alerts.controller.ts)
+  "POST /products/{productId}/stock-alerts",
+  // @OptionalAuth: order cancel and invoice accept the owner session OR the guest X-Order-Token; anything else is a 404 (orders.controller.ts)
+  "POST /me/orders/{orderNumber}/cancel",
+  "GET /me/orders/{orderNumber}/invoice",
   // guest checkout
   "GET /shipping/methods",
   "POST /checkout/quote",

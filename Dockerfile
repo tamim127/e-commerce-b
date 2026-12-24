@@ -16,6 +16,9 @@
 #   - Secrets are never build arguments. The web app has no server-side secret today; anything secret must be
 #     injected at runtime by the platform.
 #
+# The container entrypoint (start.sh -> scripts/web-cluster.mjs) runs WEB_WORKERS Next processes (default: as many as the
+# container memory allows, max 2) behind PORT; each gets a V8 heap cap of WEB_WORKER_HEAP_MB (default 384).
+#
 # Standalone output is opt-in via the NEXT_OUTPUT=standalone build arg (default here). Works either way:
 #   - standalone present: the runtime image contains only the traced files and runs `node server.js`.
 #   - standalone absent:  the runtime image contains production node_modules (dev deps pruned) and runs `next start`.
@@ -80,7 +83,8 @@ RUN set -eu; \
       cp -a package.json next.config.ts .next public node_modules /out/; \
       rm -rf /out/.next/cache; \
     fi; \
-    printf '#!/bin/sh\nset -e\nif [ -f server.js ]; then exec node server.js; fi\nexec node node_modules/next/dist/bin/next start -H "${HOSTNAME:-0.0.0.0}" -p "${PORT:-3000}"\n' > /out/start.sh; \
+    cp scripts/web-cluster.mjs scripts/web-cluster-lib.mjs scripts/web-microcache.cjs /out/; \
+    printf '#!/bin/sh\nset -e\n# N Next workers behind one port (WEB_WORKERS, WEB_WORKER_HEAP_MB); falls back to next start when there is no server.js\nexec node /app/web-cluster.mjs\n' > /out/start.sh; \
     chmod 0555 /out/start.sh
 
 # ---------- 3. runtime ----------

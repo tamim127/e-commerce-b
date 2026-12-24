@@ -2,10 +2,11 @@ import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import type { Request } from "express";
 import { AppError } from "../../common/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
+import { SettingsService } from "../settings/settings.service";
 import { ShippingService } from "../shipping/shipping.service";
 import type { ShippingQuote } from "../shipping/domain/shipping-rules";
 import { TaxService, type TaxPolicy } from "../tax/tax.service";
-import { computeTotals, paisaToTaka, type Totals } from "./domain/totals";
+import { computeTotals, paisaToTaka, toPaisa, type Totals } from "./domain/totals";
 import {
   CART_PORT,
   COMMERCE_PORT,
@@ -143,6 +144,7 @@ export class CheckoutService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly shipping: ShippingService,
+    private readonly settings: SettingsService,
     private readonly tax: TaxService,
     @Inject(COMMERCE_PORT) private readonly commerce: CommercePort,
     @Inject(CART_PORT) private readonly cart: CartPort,
@@ -249,11 +251,14 @@ export class CheckoutService {
     }
 
     const method = await this.shipping.findActive(input.shippingMethod, tx);
+    // Owner setting (defaults to the storefront's 1500 when unset); null = no free-delivery offer.
+    const offer = (await this.settings.getPublic()).freeDeliveryThreshold;
     const shippingQuote = this.shipping.quote(method, {
       subtotalPaisa,
       division: input.division,
       district: input.district,
       freeShippingCoupon: Boolean(coupon?.ok && coupon.freeShipping),
+      freeDeliveryThresholdPaisa: offer === null ? null : toPaisa(offer),
     });
     const tax = await this.tax.getPolicy();
     const totals = computeTotals({

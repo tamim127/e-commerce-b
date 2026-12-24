@@ -1,35 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useRef } from "react";
-import { Heart, Home, LayoutGrid, ShoppingCart, User } from "lucide-react";
+import { Home, LayoutGrid, Search, ShoppingCart, User } from "lucide-react";
 import { useBumpOnIncrease } from "@/components/shared/motion/motion";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { selectCartCount, useCartStore } from "@/stores/cart-store";
-import { useWishlistStore } from "@/stores/wishlist-store";
 
 /** Screens where the bar would compete with a page's own bottom action bar or a focused form. */
-const HIDDEN_ON = ["/product/", "/checkout", "/login", "/register", "/forgot-password"];
+export const MOBILE_TAB_BAR_HIDDEN_ON = ["/product/", "/checkout", "/login", "/register", "/forgot-password"];
 
 /** App-style bottom navigation for phones. Hidden from `md` up, where the header carries these links. */
 export function MobileTabBar() {
   const pathname = usePathname();
   const hydrated = useIsHydrated();
   const cartCount = useCartStore((s) => selectCartCount(s.items));
-  const wishlistCount = useWishlistStore((s) => s.productIds.length);
   const user = useAuthStore((s) => s.user);
   const cartRef = useRef<HTMLAnchorElement>(null);
   useBumpOnIncrease(cartRef, cartCount, hydrated);
 
-  if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
+  if (MOBILE_TAB_BAR_HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const cart = hydrated ? cartCount : 0;
-  const wishlist = hydrated ? wishlistCount : 0;
   const accountHref = hydrated && user ? "/account" : "/login";
 
   return (
@@ -61,7 +58,7 @@ export function MobileTabBar() {
             ) : null}
           </Link>
         </li>
-        <Tab href="/wishlist" label="উইশলিস্ট" icon={Heart} active={isActive("/wishlist")} badge={wishlist} />
+        <SearchTab />
         <Tab href={accountHref} label={hydrated && user ? "অ্যাকাউন্ট" : "লগইন"} icon={User} active={isActive("/account") || isActive("/login")} />
       </ul>
     </nav>
@@ -99,6 +96,39 @@ function Tab({
         </span>
         {label}
       </Link>
+    </li>
+  );
+}
+
+/**
+ * Features v2 #4: the Search tab focuses the search box that is on screen (the header's mobile row) and only
+ * navigates to /search when none is visible. The wishlist moved to the mobile menu and account pages.
+ */
+function SearchTab() {
+  const router = useRouter();
+  function openSearch() {
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('[data-testid="search-input"]'));
+    const visible = inputs.find((input) => input.offsetParent !== null);
+    if (visible) {
+      visible.scrollIntoView({ block: "center", behavior: "smooth" });
+      visible.focus();
+    } else {
+      router.push("/search");
+    }
+  }
+  return (
+    <li>
+      <button
+        type="button"
+        data-testid="mobile-tab-search"
+        onClick={openSearch}
+        className="relative flex h-16 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-500 transition active:scale-95"
+      >
+        <span className="relative flex h-7 w-12 max-w-full items-center justify-center rounded-full">
+          <Search className="size-[22px]" aria-hidden />
+        </span>
+        খুঁজুন
+      </button>
     </li>
   );
 }

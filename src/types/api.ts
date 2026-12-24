@@ -63,6 +63,8 @@ export interface CreateOrderRequest {
   values: CheckoutValues;
   couponCode: string | null;
   lines: ResolvedLine[];
+  /** Owner setting (free-delivery threshold, taka). null = no offer; omitted = storefront default. */
+  freeDeliveryThreshold?: number | null;
 }
 export type CreateOrderResponse = Order;
 

@@ -59,7 +59,7 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
       </h2>
       {source === "suggested" ? <p className="mt-1 text-sm text-ink-500">একই ধরনের পণ্য থেকে বাছাই করা</p> : null}
 
-      <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-center">
+      <div className="mt-5 flex flex-col gap-6">
         <ol className="flex items-center gap-2 overflow-x-auto pb-1 sm:gap-3" aria-label="পণ্যের সেট">
           {lines.map((line, i) => (
             <Fragment key={line.product.id}>
@@ -85,7 +85,8 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
           ))}
         </ol>
 
-        <div className="min-w-0 flex-1">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="min-w-0">
           <ul className="space-y-2">
             {lines.map((line, i) => {
               const checked = line.purchasable && selected.has(line.product.id);
@@ -135,7 +136,7 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
           </ul>
         </div>
 
-        <div className="rounded-2xl bg-white/60 p-4 lg:w-64 lg:shrink-0">
+        <div className="rounded-2xl bg-white/60 p-4">
           <p className="text-sm text-ink-600">
             {toBengaliDigits(count)}টি পণ্যের মোট দাম
           </p>
@@ -156,6 +157,7 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
             {allSelected ? "সব একসাথে কার্টে যোগ করুন" : `${toBengaliDigits(count)}টি কার্টে যোগ করুন`}
           </Button>
           <p className="mt-2 text-xs text-ink-500">চূড়ান্ত দাম কার্ট ও চেকআউটে হিসাব হবে।</p>
+        </div>
         </div>
       </div>
     </section>

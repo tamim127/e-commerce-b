@@ -98,6 +98,7 @@ export function CouponsPanel() {
                     <Td>
                       <p className="font-mono font-medium">{c.code}</p>
                       {c.description ? <p className="text-xs text-ink-500">{c.description}</p> : null}
+                      {c.firstOrderOnly ? <p className="text-xs text-brand-700">শুধু প্রথম অর্ডারে</p> : null}
                     </Td>
                     <Td>{describeValue(c)}</Td>
                     <Td className="tabular-nums">{c.minSubtotal > 0 ? taka(c.minSubtotal) : "—"}</Td>
@@ -176,6 +177,7 @@ function CouponForm({ coupon, onClose, onSaved }: { coupon: AdminCoupon | null; 
   const [usageLimit, setUsageLimit] = useState(coupon?.usageLimit != null ? String(coupon.usageLimit) : "");
   const [perUserLimit, setPerUserLimit] = useState(coupon?.perUserLimit != null ? String(coupon.perUserLimit) : "");
   const [isActive, setIsActive] = useState(coupon?.isActive ?? true);
+  const [firstOrderOnly, setFirstOrderOnly] = useState(coupon?.firstOrderOnly ?? false);
   const [local, setLocal] = useState<Record<string, string>>({});
   const m = useMutation();
   const errors = { ...m.fieldErrors, ...local };
@@ -212,6 +214,7 @@ function CouponForm({ coupon, onClose, onSaved }: { coupon: AdminCoupon | null; 
       usageLimit: ul,
       perUserLimit: pul,
       isActive,
+      firstOrderOnly,
     };
     const saved = await m.run(
       () =>
@@ -259,8 +262,14 @@ function CouponForm({ coupon, onClose, onSaved }: { coupon: AdminCoupon | null; 
           <TextField label="শুরু (বাংলাদেশ সময়)" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} error={errors.startsAt} />
           <TextField label="মেয়াদ শেষ (বাংলাদেশ সময়)" type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} error={errors.expiresAt} />
           <TextField className="sm:col-span-2" label="বিবরণ" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} error={errors.description} />
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-2 flex flex-col gap-3">
             <CheckboxField label="সক্রিয়" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+            <CheckboxField
+              label="শুধু প্রথম অর্ডারে প্রযোজ্য"
+              hint="চালু থাকলে গ্রাহকের আগের কোনো অর্ডার থাকলে কুপন কাজ করবে না।"
+              checked={firstOrderOnly}
+              onChange={(e) => setFirstOrderOnly(e.target.checked)}
+            />
           </div>
         </form>
         <InlineError message={m.error} />

@@ -168,7 +168,9 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
 
   const deliveryMethod = useWatch({ control: form.control, name: "deliveryMethod" });
   const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
-  const quote = useServerQuote(form.control, couponCode);
+  // Set once the API created the order: the page is leaving, and the emptied cart must not be re-quoted (422 on an empty cart).
+  const [orderPlaced, setOrderPlaced] = useState(false);
+  const quote = useServerQuote(form.control, couponCode, !orderPlaced);
   const demoTotals = IS_DEMO ? checkoutTotals(lines, couponCode, deliveryMethod as CheckoutValues["deliveryMethod"], new Date(), freeDeliveryThreshold) : null;
   const subtotalNow = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   // Production shows only server totals: the cart subtotal until the quote for this address/method arrives.
@@ -208,6 +210,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
     };
     try {
       const { order, accessToken } = await placeOrder(payload, attemptKeys.keyFor(payload));
+      setOrderPlaced(true);
       attemptKeys.reset();
       invalidateOrders();
       // The API emptied the server cart when it created the order; mirror that locally.
@@ -437,15 +440,20 @@ function OptionCard({ name, value, label, description, price, checked, register 
 
 /**
  * Production: server totals for the current address + delivery method (`POST /checkout/quote`), debounced,
- * with superseded requests aborted. Demo: inert (totals are computed locally).
+ * with superseded requests aborted. Demo: inert (totals are computed locally). `enabled` false (order placed) stops it:
+ * clearing the cart after the order changes the coupon, which would otherwise quote the now empty cart.
  */
-function useServerQuote(control: Control<FormValues>, couponCode: string | null) {
+export function useServerQuote(control: Control<FormValues>, couponCode: string | null, enabled = true) {
   const [division, district, upazila, deliveryMethod] = useWatch({ control, name: ["division", "district", "upazila", "deliveryMethod"] });
   const [state, setState] = useState<{ value: CheckoutQuote | null; loading: boolean; error: string | null }>({ value: null, loading: false, error: null });
   const [nonce, setNonce] = useState(0);
   const latest = useRef(createLatestRequest());
 
   useEffect(() => {
+    if (!enabled) {
+      latest.current.abort();
+      return;
+    }
     if (IS_DEMO || !division || !district || !upazila || !deliveryMethod) return;
     const timer = window.setTimeout(() => {
       setState((prev) => ({ ...prev, loading: true }));
@@ -462,7 +470,7 @@ function useServerQuote(control: Control<FormValues>, couponCode: string | null)
         });
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [division, district, upazila, deliveryMethod, couponCode, nonce]);
+  }, [division, district, upazila, deliveryMethod, couponCode, nonce, enabled]);
 
   useEffect(() => {
     const request = latest.current;

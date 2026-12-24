@@ -45,4 +45,15 @@ describe("useServerQuote", () => {
     await act(async () => vi.advanceTimersByTimeAsync(1000));
     expect(quote).toHaveBeenCalledTimes(1);
   });
+
+  it("drops a quote still waiting for its debounce when the order submission starts", async () => {
+    const { rerender } = renderHook(({ enabled }) => useQuote("BAJAR10", enabled), { initialProps: { enabled: true } });
+    await act(async () => vi.advanceTimersByTimeAsync(200)); // debounce (350 ms) not over yet
+    rerender({ enabled: false }); // place-order clicked: submitting
+    await act(async () => vi.advanceTimersByTimeAsync(1000));
+    expect(quote).not.toHaveBeenCalled();
+    rerender({ enabled: true }); // the order failed: quoting resumes
+    await act(async () => vi.advanceTimersByTimeAsync(400));
+    expect(quote).toHaveBeenCalledTimes(1);
+  });
 });

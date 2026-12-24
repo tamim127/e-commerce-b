@@ -168,9 +168,10 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
 
   const deliveryMethod = useWatch({ control: form.control, name: "deliveryMethod" });
   const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
-  // Set once the API created the order: the page is leaving, and the emptied cart must not be re-quoted (422 on an empty cart).
+  // No quote while the order is being placed or once it exists: POST /orders empties the server cart, so a quote sent in
+  // that window (a debounced one firing, or the coupon change when the local cart is cleared) gets a 422 for an empty cart.
   const [orderPlaced, setOrderPlaced] = useState(false);
-  const quote = useServerQuote(form.control, couponCode, !orderPlaced);
+  const quote = useServerQuote(form.control, couponCode, !orderPlaced && !form.formState.isSubmitting);
   const demoTotals = IS_DEMO ? checkoutTotals(lines, couponCode, deliveryMethod as CheckoutValues["deliveryMethod"], new Date(), freeDeliveryThreshold) : null;
   const subtotalNow = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   // Production shows only server totals: the cart subtotal until the quote for this address/method arrives.
@@ -440,8 +441,8 @@ function OptionCard({ name, value, label, description, price, checked, register 
 
 /**
  * Production: server totals for the current address + delivery method (`POST /checkout/quote`), debounced,
- * with superseded requests aborted. Demo: inert (totals are computed locally). `enabled` false (order placed) stops it:
- * clearing the cart after the order changes the coupon, which would otherwise quote the now empty cart.
+ * with superseded requests aborted. Demo: inert (totals are computed locally). `enabled` false (order being placed or
+ * placed) drops a pending quote, aborts one in flight and sends none until it is true again.
  */
 export function useServerQuote(control: Control<FormValues>, couponCode: string | null, enabled = true) {
   const [division, district, upazila, deliveryMethod] = useWatch({ control, name: ["division", "district", "upazila", "deliveryMethod"] });

@@ -247,12 +247,14 @@ jobs:
           else
             npx playwright test --project=chromium-desktop --project=chromium-mobile --grep-invert @a11y
           fi
-      - name: Accessibility (axe specs in e2e/a11y, chromium-desktop, reuses the builds)
+      - name: Accessibility (every @a11y test, chromium-desktop, reuses the builds)
         if: success() || failure()
         env:
           E2E_SKIP_API_BUILD: "1"
           E2E_SKIP_WEB_BUILD: "1"
-        run: npx playwright test e2e/a11y --project=chromium-desktop
+        # By tag, not by folder: the journeys step above skips @a11y, so a folder filter here silently dropped
+        # @a11y tests that live next to their feature (e.g. SALE-05, axe on the sale banner, in e2e/customer/sale.spec.ts).
+        run: npx playwright test --grep @a11y --project=chromium-desktop
       - name: Upload Playwright artifacts (reports, traces, screenshots, videos, server logs)
         if: always()
         uses: actions/upload-artifact@v4

@@ -17,6 +17,7 @@ import { ProductPrice } from "./product-price";
 import { VariantPicker } from "./variant-picker";
 import { WishlistButton } from "./wishlist-button";
 import { BackInStockAlert } from "./back-in-stock-alert";
+import { SaleCountdown, useSaleLive } from "@/components/sale/sale-live";
 
 interface ProductPurchasePanelProps {
   product: Product;
@@ -40,6 +41,12 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
   const maxQuantity = Math.max(1, Math.min(MAX_QUANTITY, stock));
   const price = variant?.price ?? product.price;
   const compareAt = variant?.compareAtPrice ?? product.compareAtPrice;
+  // Running sale (API data): the chosen variant's own list price, or the product's "from" list price before a choice.
+  const saleListPrice = product.sale ? (variant ? variant.listPrice : product.sale.listPrice) : undefined;
+  const sale = product.sale && saleListPrice && saleListPrice > price ? { listPrice: saleListPrice, endsAt: product.sale.endsAt } : undefined;
+  const saleLive = useSaleLive(undefined, sale?.endsAt);
+  const barPrice = sale && !saleLive ? sale.listPrice : price;
+  const barCompareAt = sale ? (saleLive ? sale.listPrice : undefined) : compareAt;
 
   function choose(key: string, value: string) {
     setSelection((current) => ({ ...current, [key]: value }));
@@ -89,7 +96,8 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
       </div>
 
       <div className="rounded-2xl bg-white/50 p-4">
-        <ProductPrice price={price} compareAtPrice={compareAt} size="lg" />
+        <ProductPrice price={price} compareAtPrice={compareAt} sale={sale} size="lg" />
+        {sale && saleLive ? <SaleCountdown endsAt={sale.endsAt} label="সেল শেষ হতে বাকি" size="sm" className="mt-3 flex-wrap" /> : null}
         <p
           className={
             outOfStock
@@ -160,8 +168,8 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
         targetRef={buyRef}
         name={product.name}
         image={product.images?.[0]}
-        price={price}
-        compareAtPrice={compareAt}
+        price={barPrice}
+        compareAtPrice={barCompareAt}
         variantLabel={hasVariants && variant ? product.variantOptions.map((o) => selection[o.key]).filter(Boolean).join(" / ") : undefined}
         outOfStock={outOfStock}
         incomplete={incomplete}

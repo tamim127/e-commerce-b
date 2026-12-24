@@ -556,3 +556,53 @@ html[data-festival="winter"] {
   --warning-text: hsl(31, 92%, 32%);
   --error-text: hsl(360, 100%, 39%);
 }
+
+/* =====================================================================================================================
+ * Sale banners (src/components/sale). Festive crimson -> orange gradient; white text stays >= 4.5:1 on every stop
+ * (#5b0a2a 16:1, #8f1239 9.6:1, #b4370c 5.6:1). Motion is transform/opacity only and stops with prefers-reduced-motion.
+ * ===================================================================================================================== */
+@layer components {
+  .kb-sale-hero,
+  .kb-sale-band {
+    background-color: #7a0f33;
+    background-image: linear-gradient(118deg, #4c0822 0%, #8f1239 40%, #b4370c 100%);
+  }
+  .kb-sale-percent {
+    background-image: linear-gradient(180deg, #ffffff 30%, #fde68a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.35));
+  }
+  @media (forced-colors: active) {
+    .kb-sale-percent {
+      color: CanvasText;
+      background-image: none;
+    }
+  }
+  .kb-sale-spark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, #fff7d6 0%, rgb(253 230 138 / 0.6) 40%, transparent 70%);
+    opacity: 0.8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes kb-sale-float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -8px; }
+    }
+    @keyframes kb-sale-twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+    @keyframes kb-sale-wobble {
+      0%, 100% { transform: rotate(12deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.06); }
+    }
+    .kb-sale-photo { animation: kb-sale-float 5s ease-in-out infinite; }
+    .kb-sale-spark { animation: kb-sale-twinkle 3.2s ease-in-out infinite; }
+    .kb-sale-sticker { animation: kb-sale-wobble 3.6s ease-in-out infinite; }
+  }
+}

@@ -11,6 +11,8 @@ export interface FlipCountdownProps {
   onExpire?: () => void;
   /** Visible label before the digits, e.g. "অফার শেষ হতে বাকি". Also used in the accessible name. */
   label?: string;
+  /** Accessible name only (no visible label), for layouts that show their own heading above the digits. */
+  accessibleLabel?: string;
   /** "auto" shows the day unit only while at least one day is left. */
   showDays?: boolean | "auto";
   size?: "sm" | "md" | "lg";
@@ -47,7 +49,8 @@ const SIZE = {
  * Only digits that change animate; with reduced motion they change without the flip.
  * Accessible name: `label` + remaining time, updated once a minute (not every second) to avoid chatter.
  */
-export function FlipCountdown({ endsAt, onExpire, label, showDays = "auto", size = "md", tone = "light", className }: FlipCountdownProps) {
+export function FlipCountdown({ endsAt, onExpire, label, accessibleLabel, showDays = "auto", size = "md", tone = "light", className }: FlipCountdownProps) {
+  const name = label || accessibleLabel;
   const end = typeof endsAt === "number" ? endsAt : new Date(endsAt).getTime();
   const [now, setNow] = useState<number | null>(null);
   const expiredRef = useRef(false);
@@ -82,8 +85,8 @@ export function FlipCountdown({ endsAt, onExpire, label, showDays = "auto", size
   const units = (withDays ? ["days", "hours", "minutes", "seconds"] : ["hours", "minutes", "seconds"]) as (keyof typeof UNIT_LABELS)[];
   const sz = SIZE[size];
   const spoken = parts
-    ? `${label ? `${label}: ` : ""}${withDays ? `${toBengaliDigits(parts.days)} দিন ` : ""}${toBengaliDigits(parts.hours)} ঘণ্টা ${toBengaliDigits(parts.minutes)} মিনিট`
-    : label ?? "";
+    ? `${name ? `${name}: ` : ""}${withDays ? `${toBengaliDigits(parts.days)} দিন ` : ""}${toBengaliDigits(parts.hours)} ঘণ্টা ${toBengaliDigits(parts.minutes)} মিনিট`
+    : name ?? "";
   // Announce at minute granularity only.
   const spokenKey = parts ? Math.floor(parts.total / 60000) : -1;
 

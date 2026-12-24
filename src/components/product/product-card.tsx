@@ -5,7 +5,7 @@ import type { Product } from "@/types";
 import { discountPercent, formatCount, toBengaliDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { ProductPrice } from "./product-price";
+import { DiscountBadge, ProductPrice } from "./product-price";
 import { WishlistButton } from "./wishlist-button";
 import { QuickViewButton } from "@/components/discovery/quick-view-button";
 
@@ -26,6 +26,7 @@ export function ProductCard({ product, className, priority = false, eager = fals
   const brandName = product.brandName;
   const categoryName = product.categoryName ?? CATEGORIES.find((c) => c.id === product.categoryId)?.name;
   const percent = discountPercent(product.price, product.compareAtPrice);
+  const sale = product.sale ? { listPrice: product.sale.listPrice, endsAt: product.sale.endsAt } : undefined;
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 5;
 
@@ -48,11 +49,7 @@ export function ProductCard({ product, className, priority = false, eager = fals
       <WishlistButton productId={product.id} productName={product.name} compact className="absolute top-5 right-5 z-10" />
       <QuickViewButton slug={product.slug} productName={product.name} className="absolute top-[3.75rem] right-5 z-10" />
 
-      {percent > 0 ? (
-        <span className="absolute top-5 left-5 rounded-md bg-promo-700 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
-          -{toBengaliDigits(percent)}%
-        </span>
-      ) : null}
+      <DiscountBadge percent={percent} price={product.price} sale={sale} />
 
       <div className="mt-3 flex flex-1 flex-col">
         {brandName || categoryName ? (
@@ -65,7 +62,7 @@ export function ProductCard({ product, className, priority = false, eager = fals
         </Heading>
         <RatingStars rating={product.rating} reviewsCount={product.reviewsCount} className="mt-1.5" />
         <div className="mt-auto pt-2">
-          <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} />
+          <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} sale={sale} />
           <p className={cn("mt-1 text-[11px]", outOfStock ? "text-danger" : lowStock ? "text-promo-700" : "text-brand-700")}>
             {outOfStock ? "স্টকে নেই" : lowStock ? `মাত্র ${formatCount(product.stock)}টি বাকি` : `${toBengaliDigits(product.deliveryDays)} দিনে ডেলিভারি`}
           </p>

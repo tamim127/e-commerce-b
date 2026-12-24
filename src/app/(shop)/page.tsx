@@ -16,6 +16,7 @@ import { IS_DEMO } from "@/config/app-mode";
 import { SpecialOffers } from "@/components/home/special-offers";
 import { Testimonials } from "@/components/home/testimonials";
 import { TrustBar } from "@/components/home/trust-bar";
+import { SaleHero } from "@/components/sale/sale-hero";
 
 export const metadata: Metadata = {
   title: "হোম",
@@ -50,6 +51,10 @@ export default function HomePage() {
         }}
       />
       <h1 className="sr-only">{SITE_CONFIG.name} — {SITE_CONFIG.tagline}</h1>
+      {/* Store-wide sale banner: only while a real FLASH_SALE campaign runs (nothing at all otherwise). */}
+      <Suspense fallback={null}>
+        <SaleHero />
+      </Suspense>
       <Suspense fallback={<div className="h-[38rem] w-full animate-pulse bg-ink-200/60 [@media(max-height:640px)]:h-[31rem] sm:h-[34rem] lg:h-[36rem]" aria-hidden />}>
         <HeroSection />
       </Suspense>

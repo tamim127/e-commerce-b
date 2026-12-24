@@ -4,6 +4,7 @@ import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { StorefrontExtras } from "@/components/conversion/storefront-extras";
+import { SaleStrip } from "@/components/sale/sale-strip";
 
 export default function ShopLayout({ children }: LayoutProps<"/">) {
   return (
@@ -15,6 +16,10 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
         মূল কনটেন্টে যান
       </a>
       <OfflineBanner />
+      {/* Running sale campaign only (renders nothing otherwise). In the flow above the sticky header, never over it. */}
+      <Suspense fallback={null}>
+        <SaleStrip />
+      </Suspense>
       {/* Not wrapped in <Suspense>: the header must be part of the first paint (see SiteHeader). */}
       <SiteHeader />
       {/*

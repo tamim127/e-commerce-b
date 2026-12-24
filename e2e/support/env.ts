@@ -65,6 +65,12 @@ export function uniquePhone(): string {
 export const TEST_PASSWORD = "E2eTest1234";
 
 /**
+ * Shared secret of POST /api/revalidate between the suite's own API and storefront (test value, not a real credential).
+ * When reusing servers, set E2E_REVALIDATE_SECRET to the storefront's STOREFRONT_REVALIDATE_SECRET.
+ */
+export const REVALIDATE_SECRET = process.env.E2E_REVALIDATE_SECRET ?? "e2e-only-revalidate-secret-0000";
+
+/**
  * Password of the synthetic seed accounts (admin@, catalog-manager@, order-manager@, support@, customer@example.test)
  * in the suite's own throwaway DB. Test value only; override with E2E_STAFF_PASSWORD (must match the seeded DB
  * when reusing servers).

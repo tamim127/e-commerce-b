@@ -23,6 +23,8 @@ export interface ProductVariant {
   options: Record<string, string>;
   price: number;
   compareAtPrice?: number;
+  /** Price before a running sale campaign (API `listPrice`); set only when it is above `price`. */
+  listPrice?: number;
   stock: number;
   image?: string;
 }
@@ -95,6 +97,18 @@ export interface Product {
   createdAt: string;
   /** Delivery promise in days, used on the product page. */
   deliveryDays: number;
+  /**
+   * Running sale campaign that sets `price` (from the API's `flashSale` + `listPrice`). `listPrice` is the price without the
+   * sale. Display only: cart and checkout always price on the server.
+   */
+  sale?: ProductSale;
+}
+
+export interface ProductSale {
+  campaignId: string;
+  /** ISO end of the campaign; after it the storefront shows `listPrice` again (the server stops the discount). */
+  endsAt: string;
+  listPrice: number;
 }
 
 export interface CartItem {

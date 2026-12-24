@@ -65,9 +65,10 @@ jobs:
           HAS_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS != '' }}
           HAS_REGISTRY_USER: ${{ secrets.REGISTRY_USERNAME != '' }}
           HAS_REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD != '' }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
         run: |
           if [ "$DEPLOY_ENABLED" != "true" ]; then
-            echo "::error::Deployment is not activated for '${{ inputs.environment }}' (variable DEPLOY_ENABLED != true). Nothing was deployed. See engineering/DEPLOYMENT_GUIDE.md."
+            echo "::error::Deployment is not activated for '$TARGET_ENVIRONMENT' (variable DEPLOY_ENABLED != true). Nothing was deployed. See engineering/DEPLOYMENT_GUIDE.md."
             exit 1
           fi
           missing=""
@@ -88,15 +89,19 @@ jobs:
         run: echo "tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Production deploys only commits on main
         if: inputs.environment == 'production'
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
         run: |
           git fetch origin main --quiet
-          git merge-base --is-ancestor HEAD origin/main || { echo "::error::${{ steps.tag.outputs.tag }} is not on main"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$RELEASE_TAG is not on main"; exit 1; }
       - name: Require a green CI run for this commit
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
         run: |
-          sha="${{ steps.tag.outputs.tag }}"
-          concl=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&per_page=1" --jq '.total_count')
+          sha="$RELEASE_TAG"
+          concl=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&per_page=1" --jq '.total_count')
           [ "${concl:-0}" -gt 0 ] || { echo "::error::No successful CI run for $sha"; exit 1; }
 
   build:
@@ -198,10 +203,16 @@ jobs:
         run: sh deploy/healthcheck.sh "$PUBLIC_URL"
       - name: Summary
         if: always()
+        env:
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          JOB_STATUS: ${{ job.status }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+          IS_ROLLBACK: ${{ inputs.rollback_to != '' }}
+          RUNS_MIGRATIONS: ${{ inputs.rollback_to == '' && inputs.run_migrations }}
         run: |
           {
-            echo "### Deploy ${{ inputs.environment }}: ${{ job.status }}"
-            echo "- image tag: ${{ needs.preflight.outputs.tag }}"
-            echo "- rollback: ${{ inputs.rollback_to != '' }}"
-            echo "- migrations: ${{ inputs.rollback_to == '' && inputs.run_migrations }}"
+            echo "### Deploy $TARGET_ENVIRONMENT: $JOB_STATUS"
+            echo "- image tag: $RELEASE_TAG"
+            echo "- rollback: $IS_ROLLBACK"
+            echo "- migrations: $RUNS_MIGRATIONS"
           } >> "$GITHUB_STEP_SUMMARY"

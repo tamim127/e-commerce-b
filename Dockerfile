@@ -97,6 +97,9 @@ ENV NODE_ENV=production \
 # Files are owned by root and read-only for the app user; only the Next cache dir is writable.
 COPY --from=build /out ./
 RUN mkdir -p .next/cache && chown -R node:node .next/cache
+# The runtime only runs `node`; npm/npx/corepack are not needed and bring their own bundled `tar` (trivy: 22 HIGH CVEs).
+# Removing them also shrinks the attack surface. Build and migrate stages keep npm.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 USER node
 EXPOSE 3000
 # robots.txt is a cheap dynamic route that exercises the Next server without touching the API.

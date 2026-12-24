@@ -242,7 +242,8 @@ export class CouponService {
     if (order.userId) keys.push(`first-order:user:${order.userId}`);
     for (const key of keys.sort()) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
     const prior = await priorOrderCount(tx, { userId: order.userId, email: order.customerEmail, phone: order.customerPhone }, orderId);
-    if (prior > 0) throw new AppError(422, "COUPON_INVALID", "এই কুপনটি শুধু প্রথম অর্ডারে ব্যবহার করা যাবে", { details: { reason: "FIRST_ORDER_ONLY" } });
+    if (prior > 0)
+      throw new AppError(422, "COUPON_INVALID", "এই কুপনটি শুধু প্রথম অর্ডারে ব্যবহার করা যাবে", { details: { reason: "FIRST_ORDER_ONLY" } });
   }
 
   /** Optional for A05 (cancelled orders): give the usage back. No-op when the order has no redemption. */

@@ -61,6 +61,9 @@ COPY --from=build /app/dist ./dist
 COPY package.json ./
 # Writable runtime directories (uploaded media, file-based mail outbox in non-production). Mount volumes here.
 RUN mkdir -p /app/uploads /app/.mail && chown node:node /app/uploads /app/.mail
+# The runtime only runs `node`; npm/npx/corepack are not needed and bring their own bundled `tar` (trivy: 22 HIGH CVEs).
+# Removing them also shrinks the attack surface. Build and migrate stages keep npm.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

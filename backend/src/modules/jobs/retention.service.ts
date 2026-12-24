@@ -40,7 +40,9 @@ export class RetentionService {
       sessions: await this.batched(
         (take) =>
           this.prisma.session.findMany({
-            where: { OR: [{ expiresAt: { lt: tokenCutoff } }, { absoluteExpiresAt: { lt: tokenCutoff } }, { revokedAt: { lt: tokenCutoff } }] },
+            where: {
+              OR: [{ expiresAt: { lt: tokenCutoff } }, { absoluteExpiresAt: { lt: tokenCutoff } }, { revokedAt: { lt: tokenCutoff } }],
+            },
             select: { id: true },
             take,
           }),

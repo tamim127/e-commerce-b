@@ -128,7 +128,17 @@ export class DashboardService {
   async topProducts(days: number, limit = 5, now = new Date()): Promise<{ days: number; items: TopProduct[] }> {
     const from = dhakaStartOfDay(now, days - 1);
     const take = Math.max(1, Math.min(20, limit));
-    const rows = await this.prisma.$queryRaw<{ productId: string | null; name: string; slug: string; imageUrl: string | null; unitsSold: unknown; revenue: unknown; orders: unknown }[]>`
+    const rows = await this.prisma.$queryRaw<
+      {
+        productId: string | null;
+        name: string;
+        slug: string;
+        imageUrl: string | null;
+        unitsSold: unknown;
+        revenue: unknown;
+        orders: unknown;
+      }[]
+    >`
       WITH sold AS (
         SELECT i.product_id, MAX(i.product_name) AS snap_name, MAX(i.product_slug) AS snap_slug, MAX(i.image_url) AS snap_image,
                SUM(i.quantity) AS units, SUM(i.line_total) AS revenue, COUNT(DISTINCT i.order_id) AS orders

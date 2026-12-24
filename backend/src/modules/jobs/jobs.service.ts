@@ -42,7 +42,9 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
     this.every("expire-unpaid", this.ordersCfg.jobsIntervalMs, 30_000);
     this.every("cod-auto-cancel", this.ordersCfg.jobsIntervalMs, 45_000);
     this.every("retention", RETENTION_INTERVAL_MS, 120_000);
-    this.logger.log(`background jobs scheduled (orders every ${Math.round(this.ordersCfg.jobsIntervalMs / 60_000)} min, retention every 6 h)`);
+    this.logger.log(
+      `background jobs scheduled (orders every ${Math.round(this.ordersCfg.jobsIntervalMs / 60_000)} min, retention every 6 h)`,
+    );
   }
 
   onApplicationShutdown(): void {
@@ -73,7 +75,9 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
     const tick = (delay: number) => {
       const t = setTimeout(() => {
         void this.runNow(name)
-          .catch((err: unknown) => this.logger.error({ job: name, err: err instanceof Error ? err.message : String(err) }, "background job failed"))
+          .catch((err: unknown) =>
+            this.logger.error({ job: name, err: err instanceof Error ? err.message : String(err) }, "background job failed"),
+          )
           .finally(() => {
             if (!this.stopped) tick(intervalMs);
           });
@@ -106,7 +110,12 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
     if (!client) return;
     try {
       // Delete only our own lock.
-      await client.eval("if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0", 1, this.lockKey(name), this.owner);
+      await client.eval(
+        "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0",
+        1,
+        this.lockKey(name),
+        this.owner,
+      );
     } catch {
       this.redis.reportFailure();
     }

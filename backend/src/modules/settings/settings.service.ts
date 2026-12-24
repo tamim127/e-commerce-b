@@ -64,7 +64,8 @@ export class SettingsService {
     for (const [minKey, maxKey] of DAY_RANGES) {
       if ((next[minKey] as number) > (next[maxKey] as number)) fieldErrors[maxKey] = "সর্বোচ্চ দিন সর্বনিম্ন দিনের চেয়ে কম হতে পারে না।";
     }
-    if (Object.keys(fieldErrors).length) throw new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors });
+    if (Object.keys(fieldErrors).length)
+      throw new AppError(400, "VALIDATION_FAILED", "প্রদত্ত তথ্য সঠিক নয়। অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।", { fieldErrors });
     if (changes.length > 0) {
       await this.prisma.$transaction(
         changes.map((c) =>

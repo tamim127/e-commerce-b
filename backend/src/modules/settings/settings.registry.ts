@@ -69,7 +69,14 @@ export const SETTING_KEYS = [
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
-const text = (key: SettingKey, group: SettingGroup, kind: SettingKind, maxLength: number, defaultValue: SettingValue = "", pub = true): SettingDefinition => ({
+const text = (
+  key: SettingKey,
+  group: SettingGroup,
+  kind: SettingKind,
+  maxLength: number,
+  defaultValue: SettingValue = "",
+  pub = true,
+): SettingDefinition => ({
   key,
   group,
   kind,
@@ -77,7 +84,14 @@ const text = (key: SettingKey, group: SettingGroup, kind: SettingKind, maxLength
   maxLength,
   defaultValue,
 });
-const int = (key: SettingKey, group: SettingGroup, min: number, max: number, defaultValue: number | null, opts: { nullable?: boolean; public?: boolean } = {}): SettingDefinition => ({
+const int = (
+  key: SettingKey,
+  group: SettingGroup,
+  min: number,
+  max: number,
+  defaultValue: number | null,
+  opts: { nullable?: boolean; public?: boolean } = {},
+): SettingDefinition => ({
   key,
   group,
   kind: "int",
@@ -150,7 +164,9 @@ export function coerceSettingValue(key: SettingKey, raw: unknown): SettingValue 
   switch (def.kind) {
     case "int":
       if (raw === null && def.nullable) return null;
-      return typeof raw === "number" && Number.isInteger(raw) && raw >= (def.min ?? 0) && raw <= (def.max ?? Infinity) ? raw : def.defaultValue;
+      return typeof raw === "number" && Number.isInteger(raw) && raw >= (def.min ?? 0) && raw <= (def.max ?? Infinity)
+        ? raw
+        : def.defaultValue;
     case "bool":
       return typeof raw === "boolean" ? raw : def.defaultValue;
     case "enum":
@@ -208,7 +224,12 @@ export function toPublicSiteInfo(s: BusinessSettings): PublicSiteInfo {
     // 0 or null both mean "no free-delivery offer" (bar hidden).
     freeDeliveryThreshold: typeof threshold === "number" && threshold > 0 ? threshold : null,
     // An offer without a code cannot be redeemed: shown as disabled.
-    welcomeOffer: { enabled: s.welcomeOfferEnabled === true && couponCode !== null, couponCode, headline: str(s.welcomeOfferHeadline), body: str(s.welcomeOfferBody) },
+    welcomeOffer: {
+      enabled: s.welcomeOfferEnabled === true && couponCode !== null,
+      couponCode,
+      headline: str(s.welcomeOfferHeadline),
+      body: str(s.welcomeOfferBody),
+    },
     chat: { messengerUrl: orNull(s.chatMessengerUrl), whatsappNumber: orNull(s.chatWhatsappNumber), phone: orNull(s.chatPhone) },
     deliveryEstimates: {
       insideDhaka: { minDays: num(s.deliveryInsideDhakaMinDays, 1), maxDays: num(s.deliveryInsideDhakaMaxDays, 2) },

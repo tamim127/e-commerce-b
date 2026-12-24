@@ -147,8 +147,24 @@ describe("A06 admin modules (e2e)", () => {
     it("ranks top products by units sold, excluding unpaid-pending, cancelled and returned orders", async () => {
       const low = await t.prisma.product.findUniqueOrThrow({ where: { slug: "low-simple" } });
       const ok = await t.prisma.product.findUniqueOrThrow({ where: { slug: "ok-simple" } });
-      const base = { customerName: "T", customerEmail: "b@example.test", customerPhone: "01700000010", shippingMethodCode: "standard", shippingMethodName: "Standard", subtotal: "100", grandTotal: "100", paymentProvider: "COD" as const };
-      const line = (productId: string, slug: string, quantity: number) => ({ productId, productName: slug, productSlug: slug, unitPrice: "10", quantity, lineTotal: String(10 * quantity) });
+      const base = {
+        customerName: "T",
+        customerEmail: "b@example.test",
+        customerPhone: "01700000010",
+        shippingMethodCode: "standard",
+        shippingMethodName: "Standard",
+        subtotal: "100",
+        grandTotal: "100",
+        paymentProvider: "COD" as const,
+      };
+      const line = (productId: string, slug: string, quantity: number) => ({
+        productId,
+        productName: slug,
+        productSlug: slug,
+        unitPrice: "10",
+        quantity,
+        lineTotal: String(10 * quantity),
+      });
       const mkOrder = (orderNumber: string, status: "CONFIRMED" | "PENDING_PAYMENT" | "CANCELLED", items: ReturnType<typeof line>[]) =>
         t.prisma.order.create({ data: { ...base, orderNumber, status, paymentStatus: "PENDING", items: { create: items } } });
       await mkOrder("KB-T-TP1", "CONFIRMED", [line(low.id, "low-simple", 3), line(ok.id, "ok-simple", 1)]);
@@ -158,7 +174,14 @@ describe("A06 admin modules (e2e)", () => {
 
       const res = await admin.get(`${API}/admin/dashboard/top-products`).expect(200);
       expect(res.body.days).toBe(30);
-      expect(res.body.items.map((i: { slug: string; unitsSold: number; orders: number; revenue: number }) => [i.slug, i.unitsSold, i.orders, i.revenue])).toEqual([
+      expect(
+        res.body.items.map((i: { slug: string; unitsSold: number; orders: number; revenue: number }) => [
+          i.slug,
+          i.unitsSold,
+          i.orders,
+          i.revenue,
+        ]),
+      ).toEqual([
         ["low-simple", 3, 1, 30],
         ["ok-simple", 2, 2, 20],
       ]);
@@ -194,19 +217,39 @@ describe("A06 admin modules (e2e)", () => {
 
     it("v2: defaults, typed validation, merged day ranges and the public shape of /content/site", async () => {
       const before = await admin.get(`${API}/admin/settings`).expect(200);
-      expect(before.body.settings).toEqual(expect.objectContaining({ freeDeliveryThreshold: 1500, welcomeOfferEnabled: true, welcomeOfferCouponCode: "WELCOME10", festivalTheme: "none", highValueOrderThreshold: 10000, lowStockThreshold: 5 }));
+      expect(before.body.settings).toEqual(
+        expect.objectContaining({
+          freeDeliveryThreshold: 1500,
+          welcomeOfferEnabled: true,
+          welcomeOfferCouponCode: "WELCOME10",
+          festivalTheme: "none",
+          highValueOrderThreshold: 10000,
+          lowStockThreshold: 5,
+        }),
+      );
 
       const bad = await admin
         .put(`${API}/admin/settings`)
         .send({ chatMessengerUrl: "http://m.me/x", chatWhatsappNumber: "01712345678", festivalTheme: "halloween", lowStockThreshold: "7" })
         .expect(400);
-      expect(Object.keys(bad.body.fieldErrors)).toEqual(expect.arrayContaining(["chatMessengerUrl", "chatWhatsappNumber", "festivalTheme", "lowStockThreshold"]));
+      expect(Object.keys(bad.body.fieldErrors)).toEqual(
+        expect.arrayContaining(["chatMessengerUrl", "chatWhatsappNumber", "festivalTheme", "lowStockThreshold"]),
+      );
       const range = await admin.put(`${API}/admin/settings`).send({ deliveryOutsideDhakaMaxDays: 2 }).expect(400);
       expect(range.body.fieldErrors.deliveryOutsideDhakaMaxDays).toBeTruthy();
 
       await admin
         .put(`${API}/admin/settings`)
-        .send({ chatMessengerUrl: "https://m.me/kroybela", chatWhatsappNumber: "+880 1712-345678", festivalTheme: "eid", freeDeliveryThreshold: null, deliveryOutsideDhakaMinDays: 2, deliveryOutsideDhakaMaxDays: 4, lowStockThreshold: 7, highValueOrderThreshold: 20000 })
+        .send({
+          chatMessengerUrl: "https://m.me/kroybela",
+          chatWhatsappNumber: "+880 1712-345678",
+          festivalTheme: "eid",
+          freeDeliveryThreshold: null,
+          deliveryOutsideDhakaMinDays: 2,
+          deliveryOutsideDhakaMaxDays: 4,
+          lowStockThreshold: 7,
+          highValueOrderThreshold: 20000,
+        })
         .expect(200);
       // A04 reads lowStockThreshold as a JSON number.
       const row = await t.prisma.businessSetting.findUniqueOrThrow({ where: { key: "lowStockThreshold" } });

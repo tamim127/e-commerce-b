@@ -429,6 +429,10 @@ model Product {
   @@index([brandId])
   @@index([status, createdAt])
   @@index([status, isFeatured])
+  // Partial indexes (WHERE status = 'ACTIVE' AND deleted_at IS NULL) are created in migration 20261224160000_catalog_query_indexes.
+  // Declared with where: raw(...) (partialIndexes preview) so `migrate diff` reports no drift.
+  @@index([categoryId], map: "products_public_category_idx", where: raw("status = 'ACTIVE' AND deleted_at IS NULL"))
+  @@index([isFeatured(sort: Desc), soldCount(sort: Desc), createdAt(sort: Desc), id], map: "products_public_default_sort_idx", where: raw("status = 'ACTIVE' AND deleted_at IS NULL"))
   /// Trigram indexes for ILIKE search on names (pg_trgm).
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_name_trgm_idx")
   @@index([nameEn(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_name_en_trgm_idx")

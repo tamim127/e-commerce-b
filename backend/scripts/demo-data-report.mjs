@@ -65,8 +65,14 @@ try {
         [demoSlugs],
       )
     : [];
-  const coupons = demoCoupons.length ? await q(`SELECT code, is_active FROM coupons WHERE code = ANY($1) ORDER BY code`, [demoCoupons]) : [];
-  const totals = (await q(`SELECT (SELECT count(*)::int FROM products) AS products, (SELECT count(*)::int FROM users) AS users, (SELECT count(*)::int FROM orders) AS orders`))[0];
+  const coupons = demoCoupons.length
+    ? await q(`SELECT code, is_active FROM coupons WHERE code = ANY($1) ORDER BY code`, [demoCoupons])
+    : [];
+  const totals = (
+    await q(
+      `SELECT (SELECT count(*)::int FROM products) AS products, (SELECT count(*)::int FROM users) AS users, (SELECT count(*)::int FROM orders) AS orders`,
+    )
+  )[0];
   const realOrders = (await q(`SELECT count(*)::int AS n FROM orders WHERE lower(customer_email) NOT LIKE '%@example.test'`))[0].n;
   const productsWithOrders = products.filter((p) => p.order_items > 0);
   const accountsWithOrders = accounts.filter((a) => a.orders > 0);
@@ -83,22 +89,32 @@ try {
     console.log(JSON.stringify({ ...report, demoProductSlugs: products.map((p) => p.slug) }, null, 2));
   } else {
     console.log("== KroyBela demo-data report (DRY RUN, nothing is deleted) ==");
-    console.log(`database now: ${totals.products} products, ${totals.users} users, ${totals.orders} orders (${realOrders} from non-example.test e-mails)`);
+    console.log(
+      `database now: ${totals.products} products, ${totals.users} users, ${totals.orders} orders (${realOrders} from non-example.test e-mails)`,
+    );
     console.log(`\nDemo accounts (@example.test): ${accounts.length}`);
     for (const a of accounts) console.log(`  ${a.email}  status=${a.status}  roles=${a.roles}  orders=${a.orders}`);
-    console.log(`\nDemo products (slug in src/data/products.ts): ${products.length} of ${demoSlugs.length} known demo slugs are in this database`);
+    console.log(
+      `\nDemo products (slug in src/data/products.ts): ${products.length} of ${demoSlugs.length} known demo slugs are in this database`,
+    );
     console.log(`  ${productsWithOrders.length} of them appear in order history (orders must be kept: archive these, do not delete)`);
     console.log(`\nDemo coupons: ${coupons.length} (${coupons.map((c) => c.code).join(", ") || "none"})`);
     console.log("\nSuggested owner order (each step is YOUR decision, nothing here runs it):");
     console.log("  1. deploy\\local-tunnel\\backup.ps1 before-cleanup   (and check the restore drill passed)");
-    console.log("  2. Create your real products in /admin, then set demo products to ARCHIVED (admin > Products) when they have order history;");
+    console.log(
+      "  2. Create your real products in /admin, then set demo products to ARCHIVED (admin > Products) when they have order history;",
+    );
     console.log("     delete them only when order_items = 0.");
     console.log("  3. Suspend or delete the demo accounts in /admin > Users; an account with orders: suspend, never delete.");
     console.log("  4. Deactivate or delete the demo coupons in /admin > Marketing.");
     console.log("  5. Run this report again; it should list 0 active demo items.");
-    if (accountsWithOrders.length) console.log(`\nNote: ${accountsWithOrders.length} demo account(s) have orders; keep their rows (suspend them).`);
+    if (accountsWithOrders.length)
+      console.log(`\nNote: ${accountsWithOrders.length} demo account(s) have orders; keep their rows (suspend them).`);
     const active = accounts.filter((a) => a.status === "ACTIVE");
-    if (active.length) console.log(`WARNING: ${active.length} ACTIVE demo account(s) exist. Their passwords were set by the demo seed (not by you): suspend them before real traffic.`);
+    if (active.length)
+      console.log(
+        `WARNING: ${active.length} ACTIVE demo account(s) exist. Their passwords were set by the demo seed (not by you): suspend them before real traffic.`,
+      );
   }
 } finally {
   await client.end();

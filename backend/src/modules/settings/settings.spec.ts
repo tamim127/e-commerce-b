@@ -70,7 +70,15 @@ describe("UpdateSettingsDto", () => {
     expect(errorsOf({ seoOgImageUrl: "/media/2026/12/a.webp" })).toEqual([]);
   });
   it("validates the v2 settings", () => {
-    expect(errorsOf({ chatMessengerUrl: "https://m.me/kroybela", chatWhatsappNumber: "+880 1712-345678", freeDeliveryThreshold: null, festivalTheme: "eid", welcomeOfferCouponCode: "welcome10" })).toEqual([]);
+    expect(
+      errorsOf({
+        chatMessengerUrl: "https://m.me/kroybela",
+        chatWhatsappNumber: "+880 1712-345678",
+        freeDeliveryThreshold: null,
+        festivalTheme: "eid",
+        welcomeOfferCouponCode: "welcome10",
+      }),
+    ).toEqual([]);
     expect(errorsOf({ chatMessengerUrl: "http://m.me/x" })).toContain("chatMessengerUrl");
     expect(errorsOf({ chatWhatsappNumber: "01712345678" })).toContain("chatWhatsappNumber");
     expect(errorsOf({ festivalTheme: "halloween" })).toContain("festivalTheme");
@@ -113,7 +121,12 @@ describe("SettingsService.update", () => {
   it("stores numbers, booleans and null as JSON values; private keys are not public", async () => {
     const { svc, prisma } = setup();
     await svc.update({ lowStockThreshold: 8, welcomeOfferEnabled: false, freeDeliveryThreshold: null }, { actorId: "u1" });
-    const byKey = Object.fromEntries(prisma.businessSetting.upsert.mock.calls.map((c: [{ where: { key: string }; create: { value: unknown; isPublic: boolean } }]) => [c[0].where.key, c[0].create]));
+    const byKey = Object.fromEntries(
+      prisma.businessSetting.upsert.mock.calls.map((c: [{ where: { key: string }; create: { value: unknown; isPublic: boolean } }]) => [
+        c[0].where.key,
+        c[0].create,
+      ]),
+    );
     expect(byKey.lowStockThreshold).toEqual(expect.objectContaining({ value: 8, isPublic: false }));
     expect(byKey.welcomeOfferEnabled.value).toBe(false);
     expect(byKey.freeDeliveryThreshold.value).not.toBeNull(); // Prisma.JsonNull sentinel
@@ -121,7 +134,9 @@ describe("SettingsService.update", () => {
 
   it("rejects a delivery range whose maximum is below its minimum (merged with stored values)", async () => {
     const { svc, prisma } = setup([{ key: "deliveryOutsideDhakaMinDays", value: 4, updatedAt: new Date() }]);
-    await expect(svc.update({ deliveryOutsideDhakaMaxDays: 3 }, { actorId: "u1" })).rejects.toMatchObject({ fieldErrors: { deliveryOutsideDhakaMaxDays: expect.any(String) } });
+    await expect(svc.update({ deliveryOutsideDhakaMaxDays: 3 }, { actorId: "u1" })).rejects.toMatchObject({
+      fieldErrors: { deliveryOutsideDhakaMaxDays: expect.any(String) },
+    });
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 

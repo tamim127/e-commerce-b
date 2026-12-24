@@ -134,33 +134,33 @@ export const DEMO_PHOTOS: Readonly<Record<string, readonly string[]>> = {
 /** Category cover photos (Pexels), keyed by category slug. Categories without an entry keep their bundled artwork. */
 export const DEMO_CATEGORY_PHOTOS: Readonly<Record<string, string>> = {
   // Clothes racks in a boutique
-  "fashion": "https://images.pexels.com/photos/5424922/pexels-photo-5424922.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  fashion: "https://images.pexels.com/photos/5424922/pexels-photo-5424922.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Headphones beside a smartphone
-  "electronics": "https://images.pexels.com/photos/8166630/pexels-photo-8166630.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  electronics: "https://images.pexels.com/photos/8166630/pexels-photo-8166630.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Living room interior
   "home-living": "https://images.pexels.com/photos/7546551/pexels-photo-7546551.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Wall shelf with vase
   "home-decor": "https://images.pexels.com/photos/5598427/pexels-photo-5598427.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Wooden kitchen utensils
-  "kitchen": "https://images.pexels.com/photos/39557101/pexels-photo-39557101.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  kitchen: "https://images.pexels.com/photos/39557101/pexels-photo-39557101.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Skincare products
-  "beauty": "https://images.pexels.com/photos/3785147/pexels-photo-3785147.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  beauty: "https://images.pexels.com/photos/3785147/pexels-photo-3785147.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Basket of vegetables
-  "grocery": "https://images.pexels.com/photos/2255924/pexels-photo-2255924.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  grocery: "https://images.pexels.com/photos/2255924/pexels-photo-2255924.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Dumbbells on a rack
-  "sports": "https://images.pexels.com/photos/4959805/pexels-photo-4959805.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  sports: "https://images.pexels.com/photos/4959805/pexels-photo-4959805.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Stack of books and notebooks
-  "books": "https://images.pexels.com/photos/9572701/pexels-photo-9572701.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  books: "https://images.pexels.com/photos/9572701/pexels-photo-9572701.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Wooden kids' toys
   "baby-kids": "https://images.pexels.com/photos/8923982/pexels-photo-8923982.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Wrapped gift boxes
-  "gifts": "https://images.pexels.com/photos/1303080/pexels-photo-1303080.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  gifts: "https://images.pexels.com/photos/1303080/pexels-photo-1303080.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Folded shirts
   "men-clothing": "https://images.pexels.com/photos/34334481/pexels-photo-34334481.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Women's clothes on a rack
   "women-clothing": "https://images.pexels.com/photos/4947543/pexels-photo-4947543.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Pair of sneakers
-  "footwear": "https://images.pexels.com/photos/1456731/pexels-photo-1456731.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  footwear: "https://images.pexels.com/photos/1456731/pexels-photo-1456731.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Smartphone with earphones
   "mobile-accessories": "https://images.pexels.com/photos/4195335/pexels-photo-4195335.jpeg?auto=compress&cs=tinysrgb&w=1200",
   // Wireless keyboard and mouse

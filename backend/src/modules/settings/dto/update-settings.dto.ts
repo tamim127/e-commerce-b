@@ -156,10 +156,30 @@ export class UpdateSettingsDto {
   @Matches(/^\+?[0-9][0-9 -]{5,18}$/, { message: "সঠিক ফোন নম্বর দিন।" })
   chatPhone?: string;
 
-  @ApiPropertyOptional() @ValidateIf(present) @IsInt({ message: DAYS_MSG }) @Min(0, { message: DAYS_MSG }) @Max(60, { message: DAYS_MSG }) deliveryInsideDhakaMinDays?: number;
-  @ApiPropertyOptional() @ValidateIf(present) @IsInt({ message: DAYS_MSG }) @Min(0, { message: DAYS_MSG }) @Max(60, { message: DAYS_MSG }) deliveryInsideDhakaMaxDays?: number;
-  @ApiPropertyOptional() @ValidateIf(present) @IsInt({ message: DAYS_MSG }) @Min(0, { message: DAYS_MSG }) @Max(60, { message: DAYS_MSG }) deliveryOutsideDhakaMinDays?: number;
-  @ApiPropertyOptional() @ValidateIf(present) @IsInt({ message: DAYS_MSG }) @Min(0, { message: DAYS_MSG }) @Max(60, { message: DAYS_MSG }) deliveryOutsideDhakaMaxDays?: number;
+  @ApiPropertyOptional()
+  @ValidateIf(present)
+  @IsInt({ message: DAYS_MSG })
+  @Min(0, { message: DAYS_MSG })
+  @Max(60, { message: DAYS_MSG })
+  deliveryInsideDhakaMinDays?: number;
+  @ApiPropertyOptional()
+  @ValidateIf(present)
+  @IsInt({ message: DAYS_MSG })
+  @Min(0, { message: DAYS_MSG })
+  @Max(60, { message: DAYS_MSG })
+  deliveryInsideDhakaMaxDays?: number;
+  @ApiPropertyOptional()
+  @ValidateIf(present)
+  @IsInt({ message: DAYS_MSG })
+  @Min(0, { message: DAYS_MSG })
+  @Max(60, { message: DAYS_MSG })
+  deliveryOutsideDhakaMinDays?: number;
+  @ApiPropertyOptional()
+  @ValidateIf(present)
+  @IsInt({ message: DAYS_MSG })
+  @Min(0, { message: DAYS_MSG })
+  @Max(60, { message: DAYS_MSG })
+  deliveryOutsideDhakaMaxDays?: number;
 
   @ApiPropertyOptional({ enum: FESTIVAL_THEMES })
   @ValidateIf(present)
@@ -180,7 +200,10 @@ export class UpdateSettingsDto {
   @Max(100_000, { message: "অনেক বড় অঙ্ক।" })
   lowStockThreshold?: number;
 
-  @ApiPropertyOptional({ description: "Open unconfirmed orders one phone number may hold at once (1-50, default 3); more are refused with 429 ORDER_LIMIT_REACHED" })
+  @ApiPropertyOptional({
+    description:
+      "Open unconfirmed orders one phone number may hold at once (1-50, default 3); more are refused with 429 ORDER_LIMIT_REACHED",
+  })
   @ValidateIf(present)
   @IsInt({ message: "১ থেকে ৫০ এর মধ্যে পূর্ণসংখ্যা দিন।" })
   @Min(1, { message: "১ থেকে ৫০ এর মধ্যে পূর্ণসংখ্যা দিন।" })

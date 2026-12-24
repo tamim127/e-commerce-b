@@ -16,9 +16,7 @@ export interface AlertTargetProduct {
   variants: ReadonlyArray<{ id: string; isActive: boolean; stock: number }>;
 }
 
-export type AlertTargetCheck =
-  | { ok: true }
-  | { ok: false; code: "VARIANT_NOT_FOUND" | "IN_STOCK"; message: string; field?: "variantId" };
+export type AlertTargetCheck = { ok: true } | { ok: false; code: "VARIANT_NOT_FOUND" | "IN_STOCK"; message: string; field?: "variantId" };
 
 /**
  * An alert may only be created for something the shopper cannot buy right now:

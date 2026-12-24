@@ -11,6 +11,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { ApiError } from "@/types/api";
 import type { Product } from "@/types";
+import { deferApiReadDuringBuild } from "./build-phase";
 import { apiFetch } from "./client";
 import type { ProductSummaryDto } from "./dto";
 import { mapProduct, mapProducts, toNumber } from "./mappers";
@@ -112,6 +113,11 @@ function softFail<T>(error: unknown, what: string, empty: T): T {
 
 /** `GET /products/:slug/bought-together` (A14). Empty when the API is not configured or the endpoint is missing. */
 export async function getBoughtTogether(slug: string): Promise<Product[]> {
+  await deferApiReadDuringBuild(); // never bake a build-time API failure into a page (build-phase.ts)
+  return getBoughtTogetherCached(slug);
+}
+
+async function getBoughtTogetherCached(slug: string): Promise<Product[]> {
   "use cache";
   cacheTag("catalog", "products", `product:${slug}`);
   if (!isFeatureApiConfigured()) {
@@ -135,6 +141,11 @@ export async function getBoughtTogether(slug: string): Promise<Product[]> {
  * hides the section the moment `endsAt` passes, so a cached page never shows an ended deal.
  */
 export async function getTodayDeal(): Promise<TodayDeal | null> {
+  await deferApiReadDuringBuild(); // never bake a build-time API failure into a page (build-phase.ts)
+  return getTodayDealCached();
+}
+
+async function getTodayDealCached(): Promise<TodayDeal | null> {
   "use cache";
   cacheTag("catalog", "campaigns", "products");
   if (!isFeatureApiConfigured()) {

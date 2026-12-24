@@ -230,10 +230,13 @@ services:
       WEB_WORKER_HEAP_MB: ${WEB_WORKER_HEAP_MB:-384}
     stop_grace_period: 15s
     read_only: true
-    # Read-only root; Next writes only its image-optimizer cache (lost on recreate, rebuilt on demand) and /tmp.
+    # Read-only root. Next writes only /tmp, its image/fetch cache and the route cache (pages regenerated at request time
+    # after a revalidation; without it they could not be saved and visitors kept the build-time copy). Both are lost on
+    # recreate and rebuilt on demand from the build seeds. uid/gid 1000 = the image's node user.
     tmpfs:
       - /tmp
       - /app/.next/cache:uid=1000,gid=1000,mode=0755,size=256m
+      - /app/.next/server/route-cache:uid=1000,gid=1000,mode=0755,size=256m
     # The ONLY published port of the whole stack: this PC only. Public traffic arrives through cloudflared.
     ports:
       - "127.0.0.1:${LIVE_LOCAL_PORT:-3390}:3000"

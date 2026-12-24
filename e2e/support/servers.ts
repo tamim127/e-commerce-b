@@ -142,6 +142,12 @@ export async function startWeb(state: State, mode: "production" | "demo"): Promi
     fs.writeFileSync(buildMarker, new Date().toISOString());
     state.createdDirs.push(path.join(ROOT, A09_NEXT_DIST));
     writeState(state);
+  } else {
+    // A reused build keeps the pages the previous run regenerated at request time (route cache) and Next's data
+    // cache. They were rendered against the previous database (other product ids and prices): start every run empty.
+    for (const dir of [path.join(ROOT, A09_NEXT_DIST, "server", "route-cache"), path.join(ROOT, A09_NEXT_DIST, "cache")]) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   }
   const child = startDaemon(state, "web", [bin.next, "start", "-p", String(WEB_PORT)], ROOT, env);
   await waitForUrl(`http://localhost:${WEB_PORT}/`, 120_000, child);

@@ -11,15 +11,15 @@
  *   campaigns        flash sale + banners
  *   content          site content (business info)
  * Failures throw (the route error boundary shows the retry state); nothing falls back to sample data.
- * One exception, the production BUILD: an unreachable API must not fail `next build` (CI, Docker images built
- * without a running API). There the failed read is not cached at all; the uncached wrapper calls `connection()`,
- * which turns the section into a dynamic hole that renders at request time (see `readOrDefer`).
+ * One exception, the production BUILD: pages never read the API while `next build` prerenders them (the Docker image
+ * is built without a reachable API). Every API section is a dynamic hole rendered at request time (`readOrDefer`,
+ * build-phase.ts), so no build-time failure is baked into a page.
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
-import { connection } from "next/server";
 import { ApiError } from "@/types/api";
 import type { Brand, Category, Product, Review } from "@/types";
+import { deferApiReadDuringBuild } from "./build-phase";
 import { apiFetch } from "./client";
 import type { BrandDto, CampaignsDto, CategoryDto, ProductDetailDto, ProductListDto, ProductSummaryDto, ReviewDto, SiteContentDto, SuggestionsDto, PageDto } from "./dto";
 import { flattenCategories, mapBrand, mapProduct, mapProducts, mapReview, mapSiteContent, mapSlugList, mapSuggestions, type SiteContent, type Suggestions } from "./mappers";
@@ -30,41 +30,25 @@ const PAGE_SIZE = 100;
 /** Hard cap for "all products" reads (2 000 items). Above this the storefront must move to server-side paging. */
 const MAX_PAGES = 20;
 
-const IS_PRODUCTION_BUILD = process.env.NEXT_PHASE === "phase-production-build";
-
 /**
- * Call from the catch block of a cached read: always rethrows, so a failure is never stored as a cache entry. During
- * `next build` it logs that the section is deferred; the exported wrapper (readOrDefer) then defers it.
+ * Call from the catch block of a cached read: always rethrows, so a failure is never stored as a cache entry.
  * (Earlier this returned a placeholder with cacheLife("seconds"). Next 16.5 omits such short-lived entries from the
  * prerender resume cache when they are served from the shared cache handler, so later routes in the same worker
  * missed them in the final prerender: "Unexpected cache miss after cache warming phase".)
  */
-function failRead(error: unknown, what: string): never {
+function failRead(error: unknown): never {
   unstable_rethrow(error);
-  if (IS_PRODUCTION_BUILD) {
-    console.warn(`[catalog] ${what}: API unreachable during build; this section renders at request time.`, error instanceof Error ? error.message : error);
-  }
   throw error;
 }
 
 /**
- * Uncached wrapper around a cached read. At runtime errors propagate (error boundary). During `next build` a failed
- * read becomes a dynamic hole: `connection()` never resolves in a prerender, so the section renders per request.
+ * Uncached wrapper around a cached read. At runtime errors propagate (error boundary). During `next build` the cached
+ * read is not called at all inside a page render: the section becomes a dynamic hole BEFORE any read, so no failed
+ * build-time read can be stored in the page's Resume Data Cache and replayed to visitors (see build-phase.ts).
  */
 async function readOrDefer<T>(read: () => Promise<T>): Promise<T> {
-  try {
-    return await read();
-  } catch (error) {
-    unstable_rethrow(error);
-    if (IS_PRODUCTION_BUILD) {
-      try {
-        await connection(); // in a prerender this never resolves: the section becomes a dynamic hole
-      } catch {
-        // not inside a render (e.g. generateStaticParams): report the original failure below
-      }
-    }
-    throw error;
-  }
+  await deferApiReadDuringBuild();
+  return read();
 }
 
 export function isApiConfigured(): boolean {
@@ -106,7 +90,7 @@ async function listProductsCached(filter: ProductListFilter): Promise<Product[]>
     cacheLife("hours");
     return result;
   } catch (error) {
-    failRead(error, "product list");
+    failRead(error);
   }
 }
 
@@ -126,7 +110,7 @@ async function getProductCached(slug: string): Promise<Product | null> {
       cacheLife("hours");
       return null;
     }
-    failRead(error, "product detail");
+    failRead(error);
   }
 }
 
@@ -142,7 +126,7 @@ async function getRelatedCached(slug: string): Promise<Product[]> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    failRead(error, "related products");
+    failRead(error);
   }
 }
 
@@ -158,7 +142,7 @@ async function listCategoriesCached(): Promise<Category[]> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    failRead(error, "categories");
+    failRead(error);
   }
 }
 
@@ -174,7 +158,7 @@ async function listBrandsCached(): Promise<Brand[]> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    failRead(error, "brands");
+    failRead(error);
   }
 }
 
@@ -192,7 +176,7 @@ async function listReviewsCached(slug: string, productId: string): Promise<Revie
     cacheLife("minutes");
     return result;
   } catch (error) {
-    failRead(error, "reviews");
+    failRead(error);
   }
 }
 
@@ -208,7 +192,7 @@ async function getSuggestionsCached(q: string): Promise<Suggestions> {
     cacheLife("minutes");
     return result;
   } catch (error) {
-    failRead(error, "search suggestions");
+    failRead(error);
   }
 }
 
@@ -229,7 +213,7 @@ async function getActiveCampaignsCached(): Promise<ActiveCampaigns> {
     data = await apiFetch<CampaignsDto>("/campaigns/active", { timeoutMs: READ_TIMEOUT_MS, internalCaller: true });
     cacheLife("hours");
   } catch (error) {
-    failRead(error, "campaigns");
+    failRead(error);
   }
   const sale = data?.flashSale;
   return {
@@ -257,7 +241,7 @@ async function getSiteContentCached(): Promise<SiteContent> {
     cacheLife("hours");
     return result;
   } catch (error) {
-    failRead(error, "site content");
+    failRead(error);
   }
 }
 

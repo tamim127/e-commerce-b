@@ -58,7 +58,7 @@ services:
     environment:
       NODE_ENV: production
       API_INTERNAL_URL: http://api:4000
-    tmpfs: ["/tmp", "/app/.next/cache"]
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000,mode=0755", "/app/.next/server/route-cache:uid=1000,gid=1000,mode=0755"]
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

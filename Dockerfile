@@ -94,9 +94,13 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0
-# Files are owned by root and read-only for the app user; only the Next cache dir is writable.
+# Files are owned by root and read-only for the app user. Writable for the app user, and nothing else:
+#   .next/cache               image optimizer + fetch cache
+#   .next/server/route-cache  pages Next regenerates at request time (ISR / revalidateTag). Without it every regenerated
+#                             page failed to save (ENOENT/EACCES) and visitors kept getting the build-time copy.
+# With a read-only root filesystem, mount a tmpfs on both (deploy/local-tunnel/compose.yml, deploy/docker-compose.prod.yml).
 COPY --from=build /out ./
-RUN mkdir -p .next/cache && chown -R node:node .next/cache
+RUN mkdir -p .next/cache .next/server/route-cache && chown -R node:node .next/cache .next/server/route-cache
 # The runtime only runs `node`; npm/npx/corepack are not needed and bring their own bundled `tar` (trivy: 22 HIGH CVEs).
 # Removing them also shrinks the attack surface. Build and migrate stages keep npm.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack

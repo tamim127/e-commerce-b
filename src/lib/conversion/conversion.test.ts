@@ -28,7 +28,7 @@ describe("freeDeliveryProgress", () => {
 describe("welcome offer rules", () => {
   const base: WelcomeOfferContext = { pathname: "/", enabled: true, couponCode: "WELCOME10", signedIn: false, lastShownAt: null, now: 10 * DAY };
 
-  it("shows once to a guest on a shop page", () => {
+  it("shows once to a guest on the home page", () => {
     expect(shouldShowWelcomeOffer(base)).toBe(true);
   });
 
@@ -36,7 +36,7 @@ describe("welcome offer rules", () => {
     expect(shouldShowWelcomeOffer({ ...base, signedIn: true })).toBe(false);
     expect(shouldShowWelcomeOffer({ ...base, enabled: false })).toBe(false);
     expect(shouldShowWelcomeOffer({ ...base, couponCode: null })).toBe(false);
-    for (const pathname of ["/checkout", "/checkout/success", "/cart", "/account/orders", "/admin", "/login"]) {
+    for (const pathname of ["/checkout", "/checkout/success", "/cart", "/wishlist", "/account/orders", "/admin", "/login", "/register", "/product/x", "/category/x", "/search"]) {
       expect(shouldShowWelcomeOffer({ ...base, pathname })).toBe(false);
     }
   });

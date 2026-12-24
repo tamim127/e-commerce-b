@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { getMegaMenuData } from "@/lib/mega-menu";
 import { getAllCategories, getTopCategories } from "@/services/catalog.service";
 import { getSiteInfo } from "@/services/content.service";
@@ -24,13 +25,23 @@ export function SiteHeaderFallback() {
   );
 }
 
-/** Category tree for the mobile menu. */
+/**
+ * Category tree for the mobile menu. This promise is handed to a client component (read with use() when the drawer
+ * opens), so it must never reject: a rejected promise crosses to the browser as a Server Components error (React #441)
+ * and takes the page down to the error boundary. On failure the drawer simply lists no categories.
+ */
 async function loadCategoryTree(): Promise<CategoryTree[]> {
-  const [top, all] = await Promise.all([getTopCategories(), getAllCategories()]);
-  return top.map((category) => ({
-    ...category,
-    children: all.filter((c) => c.parentId === category.id),
-  }));
+  try {
+    const [top, all] = await Promise.all([getTopCategories(), getAllCategories()]);
+    return top.map((category) => ({
+      ...category,
+      children: all.filter((c) => c.parentId === category.id),
+    }));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("[header] category tree unavailable; mobile menu shows no categories:", error instanceof Error ? error.message : error);
+    return [];
+  }
 }
 
 /** Support phone for the mobile menu (admin settings in production, SITE_CONFIG in demo). */

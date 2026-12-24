@@ -6,6 +6,7 @@ import { PaymentsModule } from "../payments/payments.module";
 import { OrderPaymentsController } from "./order-payments.controller";
 import { AdminOrdersController, OrdersController } from "./orders.controller";
 import { ordersConfig } from "./orders.config";
+import { OrderRiskService } from "./order-risk";
 import { OrdersAdminService } from "./orders-admin.service";
 import { OrdersService } from "./orders.service";
 
@@ -16,7 +17,7 @@ import { OrdersService } from "./orders.service";
 @Module({
   imports: [ConfigModule.forFeature(ordersConfig), CheckoutModule, PaymentsModule],
   controllers: [OrdersController, AdminOrdersController, OrderPaymentsController],
-  providers: [OrdersService, OrdersAdminService],
+  providers: [OrdersService, OrdersAdminService, OrderRiskService],
   exports: [OrdersService],
 })
 export class OrdersModule implements OnModuleInit {

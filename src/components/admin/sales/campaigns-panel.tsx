@@ -365,7 +365,7 @@ function ProductRowEditor({
   );
 }
 
-function ProductPicker({ exclude, onPick }: { exclude: string[]; onPick: (p: ProductPick) => void }) {
+export function ProductPicker({ exclude, onPick }: { exclude: string[]; onPick: (p: ProductPick) => void }) {
   const [q, setQ] = useState("");
   const term = q.trim();
   const debouncedTerm = useDebounced(term);

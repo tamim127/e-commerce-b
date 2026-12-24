@@ -1,0 +1,567 @@
+{
+ "totals.toPaisa": {
+  "s:199": 19900,
+  "s:199.5": 19950,
+  "s:199.50": 19950,
+  "s:0.01": 1,
+  "s:-12.34": -1234,
+  "s:0": 0,
+  "s:-0": "-0",
+  "s:-0.00": "-0",
+  "s:1.239": {
+   "error": "RangeError:more than N decimals: N"
+  },
+  "s:1.230": 123,
+  "s:1.2300": 123,
+  "s:1.2000": 120,
+  "s:empty": {
+   "error": "RangeError:not a money amount: "
+  },
+  "s: 12.5 ": 1250,
+  "s:abc": {
+   "error": "RangeError:not a money amount: abc"
+  },
+  "s:1e3": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "s:.5": {
+   "error": "RangeError:not a money amount: .N"
+  },
+  "s:5.": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "s:+5": {
+   "error": "RangeError:not a money amount: +N"
+  },
+  "s:big": 1234567890123456,
+  "s:huge": {
+   "error": "RangeError:amount too large: N"
+  },
+  "n:19.99": 1999,
+  "n:19.990000000000002": 1999,
+  "n:0.1+0.2": 30,
+  "n:1234.5": 123450,
+  "n:0": 0,
+  "n:-0": 0,
+  "n:-5.5": -550,
+  "n:NaN": {
+   "error": "RangeError:not a money amount: NaN"
+  },
+  "n:Inf": {
+   "error": "RangeError:not a money amount: Infinity"
+  },
+  "n:1.005": 100,
+  "n:1.239": 124,
+  "n:1e21": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "n:2.675": 267,
+  "d:1250.75": 125075,
+  "d:5": 500,
+  "d:1.234": {
+   "error": "RangeError:more than N decimals: N"
+  },
+  "d:-0.00": "-0",
+  "d:bad": {
+   "error": "RangeError:not a money amount: x"
+  },
+  "u:undefined": {
+   "error": "TypeError:Cannot read properties of undefined (reading 'toString')"
+  },
+  "u:null": {
+   "error": "TypeError:Cannot read properties of null (reading 'toString')"
+  }
+ },
+ "catalog.toPaisa": {
+  "s:199": 19900,
+  "s:199.5": 19950,
+  "s:199.50": 19950,
+  "s:0.01": 1,
+  "s:-12.34": -1234,
+  "s:0": 0,
+  "s:-0": 0,
+  "s:-0.00": 0,
+  "s:1.239": 123,
+  "s:1.230": 123,
+  "s:1.2300": 123,
+  "s:1.2000": 120,
+  "s:empty": {
+   "error": "RangeError:not a money amount: "
+  },
+  "s: 12.5 ": 1250,
+  "s:abc": {
+   "error": "RangeError:not a money amount: abc"
+  },
+  "s:1e3": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "s:.5": {
+   "error": "RangeError:not a money amount: .N"
+  },
+  "s:5.": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "s:+5": {
+   "error": "RangeError:not a money amount: +N"
+  },
+  "s:big": 1234567890123456,
+  "s:huge": {
+   "error": "RangeError:amount too large: N"
+  },
+  "n:19.99": 1999,
+  "n:19.990000000000002": 1999,
+  "n:0.1+0.2": 30,
+  "n:1234.5": 123450,
+  "n:0": 0,
+  "n:-0": 0,
+  "n:-5.5": -550,
+  "n:NaN": {
+   "error": "RangeError:not a money amount: NaN"
+  },
+  "n:Inf": {
+   "error": "RangeError:not a money amount: Infinity"
+  },
+  "n:1.005": 100,
+  "n:1.239": 124,
+  "n:1e21": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "n:2.675": 267,
+  "d:1250.75": 125075,
+  "d:5": 500,
+  "d:1.234": 123,
+  "d:-0.00": 0,
+  "d:bad": {
+   "error": "RangeError:not a money amount: x"
+  },
+  "u:undefined": {
+   "error": "TypeError:Cannot read properties of undefined (reading 'toString')"
+  },
+  "u:null": {
+   "error": "TypeError:Cannot read properties of null (reading 'toString')"
+  }
+ },
+ "common.toPaisa": {
+  "s:199": 19900,
+  "s:199.5": 19950,
+  "s:199.50": 19950,
+  "s:0.01": 1,
+  "s:-12.34": -1234,
+  "s:0": 0,
+  "s:-0": 0,
+  "s:-0.00": 0,
+  "s:1.239": {
+   "error": "MoneyError:not a N-decimal amount: \"N\""
+  },
+  "s:1.230": {
+   "error": "MoneyError:not a N-decimal amount: \"N\""
+  },
+  "s:1.2300": {
+   "error": "MoneyError:not a N-decimal amount: \"N\""
+  },
+  "s:1.2000": {
+   "error": "MoneyError:not a N-decimal amount: \"N\""
+  },
+  "s:empty": {
+   "error": "MoneyError:not a N-decimal amount: \"\""
+  },
+  "s: 12.5 ": 1250,
+  "s:abc": {
+   "error": "MoneyError:not a N-decimal amount: \"abc\""
+  },
+  "s:1e3": {
+   "error": "MoneyError:not a N-decimal amount: \"N\""
+  },
+  "s:.5": {
+   "error": "MoneyError:not a N-decimal amount: \".N\""
+  },
+  "s:5.": {
+   "error": "MoneyError:not a N-decimal amount: \"N\""
+  },
+  "s:+5": {
+   "error": "MoneyError:not a N-decimal amount: \"+N\""
+  },
+  "s:big": 1234567890123456,
+  "s:huge": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got N"
+  },
+  "n:19.99": 1999,
+  "n:19.990000000000002": 1999,
+  "n:0.1+0.2": 30,
+  "n:1234.5": 123450,
+  "n:0": 0,
+  "n:-0": 0,
+  "n:-5.5": -550,
+  "n:NaN": {
+   "error": "MoneyError:not a finite amount: NaN"
+  },
+  "n:Inf": {
+   "error": "MoneyError:not a finite amount: Infinity"
+  },
+  "n:1.005": {
+   "error": "MoneyError:more than N decimals: N"
+  },
+  "n:1.239": {
+   "error": "MoneyError:more than N decimals: N"
+  },
+  "n:1e21": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got N"
+  },
+  "n:2.675": {
+   "error": "MoneyError:more than N decimals: N"
+  },
+  "d:1250.75": 125075,
+  "d:5": 500,
+  "d:1.234": {
+   "error": "MoneyError:not a N-decimal amount: \"N\""
+  },
+  "d:-0.00": 0,
+  "d:bad": {
+   "error": "MoneyError:not a N-decimal amount: \"x\""
+  },
+  "u:undefined": {
+   "error": "TypeError:Cannot read properties of undefined (reading 'toString')"
+  },
+  "u:null": {
+   "error": "TypeError:Cannot read properties of null (reading 'toString')"
+  }
+ },
+ "catalog.toPaisaOrNull": {
+  "s:199": 19900,
+  "s:199.5": 19950,
+  "s:199.50": 19950,
+  "s:0.01": 1,
+  "s:-12.34": -1234,
+  "s:0": 0,
+  "s:-0": 0,
+  "s:-0.00": 0,
+  "s:1.239": 123,
+  "s:1.230": 123,
+  "s:1.2300": 123,
+  "s:1.2000": 120,
+  "s:empty": {
+   "error": "RangeError:not a money amount: "
+  },
+  "s: 12.5 ": 1250,
+  "s:abc": {
+   "error": "RangeError:not a money amount: abc"
+  },
+  "s:1e3": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "s:.5": {
+   "error": "RangeError:not a money amount: .N"
+  },
+  "s:5.": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "s:+5": {
+   "error": "RangeError:not a money amount: +N"
+  },
+  "s:big": 1234567890123456,
+  "s:huge": {
+   "error": "RangeError:amount too large: N"
+  },
+  "n:19.99": 1999,
+  "n:19.990000000000002": 1999,
+  "n:0.1+0.2": 30,
+  "n:1234.5": 123450,
+  "n:0": 0,
+  "n:-0": 0,
+  "n:-5.5": -550,
+  "n:NaN": {
+   "error": "RangeError:not a money amount: NaN"
+  },
+  "n:Inf": {
+   "error": "RangeError:not a money amount: Infinity"
+  },
+  "n:1.005": 100,
+  "n:1.239": 124,
+  "n:1e21": {
+   "error": "RangeError:not a money amount: N"
+  },
+  "n:2.675": 267,
+  "d:1250.75": 125075,
+  "d:5": 500,
+  "d:1.234": 123,
+  "d:-0.00": 0,
+  "d:bad": {
+   "error": "RangeError:not a money amount: x"
+  },
+  "u:undefined": null,
+  "u:null": null
+ },
+ "takaToPaisa": {
+  "0": 0,
+  "19.99": 1999,
+  "0.1+0.2": 30,
+  "1234.5": 123450,
+  "-2.5": -250,
+  "1.005": 100,
+  "NaN": {
+   "error": "RangeError:not a money amount: NaN"
+  }
+ },
+ "totals.paisaToTaka": {
+  "0": 0,
+  "1": 0.01,
+  "99": 0.99,
+  "100": 1,
+  "19950": 199.5,
+  "-0": "-0",
+  "-5": -0.05,
+  "-150": -1.5,
+  "1.5": {
+   "error": "RangeError:paisa must be a safe integer, got N"
+  },
+  "2.5": {
+   "error": "RangeError:paisa must be a safe integer, got N"
+  },
+  "NaN": {
+   "error": "RangeError:paisa must be a safe integer, got NaN"
+  },
+  "Inf": {
+   "error": "RangeError:paisa must be a safe integer, got Infinity"
+  },
+  "9e15": 90000000000000,
+  "MAXSAFE": 90071992547409.9,
+  "1e12": 10000000000,
+  "-1234567": -12345.67
+ },
+ "catalog.paisaToTaka": {
+  "0": 0,
+  "1": 0.01,
+  "99": 0.99,
+  "100": 1,
+  "19950": 199.5,
+  "-0": "-0",
+  "-5": -0.05,
+  "-150": -1.5,
+  "1.5": 0.02,
+  "2.5": 0.03,
+  "NaN": "NaN",
+  "Inf": "Infinity",
+  "9e15": 90000000000000,
+  "MAXSAFE": 90071992547409.9,
+  "1e12": 10000000000,
+  "-1234567": -12345.67
+ },
+ "common.toTaka": {
+  "0": 0,
+  "1": 0.01,
+  "99": 0.99,
+  "100": 1,
+  "19950": 199.5,
+  "-0": "-0",
+  "-5": -0.05,
+  "-150": -1.5,
+  "1.5": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got N"
+  },
+  "2.5": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got N"
+  },
+  "NaN": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got NaN"
+  },
+  "Inf": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got Infinity"
+  },
+  "9e15": 90000000000000,
+  "MAXSAFE": 90071992547409.9,
+  "1e12": 10000000000,
+  "-1234567": -12345.67
+ },
+ "totals.paisaToDecimalString": {
+  "0": "0.00",
+  "1": "0.01",
+  "99": "0.99",
+  "100": "1.00",
+  "19950": "199.50",
+  "-0": "0.00",
+  "-5": "-0.05",
+  "-150": "-1.50",
+  "1.5": {
+   "error": "RangeError:paisa must be a safe integer, got N"
+  },
+  "2.5": {
+   "error": "RangeError:paisa must be a safe integer, got N"
+  },
+  "NaN": {
+   "error": "RangeError:paisa must be a safe integer, got NaN"
+  },
+  "Inf": {
+   "error": "RangeError:paisa must be a safe integer, got Infinity"
+  },
+  "9e15": "90000000000000.00",
+  "MAXSAFE": "90071992547409.91",
+  "1e12": "10000000000.00",
+  "-1234567": "-12345.67"
+ },
+ "catalog.paisaToDecimalString": {
+  "0": "0.00",
+  "1": "0.01",
+  "99": "0.99",
+  "100": "1.00",
+  "19950": "199.50",
+  "-0": "0.00",
+  "-5": "-0.05",
+  "-150": "-1.50",
+  "1.5": {
+   "error": "RangeError:paisa must be a safe integer, got N"
+  },
+  "2.5": {
+   "error": "RangeError:paisa must be a safe integer, got N"
+  },
+  "NaN": {
+   "error": "RangeError:paisa must be a safe integer, got NaN"
+  },
+  "Inf": {
+   "error": "RangeError:paisa must be a safe integer, got Infinity"
+  },
+  "9e15": "90000000000000.00",
+  "MAXSAFE": "90071992547409.91",
+  "1e12": "10000000000.00",
+  "-1234567": "-12345.67"
+ },
+ "common.toDecimalString": {
+  "0": "0.00",
+  "1": "0.01",
+  "99": "0.99",
+  "100": "1.00",
+  "19950": "199.50",
+  "-0": "0.00",
+  "-5": "-0.05",
+  "-150": "-1.50",
+  "1.5": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got N"
+  },
+  "2.5": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got N"
+  },
+  "NaN": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got NaN"
+  },
+  "Inf": {
+   "error": "MoneyError:amount must be a safe integer number of paisa, got Infinity"
+  },
+  "9e15": "90000000000000.00",
+  "MAXSAFE": "90071992547409.91",
+  "1e12": "10000000000.00",
+  "-1234567": "-12345.67"
+ },
+ "catalog.paisaToTakaOrNull": {
+  "150": 1.5,
+  "null": null,
+  "undefined": null,
+  "1.5": 0.02
+ },
+ "totals.percentOf(bps)": {
+  "1999,1000": 200,
+  "5,1000": 1,
+  "10000,750": 750,
+  "-5,1000": "-0",
+  "333,3333": 111,
+  "0,500": 0,
+  "1,-1": {
+   "error": "RangeError:basis points must be a non-negative integer"
+  },
+  "1,1.5": {
+   "error": "RangeError:basis points must be a non-negative integer"
+  }
+ },
+ "common.percentOf(percent)": {
+  "1999,10": 200,
+  "5,10": 1,
+  "10000,7.5": 750,
+  "-5,10": -1,
+  "333,33.33": 111,
+  "1,12.34567": {
+   "error": "MoneyError:percent must have at most N decimals, got \"N\""
+  },
+  "1,abc": {
+   "error": "MoneyError:percent must have at most N decimals, got \"abc\""
+  }
+ },
+ "totals.lineTotalPaisa": {
+  "ok": 5997,
+  "q0": {
+   "error": "RangeError:quantity must be a positive integer"
+  },
+  "neg": {
+   "error": "RangeError:unit price must not be negative"
+  },
+  "frac": {
+   "error": "RangeError:paisa must be a safe integer, got N"
+  },
+  "qfrac": {
+   "error": "RangeError:quantity must be a positive integer"
+  }
+ },
+ "totals.computeTotals": {
+  "plain": {
+   "subtotalPaisa": 5997,
+   "discountPaisa": 500,
+   "shippingPaisa": 6000,
+   "taxPaisa": 0,
+   "totalPaisa": 11497
+  },
+  "taxExcl": {
+   "subtotalPaisa": 55997,
+   "discountPaisa": 500,
+   "shippingPaisa": 6000,
+   "taxPaisa": 4162,
+   "totalPaisa": 65659
+  },
+  "taxIncl": {
+   "subtotalPaisa": 5997,
+   "discountPaisa": 0,
+   "shippingPaisa": 0,
+   "taxPaisa": 418,
+   "totalPaisa": 5997
+  },
+  "discountCap": {
+   "subtotalPaisa": 100,
+   "discountPaisa": 100,
+   "shippingPaisa": 0,
+   "taxPaisa": 0,
+   "totalPaisa": 0
+  },
+  "negDiscount": {
+   "subtotalPaisa": 100,
+   "discountPaisa": 0,
+   "shippingPaisa": 0,
+   "taxPaisa": 0,
+   "totalPaisa": 100
+  },
+  "negShip": {
+   "error": "RangeError:shipping must not be negative"
+  }
+ },
+ "common.misc": {
+  "add": 300,
+  "sub": -150,
+  "mul": 5997,
+  "mulBad": {
+   "error": "MoneyError:quantity must be a non-negative integer, got N"
+  },
+  "min": 3,
+  "max": 9,
+  "clamp": 100,
+  "clampNeg": 0,
+  "alloc": [
+   34,
+   33,
+   33
+  ],
+  "allocZero": [
+   100,
+   0
+  ],
+  "allocNeg": [
+   -75,
+   -25
+  ],
+  "takaJson": 12.5
+ }
+}

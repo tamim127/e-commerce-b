@@ -24,6 +24,7 @@ const address = {
 };
 
 async function customer(): Promise<{ agent: TestAgent; id: string; email: string }> {
+  // (role changes end the user's sessions: tests that grant roles sign in again afterwards)
   const agent = t.agent();
   const e = email("cust");
   const res = await agent
@@ -64,15 +65,30 @@ describe("/me/profile", () => {
     await t.prisma.user.update({ where: { id: c.id }, data: { emailVerifiedAt: new Date() } });
 
     const newEmail = email("changed");
+    // Re-authentication (audit M3): an email change needs the CURRENT password; a session cookie alone is not enough.
+    const missing = await c.agent.patch("/api/v1/me/profile").send({ email: newEmail }).expect(400);
+    expect(missing.body.fieldErrors).toHaveProperty("currentPassword");
+    const wrong = await c.agent.patch("/api/v1/me/profile").send({ email: newEmail, currentPassword: "wrong-password-1" }).expect(400);
+    expect(wrong.body.fieldErrors).toHaveProperty("currentPassword");
+    expect((await t.prisma.user.findUniqueOrThrow({ where: { id: c.id } })).email).toBe(c.email);
+    // a second browser of the same account
+    const other = t.agent();
+    await other.post("/api/v1/auth/login").send({ email: c.email, password: PASSWORD }).expect(200);
+    // name/phone changes do not need the password
+    await c.agent.patch("/api/v1/me/profile").send({ fullName: "শুধু নাম" }).expect(200);
+
     const upd = await c.agent
       .patch("/api/v1/me/profile")
-      .send({ fullName: "নতুন নাম", phone: "০১৯১২৩৪৫৬৭৮", email: newEmail.toUpperCase() })
+      .send({ fullName: "নতুন নাম", phone: "০১৯১২৩৪৫৬৭৮", email: newEmail.toUpperCase(), currentPassword: PASSWORD })
       .expect(200);
+    // other sessions are signed out by an email change, the current one survives
+    await other.get("/api/v1/auth/me").expect(401);
+    await c.agent.get("/api/v1/auth/me").expect(200);
     expect(upd.body).toMatchObject({ fullName: "নতুন নাম", phone: "01912345678", email: newEmail, emailVerified: false });
     expect(await t.prisma.emailOutbox.count({ where: { to: newEmail, template: "verify-email" } })).toBe(1);
 
-    const other = await customer();
-    const dup = await c.agent.patch("/api/v1/me/profile").send({ email: other.email }).expect(409);
+    const second = await customer();
+    const dup = await c.agent.patch("/api/v1/me/profile").send({ email: second.email, currentPassword: PASSWORD }).expect(409);
     expect(dup.body.code).toBe("EMAIL_TAKEN");
     await c.agent.patch("/api/v1/me/profile").send({ status: "ACTIVE" }).expect(400);
   });
@@ -248,6 +264,9 @@ describe("admin: roles", () => {
       .send({ roleIds: [id("customer"), id("order_manager")] })
       .expect(200);
     expect(res.body.roles).toEqual(["customer", "order_manager"]);
+    // H4: a role change ends every session of that user; the new login carries the new permissions.
+    await c.agent.get("/api/v1/auth/me").expect(401);
+    await c.agent.post("/api/v1/auth/login").send({ email: c.email, password: PASSWORD }).expect(200);
     const me = await c.agent.get("/api/v1/auth/me").expect(200);
     expect(me.body.permissions).toEqual(expect.arrayContaining(["orders:read", "orders:write"]));
     await c.agent.get("/api/v1/admin/customers").expect(200);
@@ -271,6 +290,7 @@ describe("admin: roles", () => {
       .put(`/api/v1/admin/users/${m.id}/roles`)
       .send({ roleIds: [mgrRole.body.id] })
       .expect(200);
+    await m.agent.post("/api/v1/auth/login").send({ email: m.email, password: PASSWORD }).expect(200); // role change ended the session
     const esc = await m.agent
       .put(`/api/v1/admin/users/${c.id}/roles`)
       .send({ roleIds: [id("admin")] })
@@ -295,6 +315,7 @@ describe("admin: roles", () => {
       where: { id: { not: a.id }, roles: { some: { role: { name: "admin" } } } },
       data: { status: "SUSPENDED" },
     });
+    await su.agent.post("/api/v1/auth/login").send({ email: su.email, password: PASSWORD }).expect(200);
     const last = await su.agent
       .put(`/api/v1/admin/users/${a.id}/roles`)
       .send({ roleIds: [id("customer")] })

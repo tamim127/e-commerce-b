@@ -51,11 +51,11 @@ Failure: 403 `FORBIDDEN` with `details.reason = "ORIGIN_MISMATCH"`. GET/HEAD/OPT
 | POST `/auth/verify-email/resend` | session | - | 202 `{ accepted: true }` (no-op if already verified; old tokens invalidated) | 429 |
 | POST `/auth/password-reset` | public, limited | `{ email }` | 202 `{ accepted: true }` ALWAYS (no account enumeration) | 400 (malformed email), 429 |
 | POST `/auth/password-reset/confirm` | public | `{ token, password }` | 204; token single-use; all sessions revoked; email marked verified; "password changed" email | 400 `TOKEN_INVALID` / `VALIDATION_FAILED` |
-| POST `/auth/change-password` | session | `{ currentPassword, newPassword }` | 204; other sessions revoked, current kept; notification email | 400 `VALIDATION_FAILED` (`fieldErrors.currentPassword`), 429 |
+| POST `/auth/change-password` | session | `{ currentPassword, newPassword }` | 204; ALL sessions revoked and a fresh session cookie issued to the caller (hardening H4); notification email | 400 `VALIDATION_FAILED` (`fieldErrors.currentPassword`), 429 |
 | GET `/auth/sessions` | session | - | 200 `[{ id, createdAt, lastSeenAt, expiresAt, ip, userAgent, current }]` | - |
 | DELETE `/auth/sessions/:id` | session | - | 204 (own sessions only; clears cookie if current) | 404, 400 (not a UUID) |
 | GET `/me/profile` | session | - | `{ id, fullName, email, phone, emailVerified, createdAt }` | - |
-| PATCH `/me/profile` | session | `{ fullName?, email?, phone? }` | 200 profile. Email change -> `emailVerified=false` + verification email to the new address | 409 `EMAIL_TAKEN` |
+| PATCH `/me/profile` | session | `{ fullName?, email?, phone?, currentPassword? }` | 200 profile. Email change **requires `currentPassword`** -> `emailVerified=false` + verification email to the new address + other sessions revoked | 409 `EMAIL_TAKEN`, 400 `VALIDATION_FAILED` (`fieldErrors.currentPassword`), 429 |
 | GET `/me/addresses` | session | - | `Address[]` (default first) | - |
 | POST `/me/addresses` | session | `{ label? (default "ঠিকানা"), fullName, phone, division, district, upazila, addressLine (10-200), isDefault? }` | 201 Address. First address becomes default | 409 `ADDRESS_LIMIT` (20) |
 | PATCH `/me/addresses/:id` | session | any subset; `isDefault: true` moves the default | 200 | 404 (not yours), 400 (`isDefault:false` on the default) |
@@ -84,6 +84,8 @@ Email links: `${APP_URL}/verify-email?token=...` and `${APP_URL}/reset-password?
 Role rules: system roles (customer, support, catalog_manager, order_manager, admin) are read-only (create a custom role to vary them). **No privilege escalation**: creating/editing/deleting a role, or granting/removing a role, requires the actor to hold every permission involved (`*` only by `*` holders). The last ACTIVE `admin` cannot lose the role (409 `LAST_ADMIN`). Every change writes an audit row inside the same transaction via `AuditService.record(..., tx)`.
 
 ## 4. Rate limiting
+
+Hardening round (see `contracts/api-hardening.md`): login also locks per ACCOUNT (10 failed logins / 15 min, any IP) and per IP across emails (30 failed / 10 min); IPv6 keys use the /64; staff/admin sessions are 8 h idle / 7 d absolute; a role change revokes the user's sessions.
 
 Auth limiter (fixed window), limits from A01's `AppConfig.throttle`: `THROTTLE_AUTH_LIMIT` per `THROTTLE_AUTH_TTL_MS` (default 5 per 60 000 ms), disabled with `THROTTLE_ENABLED=false`. Keys: register/login/password-reset = IP + email; verify-email and reset-confirm = IP; resend and change-password = user. 429 `RATE_LIMITED` + `Retry-After` header + `details.retryAfter`. The global `ThrottlerGuard` (120/min/IP) also applies. `@AuthThrottle()` from `common/throttle.ts` is not used because it is per-IP only (stricter than the contract).
 

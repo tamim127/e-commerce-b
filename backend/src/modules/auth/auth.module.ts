@@ -10,9 +10,10 @@ import { RedisService } from "@/common/redis/redis.service";
 import { AUTH_RATE_LIMIT_STORE, FallbackRateLimitStore, type RedisLike } from "./rate-limiter";
 
 /** The client only when connected: while Redis is down, commands would queue, so use memory instead. */
-export function redisClientIfReady(redis: Pick<RedisService, "client">): RedisLike | null {
-  const c = redis.client;
-  return c && c.status === "ready" ? (c as unknown as RedisLike) : null;
+export function redisClientIfReady(redis: Pick<RedisService, "client"> & Partial<Pick<RedisService, "usable">>): RedisLike | null {
+  // `usable()` also honours the circuit breaker (no waiting for command timeouts while Redis is down).
+  const c = redis.usable ? redis.usable() : redis.client && redis.client.status === "ready" ? redis.client : null;
+  return c ? (c as unknown as RedisLike) : null;
 }
 import { SessionService } from "./session.service";
 
@@ -30,13 +31,17 @@ import { SessionService } from "./session.service";
     {
       provide: AUTH_RATE_LIMIT_STORE,
       inject: [RedisService],
-      useFactory: (redis: RedisService) => new FallbackRateLimitStore(() => redisClientIfReady(redis)),
+      useFactory: (redis: RedisService) =>
+        new FallbackRateLimitStore(() => redisClientIfReady(redis), undefined, {
+          onSuccess: () => redis.reportSuccess(),
+          onFailure: () => redis.reportFailure(),
+        }),
     },
     SessionService,
     AuthEventsService,
     AuthService,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
-  exports: [AUTH_CONFIG, SessionService, AuthEventsService, AuthService],
+  exports: [AUTH_CONFIG, AUTH_RATE_LIMIT_STORE, SessionService, AuthEventsService, AuthService],
 })
 export class AuthModule {}

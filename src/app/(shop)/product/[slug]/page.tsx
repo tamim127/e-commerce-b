@@ -7,7 +7,8 @@ import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
 import { ProductReviews } from "@/components/product/product-reviews";
 import { ProductSpecs } from "@/components/product/product-specs";
-import { RecentlyViewedProducts } from "@/components/product/recently-viewed-products";
+import { BoughtTogether } from "@/components/discovery/bought-together";
+import { RecentlyViewed } from "@/components/discovery/recently-viewed";
 import { RecordProductView } from "@/components/product/record-product-view";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/shared/breadcrumb";
 import { ProductGrid } from "@/components/shared/product-grid";
@@ -82,6 +83,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
       <ProductJsonLd product={product} brandName={brand?.name} />
 
+      <Suspense fallback={null}>
+        <BoughtTogether product={product} />
+      </Suspense>
+
       <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-12">
           <section id="description" aria-labelledby="description-title" className="scroll-mt-40">
@@ -134,9 +139,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <RelatedSection product={product} />
       </Suspense>
 
-      <Suspense fallback={null}>
-        <RecentlyViewedSection currentSlug={product.slug} />
-      </Suspense>
+      <RecentlyViewed excludeSlug={product.slug} />
     </main>
   );
 }
@@ -168,11 +171,6 @@ async function RelatedSection({ product }: { product: Product }) {
       </ProductGrid>
     </section>
   );
-}
-
-async function RecentlyViewedSection({ currentSlug }: { currentSlug: string }) {
-  const all = await getAllProducts();
-  return <RecentlyViewedProducts products={all} currentSlug={currentSlug} />;
 }
 
 function ProductJsonLd({ product, brandName }: { product: Product; brandName?: string }) {

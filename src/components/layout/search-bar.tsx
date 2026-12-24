@@ -9,6 +9,7 @@ import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { VoiceSearchButton } from "@/components/conversion/voice-search-button";
 
 const POPULAR = ["পাঞ্জাবি", "পাওয়ার ব্যাংক", "বাসমতী চাল", "স্মার্টওয়াচ", "যোগা ম্যাট"];
 
@@ -147,6 +148,16 @@ export function SearchBar({ className, autoFocus = false }: { className?: string
           placeholder="পণ্য, ব্র্যান্ড বা ক্যাটাগরি খুঁজুন…"
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 outline-none [&::-webkit-search-cancel-button]:hidden"
+        />
+        <VoiceSearchButton
+          onInterim={(text) => {
+            setQuery(text);
+            setOpen(false);
+          }}
+          onFinal={(text) => {
+            setQuery(text);
+            search(text);
+          }}
         />
         <Button type="submit" size="lg" className="h-9 rounded-full bg-brand-600 px-5 text-white hover:bg-brand-700">
           খুঁজুন

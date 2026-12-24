@@ -5,6 +5,7 @@ import { PrismaService } from "@/prisma/prisma.service";
 import { MailService } from "../mail/mail.service";
 import { AuthEventsService } from "./auth-events.service";
 import { AUTH_CONFIG, type AuthConfig } from "./auth.config";
+import { ipRateKey } from "../../common/client-ip";
 import { clearSessionCookie, clientIp, readSessionCookie } from "./cookie.util";
 import { generateToken, hashToken } from "./crypto.util";
 import type { ChangePasswordDto, LoginDto, PasswordResetConfirmDto, RegisterDto } from "./dto/auth.dto";
@@ -50,6 +51,10 @@ export class AuthService {
   readonly registerLimiter: AuthRateLimiter;
   readonly resetLimiter: AuthRateLimiter;
   readonly sensitiveLimiter: AuthRateLimiter;
+  /** FAILED logins per account (email), any IP: locks the account's logins for the window once the limit is reached (H4). */
+  readonly accountLockLimiter: AuthRateLimiter;
+  /** FAILED logins per IP (/64 for IPv6) across all emails: credential stuffing / password spraying. */
+  readonly ipFailureLimiter: AuthRateLimiter;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -65,6 +70,20 @@ export class AuthService {
     this.registerLimiter = make("register");
     this.resetLimiter = make("reset");
     this.sensitiveLimiter = make("sensitive");
+    this.accountLockLimiter = new AuthRateLimiter(
+      "login-account-fail",
+      rateLimitStore,
+      config.lockoutFailures,
+      config.lockoutWindowMs,
+      config.rateLimitEnabled,
+    );
+    this.ipFailureLimiter = new AuthRateLimiter(
+      "login-ip-fail",
+      rateLimitStore,
+      config.ipFailureLimit,
+      config.ipFailureWindowMs,
+      config.rateLimitEnabled,
+    );
   }
 
   async register(dto: RegisterDto, req: Request, res: Response): Promise<SessionUser> {
@@ -98,7 +117,40 @@ export class AuthService {
     return this.sessionUser(userId);
   }
 
+  /**
+   * Blocks BEFORE any password work (so a locked account or a spraying IP costs no argon2 time):
+   * the account is locked after `lockoutFailures` failed logins in the window, the IP after `ipFailureLimit` failures
+   * across any emails. Both answer 429 RATE_LIMITED with Retry-After.
+   */
+  private async assertLoginAllowed(email: string, ip: string, res: Response): Promise<void> {
+    for (const [limiter, key] of [
+      [this.accountLockLimiter, email],
+      [this.ipFailureLimiter, ip],
+    ] as const) {
+      const retryAfter = await limiter.blocked(key);
+      if (retryAfter > 0) {
+        res.setHeader("Retry-After", String(retryAfter));
+        throw new AppError(429, "RATE_LIMITED", "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", { details: { retryAfter } });
+      }
+    }
+  }
+
   async login(dto: LoginDto, req: Request, res: Response): Promise<SessionUser> {
+    const ip = ipRateKey(clientIp(req));
+    await this.assertLoginAllowed(dto.email, ip, res);
+    try {
+      const session = await this.loginUnthrottled(dto, req, res);
+      await this.accountLockLimiter.reset(dto.email);
+      return session;
+    } catch (err) {
+      if (err instanceof AppError && err.code === "INVALID_CREDENTIALS") {
+        await Promise.all([this.accountLockLimiter.hit(dto.email), this.ipFailureLimiter.hit(ip)]);
+      }
+      throw err;
+    }
+  }
+
+  private async loginUnthrottled(dto: LoginDto, req: Request, res: Response): Promise<SessionUser> {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
       select: { id: true, passwordHash: true, status: true, deletedAt: true },
@@ -235,7 +287,17 @@ export class AuthService {
     await this.mail.send({ to: user.email, template: "password-changed", data: { fullName: user.fullName } });
   }
 
-  async changePassword(user: AuthenticatedUser, dto: ChangePasswordDto): Promise<void> {
+  /**
+   * Re-authentication for sensitive account changes (email): checks the CURRENT password of a signed-in user.
+   * Wrong or missing password -> 400 VALIDATION_FAILED on `currentPassword`. Callers must rate-limit (sensitiveLimiter).
+   */
+  async assertCurrentPassword(userId: string, password: string | undefined): Promise<void> {
+    if (!password) throw ERR.wrongCurrentPassword();
+    const row = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { passwordHash: true } });
+    if (!(await verifyPassword(row.passwordHash, password))) throw ERR.wrongCurrentPassword();
+  }
+
+  async changePassword(user: AuthenticatedUser, dto: ChangePasswordDto, req: Request, res: Response): Promise<void> {
     const row = await this.prisma.user.findUniqueOrThrow({
       where: { id: user.id },
       select: { passwordHash: true, email: true, fullName: true },
@@ -243,7 +305,9 @@ export class AuthService {
     if (!(await verifyPassword(row.passwordHash, dto.currentPassword))) throw ERR.wrongCurrentPassword();
     const passwordHash = await hashPassword(dto.newPassword);
     await this.prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
-    await this.sessions.revokeAll(user.id, user.sessionId);
+    // Every session dies (a stolen cookie included); the caller gets a fresh one so they stay signed in.
+    await this.sessions.revokeAll(user.id);
+    await this.sessions.create(user.id, req, res);
     await this.mail.send({ to: row.email, template: "password-changed", data: { fullName: row.fullName } });
   }
 

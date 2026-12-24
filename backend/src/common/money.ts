@@ -153,3 +153,62 @@ export function allocatePaisa(total: Paisa, weights: number[]): Paisa[] {
 export function takaJson(value: DecimalLike | string | number): number {
   return toTaka(toPaisa(value));
 }
+
+// ───────────────────────────────────────────────────────────────────────────────────────────────
+// Compatibility profiles. `checkout/domain/totals.ts` and `catalog/domain/money.ts` used to carry their own copies of
+// these helpers; they are consolidated here and re-exported there under the old names. The outputs (values, error classes
+// and messages) are pinned bit for bit by money.characterisation.spec.ts. The profiles differ ONLY at the edges:
+//   - "order"   (orders, payments, shipping, checkout): `-0` stays `-0`, more than 2 non-zero decimals throw RangeError.
+//   - "catalog" (catalogue, promotions, cart): extra decimals are silently truncated, `-0` becomes `0`.
+// Prefer the strict `toPaisa` / `toTaka` / `toDecimalString` above for new code. Do NOT add a fourth copy.
+// ───────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Anything that renders as a decimal string (Prisma.Decimal), a number or a string. */
+export type LegacyDecimalLike = { toString(): string } | number | string;
+
+export type LegacyMoneyProfile = "order" | "catalog";
+
+/** Throws RangeError unless `paisa` is a safe integer. */
+export function assertSafePaisa(paisa: number): void {
+  if (!Number.isSafeInteger(paisa)) throw new RangeError(`paisa must be a safe integer, got ${paisa}`);
+}
+
+/** Taka -> paisa with the order/catalog edge-case profile (see above). Numbers are rounded through `toFixed(2)`. */
+export function legacyToPaisa(value: LegacyDecimalLike, profile: LegacyMoneyProfile): number {
+  const raw = typeof value === "number" ? value.toFixed(2) : value.toString();
+  const s = raw.trim();
+  const match = (profile === "order" ? /^(-)?(\d+)(?:\.(\d{1,}))?$/ : /^(-)?(\d+)(?:\.(\d+))?$/).exec(s);
+  if (!match) throw new RangeError(`not a money amount: ${profile === "order" ? s : raw}`);
+  const [, neg, whole, frac = ""] = match;
+  if (profile === "order" && frac.length > 2 && /[1-9]/.test(frac.slice(2))) throw new RangeError(`more than 2 decimals: ${s}`);
+  const paisa = Number(whole) * 100 + Number((frac + "00").slice(0, 2));
+  if (!Number.isSafeInteger(paisa)) throw new RangeError(`amount too large: ${profile === "order" ? s : raw}`);
+  if (profile === "order") return neg ? -paisa : paisa;
+  return neg && paisa !== 0 ? -paisa : paisa;
+}
+
+/** Paisa -> Taka JSON number; throws RangeError for a non-integer (order profile). */
+export function safePaisaToTaka(paisa: number): number {
+  assertSafePaisa(paisa);
+  return Math.round(paisa) / 100;
+}
+
+/** Paisa -> Taka JSON number without validation (catalog profile: rounds a fractional paisa, passes NaN through). */
+export function roundedPaisaToTaka(paisa: number): number {
+  return Math.round(paisa) / 100;
+}
+
+/** Paisa -> "123.45" for Prisma Decimal columns; throws RangeError for a non-integer. */
+export function safePaisaToDecimalString(paisa: number): string {
+  assertSafePaisa(paisa);
+  const neg = paisa < 0;
+  const abs = Math.abs(paisa);
+  return `${neg ? "-" : ""}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
+}
+
+/** Basis-point percentage of an amount, rounded with Math.round (the order/tax profile). */
+export function percentOfBps(amountPaisa: number, basisPoints: number): number {
+  assertSafePaisa(amountPaisa);
+  if (!Number.isInteger(basisPoints) || basisPoints < 0) throw new RangeError("basis points must be a non-negative integer");
+  return Math.round((amountPaisa * basisPoints) / 10_000);
+}

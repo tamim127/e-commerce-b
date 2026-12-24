@@ -11,7 +11,7 @@ import {
 } from "@nestjs/throttler";
 import type { Request } from "express";
 import { appConfig, buildAppConfig, type AppConfig } from "../config/app.config";
-import { clientIp } from "./client-ip";
+import { clientIp, ipRateKey } from "./client-ip";
 import { IS_PUBLIC_KEY } from "./contracts/auth";
 import { isInternalCatalogueRequest } from "./internal-caller";
 
@@ -40,6 +40,16 @@ export const AuthThrottle = () =>
     },
   });
 
+const routeLimit = (pick: (c: AppConfig) => { limit: number; ttlMs: number }) =>
+  Throttle({ default: { limit: () => pick(cfg()).limit, ttl: () => pick(cfg()).ttlMs } });
+
+/** POST /orders: per-IP cap (THROTTLE_ORDER_LIMIT per THROTTLE_ORDER_TTL_MS). Per-phone/email caps live in the orders service. */
+export const OrderThrottle = () => routeLimit((c) => c.throttle.order);
+/** POST /cart/coupon: coupon-guessing limit (THROTTLE_COUPON_LIMIT per THROTTLE_COUPON_TTL_MS). */
+export const CouponThrottle = () => routeLimit((c) => c.throttle.coupon);
+/** POST /cart/items (THROTTLE_CART_ADD_LIMIT per THROTTLE_CART_ADD_TTL_MS). */
+export const CartAddThrottle = () => routeLimit((c) => c.throttle.cartAdd);
+
 /**
  * Global throttler guard keyed by the client IP from `clientIp(req)` (= Express `req.ip`, which honours TRUST_PROXY;
  * FS-101 / DECISION_LOG D14). Never reads X-Forwarded-For directly.
@@ -58,7 +68,8 @@ export class ClientIpThrottlerGuard extends ThrottlerGuard {
   }
 
   protected override getTracker(req: Record<string, unknown>): Promise<string> {
-    return Promise.resolve(clientIp(req as unknown as Request) ?? "unknown");
+    // IPv6 clients share one bucket per /64 (a subscriber can rotate through the whole prefix).
+    return Promise.resolve(ipRateKey(clientIp(req as unknown as Request)));
   }
 
   protected override handleRequest(props: ThrottlerRequest): Promise<boolean> {

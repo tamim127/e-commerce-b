@@ -102,6 +102,13 @@ enum CouponType {
 enum CampaignType {
   FLASH_SALE
   BANNER
+  /// Today's deal (Features v2 #14): one product at a deal price; priced like a flash sale.
+  DAILY_DEAL
+}
+
+enum StockAlertStatus {
+  PENDING
+  NOTIFIED
 }
 
 enum ReviewStatus {
@@ -182,9 +189,13 @@ model User {
   settingsUpdated           BusinessSetting[]
   pagesUpdated              Page[]
   idempotencyKeys           IdempotencyKey[]
+  stockAlerts               StockAlert[]
 
   @@index([status, createdAt])
   @@index([phone])
+  /// Admin customer search (ILIKE on email and name).
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "users_email_trgm_idx")
+  @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin, map: "users_full_name_trgm_idx")
   @@map("users")
 }
 
@@ -361,6 +372,7 @@ model Brand {
 
   products Product[]
 
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "brands_name_trgm_idx")
   @@map("brands")
 }
 
@@ -411,6 +423,7 @@ model Product {
   orderItems         OrderItem[]
   reviews            Review[]
   campaignProducts   CampaignProduct[]
+  stockAlerts        StockAlert[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -419,6 +432,9 @@ model Product {
   /// Trigram indexes for ILIKE search on names (pg_trgm).
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_name_trgm_idx")
   @@index([nameEn(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_name_en_trgm_idx")
+  /// Hardening: the remaining ILIKE columns of public and admin product search.
+  @@index([sku(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_sku_trgm_idx")
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, map: "products_slug_trgm_idx")
   @@map("products")
 }
 
@@ -444,8 +460,10 @@ model ProductVariant {
   cartItems          CartItem[]
   orderItems         OrderItem[]
   campaignProducts   CampaignProduct[]
+  stockAlerts        StockAlert[]
 
   @@index([productId, position])
+  @@index([sku(ops: raw("gin_trgm_ops"))], type: Gin, map: "product_variants_sku_trgm_idx")
   @@map("product_variants")
 }
 
@@ -632,6 +650,8 @@ model Order {
   @@index([status, createdAt])
   @@index([paymentStatus, createdAt])
   @@index([customerPhone])
+  /// Guest-order claiming and first-order coupon checks look orders up by email.
+  @@index([customerEmail])
   @@index([shippingMethodId])
   @@index([couponId])
   @@index([createdAt])
@@ -861,23 +881,27 @@ model TaxRate {
 // ───────────────────────────── Promotions ─────────────────────────────
 
 model Coupon {
-  id           String     @id @default(uuid()) @db.Uuid
+  id             String     @id @default(uuid()) @db.Uuid
   /// Stored upper-case.
-  code         String     @unique @db.VarChar(40)
-  type         CouponType
+  code           String     @unique @db.VarChar(40)
+  type           CouponType
   /// Percent (0-100] for PERCENT, Taka for FIXED, 0 for FREE_SHIPPING.
-  value        Decimal    @db.Decimal(12, 2)
-  minSubtotal  Decimal    @default(0) @map("min_subtotal") @db.Decimal(12, 2)
-  maxDiscount  Decimal?   @map("max_discount") @db.Decimal(12, 2)
-  description  String?    @db.VarChar(300)
-  startsAt     DateTime?  @map("starts_at") @db.Timestamptz(3)
-  expiresAt    DateTime?  @map("expires_at") @db.Timestamptz(3)
-  usageLimit   Int?       @map("usage_limit")
-  perUserLimit Int?       @map("per_user_limit")
-  usedCount    Int        @default(0) @map("used_count")
-  isActive     Boolean    @default(true) @map("is_active")
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  value          Decimal    @db.Decimal(12, 2)
+  minSubtotal    Decimal    @default(0) @map("min_subtotal") @db.Decimal(12, 2)
+  maxDiscount    Decimal?   @map("max_discount") @db.Decimal(12, 2)
+  description    String?    @db.VarChar(300)
+  startsAt       DateTime?  @map("starts_at") @db.Timestamptz(3)
+  expiresAt      DateTime?  @map("expires_at") @db.Timestamptz(3)
+  usageLimit     Int?       @map("usage_limit")
+  perUserLimit   Int?       @map("per_user_limit")
+  usedCount      Int        @default(0) @map("used_count")
+  isActive       Boolean    @default(true) @map("is_active")
+  /// Only for a customer's first order (no earlier non-cancelled order by account, email or phone).
+  firstOrderOnly Boolean    @default(false) @map("first_order_only")
+  /// Listed in the coupon wallet (GET /me/coupons) and considered for GET /cart/coupons/best. False = secret code.
+  isPublic       Boolean    @default(true) @map("is_public")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   redemptions CouponRedemption[]
   carts       Cart[]
@@ -952,6 +976,35 @@ model CampaignProduct {
   @@index([productId])
   @@index([variantId])
   @@map("campaign_products")
+}
+
+/// Back-in-stock alert (Features v2 #16). One row per product/variant/email; re-subscribing re-arms it.
+model StockAlert {
+  id         String           @id @default(uuid()) @db.Uuid
+  productId  String           @map("product_id") @db.Uuid
+  /// Null = any variant of the product (or a product without variants).
+  variantId  String?          @map("variant_id") @db.Uuid
+  /// Set when a signed-in customer subscribed.
+  userId     String?          @map("user_id") @db.Uuid
+  /// Lower-cased contact address the alert is mailed to.
+  email      String           @db.VarChar(254)
+  status     StockAlertStatus @default(PENDING)
+  notifiedAt DateTime?        @map("notified_at") @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  user    User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([productId, variantId, email], map: "stock_alerts_with_variant", where: raw("variant_id IS NOT NULL"))
+  @@unique([productId, email], map: "stock_alerts_without_variant", where: raw("variant_id IS NULL"))
+  @@index([productId, status])
+  @@index([variantId])
+  @@index([userId])
+  @@index([email])
+  @@index([status, createdAt])
+  @@map("stock_alerts")
 }
 
 // ───────────────────────────── Reviews ─────────────────────────────

@@ -21,10 +21,11 @@ import {
 } from "class-validator";
 import { ToBoolean, ToNumber, Trim } from "../../../common/transforms";
 import { SLUG_PATTERN } from "../domain/catalog-query";
+import { IMAGE_URL_SHAPE, IsAdminImageUrl } from "../domain/image-url";
 
 const SLUG_MSG = { message: "স্লাগে শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও হাইফেন চলবে" };
-/** Uploaded media (/media/...) or an absolute https URL. */
-export const IMAGE_URL_PATTERN = /^(\/media\/[A-Za-z0-9._/-]{1,300}|https:\/\/[^\s"'<>]{1,1000})$/;
+/** Shape of an image URL (uploaded media or absolute https). The HOST policy is `IsAdminImageUrl` (MEDIA_ALLOWED_IMAGE_HOSTS). */
+export const IMAGE_URL_PATTERN = IMAGE_URL_SHAPE;
 const IMAGE_MSG = { message: "ছবির লিংক /media/... অথবা https:// দিয়ে শুরু হতে হবে" };
 const MONEY = { maxDecimalPlaces: 2 };
 
@@ -35,7 +36,7 @@ export class CreateCategoryDto {
   @Trim() @IsString() @MinLength(1) @MaxLength(120) name!: string;
   @IsOptional() @Trim() @IsString() @MaxLength(120) nameEn?: string;
   @IsOptional() @IsString() @MaxLength(5000) description?: string;
-  @IsOptional() @Trim() @Matches(IMAGE_URL_PATTERN, IMAGE_MSG) image?: string;
+  @IsOptional() @Trim() @IsAdminImageUrl(IMAGE_MSG) image?: string;
   @IsOptional() @Trim() @IsString() @MaxLength(64) icon?: string;
   @ApiPropertyOptional({ nullable: true }) @IsOptional() @ValidateIf((_o, v) => v !== null) @IsUUID() parentId?: string | null;
   @IsOptional() @IsArray() @ArrayMaxSize(20) @IsString({ each: true }) @MaxLength(64, { each: true }) filterableAttributes?: string[];
@@ -52,7 +53,7 @@ export class CreateBrandDto {
   @Trim() @IsString() @MaxLength(120) @Matches(SLUG_PATTERN, SLUG_MSG) slug!: string;
   @Trim() @IsString() @MinLength(1) @MaxLength(120) name!: string;
   @IsOptional() @IsString() @MaxLength(5000) description?: string;
-  @IsOptional() @Trim() @Matches(IMAGE_URL_PATTERN, IMAGE_MSG) logo?: string;
+  @IsOptional() @Trim() @IsAdminImageUrl(IMAGE_MSG) logo?: string;
   @IsOptional() @IsBoolean() isFeatured?: boolean;
   @IsOptional() @IsBoolean() isActive?: boolean;
 }
@@ -81,12 +82,12 @@ export class VariantInput {
   @Min(0)
   @Max(1_000_000)
   stock?: number;
-  @IsOptional() @Trim() @Matches(IMAGE_URL_PATTERN, IMAGE_MSG) image?: string;
+  @IsOptional() @Trim() @IsAdminImageUrl(IMAGE_MSG) image?: string;
   @IsOptional() @IsBoolean() isActive?: boolean;
 }
 
 export class ImageInput {
-  @Trim() @Matches(IMAGE_URL_PATTERN, IMAGE_MSG) url!: string;
+  @Trim() @IsAdminImageUrl(IMAGE_MSG) url!: string;
   @IsOptional() @Trim() @IsString() @MaxLength(200) alt?: string;
   @IsOptional() @IsUUID() mediaAssetId?: string;
 }

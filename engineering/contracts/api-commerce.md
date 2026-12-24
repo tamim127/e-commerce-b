@@ -85,6 +85,20 @@ After product/category/brand/campaign/review-moderation changes the API calls (b
 | `CART_TTL_DAYS` | 30 | guest cart cookie/expiry |
 | `COOKIE_SECURE` | true in production | `kb_cart` Secure flag (same key as core) |
 
+## Features v2 (Agent 14, commerce backend)
+
+Money is Taka. Errors keep the `{ code, message, fieldErrors?, details?, requestId }` shape.
+
+- `GET /me/coupons` (session): `{ items: [{ code, title, type, value, minSubtotal, maxDiscount, endsAt, applicable, reason?, estimatedDiscount }] }` for the customer's cart. Public coupons only; USER_LIMIT_REACHED and FIRST_ORDER_ONLY are left out. `title` is the coupon description (or the code).
+- `GET /cart/coupons/best` (guest or session, cart cookie): `{ code, estimatedDiscount }`, or `{ code: null, estimatedDiscount: 0 }`. Largest applicable discount above 0; ties by code.
+- `GET /deals/today` (public, `Cache-Control: public, max-age=30`): `{ product, dealPrice, regularPrice, startsAt, endsAt, stockLeft, serverTime }` or the JSON literal `null`. `dealPrice` is the price the server charges now; `stockLeft` is `null` without a cap.
+- `GET /admin/deals/today` (`campaigns:write`): `{ deal }` (admin campaign DTO, or `null`). `PUT /admin/deals/today` (`campaigns:write`, audited) body `{ productId, variantId?, dealPrice, stockLimit?, endsAt? }`; deactivates the running or upcoming deals; default end = end of today (Asia/Dhaka). `DELETE /admin/deals/today` ends the running deals (204).
+- `GET /products/:slug/bought-together` (public): `{ items: ProductDto[] }`, at most 3, in stock and public. Co-purchases from orders CONFIRMED, PROCESSING, SHIPPED, DELIVERED or with payment PAID; then the most sold products of the same category.
+- `POST /products/:productId/stock-alerts` body `{ variantId?, email? }` (202, idempotent; 10 per 10 min per IP; guests send `email`, signed-in customers use the account email; 409 `IN_STOCK` when the target can be bought now). `GET /me/stock-alerts`, `DELETE /me/stock-alerts/:id` (204). `GET /admin/stock-alerts` (`products:read`, filters `status`, `productId`, paged).
+- A restock (stock from 0 to above 0, in adjust, order cancellation/return restock, or a new variant with stock) claims the matching PENDING alerts inside the same transaction and queues one `back-in-stock` mail each (outbox).
+- `GET /admin/carts/abandoned?olderThanMinutes=60&page&pageSize` (`customers:read`): `{ items: [{ cartId, customer: { name, email, phone } | null, itemCount, subtotal, updatedAt }], total, page, pageSize }`. Active carts with items whose cart and every line are idle for at least N minutes; guest carts have `customer: null`.
+- WELCOME10 (10% off, min 500, max discount 200, first order only, 365 days) is created by `seedReference` only when absent. `seed-dev` calls `seedReference`, so it gets the same coupon.
+
 ## Verification
 
 - Unit: `cd backend && npx jest --config jest.config.cjs src/modules/{promotions,cart,catalog,media,inventory}` → 6 suites, 57 tests (pricing, coupon rules, cart totals/merge, search/tree/facets helpers, product validation, image sniffing).

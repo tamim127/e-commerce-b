@@ -1,18 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Minus, Plus, ShoppingBag, Truck, RotateCcw, ShieldCheck, Zap } from "lucide-react";
+import { useRef, useState } from "react";
+import { Minus, Plus, ShoppingBag, RotateCcw, ShieldCheck, Zap } from "lucide-react";
+import { StickyBuyBar } from "@/components/conversion/sticky-buy-bar";
+import { DeliveryEstimate } from "@/components/conversion/delivery-estimate";
 import { toast } from "@/lib/toast";
+import { flyToCart } from "@/components/shared/motion/motion";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { formatCount, formatPrice, toBengaliDigits } from "@/lib/format";
+import { formatCount, toBengaliDigits } from "@/lib/format";
 import { defaultSelection, resolveVariant, type VariantSelection } from "@/lib/variants";
 import { MAX_QUANTITY, useCartStore } from "@/stores/cart-store";
 import type { Product } from "@/types";
 import { ProductPrice } from "./product-price";
 import { VariantPicker } from "./variant-picker";
 import { WishlistButton } from "./wishlist-button";
+import { BackInStockAlert } from "./back-in-stock-alert";
 
 interface ProductPurchasePanelProps {
   product: Product;
@@ -26,6 +30,7 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
   const addItem = useCartStore((s) => s.addItem);
   const [selection, setSelection] = useState<VariantSelection>(() => defaultSelection(product));
   const [quantity, setQuantity] = useState(1);
+  const buyRef = useRef<HTMLDivElement>(null);
 
   const hasVariants = product.variantOptions.length > 0;
   const variant = resolveVariant(product, selection);
@@ -54,9 +59,10 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
     return true;
   }
 
-  function addToCart() {
+  function addToCart(event?: React.MouseEvent<HTMLElement>) {
     if (!ensureReady()) return;
     addItem(product.id, variant?.id ?? null, quantity);
+    void flyToCart(event?.currentTarget ?? null);
     toast.success("কার্টে যোগ হয়েছে", {
       description: `${product.name} × ${toBengaliDigits(quantity)}`,
       action: { label: "কার্ট দেখুন", onClick: () => router.push("/cart") },
@@ -136,7 +142,7 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
         </div>
       </div>
 
-      <div className="hidden gap-3 md:grid md:grid-cols-2">
+      <div ref={buyRef} className="grid grid-cols-2 gap-3">
         <Button type="button" data-testid="add-to-cart" onClick={addToCart} disabled={outOfStock} className="h-12 gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
           <ShoppingBag className="size-5" aria-hidden />
           কার্টে যোগ করুন
@@ -146,33 +152,26 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
           এখনই কিনুন
         </Button>
       </div>
+      {/* Feature #16: back-in-stock alert (A08). Only for an out-of-stock product or a chosen out-of-stock variant. */}
+      {outOfStock && !incomplete ? <BackInStockAlert productId={product.id} variantId={variant?.id ?? null} /> : null}
 
-      {/* Phone buy bar: always reachable while scrolling, like a shopping app. */}
-      <div className="glass-bar fixed inset-x-0 bottom-0 z-50 border-t border-ink-200/60 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-        <div className="mx-auto flex max-w-md flex-wrap items-center gap-3">
-          <div className="min-w-0 shrink-0">
-            <p className="text-[11px] text-ink-500">মূল্য</p>
-            <p className="text-lg leading-tight font-bold text-ink-900">{formatPrice(price)}</p>
-          </div>
-          <Button type="button" data-testid="add-to-cart-sticky" onClick={addToCart} disabled={outOfStock} className="h-12 min-w-[7rem] flex-1 gap-1.5 bg-brand-600 text-sm text-white hover:bg-brand-700">
-            <ShoppingBag className="size-4" aria-hidden />
-            কার্টে যোগ
-          </Button>
-          <Button type="button" onClick={buyNow} disabled={outOfStock} className="h-12 min-w-[7rem] flex-1 gap-1.5 bg-promo-700 text-sm text-white hover:bg-promo-800">
-            <Zap className="size-4" aria-hidden />
-            কিনুন
-          </Button>
-        </div>
-      </div>
+      {/* Sticky buy bar (Features v2 #5): shows while these buttons are out of view. Same handlers as above. */}
+      <StickyBuyBar
+        targetRef={buyRef}
+        name={product.name}
+        image={product.images?.[0]}
+        price={price}
+        compareAtPrice={compareAt}
+        variantLabel={hasVariants && variant ? product.variantOptions.map((o) => selection[o.key]).filter(Boolean).join(" / ") : undefined}
+        outOfStock={outOfStock}
+        incomplete={incomplete}
+        onAdd={() => addToCart()}
+        onBuy={buyNow}
+      />
       <WishlistButton productId={product.id} productName={product.name} className="w-full" />
 
       <ul className="grid gap-3 rounded-2xl glass p-4 text-sm text-ink-700">
-        <li className="flex gap-3">
-          <Truck className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
-          <span>
-            <strong className="font-semibold text-ink-900">ডেলিভারি:</strong> ঢাকায় ১–২ দিন, সারা দেশে ৩–৫ দিন। আনুমানিক {toBengaliDigits(product.deliveryDays)} দিনে পৌঁছাবে।
-          </span>
-        </li>
+        <DeliveryEstimate />
         <li className="flex gap-3">
           <RotateCcw className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
           <span>

@@ -91,3 +91,39 @@ describe("AllExceptionsFilter", () => {
     expect(res.body).toEqual({ code: "X", message: "ভুল", requestId: "r" });
   });
 });
+
+describe("database overload", () => {
+  it.each([
+    [new Error("timeout exceeded when trying to connect")],
+    [Object.assign(new Error("x"), { code: "P2024" })],
+    [Object.assign(new Error("canceling statement due to statement timeout"), { code: "57014" })],
+    [new Error("wrapped", { cause: Object.assign(new Error("sorry, too many clients already"), { code: "53300" }) })],
+  ])("is answered 503 SERVICE_UNAVAILABLE (not 500): %#", (err) => {
+    const n = normalizeException(err);
+    expect(n.status).toBe(503);
+    expect(n.code).toBe("SERVICE_UNAVAILABLE");
+  });
+
+  it("sends Retry-After with the 503 and keeps ordinary errors at 500", () => {
+    expect(normalizeException(new Error("boom")).status).toBe(500);
+    const headers: Record<string, string> = {};
+    const res = {
+      statusCode: 0,
+      headersSent: false,
+      getHeader: (k: string) => headers[k],
+      setHeader: (k: string, v: string) => (headers[k] = v),
+      status(code: number) {
+        this.statusCode = code;
+        return this;
+      },
+      json: () => res,
+    };
+    const h = {
+      getType: () => "http",
+      switchToHttp: () => ({ getRequest: () => ({ id: "r", headers: {}, method: "GET", path: "/x" }), getResponse: () => res }),
+    } as unknown as ArgumentsHost;
+    new AllExceptionsFilter().catch(new Error("timeout exceeded when trying to connect"), h);
+    expect(res.statusCode).toBe(503);
+    expect(headers["Retry-After"]).toBe("3");
+  });
+});

@@ -7,13 +7,10 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { OrderStatusBadge, OrderTimeline } from "./order-status";
+import { CancelOrderDialog } from "./cancel-order-dialog";
 import { useIsHydrated } from "@/hooks/use-hydrated";
-import { useCustomerOrder, useCustomerOrders, invalidateOrders } from "@/hooks/use-orders";
-import { useConfirmClick } from "@/hooks/use-confirm-click";
+import { useCustomerOrder, useCustomerOrders } from "@/hooks/use-orders";
 import { FormError } from "@/components/forms/form-error";
-import { toast } from "@/lib/toast";
-import { ordersApi } from "@/lib/api/storefront";
-import { callApi, errorMessage } from "@/services/backend.service";
 import { formatDateBn } from "@/lib/date";
 import { formatCount, formatPrice } from "@/lib/format";
 import { orderItemCount, ORDER_STATUS_LABELS } from "@/lib/orders";
@@ -195,7 +192,10 @@ export function OrderDetail({ id }: { id: string }) {
             {order.paymentStatus ? <p className="text-ink-700">পেমেন্টের অবস্থা: {PAYMENT_STATUS_LABELS[order.paymentStatus]}</p> : null}
             <p className="mt-2 text-xs text-ink-500">স্ট্যাটাস: {ORDER_STATUS_LABELS[order.status]}</p>
           </section>
-          {order.canCancel ? <CancelOrderButton orderNumber={order.orderNumber} onCancelled={replace} /> : null}
+          <Button render={<Link href={`/invoice?order=${encodeURIComponent(order.orderNumber)}`} />} variant="outline" className="w-full">
+            ইনভয়েস দেখুন
+          </Button>
+          {order.canCancel ? <CancelOrderDialog orderNumber={order.orderNumber} onCancelled={replace} /> : null}
         </aside>
       </div>
     </div>
@@ -211,25 +211,6 @@ const PAYMENT_STATUS_LABELS: Record<NonNullable<Order["paymentStatus"]>, string>
   partially_refunded: "আংশিক ফেরত",
   cancelled: "বাতিল",
 };
-
-/** Production: POST /me/orders/:orderNumber/cancel (only shown when the API says the order can still be cancelled). */
-function CancelOrderButton({ orderNumber, onCancelled }: { orderNumber: string; onCancelled: (order: Order) => void }) {
-  const confirm = useConfirmClick(async () => {
-    try {
-      const order = await callApi(() => ordersApi.cancel(orderNumber));
-      invalidateOrders();
-      onCancelled(order);
-      toast("অর্ডারটি বাতিল করা হয়েছে");
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  });
-  return (
-    <Button variant="outline" onClick={confirm.onClick} className="w-full text-danger hover:text-danger">
-      {confirm.armed ? "নিশ্চিত? আবার চাপুন" : "অর্ডার বাতিল করুন"}
-    </Button>
-  );
-}
 
 function Row({ label, value }: { label: string; value: string }) {
   return (

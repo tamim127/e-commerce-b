@@ -37,6 +37,23 @@ export interface ShippingContext {
   district?: string | null;
   /** A FREE_SHIPPING coupon waives the fee for any method. */
   freeShippingCoupon?: boolean;
+  /**
+   * Owner setting `freeDeliveryThreshold` in paisa: the single source for the free-delivery waiver, the same value
+   * the storefront bar and cart use. null = no free-delivery offer. undefined = not supplied (falls back to the
+   * method's own column).
+   */
+  freeDeliveryThresholdPaisa?: number | null;
+}
+
+/**
+ * Subtotal at which a method's fee is waived by the free-delivery offer, or null when it never is.
+ * The method column only marks whether the offer applies to the method (standard yes, express and pickup no,
+ * as on the storefront); the amount comes from the owner setting.
+ */
+export function freeDeliveryThresholdFor(method: ShippingMethodRule, ctx: ShippingContext): number | null {
+  if (method.freeShippingThresholdPaisa == null) return null;
+  if (ctx.freeDeliveryThresholdPaisa !== undefined) return ctx.freeDeliveryThresholdPaisa;
+  return method.freeShippingThresholdPaisa;
 }
 
 export type ShippingWaiver = "THRESHOLD" | "COUPON" | "EMPTY_CART" | "FREE_METHOD";
@@ -86,7 +103,7 @@ export function evaluateShipping(method: ShippingMethodRule, ctx: ShippingContex
   if (ctx.subtotalPaisa <= 0) return { ...base, feePaisa: 0, waivedBy: "EMPTY_CART" };
   if (listFeePaisa === 0) return { ...base, feePaisa: 0, waivedBy: "FREE_METHOD" };
   if (ctx.freeShippingCoupon) return { ...base, feePaisa: 0, waivedBy: "COUPON" };
-  const threshold = method.freeShippingThresholdPaisa;
+  const threshold = freeDeliveryThresholdFor(method, ctx);
   if (threshold != null && ctx.subtotalPaisa >= threshold) return { ...base, feePaisa: 0, waivedBy: "THRESHOLD" };
   return { ...base, feePaisa: listFeePaisa };
 }

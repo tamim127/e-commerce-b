@@ -76,7 +76,7 @@ All bugs are currently **open** (no source fixes were authorised). Retest status
 | BUG-034 | P4 | Latin digit '2' in order-success summary ('পণ্যের সংখ্যা 2 টি') |
 | BUG-039 | P4 | No offline support or message |
 | BUG-042 | P4 | Content freshness relies on time only (1h revalidate, 24h stale-while-revalidate); no on-demand invalidation |
-| BUG-043 | P4 | Every page loads 10 webfont files (5 weights x 2 subsets) and ~18 route prefetches |
+| BUG-043 | P4 | Every page loads 10 webfont files (5 weights x 2 subsets) and ~18 route prefetches (font part RESOLVED 2026-12-23, A07: Anek Bangla, 2 font files) |
 | BUG-044 | P4 | Cart/wishlist do not sync between open tabs |
 | BUG-049 | P4 | Search pages share one static title regardless of query |
 | BUG-053 | P4 | Product-card images have empty alt text |
@@ -2212,6 +2212,8 @@ Verified: Measured: 10 font requests, 22 scripts, 18 RSC prefetches on home (79 
 Drop unused weights (e.g. 300) and consider preload tuning.
 
 #### Retest status
+
+- RESOLVED 2026-12-23 (A07, TL decision on owner request): font switched to Anek Bangla (variable, wght 100-800). First load now fetches 2 woff2 files (198.8 KB) instead of 8 (187.7 KB); weight 800 is a real face. Route prefetches unchanged (not part of the font fix). Details: engineering/PERFORMANCE_REPORT.md, Font section.
 
 PENDING
 

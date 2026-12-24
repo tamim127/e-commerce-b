@@ -630,7 +630,28 @@ export function mapQuote(dto: CheckoutQuoteDto): CheckoutQuote {
 
 // ---------- content ----------
 
-export interface SiteContent {
+export type FestivalTheme = "none" | "eid" | "boishakh" | "victory" | "winter";
+export const FESTIVAL_THEMES: readonly FestivalTheme[] = ["none", "eid", "boishakh", "victory", "winter"];
+
+export interface DeliveryWindow {
+  minDays: number;
+  maxDays: number;
+}
+
+/** Features v2 public settings (GET /content/site). A value the API does not send means "off". */
+export interface SiteFeatures {
+  /** Taka; null = no free-delivery bar. */
+  freeDeliveryThreshold: number | null;
+  welcomeOffer: { enabled: boolean; couponCode: string | null; headline: string; body: string };
+  /** Each null = that chat button is hidden. */
+  chat: { messengerUrl: string | null; whatsappNumber: string | null; phone: string | null };
+  deliveryEstimates: { insideDhaka: DeliveryWindow; outsideDhaka: DeliveryWindow };
+  festivalTheme: FestivalTheme;
+}
+
+export const DEFAULT_DELIVERY_ESTIMATES: SiteFeatures["deliveryEstimates"] = { insideDhaka: { minDays: 1, maxDays: 2 }, outsideDhaka: { minDays: 3, maxDays: 5 } };
+
+export interface SiteContent extends SiteFeatures {
   supportPhone: string;
   supportEmail: string;
   supportHours: string;
@@ -638,6 +659,42 @@ export interface SiteContent {
   pickupStoreName: string;
   socials: { facebook: string; instagram: string; youtube: string };
   stats: Array<{ value: string; label: string }>;
+}
+
+const httpsUrl = (v: string | null | undefined): string | null => {
+  const t = v?.trim();
+  if (!t) return null;
+  try {
+    return new URL(t).protocol === "https:" ? t : null;
+  } catch {
+    return null;
+  }
+};
+
+function mapWindow(dto: { minDays?: number | string | null; maxDays?: number | string | null } | null | undefined, fallback: DeliveryWindow): DeliveryWindow {
+  const min = Math.trunc(toNumber(dto?.minDays, Number.NaN));
+  const max = Math.trunc(toNumber(dto?.maxDays, Number.NaN));
+  return Number.isFinite(min) && Number.isFinite(max) && min >= 0 && max >= min ? { minDays: min, maxDays: max } : fallback;
+}
+
+export function mapSiteFeatures(dto: SiteContentDto | null | undefined): SiteFeatures {
+  const threshold = optionalNumber(dto?.freeDeliveryThreshold);
+  const offer = dto?.welcomeOffer;
+  const couponCode = offer?.couponCode?.trim().toUpperCase() || null;
+  const whatsapp = dto?.chat?.whatsappNumber?.replace(/[^\d]/g, "") || null;
+  const phone = dto?.chat?.phone?.trim() || null;
+  const theme = (dto?.festivalTheme ?? "none") as FestivalTheme;
+  return {
+    freeDeliveryThreshold: threshold !== undefined && threshold > 0 ? threshold : null,
+    // Shown only when the owner enabled it AND named a coupon (the server enforces the coupon itself).
+    welcomeOffer: { enabled: Boolean(offer?.enabled) && couponCode !== null, couponCode, headline: offer?.headline?.trim() ?? "", body: offer?.body?.trim() ?? "" },
+    chat: { messengerUrl: httpsUrl(dto?.chat?.messengerUrl), whatsappNumber: whatsapp && whatsapp.length >= 10 ? whatsapp : null, phone },
+    deliveryEstimates: {
+      insideDhaka: mapWindow(dto?.deliveryEstimates?.insideDhaka, DEFAULT_DELIVERY_ESTIMATES.insideDhaka),
+      outsideDhaka: mapWindow(dto?.deliveryEstimates?.outsideDhaka, DEFAULT_DELIVERY_ESTIMATES.outsideDhaka),
+    },
+    festivalTheme: FESTIVAL_THEMES.includes(theme) ? theme : "none",
+  };
 }
 
 export function mapSiteContent(dto: SiteContentDto | null | undefined): SiteContent {
@@ -651,5 +708,6 @@ export function mapSiteContent(dto: SiteContentDto | null | undefined): SiteCont
     pickupStoreName: clean(dto?.pickupStoreName),
     socials: { facebook: clean(socials?.facebook), instagram: clean(socials?.instagram), youtube: clean(socials?.youtube) },
     stats: (dto?.stats ?? []).filter((s) => s && s.value && s.label),
+    ...mapSiteFeatures(dto),
   };
 }

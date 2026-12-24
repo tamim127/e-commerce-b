@@ -18,3 +18,20 @@ describe("revalidation guard", () => {
     expect(readSecret(new Headers())).toBeNull();
   });
 });
+
+import { FANOUT_HEADER, siblingWorkerPorts } from "./revalidate";
+
+describe("worker fan-out", () => {
+  it("returns the other workers' ports", () => {
+    expect(siblingWorkerPorts({ KB_WORKER_INDEX: "0", KB_WORKER_PORTS: "3001,3002,3003" }, false)).toEqual([3002, 3003]);
+    expect(siblingWorkerPorts({ KB_WORKER_INDEX: "2", KB_WORKER_PORTS: "3001,3002,3003" }, false)).toEqual([3001, 3002]);
+  });
+  it("does nothing without the launcher, with one worker, with bad values, or for a fan-out request itself", () => {
+    expect(siblingWorkerPorts({}, false)).toEqual([]);
+    expect(siblingWorkerPorts({ KB_WORKER_INDEX: "0", KB_WORKER_PORTS: "3001" }, false)).toEqual([]);
+    expect(siblingWorkerPorts({ KB_WORKER_INDEX: "0", KB_WORKER_PORTS: "3001,abc" }, false)).toEqual([]);
+    expect(siblingWorkerPorts({ KB_WORKER_INDEX: "0", KB_WORKER_PORTS: "3001,99999" }, false)).toEqual([]);
+    expect(siblingWorkerPorts({ KB_WORKER_INDEX: "0", KB_WORKER_PORTS: "3001,3002" }, true)).toEqual([]);
+    expect(FANOUT_HEADER).toBe("x-kb-fanout");
+  });
+});

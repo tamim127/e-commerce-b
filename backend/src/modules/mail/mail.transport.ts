@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import type { RenderedMail } from "./templates";
 
 export interface OutgoingMail extends RenderedMail {
@@ -49,6 +50,12 @@ export class SmtpTransport implements MailTransport {
 export function createTransport(env: NodeJS.ProcessEnv = process.env): MailTransport {
   const kind = env.MAIL_TRANSPORT ?? "outbox";
   if (kind === "outbox") return new OutboxTransport();
+  // Production without SMTP_HOST (no mail provider yet): fall back to the outbox so the API still boots and no customer
+  // email leaves the system; rows stay CAPTURED as in dev/test. Other environments keep failing fast on a bad smtp setup.
+  if (kind === "smtp" && env.NODE_ENV === "production" && !env.SMTP_HOST?.trim()) {
+    new Logger("Mail").warn("MAIL_TRANSPORT=smtp but SMTP_HOST is not set in production: using the outbox (no email is sent)");
+    return new OutboxTransport();
+  }
   if (kind === "smtp") {
     return new SmtpTransport({
       host: env.SMTP_HOST,

@@ -12,7 +12,7 @@ export interface TrendPoint {
 
 const W = 720;
 const H = 220;
-const PAD = { top: 12, right: 12, bottom: 28, left: 56 };
+const PAD = { top: 12, right: 36, bottom: 28, left: 56 };
 
 function niceMax(v: number): number {
   if (v <= 0) return 1;
@@ -25,7 +25,7 @@ function niceMax(v: number): number {
 const shortDate = (d: string) => toBengaliDigits(`${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`);
 
 /**
- * Dependency-free SVG chart: revenue bars per Asia/Dhaka day. A visually hidden table carries the same data
+ * Dependency-free SVG chart: net revenue bars per Asia/Dhaka day (left scale) and an orders line (right scale). A visually hidden table carries the same data
  * for screen readers and keyboard users.
  */
 export function SalesChart({ points }: { points: TrendPoint[] }) {
@@ -37,11 +37,16 @@ export function SalesChart({ points }: { points: TrendPoint[] }) {
   const barW = Math.max(2, Math.min(28, slot * 0.7));
   const labelEvery = Math.ceil(points.length / 8);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
+  const maxOrders = Math.max(1, ...points.map((p) => p.orders));
+  const orderTicks = maxOrders <= 4 ? Array.from({ length: maxOrders + 1 }, (_, i) => i) : [0, 0.5, 1].map((f) => Math.round(f * maxOrders));
+  const cx = (i: number) => PAD.left + i * slot + slot / 2;
+  const oy = (n: number) => PAD.top + innerH - (n / maxOrders) * innerH;
+  const line = points.map((p, i) => `${cx(i).toFixed(1)},${oy(p.orders).toFixed(1)}`).join(" ");
 
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-labelledby={titleId}>
-        <title id={titleId}>দৈনিক নিট আয়ের চার্ট</title>
+        <title id={titleId}>দৈনিক নিট আয় ও অর্ডারের চার্ট</title>
         {ticks.map((t) => {
           const y = PAD.top + innerH - (t / max) * innerH;
           return (
@@ -69,7 +74,24 @@ export function SalesChart({ points }: { points: TrendPoint[] }) {
             </g>
           );
         })}
+        {orderTicks.map((t) => (
+          <text key={`o${t}`} x={W - PAD.right + 6} y={oy(t) + 4} fontSize="11" fill="var(--color-amber-700, #b45309)">
+            {count(t)}
+          </text>
+        ))}
+        <polyline points={line} fill="none" stroke="var(--color-amber-600, #d97706)" strokeWidth={2} strokeLinejoin="round" />
+        {points.map((p, i) =>
+          p.orders > 0 ? <circle key={`c${p.date}`} cx={cx(i)} cy={oy(p.orders)} r={2.5} fill="var(--color-amber-600, #d97706)" /> : null,
+        )}
       </svg>
+      <div className="mt-2 flex flex-wrap gap-4 text-xs text-ink-600" aria-hidden>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-sm bg-brand-500" /> নিট আয় (বাম স্কেল)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-0.5 w-4 bg-amber-600" /> অর্ডার (ডান স্কেল)
+        </span>
+      </div>
       <figcaption className="sr-only">
         <table>
           <caption>দৈনিক অর্ডার ও নিট আয়</caption>

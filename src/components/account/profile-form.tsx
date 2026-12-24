@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "@/lib/zod";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ const schema = z.object({
   fullName: z.string().trim().min(2, "পূর্ণ নাম লিখুন").max(80, "নামটি অনেক লম্বা"),
   email: z.email("সঠিক ইমেইল ঠিকানা লিখুন"),
   phone: bdPhone("সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"),
+  /** Needed only when the email changes (re-authentication, enforced by the API too). */
+  currentPassword: z.string().max(128).optional(),
 });
 
 type ProfileValues = z.infer<typeof schema>;
@@ -35,6 +37,8 @@ export function ProfileForm() {
 function ProfileFormInner({ defaults, onSave }: { defaults: ProfileValues; onSave: (v: ProfileValues) => Promise<void> }) {
   const form = useForm<ProfileValues>({ resolver: zodResolver(schema), defaultValues: defaults });
   const errors = form.formState.errors;
+  const typedEmail = useWatch({ control: form.control, name: "email" });
+  const emailChanged = (typedEmail ?? "").trim().toLowerCase() !== defaults.email.trim().toLowerCase();
 
   return (
     <div className="space-y-6">
@@ -42,12 +46,16 @@ function ProfileFormInner({ defaults, onSave }: { defaults: ProfileValues; onSav
       <form method="post"
         noValidate
         onSubmit={form.handleSubmit(async (values) => {
+          if (emailChanged && !values.currentPassword) {
+            form.setError("currentPassword", { message: "ইমেইল বদলাতে বর্তমান পাসওয়ার্ড দিন" });
+            return;
+          }
           try {
             await onSave(values);
-            form.reset(values);
+            form.reset({ fullName: values.fullName, email: values.email, phone: values.phone });
             toast.success("প্রোফাইল হালনাগাদ হয়েছে");
           } catch (error) {
-            if (!applyFieldErrors(error, form.setError, ["fullName", "email", "phone"])) form.setError("root", { message: errorMessage(error) });
+            if (!applyFieldErrors(error, form.setError, ["fullName", "email", "phone", "currentPassword"])) form.setError("root", { message: errorMessage(error) });
           }
         })}
         className="max-w-xl space-y-4 rounded-2xl glass p-6 "
@@ -58,6 +66,11 @@ function ProfileFormInner({ defaults, onSave }: { defaults: ProfileValues; onSav
         <FormField id="email" label="ইমেইল" required error={errors.email?.message}>
           <Input id="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} {...form.register("email")} />
         </FormField>
+        {emailChanged ? (
+          <FormField id="currentPassword" label="বর্তমান পাসওয়ার্ড" required error={errors.currentPassword?.message}>
+            <Input id="currentPassword" type="password" autoComplete="current-password" aria-invalid={Boolean(errors.currentPassword)} {...form.register("currentPassword")} />
+          </FormField>
+        ) : null}
         <FormField id="phone" label="মোবাইল নম্বর" required error={errors.phone?.message}>
           <Input id="phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} {...form.register("phone")} />
         </FormField>

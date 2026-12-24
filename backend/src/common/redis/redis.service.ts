@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger, type OnApplicationShutdown, type OnModuleInit } from "@nestjs/common";
 import Redis, { type RedisOptions } from "ioredis";
 import { appConfig, type AppConfig } from "../../config/app.config";
+import { CircuitBreaker } from "./circuit-breaker";
 
 export type RedisHealth = { status: "up"; latencyMs: number } | { status: "down"; error: string } | { status: "disabled" };
 
@@ -10,12 +11,12 @@ export function redisRetryDelay(times: number): number {
 }
 
 /** Connection options shared by the app and tests. Commands fail fast instead of hanging a request. */
-export function redisOptions(): RedisOptions {
+export function redisOptions(commandTimeoutMs = 500): RedisOptions {
   return {
     lazyConnect: true,
     connectionName: "kroybela-api",
     connectTimeout: 5000,
-    commandTimeout: 1000,
+    commandTimeout: commandTimeoutMs,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: true,
     retryStrategy: redisRetryDelay,
@@ -40,14 +41,17 @@ export class RedisService implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger(RedisService.name);
   readonly client: Redis | null;
   private lastErrorLog = 0;
+  /** Opens after repeated command failures so a dead Redis costs at most a few commandTimeout waits, not one per request. */
+  readonly breaker: CircuitBreaker;
 
   constructor(@Inject(appConfig.KEY) cfg: AppConfig) {
+    this.breaker = new CircuitBreaker(cfg.redis.breakerFailures, cfg.redis.breakerCooldownMs);
     if (!cfg.redisUrl) {
       this.client = null;
       this.logger.warn("REDIS_URL is not set: rate limits and counters use in-memory storage (correct for ONE API instance only)");
       return;
     }
-    this.client = new Redis(cfg.redisUrl, redisOptions());
+    this.client = new Redis(cfg.redisUrl, redisOptions(cfg.redis.commandTimeoutMs));
     this.client.on("error", (err: Error) => {
       // ioredis emits an error per failed reconnect: log at most every 30 s.
       const now = Date.now();
@@ -63,14 +67,41 @@ export class RedisService implements OnModuleInit, OnApplicationShutdown {
     return this.client !== null;
   }
 
-  onModuleInit(): void {
+  /**
+   * The client when Redis can be used RIGHT NOW: connected (`ready`; while reconnecting commands would sit in the offline
+   * queue until they time out) and the circuit breaker allows a call. Null otherwise: use the in-memory fallback.
+   * Report the outcome of every call with `reportSuccess()` / `reportFailure()`.
+   */
+  usable(): Redis | null {
+    const c = this.client;
+    if (!c || c.status !== "ready") return null;
+    return this.breaker.allow() ? c : null;
+  }
+
+  reportSuccess(): void {
+    this.breaker.success();
+  }
+
+  reportFailure(): void {
+    if (this.breaker.failure())
+      this.logger.warn("Redis circuit breaker OPEN: rate limits use the in-memory fallback until Redis answers again");
+  }
+
+  /**
+   * Opens the connection and waits for it for at most 2 s, so the first requests after a boot are counted in Redis (shared
+   * limits) instead of memory. Never fatal: when Redis is not reachable the API starts anyway and keeps retrying.
+   */
+  async onModuleInit(): Promise<void> {
     if (this.client && this.client.status === "wait") {
-      this.client.connect().catch((err: unknown) => {
+      let timer: NodeJS.Timeout | undefined;
+      const connecting = this.client.connect().catch((err: unknown) => {
         this.logger.warn(
           { err: err instanceof Error ? err.message : String(err) },
           "Redis not reachable at startup; retrying in background",
         );
       });
+      await Promise.race([connecting, new Promise<void>((resolve) => (timer = setTimeout(resolve, 2000)))]);
+      if (timer) clearTimeout(timer);
     }
   }
 

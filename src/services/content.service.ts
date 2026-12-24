@@ -2,7 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { IS_DEMO } from "@/config/app-mode";
 import { SITE_CONFIG } from "@/config/site";
 import * as api from "@/lib/api/catalog";
-import type { SiteContent } from "@/lib/api/mappers";
+import { DEFAULT_DELIVERY_ESTIMATES, type SiteContent } from "@/lib/api/mappers";
 
 export type { SiteContent };
 
@@ -14,6 +14,12 @@ const fromConfig = (): SiteContent => ({
   pickupStoreName: SITE_CONFIG.pickupStoreName,
   socials: { ...SITE_CONFIG.socials },
   stats: [...SITE_CONFIG.stats],
+  // Demo: the contract defaults (FEATURES_V2), so every v2 feature is visible in the demo build.
+  freeDeliveryThreshold: SITE_CONFIG.freeShippingThreshold,
+  welcomeOffer: { enabled: true, couponCode: "WELCOME10", headline: "প্রথম অর্ডারে ১০% ছাড়", body: "কুপন WELCOME10 ব্যবহার করুন (৳৫০০+ অর্ডারে, সর্বোচ্চ ৳২০০)।" },
+  chat: { messengerUrl: null, whatsappNumber: null, phone: null },
+  deliveryEstimates: DEFAULT_DELIVERY_ESTIMATES,
+  festivalTheme: "none",
 });
 
 /**
@@ -39,6 +45,11 @@ export async function getSiteInfo(): Promise<SiteContent> {
         youtube: remote.socials.youtube || config.socials.youtube,
       },
       stats: remote.stats,
+      freeDeliveryThreshold: remote.freeDeliveryThreshold,
+      welcomeOffer: remote.welcomeOffer,
+      chat: remote.chat,
+      deliveryEstimates: remote.deliveryEstimates,
+      festivalTheme: remote.festivalTheme,
     };
   } catch (error) {
     unstable_rethrow(error);

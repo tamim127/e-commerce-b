@@ -110,3 +110,20 @@ the incoming cookie and `X-Forwarded-For`.
   header is always removed; browser fetches never send it. Not used on `/content/site` (not in the API's D15 list) or on
   auth, cart, checkout, orders, payments. `INTERNAL_API_SECRET` is server-only (never `NEXT_PUBLIC_*`), the same value as
   the API's, 32-256 chars; empty = header not sent (calls then share the Next server IP bucket).
+
+## 7. Features v2 calls (Agent 08: #15 to #18)
+
+All go through `apiFetch` in `src/lib/api/features-a08.ts`. Browser calls use the same-origin rewrite; the cookie or the guest `x-order-token` (never a URL) identifies the order.
+
+| Client function | Endpoint | Behaviour when the endpoint is missing (404/405/501) |
+|---|---|---|
+| `couponWalletApi.list()` | `GET /me/coupons` | `null`: the wallet shows "not available yet" |
+| `couponWalletApi.best()` | `GET /cart/coupons/best` | `null`: no auto-apply |
+| `stockAlertsApi.create(productId, {variantId, email?})` | `POST /products/:id/stock-alerts` | error message; the button stays |
+| `stockAlertsApi.list()` / `remove(id)` | `GET /me/stock-alerts`, `DELETE /me/stock-alerts/:id` | `list` returns `null`; `remove` throws |
+| `orderActionsApi.cancel(n, reason?, token?)` | `POST /me/orders/:n/cancel` | throws (shown in the dialog) |
+| `invoiceApi.get(n, token?)` | `GET /me/orders/:n/invoice` | `null` on 401/403/404/405/501: "invoice not available" |
+
+Invoice shape: `mapInvoice` maps the backend InvoiceView (see FEATURES_V2.md "Changes"). Money is Taka. The QR code on the invoice is drawn in the browser from `trackingUrl` with `src/lib/qr.ts` (byte mode, level M, versions 1 to 10). It is verified against a reference encoder in `src/lib/qr.test.ts`.
+
+Security notes: cookie-authenticated POSTs need an allowed `Origin` (CSRF guard, 403 `ORIGIN_MISMATCH` otherwise). The sandbox HTML form page sets `Referrer-Policy: strict-origin` on its own response, which overrides the helmet default `no-referrer` (that default would send `Origin: null`).

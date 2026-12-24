@@ -36,6 +36,7 @@ export class TrackOrderLimiter {
     private readonly enabled = true,
     private readonly now: () => number = Date.now,
     private readonly keyPrefix = "kb:rl:",
+    private readonly hooks: { onSuccess?: () => void; onFailure?: () => void } = {},
   ) {}
 
   static key(raw: string, keyPrefix = "kb:rl:"): string {
@@ -54,8 +55,12 @@ export class TrackOrderLimiter {
       const reply = (await client.eval(WINDOW_LUA, 1, key, this.windowMs)) as [number | string, number | string];
       count = Number(reply[0]);
       ttlMs = Math.max(0, Number(reply[1]));
+      this.hooks.onSuccess?.();
     } catch (err) {
-      if (client) this.warn(err);
+      if (client) {
+        this.hooks.onFailure?.();
+        this.warn(err);
+      }
       ({ count, ttlMs } = this.memoryHit(key));
     }
     return count > this.limit ? Math.max(1, Math.ceil(ttlMs / 1000)) : 0;

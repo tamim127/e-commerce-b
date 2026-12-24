@@ -20,6 +20,8 @@ export interface ProfileInput {
   fullName: string;
   email: string;
   phone: string;
+  /** Needed by the API only when the email changes (re-authentication). Never stored client-side. */
+  currentPassword?: string;
 }
 
 export const newId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -70,7 +72,10 @@ const demoState: StateCreator<AuthState> = (set) => ({
     useOrdersStore.getState().clearPersonalOrders();
     set({ user: null, status: "guest" });
   },
-  updateProfile: async (details) => set((state) => (state.user ? { user: { ...state.user, ...details } } : {})),
+  updateProfile: async ({ currentPassword: _ignored, ...details }) => {
+    void _ignored; // a password is never kept in the demo record
+    set((state) => (state.user ? { user: { ...state.user, ...details } } : {}));
+  },
   saveAddress: async (id, input, makeDefault = false) =>
     set((state) => {
       if (!state.user) return {};
@@ -172,7 +177,7 @@ const apiState: StateCreator<AuthState> = (set, get) => {
         fullName: details.fullName,
         phone: details.phone,
         // Email changes are sent only when changed (the API then marks it unverified and mails the new address).
-        ...(details.email !== get().user?.email ? { email: details.email } : {}),
+        ...(details.email !== get().user?.email ? { email: details.email, currentPassword: details.currentPassword } : {}),
       });
       set((state) => (state.user ? { user: { ...state.user, fullName: profile.fullName, phone: profile.phone ?? details.phone, email: profile.email ?? state.user.email } } : {}));
     },

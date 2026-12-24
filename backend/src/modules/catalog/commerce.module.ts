@@ -4,6 +4,7 @@ import { InventoryModule } from "../inventory/inventory.module";
 import { MediaModule } from "../media/media.module";
 import { PromotionsModule } from "../promotions/promotions.module";
 import { ReviewsModule } from "../reviews/reviews.module";
+import { StockAlertsModule } from "../stock-alerts/stock-alerts.module";
 import { WishlistModule } from "../wishlist/wishlist.module";
 import { CatalogModule } from "./catalog.module";
 
@@ -12,7 +13,7 @@ import { CatalogModule } from "./catalog.module";
  * CartModule (CartService), InventoryModule (InventoryService), PromotionsModule (CouponService, PricingService).
  */
 @Module({
-  imports: [CatalogModule, MediaModule, InventoryModule, CartModule, WishlistModule, ReviewsModule, PromotionsModule],
-  exports: [CatalogModule, InventoryModule, CartModule, PromotionsModule],
+  imports: [CatalogModule, MediaModule, InventoryModule, CartModule, WishlistModule, ReviewsModule, PromotionsModule, StockAlertsModule],
+  exports: [CatalogModule, InventoryModule, CartModule, PromotionsModule, StockAlertsModule],
 })
 export class CommerceModule {}

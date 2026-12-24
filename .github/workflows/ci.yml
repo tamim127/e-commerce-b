@@ -176,6 +176,8 @@ jobs:
         run: npm run db:seed && npm run db:seed:dev
         env:
           NODE_ENV: development
+          # seed-dev refuses to run without this explicit flag (demo data must never be loaded by accident).
+          SEED_DEMO_CATALOGUE: "1"
       - name: A09 QA contract + permission matrix (needs the seeded accounts; rate-limit suite is opt-in)
         run: npx jest -c test/qa/jest-qa.config.cjs --ci --runInBand
 
@@ -262,9 +264,13 @@ jobs:
 
   # ------------------------------------------------------------------ container images (build only, never pushed)
   docker:
-    name: Docker images build (no push) + compose validation
+    name: Docker images build (no push) + compose validation + image scan (trivy)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      # Pinned scanner version. The vulnerability DB comes from the public ECR mirror (no GHCR rate limit).
+      TRIVY_IMAGE: aquasec/trivy:0.58.2
+      TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db:2
     steps:
       - uses: actions/checkout@v5
       - name: Validate compose files
@@ -278,6 +284,7 @@ jobs:
           context: backend
           target: runtime
           push: false
+          load: true
           tags: kroybela-api:ci
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
@@ -294,6 +301,7 @@ jobs:
         with:
           context: .
           push: false
+          load: true
           tags: kroybela-web:ci
           build-args: |
             NEXT_PUBLIC_SITE_URL=https://example.test
@@ -301,13 +309,55 @@ jobs:
             API_INTERNAL_URL=http://api:4000
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+      # Container image scan: fails on a fixable HIGH/CRITICAL vulnerability in the OS packages or dependencies of the
+      # two images that run in production. Unfixed ones are ignored (nothing to upgrade to); the weekly run catches new ones.
+      - name: Scan API and web images (trivy, HIGH/CRITICAL, fixable only)
+        run: |
+          mkdir -p "$HOME/.cache/trivy"
+          for img in kroybela-api:ci kroybela-web:ci; do
+            echo "::group::trivy $img"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+              -e TRIVY_DB_REPOSITORY -e TRIVY_TIMEOUT=10m \
+              "$TRIVY_IMAGE" image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$img"
+            echo "::endgroup::"
+          done
+
+  # ------------------------------------------------------------------ security scans
+  # Secret scan: full git history, default gitleaks rules plus .gitleaks.toml (documented placeholders only).
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: gitleaks (redacted output)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 \
+            detect --source=/repo --config=/repo/.gitleaks.toml --redact --no-banner --verbose --exit-code 1
+
+  # SAST: semgrep community rules (p/ci = high-signal rules, p/typescript = TS/JS/Node/React). Fails on ERROR severity;
+  # WARNING findings are printed but do not block (the registry changes without any code change, so blocking on every
+  # rule would make the job flaky). Ignore list: .semgrepignore.
+  sast:
+    name: SAST (semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: semgrep/semgrep:1.99.0
+    steps:
+      - uses: actions/checkout@v5
+      - name: semgrep scan
+        run: semgrep scan --config p/ci --config p/typescript --severity ERROR --error --metrics=off --timeout 30 --timeout-threshold 3 .
 
   # ------------------------------------------------------------------ dependency advisories
-  # Policy (engineering/CI_CD_DOCUMENTATION.md): report-only on PRs/pushes (new advisories appear without any code
-  # change and must not block unrelated work); BLOCKING on the weekly scheduled run so a high/critical advisory turns
-  # the scheduled workflow red and notifies maintainers. Dependabot opens the fix PRs.
+  # Production dependencies: BLOCKING on every run (high/critical). Backend uses --omit=optional because the Prisma CLI tree
+  # (effect, mysql2: 4 high advisories) is an optional peer dependency that the runtime image does not contain
+  # (backend/Dockerfile FS-103); the platform binaries are the only other optional packages. The full tree (dev tools
+  # included) is audited report-only: dev tooling advisories are fixed by Dependabot PRs and must not block unrelated work.
   audit:
-    name: npm audit (high+)
+    name: npm audit (production deps block on high)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -315,21 +365,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Audit root (production + dev)
-        id: root
-        continue-on-error: ${{ github.event_name != 'schedule' }}
+      - name: Audit root, production dependencies (blocking)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit backend, production dependencies (blocking)
+        run: npm audit --omit=dev --omit=optional --audit-level=high
+        working-directory: backend
+      - name: Audit root, full tree (report only)
+        continue-on-error: true
         run: npm audit --audit-level=high
-      - name: Audit backend (production + dev)
-        id: backend
-        continue-on-error: ${{ github.event_name != 'schedule' }}
+      - name: Audit backend, full tree (report only)
+        continue-on-error: true
         run: npm audit --audit-level=high
         working-directory: backend
-      - name: Summary
-        if: always()
-        run: |
-          {
-            echo "### npm audit (--audit-level=high)"
-            echo "- root: ${{ steps.root.outcome }}"
-            echo "- backend: ${{ steps.backend.outcome }}"
-            echo "Non-blocking on PR/push; blocking on the weekly schedule."
-          } >> "$GITHUB_STEP_SUMMARY"

@@ -125,6 +125,7 @@ services:
     environment:
       NODE_ENV: development
       DATABASE_URL: postgresql://${POSTGRES_USER:-kroybela}:${POSTGRES_PASSWORD:-kroybela_dev_only}@db:5432/${POSTGRES_DB:-kroybela}
+      SEED_DEMO_CATALOGUE: "1"
       SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-}
       SEED_DEV_PASSWORD: ${SEED_DEV_PASSWORD:-}
     volumes:

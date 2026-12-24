@@ -34,3 +34,21 @@ Read before writing code: `engineering/ARCHITECTURE.md`, `engineering/AGENT_OWNE
 ## Final reply to the TL
 
 End with a report of at most 400 words: what was delivered (files/modules), how it was verified (commands and pass/fail counts), what is NOT done or not verified, defects you found in other agents' areas, and the exact next steps. Do not claim anything you did not verify.
+
+
+## Security and scalability rules (v3)
+
+Every future agent must follow these. Reviewers reject changes that break them.
+
+1. Validate all input at the edge: every body, query and param goes through a DTO (class-validator, whitelist, forbid unknown); strings have max lengths, numbers min/max, ids are UUID-checked.
+2. Authorization on every route: each route declares its guard and permission explicitly; public routes are a reviewed exception. Check ownership (user id, order token) in the service, not only the role. New admin routes need a permission name and an audit record.
+3. No raw SQL interpolation. Use Prisma queries or tagged `$queryRaw` templates; `$queryRawUnsafe` and `$executeRawUnsafe` are forbidden; dynamic identifiers come from an allow-list.
+4. Every new public route gets a rate limit (`@Throttle`) and, if it sends mail or is expensive, a per-email/phone/IP limiter. Every new money- or stock-changing POST accepts an `Idempotency-Key`.
+5. No secrets in code, logs, errors, tests, fixtures or commits. Config via validated env vars documented in `.env.example`. Never log bodies, cookies, tokens, passwords, or full phone and email.
+6. Pagination caps: every list has `pageSize` max 100 (admin 200), a default sort with a stable tiebreaker; unbounded `findMany` is forbidden; exports stream with keyset pagination.
+7. Indexes for new queries: a new `where` or `orderBy` on a table that can exceed 10k rows ships its index in the same migration, with EXPLAIN evidence. Case-insensitive search uses a functional or trigram index. Migrations are expand/contract only (no rename, no drop, no NOT NULL without default in one step).
+8. Money is integer paisa in code via `common/money.ts` only (no new copies, no float arithmetic); APIs and CSV carry decimal strings.
+9. Tests for auth paths: every new route tests unauthenticated (401), wrong role or owner (403/404), invalid input (400) and the happy path. Stock and money logic needs a concurrency test on real Postgres. No assertion-free tests; mock only network edges.
+10. Demo-data guard: production code never imports `src/data`, `demo-photos.ts` or demo hosts; demo rows are marked `source=DEMO`; seeds refuse production and non-local databases; production builds must pass the build-mode check. No new `IS_DEMO` branches in backend-facing code.
+11. External calls (supplier, payment, mail): timeouts, bounded retries with jitter, https only, host allow-list, response size cap, no redirects to new hosts, kill switch, structured logs without payloads.
+12. Background work goes through the outbox or queue, never inline in a request; jobs are idempotent and resumable. Every new dependency is pinned and listed in `engineering/DEPENDENCIES.md`.

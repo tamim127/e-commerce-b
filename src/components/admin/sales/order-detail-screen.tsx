@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, Printer } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { riskFlagsOf } from "@/lib/admin/v2";
 import { apiFetch } from "@/lib/api/client";
 import { count, dateTime, ORDER_STATUS, PAYMENT_PROVIDER, PAYMENT_STATUS, statusOf, taka } from "@/lib/admin/format";
 import { RECONCILE_PERMISSIONS, refundableAmount, type AdminOrderDetail, type OrderAddress } from "@/lib/admin/sales-types";
@@ -70,10 +71,43 @@ function OrderDetail() {
             <StatusBadge {...statusOf(PAYMENT_STATUS, order.paymentStatus)} />
           </span>
         }
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/admin/print/invoice/${encodeURIComponent(order.orderNumber)}`}
+              target="_blank"
+              rel="noopener"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <Printer aria-hidden /> ইনভয়েস প্রিন্ট
+            </Link>
+            <Link
+              href={`/admin/print/label/${encodeURIComponent(order.orderNumber)}`}
+              target="_blank"
+              rel="noopener"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <Printer aria-hidden /> ডেলিভারি লেবেল
+            </Link>
+          </div>
+        }
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 lg:col-span-2">
+          {riskFlagsOf(order).length > 0 ? (
+            <Card title="ঝুঁকির সংকেত">
+              <p className="mb-3 text-sm text-ink-600">এগুলো শুধু সতর্কতা। সন্দেহ হলে গ্রাহকের সঙ্গে ফোনে যাচাই করুন।</p>
+              <ul className="flex flex-col gap-2">
+                {riskFlagsOf(order).map((f) => (
+                  <li key={f.code} className="flex items-start gap-2 text-sm">
+                    <StatusBadge tone="warning" label="সতর্কতা" />
+                    <span>{f.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
           <Card title="পণ্য">
             <Table label="অর্ডারের পণ্য">
               <thead>

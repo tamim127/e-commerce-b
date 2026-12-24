@@ -95,6 +95,11 @@
   /* Motion */
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
+
+  /* Festival theme tokens (A07): set by <html data-festival="eid|boishakh|victory|winter">, default = brand */
+  --color-festival: var(--festival-accent);
+  --color-festival-soft: var(--festival-accent-soft);
+  --color-festival-contrast: var(--festival-accent-contrast);
 }
 
 :root {
@@ -117,6 +122,44 @@
   --border: #e6e2da;
   --input: #8c867b;
   --ring: #1a9b6f;
+
+  /* Festival accent (defaults = brand). Overridden below per html[data-festival]. Colours only, never layout. */
+  --festival-accent: #0c7d58;
+  --festival-accent-soft: #f0faf6;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: none;
+}
+
+/* Eid: deep teal with gold */
+html[data-festival="eid"] {
+  --festival-accent: #0f6b5c;
+  --festival-accent-soft: #fbf6e6;
+  --festival-accent-contrast: #fff8e1;
+  --festival-ornament: radial-gradient(circle at 50% 50%, #c9a227 1.5px, transparent 2px) 0 0 / 14px 4px repeat-x, linear-gradient(#0f6b5c, #0f6b5c);
+}
+
+/* Pohela Boishakh: red and white */
+html[data-festival="boishakh"] {
+  --festival-accent: #c8102e;
+  --festival-accent-soft: #fdeef0;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: repeating-linear-gradient(90deg, #c8102e 0 14px, #ffffff 14px 22px, #f2c14e 22px 26px, #ffffff 26px 34px);
+}
+
+/* Victory Day (16 December): flag green and red */
+html[data-festival="victory"] {
+  --festival-accent: #006a4e;
+  --festival-accent-soft: #eaf6f1;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: linear-gradient(90deg, #006a4e 0 42%, #f42a41 42% 58%, #006a4e 58% 100%);
+}
+
+/* Winter: icy blue */
+html[data-festival="winter"] {
+  --festival-accent: #1d6fa5;
+  --festival-accent-soft: #eef6fc;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: radial-gradient(circle, #ffffff 1px, transparent 1.5px) 0 0 / 10px 4px repeat-x, linear-gradient(90deg, #9cc9e8, #1d6fa5, #9cc9e8);
 }
 
 @keyframes fade-up {
@@ -361,4 +404,155 @@
   body {
     overscroll-behavior-y: none;
   }
+}
+
+/* =====================================================================================================================
+ * Motion pack (A07). All effects: transform/opacity only, no layout shift, off with prefers-reduced-motion
+ * (the global reduced-motion rule above also cuts CSS animations to ~0; JS effects check matchMedia themselves).
+ * ===================================================================================================================== */
+
+@layer components {
+  /* Festival ornament: a 4px strip drawn inside the bottom edge of the sticky header (background only, no size change). */
+  html[data-festival] header.glass-bar {
+    background-image: var(--festival-ornament);
+    background-size: auto 4px;
+    background-position: left bottom;
+    background-repeat: repeat-x;
+  }
+
+  /* Fly-to-cart: the flying product image (created by flyToCart()). */
+  .kb-flyer {
+    position: fixed;
+    z-index: 70;
+    pointer-events: none;
+    object-fit: contain;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 10px 30px -10px rgb(23 22 19 / 0.45);
+    will-change: transform, opacity;
+  }
+  span.kb-flyer {
+    background: var(--color-brand-600);
+  }
+
+  /* Cart / count badge bounce. */
+  @keyframes kb-bump {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.35); }
+    55% { transform: scale(0.9); }
+    80% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .kb-bump {
+    animation: kb-bump 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  /* Wishlist heart burst: heart pops and a ring pulses out (box-shadow, so no positioning or size change). */
+  @keyframes kb-heart-pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.45); }
+    65% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+  @keyframes kb-heart-ring {
+    from { box-shadow: 0 0 0 0 rgb(232 101 28 / 0.5), 0 0 0 0 rgb(245 138 84 / 0.35); }
+    to { box-shadow: 0 0 0 14px rgb(232 101 28 / 0), 0 0 0 22px rgb(245 138 84 / 0); }
+  }
+  .kb-heart-burst {
+    animation: kb-heart-ring 0.6s ease-out;
+  }
+  .kb-heart-burst svg {
+    animation: kb-heart-pop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  /* Confetti layer (fireConfetti()). */
+  .kb-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .kb-confetti > span {
+    position: absolute;
+    top: 18vh;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    will-change: transform, opacity;
+  }
+
+  /* Flip countdown digit (FlipCountdown). */
+  @keyframes kb-flip-in {
+    from { transform: perspective(200px) rotateX(-90deg); opacity: 0.2; }
+    to { transform: perspective(200px) rotateX(0deg); opacity: 1; }
+  }
+  .kb-flip-in {
+    display: inline-block;
+    transform-origin: 50% 0%;
+    animation: kb-flip-in 0.35s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .kb-flip-digit::after {
+    /* the fold line of a flip card */
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  /* Skeleton shimmer: a light band sweeping across (transform only). */
+  @keyframes kb-shimmer-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  .kb-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kb-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+      animation: kb-shimmer-sweep 1.4s ease-in-out infinite;
+    }
+  }
+
+  /* Product card hover lift (pointer devices only; press feedback stays on touch). */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    [data-testid="product-card"]:hover,
+    .kb-lift:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  /* Scroll reveal for home sections: CSS scroll-driven animation, no JS. Content already in view at load is at its
+   * end state immediately (nothing hidden before hydration, LCP unaffected); browsers without support just show it. */
+  @keyframes kb-reveal {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .kb-reveal,
+      .kb-reveal-sections > section:nth-of-type(n + 3) {
+        animation: kb-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+
+}
+
+/* Sonner rich-colour toasts (sonner.tsx uses richColors): the library's light-theme text shades give 4.3:1 or less on
+ * the tinted toast backgrounds, below WCAG AA for the 14px description text. Same hues, darker text, light theme only
+ * (dark theme keeps the library values, which already pass). */
+.toaster[data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: hsl(140, 100%, 23%);
+  --info-text: hsl(210, 92%, 39%);
+  --warning-text: hsl(31, 92%, 32%);
+  --error-text: hsl(360, 100%, 39%);
 }

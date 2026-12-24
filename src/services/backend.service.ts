@@ -8,6 +8,7 @@
  */
 import { IS_DEMO } from "@/config/app-mode";
 import { buildOrder, checkoutTotals } from "@/lib/checkout";
+import { SITE_CONFIG } from "@/config/site";
 import { authApi, communicationApi, ordersApi } from "@/lib/api/storefront";
 import { isAbortError } from "@/lib/api/client";
 import { useOrdersStore } from "@/stores/orders-store";
@@ -113,7 +114,7 @@ export async function orderRequest(request: CreateOrderRequest): Promise<CreateO
   if (!IS_DEMO) throw new BackendUnavailableError("use checkout.service placeOrder in production");
   await demoDelay(900);
   const now = new Date();
-  return buildOrder(request.lines, request.values, checkoutTotals(request.lines, request.couponCode, request.values.deliveryMethod, now), request.customerId, now);
+  return buildOrder(request.lines, request.values, checkoutTotals(request.lines, request.couponCode, request.values.deliveryMethod, now, request.freeDeliveryThreshold === undefined ? SITE_CONFIG.freeShippingThreshold : request.freeDeliveryThreshold), request.customerId, now);
 }
 
 /** POST /orders/track. Demo: looks in orders stored in this browser. */

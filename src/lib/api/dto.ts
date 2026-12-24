@@ -413,4 +413,13 @@ export interface SiteContentDto {
   social?: { facebook?: string | null; instagram?: string | null; youtube?: string | null } | null;
   freeShippingThreshold?: number | string | null;
   stats?: Array<{ value: string; label: string }> | null;
+  // Features v2 public settings (A06, engineering/FEATURES_V2.md)
+  freeDeliveryThreshold?: number | string | null;
+  welcomeOffer?: { enabled?: boolean | null; couponCode?: string | null; headline?: string | null; body?: string | null } | null;
+  chat?: { messengerUrl?: string | null; whatsappNumber?: string | null; phone?: string | null } | null;
+  deliveryEstimates?: {
+    insideDhaka?: { minDays?: number | string | null; maxDays?: number | string | null } | null;
+    outsideDhaka?: { minDays?: number | string | null; maxDays?: number | string | null } | null;
+  } | null;
+  festivalTheme?: string | null;
 }

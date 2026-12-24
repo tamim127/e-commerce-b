@@ -6,6 +6,8 @@
  * Dates arrive as ISO strings.
  */
 
+import type { RiskFlag } from "./v2";
+
 export const ORDER_STATUSES = ["PENDING_PAYMENT", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "RETURNED"] as const;
 export const PAYMENT_STATUSES = ["PENDING", "AUTHORIZED", "PAID", "FAILED", "CANCELLED", "PARTIALLY_REFUNDED", "REFUNDED"] as const;
 
@@ -24,6 +26,8 @@ export interface AdminOrderListItem {
   shippingMethod: string;
   placedAt: string;
   allowedTransitions: string[];
+  /** Fake-order warnings (A05). Absent on older API responses: treat as none. */
+  riskFlags?: RiskFlag[];
 }
 
 export interface OrderAddress {
@@ -92,6 +96,7 @@ export interface AdminOrderDetail {
   refunds: { id: string; paymentId: string | null; amount: number; reason: string; status: string; providerRefundId: string | null; processedAt: string | null; createdAt: string }[];
   timeline: { status: string; from: string | null; at: string; note: string | null; actorId: string | null }[];
   allowedTransitions: string[];
+  riskFlags?: RiskFlag[];
 }
 
 export interface CustomerListItem {
@@ -127,6 +132,8 @@ export interface AdminCoupon {
   usageLimit: number | null;
   perUserLimit: number | null;
   usedCount: number;
+  /** Only for a customer's first order (feature v2 #2). Absent on older API responses. */
+  firstOrderOnly?: boolean;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;

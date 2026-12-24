@@ -49,6 +49,9 @@ describe("mail transports", () => {
   });
   it("smtp refuses to start without config and refuses to send when configured", async () => {
     expect(() => createTransport({ MAIL_TRANSPORT: "smtp" })).toThrow(/missing/);
+    // Production without SMTP_HOST boots on the outbox (no real email sent) instead of refusing to start.
+    expect(createTransport({ MAIL_TRANSPORT: "smtp", NODE_ENV: "production" })).toBeInstanceOf(OutboxTransport);
+    expect(createTransport({ MAIL_TRANSPORT: "smtp", NODE_ENV: "production", SMTP_HOST: "  " })).toBeInstanceOf(OutboxTransport);
     const t = createTransport({
       MAIL_TRANSPORT: "smtp",
       SMTP_HOST: "smtp.example.test",

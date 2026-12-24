@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { formatPrice, toBengaliDigits } from "@/lib/format";
 import type { CartTotals } from "@/lib/cart";
 import { formatCount } from "@/lib/format";
+import { FreeDeliveryProgress } from "@/components/conversion/free-delivery-progress";
 
 /** deliveryAtCheckout: production, where delivery is priced by the API for the chosen address and method. */
 export function CartSummary({ totals, deliveryAtCheckout = false, blocked = false }: { totals: CartTotals; deliveryAtCheckout?: boolean; blocked?: boolean }) {
@@ -10,11 +11,7 @@ export function CartSummary({ totals, deliveryAtCheckout = false, blocked = fals
     <section aria-labelledby="summary-title" className="rounded-2xl glass p-5 ">
       <h2 id="summary-title" className="text-base font-bold text-ink-900">অর্ডার সারাংশ</h2>
 
-      {totals.freeDeliveryRemaining > 0 ? (
-        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-xs text-brand-800">
-          আর {formatPrice(totals.freeDeliveryRemaining)} যোগ করলেই ফ্রি ডেলিভারি পাবেন।
-        </p>
-      ) : null}
+      <FreeDeliveryProgress subtotal={totals.subtotal} className="mt-3" />
 
       <dl className="mt-4 space-y-2.5 text-sm">
         <Row label={`সাবটোটাল (${formatCount(totals.itemCount)}টি পণ্য)`} value={formatPrice(totals.subtotal)} />

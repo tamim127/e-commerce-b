@@ -87,3 +87,14 @@ with a guest cart:
    sandbox form POST (Origin null -> 403); track-order limiter (A05) to recheck in the browser.
 3. Header mobile sheet phone from `getSiteInfo()` (A07, see above).
 4. Owner: decide card/bKash/Nagad routing; the storefront needs no change for it.
+
+## Features v2 pass (#15 to #18, 2026-12-24)
+
+- #15 coupon wallet: `/account/coupons` (new), best coupon auto-applied in the cart and checkout coupon form (`coupon-form.tsx`), removal in a tab is remembered (`kb_coupon_auto_off`).
+- #16 back in stock: "স্টকে এলে জানান" under the purchase buttons of an out-of-stock product (guest email or account email), `/account/stock-alerts` (new) with removal.
+- #17 cancel: `CancelOrderDialog` (reason optional, confirm step) on the account order page and on the guest success page; the old one-click confirm is gone.
+- #18 invoice: `/invoice?order=` (new, outside the shop layout, `print:` styles, amount in Bangla words, tracking QR). Linked from the account order page and the success page.
+- Tests added: `qr.test.ts` (reference matrices), `bangla-words.test.ts`, `api/site-features.test.ts`, `api/features-a08.test.ts` (wallet, stock alert, invoice mapping), `components/account/cancel-order-dialog.test.tsx`.
+- Not done in the browser: the signed-in flows (cancel dialog, owner invoice, wallet list, stock-alert list) were checked against the API only (curl, with an `@example.test` customer). The browser sign-in step was blocked by the auto-mode permission check on reading the local test password; see the status file.
+- Open: a production build of this tree was blocked by another agent route `/admin/print/invoice/[orderNumber]` (`useParams` outside `<Suspense>`), not by Agent 08 files.
+

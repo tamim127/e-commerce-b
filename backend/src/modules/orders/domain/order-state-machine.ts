@@ -42,6 +42,13 @@ export function isOrderCancellable(status: OrderStatusValue): boolean {
   return CANCELLABLE.has(status);
 }
 
+/** Customers may cancel only before processing starts (feature #17); staff may also cancel PROCESSING orders. */
+const CUSTOMER_CANCELLABLE: ReadonlySet<OrderStatusValue> = new Set(["PENDING_PAYMENT", "CONFIRMED"]);
+
+export function isOrderCancellableByCustomer(status: OrderStatusValue): boolean {
+  return CUSTOMER_CANCELLABLE.has(status);
+}
+
 export function isTerminalOrderStatus(status: OrderStatusValue): boolean {
   return ORDER_TRANSITIONS[status].length === 0;
 }

@@ -11,6 +11,7 @@ import { allowedOrderTransitions, canTransitionOrder, type OrderStatusValue } fr
 import { normalizeOrderNumber } from "./domain/order-number";
 import { LOOKUP_PATTERN, orderNotFound } from "./order-access";
 import { invalidTransition, lockOrder, transitionOrder } from "./order-transitions";
+import { OrderRiskService, type RiskFlag, type RiskOrderInput } from "./order-risk";
 import { orderInclude, toAdminOrderView, type AdminOrderView } from "./order-view";
 import { OrdersService } from "./orders.service";
 
@@ -33,7 +34,29 @@ export class OrdersAdminService {
     private readonly payments: PaymentsService,
     private readonly audit: AuditService,
     @Inject(COMMERCE_PORT) private readonly commerce: CommercePort,
+    private readonly risk: OrderRiskService,
   ) {}
+
+  private static riskInput(o: {
+    id: string;
+    customerPhone: string;
+    userId: string | null;
+    placedAt: Date;
+    grandTotal: { toString(): string };
+    shippingMethod: { requiresAddress: boolean } | null;
+    addresses: Array<{ type: string; division: string; district: string; upazila: string; addressLine: string }>;
+  }): RiskOrderInput {
+    const a = o.addresses.find((x) => x.type === "SHIPPING") ?? null;
+    return {
+      id: o.id,
+      customerPhone: o.customerPhone,
+      userId: o.userId,
+      placedAt: o.placedAt,
+      grandTotalPaisa: toPaisa(o.grandTotal),
+      requiresAddress: o.shippingMethod?.requiresAddress ?? true,
+      shippingAddress: a ? { division: a.division, district: a.district, upazila: a.upazila, addressLine: a.addressLine } : null,
+    };
+  }
 
   async list(q: AdminOrderListQuery) {
     const term = q.q?.trim();
@@ -60,10 +83,19 @@ export class OrdersAdminService {
         orderBy,
         skip: (q.page - 1) * q.pageSize,
         take: q.pageSize,
-        include: { _count: { select: { items: true } } },
+        include: {
+          _count: { select: { items: true } },
+          shippingMethod: { select: { requiresAddress: true } },
+          addresses: {
+            where: { type: "SHIPPING" },
+            select: { type: true, division: true, district: true, upazila: true, addressLine: true },
+          },
+        },
       }),
       this.prisma.order.count({ where }),
     ]);
+    // #19: one batch for the whole page (fixed number of queries, no N+1).
+    const flags = await this.risk.flagsFor(rows.map((o) => OrdersAdminService.riskInput(o)));
     return {
       items: rows.map((o) => ({
         id: o.id,
@@ -80,6 +112,7 @@ export class OrdersAdminService {
         shippingMethod: o.shippingMethodName,
         placedAt: o.placedAt.toISOString(),
         allowedTransitions: allowedOrderTransitions(o.status as OrderStatusValue),
+        riskFlags: flags.get(o.id) ?? [],
       })),
       total,
       page: q.page,
@@ -95,9 +128,17 @@ export class OrdersAdminService {
     return row;
   }
 
-  async detail(orderNumber: string): Promise<AdminOrderView & { allowedTransitions: readonly string[] }> {
+  async detail(orderNumber: string): Promise<AdminOrderView & { allowedTransitions: readonly string[]; riskFlags: RiskFlag[] }> {
     const row = await this.byNumber(orderNumber);
-    return { ...toAdminOrderView(row), allowedTransitions: allowedOrderTransitions(row.status as OrderStatusValue) };
+    const method = row.shippingMethodId
+      ? await this.prisma.shippingMethod.findUnique({ where: { id: row.shippingMethodId }, select: { requiresAddress: true } })
+      : null;
+    const flags = await this.risk.flagsFor([OrdersAdminService.riskInput({ ...row, shippingMethod: method })]);
+    return {
+      ...toAdminOrderView(row),
+      allowedTransitions: allowedOrderTransitions(row.status as OrderStatusValue),
+      riskFlags: flags.get(row.id) ?? [],
+    };
   }
 
   /**

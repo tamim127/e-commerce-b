@@ -14,6 +14,7 @@ import { AddressFields } from "@/components/forms/address-fields";
 import { FormField } from "@/components/forms/form-field";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { resolveCartLines, type ResolvedLine } from "@/lib/cart";
+import { standardDeliveryDescription } from "@/lib/checkout";
 import { IS_DEMO } from "@/config/app-mode";
 import { FormError } from "@/components/forms/form-error";
 import { callApi, errorMessage, orderRequest } from "@/services/backend.service";
@@ -24,6 +25,7 @@ import type { CheckoutQuote, PaymentOption, ShippingOption } from "@/lib/api/map
 import { checkoutApi } from "@/lib/api/storefront";
 import { invalidateOrders } from "@/hooks/use-orders";
 import { useAuthReady } from "@/hooks/use-auth-ready";
+import { useFeatureSettings } from "@/components/conversion/use-feature-settings";
 import { z } from "@/lib/zod";
 import { ApiError } from "@/types/api";
 import {
@@ -137,6 +139,8 @@ export function CheckoutView({ products }: { products: Product[] }) {
 }
 
 function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLine[]; couponCode: string | null; user: Customer | null; options: CheckoutOptions }) {
+  const { settings: featureSettings } = useFeatureSettings();
+  const freeDeliveryThreshold = featureSettings.freeDeliveryThreshold;
   const router = useRouter();
   const clearCart = useCartStore((s) => s.clear);
   const refreshFromServer = useCartStore((s) => s.refreshFromServer);
@@ -165,7 +169,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
   const deliveryMethod = useWatch({ control: form.control, name: "deliveryMethod" });
   const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
   const quote = useServerQuote(form.control, couponCode);
-  const demoTotals = IS_DEMO ? checkoutTotals(lines, couponCode, deliveryMethod as CheckoutValues["deliveryMethod"], new Date()) : null;
+  const demoTotals = IS_DEMO ? checkoutTotals(lines, couponCode, deliveryMethod as CheckoutValues["deliveryMethod"], new Date(), freeDeliveryThreshold) : null;
   const subtotalNow = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   // Production shows only server totals: the cart subtotal until the quote for this address/method arrives.
   const totals = demoTotals ?? {
@@ -182,7 +186,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
     if (IS_DEMO) {
       let order: Order;
       try {
-        order = await orderRequest({ customerId: user?.id ?? "guest", values: values as CheckoutValues, couponCode, lines });
+        order = await orderRequest({ customerId: user?.id ?? "guest", values: values as CheckoutValues, couponCode, lines, freeDeliveryThreshold });
       } catch (error) {
         form.setError("root", { message: errorMessage(error) });
         return;
@@ -298,10 +302,10 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
                   name="deliveryMethod"
                   value={option.value}
                   label={option.label}
-                  description={option.description}
+                  description={option.value === "standard" ? standardDeliveryDescription(freeDeliveryThreshold) : option.description}
                   price={
                     IS_DEMO
-                      ? formatPrice(checkoutTotals(lines, couponCode, option.value as CheckoutValues["deliveryMethod"], new Date()).shipping)
+                      ? formatPrice(checkoutTotals(lines, couponCode, option.value as CheckoutValues["deliveryMethod"], new Date(), freeDeliveryThreshold).shipping)
                       : option.value === deliveryMethod && quote.value
                         ? formatPrice(quote.value.shipping)
                         : option.fee !== undefined

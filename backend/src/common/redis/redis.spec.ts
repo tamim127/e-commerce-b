@@ -12,7 +12,8 @@ describe("Redis config", () => {
   });
   it("is required in production", () => {
     expect(() => cfg({ NODE_ENV: "production" })).toThrow(/REDIS_URL is required/);
-    expect(cfg({ NODE_ENV: "production", REDIS_URL: "rediss://user:pw@cache:6380" }).redisUrl).toBe("rediss://user:pw@cache:6380");
+    const prod = { NODE_ENV: "production", TRUST_PROXY: "1", APP_URL: "https://shop.example.com" };
+    expect(cfg({ ...prod, REDIS_URL: "rediss://user:pw@cache:6380" }).redisUrl).toBe("rediss://user:pw@cache:6380");
   });
   it("rejects non-redis URLs", () => {
     expect(() => cfg({ REDIS_URL: "http://x" })).toThrow(/REDIS_URL/);
@@ -28,7 +29,8 @@ describe("RedisService", () => {
     expect(maskRedisUrl("redis://host:6379")).toBe("redis://host:6379");
     expect(redisRetryDelay(1)).toBe(100);
     expect(redisRetryDelay(1000)).toBe(5000);
-    expect(redisOptions()).toMatchObject({ lazyConnect: true, maxRetriesPerRequest: 1, commandTimeout: 1000 });
+    expect(redisOptions()).toMatchObject({ lazyConnect: true, maxRetriesPerRequest: 1, commandTimeout: 500 });
+    expect(redisOptions(250)).toMatchObject({ commandTimeout: 250 });
   });
 
   it("is disabled without REDIS_URL", async () => {
@@ -65,6 +67,7 @@ describe("ResilientThrottlerStorage", () => {
     expect(storage.backend).toBe("redis");
     const failing = jest.fn().mockRejectedValue(new Error("connection refused"));
     (storage as unknown as { redis: { increment: typeof failing } }).redis.increment = failing;
+    jest.spyOn(svc, "usable").mockReturnValue(svc.client); // pretend the client is ready: only the command fails
     const r = await storage.increment("ip", 60_000, 5, 60_000, "default");
     expect(failing).toHaveBeenCalledWith("p:ip", 60_000, 5, 60_000, "default");
     expect(r.totalHits).toBe(1);

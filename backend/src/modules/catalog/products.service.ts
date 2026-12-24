@@ -36,17 +36,31 @@ export class ProductsService {
     private readonly categories: CategoriesService,
   ) {}
 
-  /** Ids of public products matching q (name, English name, brand, tags, SKUs), and the subset matching by name. */
+  /**
+   * Ids of public products matching q (name, English name, brand, tags, SKUs), and the subset matching by name.
+   * One index-friendly branch per column (each can use its own pg_trgm GIN index: products name / name_en / sku, brands name,
+   * product_variants sku, kb_tags_text(tags)), combined with UNION ALL. The former single WHERE with COALESCE(...) and an EXISTS
+   * inside one OR could not use any index and scanned every product (capacity audit, products.service.ts). Same result set.
+   */
   async textMatch(q: string): Promise<{ all: string[]; byName: string[] }> {
     const like = `%${escapeLike(q.trim().toLowerCase())}%`;
     const rows = await this.prisma.$queryRaw<{ id: string; name_match: boolean }[]>`
-      SELECT p.id::text AS id, (p.name ILIKE ${like} OR COALESCE(p.name_en, '') ILIKE ${like}) AS name_match
-      FROM products p LEFT JOIN brands b ON b.id = p.brand_id
-      WHERE p.deleted_at IS NULL AND p.status = 'ACTIVE' AND (
-        p.name ILIKE ${like} OR COALESCE(p.name_en, '') ILIKE ${like} OR COALESCE(b.name, '') ILIKE ${like}
-        OR COALESCE(p.sku, '') ILIKE ${like} OR array_to_string(p.tags, ' ') ILIKE ${like}
-        OR EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.is_active AND v.sku ILIKE ${like})
-      )
+      SELECT id::text AS id, bool_or(by_name) AS name_match FROM (
+        SELECT p.id, TRUE AS by_name FROM products p WHERE p.deleted_at IS NULL AND p.status = 'ACTIVE' AND p.name ILIKE ${like}
+        UNION ALL
+        SELECT p.id, TRUE FROM products p WHERE p.deleted_at IS NULL AND p.status = 'ACTIVE' AND p.name_en ILIKE ${like}
+        UNION ALL
+        SELECT p.id, FALSE FROM products p JOIN brands b ON b.id = p.brand_id
+          WHERE p.deleted_at IS NULL AND p.status = 'ACTIVE' AND b.name ILIKE ${like}
+        UNION ALL
+        SELECT p.id, FALSE FROM products p WHERE p.deleted_at IS NULL AND p.status = 'ACTIVE' AND p.sku ILIKE ${like}
+        UNION ALL
+        SELECT p.id, FALSE FROM products p WHERE p.deleted_at IS NULL AND p.status = 'ACTIVE' AND kb_tags_text(p.tags) ILIKE ${like}
+        UNION ALL
+        SELECT p.id, FALSE FROM product_variants v JOIN products p ON p.id = v.product_id
+          WHERE p.deleted_at IS NULL AND p.status = 'ACTIVE' AND v.is_active AND v.sku ILIKE ${like}
+      ) m
+      GROUP BY id
       LIMIT ${TEXT_MATCH_CAP}`;
     return { all: rows.map((r) => r.id), byName: rows.filter((r) => r.name_match).map((r) => r.id) };
   }

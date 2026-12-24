@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, 
 import { ApiCookieAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
 import { OptionalAuth } from "../../common/contracts";
+import { CartAddThrottle, CouponThrottle } from "../../common/throttle";
 import { ApplyCouponDto } from "../promotions/dto/promotions.dto";
 import { CartService } from "./cart.service";
 import { AddCartItemDto, UpdateCartItemDto } from "./dto/cart.dto";
@@ -21,6 +22,7 @@ export class CartController {
   }
 
   @OptionalAuth()
+  @CartAddThrottle()
   @Post("items")
   @HttpCode(200)
   @Header("Cache-Control", "no-store")
@@ -59,6 +61,7 @@ export class CartController {
   }
 
   @OptionalAuth()
+  @CouponThrottle()
   @Post("coupon")
   @HttpCode(200)
   @Header("Cache-Control", "no-store")

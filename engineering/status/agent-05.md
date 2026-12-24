@@ -97,3 +97,48 @@ Still open: real SSLCommerz sandbox run (owner credentials in backend/.env) + ma
 - **Docs**: PAYMENTS.md has a new section, "IPN signature: security notes".
 - **Tests**: unit 80 passed, 2 skipped; orders e2e 37/37 (2 new: forged IPN settles from the gateway's own answer, raw body kept in sandbox, throttling); live sandbox spec 2/2; tsc 0; eslint and prettier clean.
 - **For A11**: redeploy the API, re-run the IPN-only test, then read `payload.sandboxRawBody` and `payload.signScheme` on the newest SSLCOMMERZ payment events. Even if the signature still fails, the order should now become PAID within the same IPN request.
+
+## IPN fix round 3 (2026-12-23): real scheme found by offline replay
+- **Method**: read the newest rejected event's `payload.sandboxRawBody` from the live DB (SELECT only, into the scratchpad) and the validation answer stored for the same tran_id. Replayed it locally with the password from `backend/.env`, printing only variant names. The scratchpad copies were deleted afterwards.
+- **Result**: there are no undocumented variants. The scheme is the official one: md5 with store_passwd = md5(pw) for `verify_sign`, and sha256 with store_passwd = sha256(pw) for `verify_sign_sha2`. The gateway also signs `tran_date`, which is NOT in the IPN body we receive. With `tran_date` from the validation API both signatures match; a wrong tran_date or password fails.
+- **Implemented**: `matchVerifySign(fields, pw, fill)` accepts only the two confirmed schemes (the round-2 guesses are removed). `verifyWebhook` takes the missing listed keys from the validation answer it requests anyway for VALID IPNs, then checks again. `payload.signScheme` records e.g. `sha256+filled:tran_date`. The new code verifies the real body offline.
+- **Kept**: the safety net (settleAfterRejectedIpn) and the sandbox-only raw body capture.
+- **Tests**: synthetic body signed the real way (no real ids); unit 80 passed, 2 skipped; orders e2e 37/37; live sandbox spec 2/2; tsc 0; eslint and prettier clean.
+- **Open**: why `tran_date` is missing from the body (gateway behaviour or the proxy path) is unknown. It doesn't matter for verification now.
+
+## Features v2 (#17 / #18 / #19), PAUSED on owner request (2026-12-23). Resume point
+Everything compiles (tsc 0); eslint clean on orders and mail. No A05 process is running. `sslcommerz.provider.ts` was not touched in this round. kb_a05 now has A14's migration `20261223150349_features_v2_commerce` applied (`migrate deploy`), and `prisma generate` was re-run from the current schema.
+
+- **#17 customer cancel: DONE in code; e2e passing.**
+  - `POST /me/orders/:n/cancel` is now `@OptionalAuth`: owner session or guest `X-Order-Token`. Anyone else gets 404.
+  - Customers may cancel only from PENDING_PAYMENT or CONFIRMED (`isOrderCancellableByCustomer`); otherwise 409 `INVALID_STATUS_TRANSITION` with a Bengali "contact support" message. The check runs inside the row lock. A payment held AUTHORIZED gives 409 `PAYMENT_UNDER_REVIEW`.
+  - The existing cancel transaction is reused: restock, coupon release, open payments cancelled, a full refund for a paid payment through the existing refund flow (executed after commit; FAILED is kept for staff and the mail then says staff will arrange it).
+  - A Bengali "order-cancelled" mail goes to the outbox.
+  - `OrderView.cancellable` now follows the customer rule (it was the staff rule before).
+- **#18 invoice: DONE in code; e2e passing.**
+  - Routes: `GET /me/orders/:n/invoice` (owner or token) and `GET /admin/orders/:n/invoice` (`orders:read`), both sent with `Cache-Control: private, no-store`.
+  - `InvoiceView` contains: shop (from business_settings storeName, storeNameEn, contactPhone, contactEmail, address), customer, addresses, lines, totals, `amountDue` (0 when paid or cancelled), `amountInWordsBn`, `amountDueInWordsBn`, `trackingUrl` (`${APP_URL}/track-order?order=`) and Bengali payment labels.
+  - The Bangla words helper is `domain/bangla-words.ts`, with 20 unit tests.
+- **#19 risk flags: code DONE; unit tests 6/6; the e2e test is HALF-DONE (failing).**
+  - `order-risk.ts` holds the pure `computeRiskFlags` and `OrderRiskService.flagsFor`: 5 queries per page, no N+1, using the existing customerPhone index.
+  - The flags are wired into the admin list (`riskFlags` on each item) and into the detail.
+  - The threshold is the business_settings key `highValueOrderThreshold` (number or numeric string), default 10000.
+  - **Failing e2e:** "#19 risk flags…" fails at the third order: `place(...).expect(201)` returns non-201. The most likely cause is the test's `shipping: { addressLine: "ঢাকা" }`, which is too short for the CreateOrderDto validation. Fix in the TEST: use an address that passes the DTO but still trips ADDRESS_INCOMPLETE (e.g. a 10+ character single word), or set the address directly in the DB. Then re-run.
+- **Files touched (all A05 except where noted):**
+  - `backend/src/modules/orders/{orders.service.ts, orders.controller.ts, orders-admin.service.ts, orders.module.ts, order-view.ts, order-invoice.ts (new), order-risk.ts (new), order-risk.spec.ts (new), domain/order-state-machine.ts, domain/bangla-words.ts (new), domain/bangla-words.spec.ts (new)}`
+  - `backend/test/orders.e2e-spec.ts` (new describe block "features v2")
+  - SHARED: `backend/src/modules/mail/templates.ts` (A03): additive "order-cancelled" template. **Not yet logged in SHARED_EDITS.**
+- **Next steps, in order:**
+  1. Fix the #19 e2e address (above) and run unit tests plus the full orders e2e.
+  2. Log the templates.ts edit in SHARED_EDITS.
+  3. DECISION_LOG requests: to A06, add setting `highValueOrderThreshold` (number, default 10000) to the settings registry and admin UI, and show `riskFlags` on the order list and detail; to A08 and A06, invoice/cancel UI against the contract.
+  4. Update `engineering/contracts/api-orders.md` (cancel by token, the customer status rule, `PAYMENT_UNDER_REVIEW`, the invoice routes and view, `riskFlags`).
+  5. FEATURES_V2.md "Changes": `riskFlags` items also carry an optional `count`; the invoice adds `amountDue` and `amountDueInWordsBn`; customer cancel is refused (409 `PAYMENT_UNDER_REVIEW`) while a payment is AUTHORIZED.
+
+## Features v2 resumed (2026-12-24): #17 / #18 / #19 closed
+- **#19 e2e fixed in the TEST, not the assertion.** The address `"ঢাকা"` (4 chars) failed the CreateOrderDto minimum of 10 characters, so `place()` returned 400. The test now uses the 10+ character single word `অসম্পূর্ণঠিকানা`, which passes the DTO and trips `ADDRESS_INCOMPLETE`. Code unchanged.
+- **Runs:** `prisma generate` in the worktree (src/generated was missing); `tsc --noEmit` exit 0; eslint clean on A05 areas and the e2e file; unit `npx jest src/modules/{orders,checkout,payments,shipping,tax}` 106 passed, 2 skipped (live-Redis opt-in); orders e2e 42/42 including #17, #18 and #19.
+- **Docs:** `engineering/contracts/api-orders.md` has the customer cancel by token and its 409s, the invoice routes and view, risk flags, `PAYMENT_UNDER_REVIEW`, and known limits.
+- **.env.example:** SSLCOMMERZ keys and PAYMENT_CALLBACK_BASE_URL already present (sandbox true, allow-live false). No edit needed.
+- **Logged:** SHARED_EDITS (A03 `mail/templates.ts`, `order-cancelled`). DECISION_LOG requests to A06 (highValueOrderThreshold setting, riskFlags UI, invoice/cancel buttons) and to A08 (customer cancel and invoice UI).
+- **Still open:** the threshold setting is not in the A06 settings screen yet; the A08 cancel/invoice UI is not built yet.

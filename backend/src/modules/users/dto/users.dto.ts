@@ -37,6 +37,12 @@ export class UpdateProfileDto {
   @MaxLength(254, { message: MSG.email })
   email?: string;
 
+  @ApiPropertyOptional({ writeOnly: true, description: "Required when `email` changes (re-authentication); ignored otherwise" })
+  @IsOptional()
+  @IsString({ message: "বর্তমান পাসওয়ার্ড লিখুন" })
+  @MaxLength(128, { message: "বর্তমান পাসওয়ার্ড লিখুন" })
+  currentPassword?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @NormalizePhone()

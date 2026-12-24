@@ -21,7 +21,7 @@ describe("OrdersController.track", () => {
       {} as IdempotencyService,
       { trackOrderLimit: limit } as OrdersConfig,
       { throttle: { enabled: true } } as AppConfig,
-      { client: redisClient } as unknown as RedisService,
+      { client: redisClient, usable: () => null, reportSuccess: jest.fn(), reportFailure: jest.fn() } as unknown as RedisService,
     );
     return { ctrl, orders };
   };

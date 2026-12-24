@@ -3,6 +3,7 @@ import { ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
 import { AppError, CurrentUser, Public, type AuthenticatedUser } from "@/common/contracts";
 import { AuthService, type SessionUser } from "./auth.service";
+import { ipRateKey } from "../../common/client-ip";
 import { clientIp } from "./cookie.util";
 import { ChangePasswordDto, LoginDto, PasswordResetConfirmDto, PasswordResetRequestDto, RegisterDto, TokenDto } from "./dto/auth.dto";
 import type { AuthRateLimiter } from "./rate-limiter";
@@ -30,7 +31,7 @@ export class AuthController {
   @Post("register")
   @HttpCode(201)
   async register(@Body() dto: RegisterDto, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionUser> {
-    await throttle(this.auth.registerLimiter, `${clientIp(req)}|${dto.email}`, res);
+    await throttle(this.auth.registerLimiter, `${ipRateKey(clientIp(req))}|${dto.email}`, res);
     return this.auth.register(dto, req, res);
   }
 
@@ -38,7 +39,7 @@ export class AuthController {
   @Post("login")
   @HttpCode(200)
   async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<SessionUser> {
-    await throttle(this.auth.loginLimiter, `${clientIp(req)}|${dto.email}`, res);
+    await throttle(this.auth.loginLimiter, `${ipRateKey(clientIp(req))}|${dto.email}`, res);
     return this.auth.login(dto, req, res);
   }
 
@@ -63,7 +64,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ emailVerified: true }> {
-    await throttle(this.auth.sensitiveLimiter, `verify|${clientIp(req)}`, res);
+    await throttle(this.auth.sensitiveLimiter, `verify|${ipRateKey(clientIp(req))}`, res);
     return this.auth.verifyEmail(dto.token);
   }
 
@@ -83,7 +84,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ accepted: true }> {
-    await throttle(this.auth.resetLimiter, `${clientIp(req)}|${dto.email}`, res);
+    await throttle(this.auth.resetLimiter, `${ipRateKey(clientIp(req))}|${dto.email}`, res);
     await this.auth.requestPasswordReset(dto.email, req);
     return { accepted: true };
   }
@@ -96,7 +97,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
-    await throttle(this.auth.sensitiveLimiter, `reset-confirm|${clientIp(req)}`, res);
+    await throttle(this.auth.sensitiveLimiter, `reset-confirm|${ipRateKey(clientIp(req))}`, res);
     await this.auth.confirmPasswordReset(dto);
   }
 
@@ -105,10 +106,11 @@ export class AuthController {
   async changePassword(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<void> {
     await throttle(this.auth.sensitiveLimiter, `change|${user.id}`, res);
-    await this.auth.changePassword(user, dto);
+    await this.auth.changePassword(user, dto, req, res);
   }
 
   @Get("sessions")

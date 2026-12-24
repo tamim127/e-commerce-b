@@ -48,6 +48,11 @@ export interface IdempotencyOptions {
   userId?: string | null;
   /** HTTP status stored with the response (informational; the controller sets the real status). Default 201. */
   responseStatus?: number;
+  /**
+   * Returns the body to PERSIST (the caller of the first request still gets the full result). Use it to keep secrets such as
+   * a one-time access token out of the database; the replay then returns the sanitised body.
+   */
+  sanitize?: (body: Prisma.InputJsonValue) => Prisma.InputJsonValue;
 }
 
 /**
@@ -90,12 +95,13 @@ export class IdempotencyService {
     }
 
     const body = JSON.parse(JSON.stringify(result ?? null)) as Prisma.InputJsonValue;
+    const stored = options.sanitize ? options.sanitize(JSON.parse(JSON.stringify(body)) as Prisma.InputJsonValue) : body;
     await this.prisma.idempotencyKey.update({
       where: { id: claimed.id },
       data: {
         status: "COMPLETED",
         responseStatus: options.responseStatus ?? 201,
-        responseBody: body ?? Prisma.JsonNull,
+        responseBody: stored ?? Prisma.JsonNull,
         lockedUntil: null,
       },
     });

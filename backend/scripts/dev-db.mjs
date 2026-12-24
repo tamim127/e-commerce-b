@@ -4,6 +4,7 @@
 import EmbeddedPostgres from "embedded-postgres";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { DEV_DB_INITDB_FLAGS, DEV_DB_POSTGRES_FLAGS } from "./dev-db-options.mjs";
 
 const port = Number(process.env.PGPORT ?? 54329);
 const databaseDir = resolve(process.env.PGDATA_DIR ?? ".pgdata");
@@ -13,10 +14,9 @@ const pg = new EmbeddedPostgres({
   password: "postgres",
   port,
   persistent: true,
-  // UTF8 cluster: without this the Windows binaries default to WIN1252 (cannot store Bengali).
-  // Only applies when a NEW data dir is initialised; existing clusters keep their encoding,
-  // so databases are also created explicitly as UTF8 by scripts/db-create.mjs.
-  initdbFlags: ["--encoding=UTF8", "--locale=C"],
+  // UTF8 cluster and UTC session time zone: see dev-db-options.mjs (existing clusters keep their encoding; the time zone applies on every start).
+  initdbFlags: DEV_DB_INITDB_FLAGS,
+  postgresFlags: DEV_DB_POSTGRES_FLAGS,
   onLog: () => {},
   onError: (e) => console.error(String(e)),
 });

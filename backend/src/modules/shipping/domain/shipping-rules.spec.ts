@@ -26,6 +26,28 @@ describe("shipping rules", () => {
     expect(evaluateShipping(standard, { subtotalPaisa: 0 })).toMatchObject({ feePaisa: 0, waivedBy: "EMPTY_CART" });
   });
 
+  it("gives no threshold waiver to a method whose own threshold is null, even when the owner sets an amount (FS, free-delivery edge)", () => {
+    const standardNoOffer: ShippingMethodRule = { ...standard, freeShippingThresholdPaisa: null };
+    const quote = evaluateShipping(standardNoOffer, { subtotalPaisa: 900000, freeDeliveryThresholdPaisa: 150000 });
+    expect(quote).toMatchObject({ feePaisa: 6000 });
+    expect(quote.waivedBy).toBeUndefined();
+  });
+
+  it("waives standard delivery at the owner's freeDeliveryThreshold (same value as the storefront bar and cart)", () => {
+    // Owner changed the setting to 2000 taka. Storefront: src/lib/cart.ts computeTotals + free-delivery-progress.
+    const owner = { freeDeliveryThresholdPaisa: 200000 };
+    expect(evaluateShipping(standard, { subtotalPaisa: 199999, ...owner })).toMatchObject({ feePaisa: 6000 });
+    expect(evaluateShipping(standard, { subtotalPaisa: 200000, ...owner })).toMatchObject({ feePaisa: 0, waivedBy: "THRESHOLD" });
+    // The method's seeded 1500 column does not override the owner's value.
+    expect(evaluateShipping(standard, { subtotalPaisa: 150000, ...owner }).feePaisa).toBe(6000);
+    // Express and pickup never get the offer, as on the storefront.
+    expect(evaluateShipping(express, { subtotalPaisa: 300000, ...owner }).feePaisa).toBe(15000);
+    // Owner turned the offer off (null): nothing is waived by threshold.
+    expect(evaluateShipping(standard, { subtotalPaisa: 900000, freeDeliveryThresholdPaisa: null }).feePaisa).toBe(6000);
+    // Setting not supplied: fall back to the method column.
+    expect(evaluateShipping(standard, { subtotalPaisa: 150000 })).toMatchObject({ feePaisa: 0, waivedBy: "THRESHOLD" });
+  });
+
   it("free-shipping coupons waive any method", () => {
     expect(evaluateShipping(express, { subtotalPaisa: 1000, freeShippingCoupon: true })).toMatchObject({ feePaisa: 0, waivedBy: "COUPON" });
   });

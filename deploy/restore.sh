@@ -10,6 +10,7 @@
 # Env:
 #   TARGET_DATABASE_URL     database to restore into (required). Created by you beforehand (CREATE DATABASE ...).
 #   ALLOW_NON_EMPTY_TARGET  "yes" to restore into a database that already has tables (objects are dropped first)
+#   BACKUP_PASSPHRASE       required for an encrypted <name>.dump.enc (same value the backup used); read from the environment only
 #   APP_ROLE                optional role to GRANT app privileges to after restore (e.g. kb_app); see db-roles.sql
 #   PG_BIN                  optional directory with pg_restore/psql (major version 17)
 #
@@ -20,10 +21,12 @@ set -eu
 DUMP="${1:?usage: restore.sh <file.dump>}"
 : "${TARGET_DATABASE_URL:?TARGET_DATABASE_URL is required}"
 BIN="${PG_BIN:+$PG_BIN/}"
-MANIFEST="${DUMP%.dump}.manifest.tsv"
+case "$DUMP" in *.dump.enc) MANIFEST="${DUMP%.dump.enc}.manifest.tsv" ;; *) MANIFEST="${DUMP%.dump}.manifest.tsv" ;; esac
 DIR="$(dirname "$DUMP")"
+umask 077
 TMP="$(mktemp)"
-trap 'rm -f "$TMP"' EXIT
+PLAIN=""
+trap 'rm -f "$TMP" "$PLAIN"' EXIT
 
 [ -f "$DUMP" ] || { echo "no such file: $DUMP" >&2; exit 1; }
 
@@ -34,6 +37,18 @@ if [ -f "$DUMP.sha256" ]; then
 else
   echo "[restore] WARNING: no .sha256 next to the dump; integrity not verified" >&2
 fi
+
+ENCRYPTED_DUMP="$DUMP"
+case "$DUMP" in
+  *.dump.enc)
+    : "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE is required to open an encrypted backup}"
+    PLAIN="$(mktemp)"
+    echo "[restore] decrypting to a private temporary file (deleted on exit)"
+    KB_BACKUP_PASSPHRASE="$BACKUP_PASSPHRASE" openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:KB_BACKUP_PASSPHRASE -in "$ENCRYPTED_DUMP" -out "$PLAIN" \
+      || { echo "[restore] decryption failed: wrong BACKUP_PASSPHRASE or damaged file" >&2; exit 1; }
+    DUMP="$PLAIN"
+    ;;
+esac
 
 echo "[restore] 2/5 archive listing"
 "${BIN}pg_restore" --list "$DUMP" > /dev/null

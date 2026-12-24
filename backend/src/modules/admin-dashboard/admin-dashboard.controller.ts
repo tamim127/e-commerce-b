@@ -33,6 +33,21 @@ export class AdminDashboardController {
     return this.dashboard.salesTrend(days);
   }
 
+  @Get("dashboard/top-products")
+  @RequirePermissions("dashboard:read")
+  @ApiQuery({ name: "days", required: false, enum: [...ALLOWED_TREND_DAYS] })
+  @ApiQuery({ name: "limit", required: false, description: "1..20, default 5" })
+  @ApiOperation({ summary: "Best-selling products of the last N Asia/Dhaka days by units sold" })
+  topProducts(@Query("days") daysRaw?: string, @Query("limit") limitRaw?: string) {
+    const days = daysRaw === undefined || daysRaw === "" ? 30 : Number(daysRaw);
+    if (!(ALLOWED_TREND_DAYS as readonly number[]).includes(days)) {
+      const message = "দিনের সংখ্যা ৭, ১৪, ৩০ বা ৯০ হতে হবে।";
+      throw new AppError(400, "VALIDATION_FAILED", message, { fieldErrors: { days: message } });
+    }
+    const limit = limitRaw ? Number(limitRaw) : 5;
+    return this.dashboard.topProducts(days, Number.isInteger(limit) ? limit : 5);
+  }
+
   @Get("dashboard/low-stock")
   @RequirePermissions("dashboard:read")
   @ApiQuery({ name: "limit", required: false })

@@ -32,8 +32,8 @@ export function sessionCookieOptions(config: AuthConfig): CookieOptions {
   };
 }
 
-export function setSessionCookie(res: Response, token: string, config: AuthConfig): void {
-  res.cookie(SESSION_COOKIE, token, { ...sessionCookieOptions(config), maxAge: config.sessionAbsoluteMs });
+export function setSessionCookie(res: Response, token: string, config: AuthConfig, maxAgeMs: number = config.sessionAbsoluteMs): void {
+  res.cookie(SESSION_COOKIE, token, { ...sessionCookieOptions(config), maxAge: maxAgeMs });
 }
 
 export function clearSessionCookie(res: Response, config: AuthConfig): void {

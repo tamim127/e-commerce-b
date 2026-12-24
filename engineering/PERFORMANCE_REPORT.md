@@ -71,12 +71,31 @@ N = current tree without `(shop)/not-found.tsx`; H = with it.
 - Mobile drawer phone and 404: link markup/classes identical before/after, drawer screenshot byte-identical, 12 category links.
 - A08's recent edits (footer business info, flash sale window, product card category name, newsletter text, mega menu/home showcase categories) were in the checked build; none of the checks above regressed.
 
+## Font: Hind Siliguri -> Anek Bangla (owner request, TL decision, 2026-12-23 evening)
+What changed: `src/app/layout.tsx` loads `Anek_Bangla` (next/font/google, variable wght 100-800, subsets bengali + latin, `display: "swap"`, CSS variable `--font-bn` unchanged). `src/app/globals.css`: `word-spacing: 0.07em` on every element, because Anek Bangla's space is 0.16-0.18em wide (Hind Siliguri 0.23-0.25em) and Bengali words ran together; declared per element so it scales with each font size. Mail template font stack (`backend/src/modules/mail/templates.ts`) now names Anek Bangla first (mail clients fall back to Arial anyway).
+
+Weights: the variable file covers 400/500 (body) and 600/700/800 (headings); weight 800 (`font-extrabold`) is now a real face instead of synthetic bold (BUG-043 resolved).
+
+| Measure (demo build, same source except the font) | Hind Siliguri (before) | Anek Bangla (after) |
+|---|---|---|
+| woff2 files on first load (home, category, product, admin login; Playwright) | 8 | 2 |
+| woff2 bytes on first load | 187,712 | 198,824 (+11 KB) |
+| largest single font file | 40 KB (one Bengali weight) | 156 KB (Bengali variable) |
+| Lighthouse font KB (mobile home) | 189.2 | 195.6 |
+| Lighthouse mobile home LCP, 10 runs (sorted) | 3092-3094 (5x), 3094, 3094, 3551, 3578, 3627; median 3094 ms | 2712 (3x), 2714, 3842, 4061, 4061, 4063, 4063, 4063; median 3952 ms |
+| Lighthouse mobile home CLS | 0 | 0 |
+| Observed LCP, Chrome with CDP throttling (1.6 Mbit/s, 150 ms, CPU 4x), 3 runs | hero image at 2960-3000 ms (heading 1732-1928 ms) | hero image at 2316-2328 ms (heading 1568-1668 ms) |
+
+Reading: in a real throttled browser the new font is faster (2 requests instead of 8, so the hero image is not queued behind font downloads): LCP -0.65 s. Lighthouse's simulated (lantern) LCP is bimodal for Anek Bangla: when the simulation makes the hero heading depend on the single 156 KB font file, LCP moves to ~4.06 s; otherwise 2.71 s. CPU load during the Lighthouse runs was low (25-29% avg), so this is the simulation, not noise. If the lab score matters more than field behaviour, the fallback is static weights (one ~56 KB file per weight, 5 weights used on home = more bytes in total); not done.
+
+Visual check (before/after screenshots, desktop 1440x900 and mobile 390x844 at DPR 2: home, category, product, checkout with one item, admin login, open mobile menu): no clipped text (automated check: text ranges outside an overflow-hidden ancestor = 0 before and 0 after), no horizontal overflow, header category bar stays on one line at 1280/1366/1440 (ends at x=1093 instead of 1018). Page heights change by 0-23 px (Anek Bangla is slightly wider). The admin dashboard itself needs an API session (A07 has no API port); the admin login page was checked instead, it uses the same root font. Screenshots: A07 scratchpad `qa/screenshots/font/{BF,AF}-*.png`.
+
 ## Findings handed on
 - Category LCP (~3.4 s mobile): the product grid is a dynamic Suspense section (awaits `searchParams`), revealed >= 300 ms after first paint by React's reveal throttle. Request to A08 in `engineering/DECISION_LOG.md`.
 - Root cause of home LCP render delay: every completed Suspense boundary after the first ~12.8 KB of HTML is streamed hidden and revealed no earlier than 300 ms after the shell's first frame.
 
 ## Not done / pending owner decisions
-- BUG-043 font weights: 400/500/600/700 all render in the first viewport; weight 800 (`font-extrabold`) is used but has no font file (synthetic bold). Dropping or adding weights changes visible text: owner approval needed. No change made.
+- BUG-043 font weights: RESOLVED by the switch to Anek Bangla (variable font, real 800 face, 2 font files instead of 8-10).
 - BUG-001 Next upgrade: next / eslint-config-next 16.5.3 available (installed 16.5.1); ESLint 10 is blocked by plugin peer ranges. Owner/TL decision. No change made.
 - HD variant (hero outside Suspense, no `(shop)/loading.tsx`): -87 ms mobile home LCP in this run, loses the route skeleton on client navigation. Not applied.
 - `SiteHeaderFallback` is still exported but unused; can be removed once nobody wraps the header again.

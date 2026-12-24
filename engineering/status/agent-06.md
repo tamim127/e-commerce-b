@@ -1,4 +1,4 @@
-# Agent 06 (Admin Dashboard) status — DONE for this phase (2026-12-23, resumed session)
+# Agent 06 (Admin Dashboard) status — PAUSED mid features v2 (2026-12-23, owner stop request)
 
 ## Resumed session 2026-12-23 (all remaining items closed)
 ### Changes
@@ -24,6 +24,34 @@
 
 ### Runtime cleanup
 - API (PID 94484) and Next dev (PID 99204) stopped; .next-a06 deleted; the 2 `.next-a06` lines removed from tsconfig.json (file now equals HEAD).
+
+
+## Features v2 (engineering/FEATURES_V2.md) — PAUSED, resume point
+State: every touched file compiles (root tsc: no admin errors; backend tsc: only A05's in-progress orders.service.ts errors); eslint clean on touched files. No servers running. Nothing committed.
+
+### (a) Settings — DONE (backend + admin UI); A08/A04 not yet told
+- Backend: `backend/src/modules/settings/settings.registry.ts` (typed kinds int/bool/enum; new keys freeDeliveryThreshold 1500 nullable, welcomeOfferEnabled / CouponCode WELCOME10 / Headline / Body, chatMessengerUrl / chatWhatsappNumber / chatPhone, deliveryInside/OutsideDhakaMin/MaxDays 1-2 / 3-5, festivalTheme, highValueOrderThreshold 10000 (private), lowStockThreshold 5 (private); numbers stored as JSON numbers, which A04 needs), `dto/update-settings.dto.ts` (https-only Messenger, WhatsApp digits with country code, null rejected for non-nullable ints), `settings.service.ts` (typed values, JSON null, merged min<=max check -> 400 fieldErrors). GET /content/site now has freeDeliveryThreshold, welcomeOffer, chat, deliveryEstimates, festivalTheme exactly as the contract.
+- Tests: `settings.spec.ts` 14/14; `test/a06-admin.e2e-spec.ts` 14/14 on kb_a06 (new: v2 settings + /content/site shape, top products). NOTE: that e2e truncates kb_a06 -> reseed before browser checks.
+- Admin UI: `src/lib/admin/settings-form.ts` (groups, draft<->API conversion, local validation incl. Bengali digits) + `settings-form.test.ts` (6 tests; admin Vitest 11/11); `src/components/admin/screens/settings-screen.tsx` rewritten to use it (checkbox / select / number fields). NOT browser-checked yet.
+- TODO: DECISION_LOG note to A08 (getSiteInfo mapper: new public fields, additive) and A04 (lowStockThreshold now editable in Settings); update api-admin.md settings section.
+
+### (c) Dashboard — backend DONE, UI DONE, not browser-checked
+- `admin-dashboard/dashboard.service.ts` topProducts() + controller GET /admin/dashboard/top-products?days=7|14|30|90&limit=1..20 (default 30 / 5; units from orders not PENDING_PAYMENT / CANCELLED / RETURNED); e2e case passes. Sales trend already had 30-day revenue + orders; low-stock list already existed (per-product threshold; the default for new products comes from the setting).
+- UI: `src/components/admin/sales-chart.tsx` orders line on a right scale + legend (still dependency-free SVG); `screens/overview-screen.tsx` top-5 products card beside recent orders.
+- TODO: document in api-admin.md.
+
+### (b) Admin screens — NOT STARTED (only planning + dependency)
+- Dependency installed: qrcode-generator@2.0.4 (MIT, zero deps, ~52 KB ESM; render via isDark -> one SVG path, no HTML injection). Logged in SHARED_EDITS. Not imported yet.
+- Planned file (NOT written): `src/lib/admin/v2.ts` with types + helpers: riskFlagsOf / RISK_FLAG_LABELS, bdPhoneToIntl / telHref / whatsappHref, cartReminderMessage, AbandonedCart, StockAlertRow, AdminTodayDeal + validateDeal, InvoiceData + toInvoiceData (A05 invoice endpoint; fallback = admin order detail + /content/site; QR fallback URL /track-order?order=<n>), codAmountOf, qrPath. Then a Vitest file for it.
+- Next steps in order:
+  1. Write v2.ts + test.
+  2. Risk badges: add `riskFlags?` to AdminOrderListItem / AdminOrderDetail (sales-types.ts); badges in orders-list-screen.tsx and order-detail-screen.tsx (hidden when absent).
+  3. Print pages outside the panel shell: `src/app/admin/print/invoice/[orderNumber]/page.tsx` and `src/app/admin/print/label/[orderNumber]/page.tsx` (client fetch, print: variants, links from order detail).
+  4. Coupon form firstOrderOnly checkbox (coupons-panel.tsx): send only when true or when the coupon from the API has the field (avoids 400 before A14 ships it).
+  5. Marketing tab "today's deal": proposed admin API (not in the contract) GET/PUT/DELETE /admin/deals/today {productId, variantId?, dealPrice, startsAt, endsAt, stockLimit?}; 404 -> "not available yet". Append to FEATURES_V2.md Changes + DECISION_LOG request to A14.
+  6. Inventory tab "stock alerts" (GET /admin/stock-alerts; the contract says catalog:read, which does not exist -> propose products:read).
+  7. New route /admin/abandoned-carts (nav under sales, anyOf customers:read) with tel: / wa.me quick actions.
+  8. Browser check all v2 screens on 4106/3206 with kb_a06 reseeded; admin Playwright case for settings save (+ print page if practical); update ADMIN_DASHBOARD_GUIDE.md and api-admin.md.
 
 ## A05 request: payment reconcile UI (2026-12-23) — DONE
 - New `src/components/admin/sales/payment-actions.tsx`; wired into `order-detail-screen.tsx` (new "গেটওয়ে" column shown only with payments:read + orders:write). Reconcile (non-COD rows) POSTs {} to /admin/payments/:id/reconcile, shows a one-line result (role=status), toasts, reloads the order. SSLCOMMERZ + AUTHORIZED rows also get "ঝুঁকি গ্রহণ করে পরিশোধিত করুন" behind ConfirmDialog (POST {acceptRisk:true}; dialog keeps the server error if refused).
@@ -72,3 +100,23 @@
 
 ## Runtime cleanup
 - API (PID 22748) and Next dev (PID 19152) I started were stopped; .next-a06 deleted. Nothing of mine left running.
+
+## Resumed session 2 (2026-12-24): features v2 admin screens
+### Done (tested)
+- Risk flags: warning badge on the orders list; "ঝুঁকির সংকেত" card on the order detail (server label kept, it carries the count).
+- Print: `/admin/print/invoice/[orderNumber]` and `/admin/print/label/[orderNumber]` (outside the panel shell, Suspense-wrapped), data from `GET /admin/orders/:n/invoice` (shop block: name / nameEn / phone / email / address). QR code via qrcode-generator (`src/lib/admin/v2.ts` `qrPath`, one SVG path). Links on the order detail.
+- Inventory: "স্টক অ্যালার্ট" tab (`GET /admin/stock-alerts`, read only), shown with `products:read`.
+- Coupons: "শুধু প্রথম অর্ডারে প্রযোজ্য" checkbox (`firstOrderOnly`), badge in the list.
+- Marketing: "আজকের ডিল" tab on A14's `GET|PUT|DELETE /admin/deals/today` (`{ deal }` response, `ProductPicker` reused from campaigns-panel). 404 shows a plain message. Browser-checked create + end.
+- Abandoned carts: `/admin/abandoned-carts` on `GET /admin/carts/abandoned` (customers:read), call and WhatsApp links only for valid BD mobile numbers; nav item added.
+- Helpers + tests: `src/lib/admin/v2.ts`, `v2.test.ts` (riskFlagsOf, BD phone, WhatsApp/tel links, codAmountOf, qrPath, validateDeal). Admin Vitest 25/25.
+- Playwright `e2e/admin/admin.spec.ts`: new case "prints an invoice and delivery label ..., opens the v2 marketing and stock tabs". Desktop 6 passed + 1 skipped (sandbox reconcile), mobile 6 passed + 1 skipped.
+- Bug found and fixed: invoice print read `shop.storeName` but the API sends `shop.name`.
+
+### Environment notes
+- Worktree Turbopack cannot resolve `next` through the node_modules junction; a TEMPORARY `turbopack.root` in next.config.ts was used for the e2e run and reverted (SHARED_EDITS 09:45 and 10:05).
+- Login limit (5/min) trips when two projects run back to back: wait ~90 s between them.
+
+### Left
+- Not browser-checked: the abandoned-carts list with real carts, the deal's product name when the user lacks products:read.
+- Cross-agent: see DECISION_LOG (A05 ADDRESS_INCOMPLETE on a store-pickup order; A14 deal/carts endpoints verified against the running API).

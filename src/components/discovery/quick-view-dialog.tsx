@@ -103,6 +103,9 @@ function QuickViewBody({ product, onDone }: { product: Product; onDone: () => vo
   const outOfStock = !incomplete && stock <= 0;
   const price = variant?.price ?? product.price;
   const compareAt = variant?.compareAtPrice ?? product.compareAtPrice;
+  // Running sale: same rule as the product page (the chosen variant's list price, or the product's before a choice).
+  const saleListPrice = product.sale ? (variant ? variant.listPrice : product.sale.listPrice) : undefined;
+  const sale = product.sale && saleListPrice && saleListPrice > price ? { listPrice: saleListPrice, endsAt: product.sale.endsAt } : undefined;
   const images = variant?.image ? [variant.image, ...product.images.filter((src) => src !== variant.image)] : product.images;
   const image = images[imageIndex] ?? images[0];
 
@@ -158,7 +161,7 @@ function QuickViewBody({ product, onDone }: { product: Product; onDone: () => vo
         </div>
 
         <div className="rounded-2xl bg-white/50 p-3">
-          <ProductPrice price={price} compareAtPrice={compareAt} size="lg" />
+          <ProductPrice price={price} compareAtPrice={compareAt} sale={sale} size="lg" />
           <p role="status" className={cn("mt-1.5 text-sm font-semibold", outOfStock ? "text-danger" : stock <= 5 && !incomplete ? "text-promo-700" : "text-brand-700")}>
             {incomplete ? "অপশন বেছে নিলে স্টক দেখা যাবে" : outOfStock ? "স্টকে নেই" : stock <= 5 ? `শুধু ${formatCount(stock)}টি বাকি আছে` : "স্টকে আছে"}
           </p>

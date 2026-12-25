@@ -58,7 +58,13 @@ export function bundleLine(product: Product): BundleLine {
   const hasVariants = product.variantOptions.length > 0;
   const stock = variant ? variant.stock : product.stock;
   const price = variant?.price ?? product.price;
-  const compareAtPrice = variant?.compareAtPrice ?? product.compareAtPrice;
+  // During a sale campaign the struck price is the price before the sale (list price), as on the product page and in the
+  // cart, never the compare-at price (that would show a bigger, misleading discount).
+  const compareAtPrice = product.sale
+    ? variant
+      ? variant.listPrice
+      : product.sale.listPrice
+    : (variant?.compareAtPrice ?? product.compareAtPrice);
   return {
     product,
     ...(variant ? { variant } : {}),

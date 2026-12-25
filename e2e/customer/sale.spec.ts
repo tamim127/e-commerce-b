@@ -154,6 +154,12 @@ test.describe("store-wide sale @sale", () => {
     await expect(price.locator("s")).toContainText(formatPrice(priced!.listPrice));
     await expect(price).toContainText("৩০% ছাড়");
     await expect(main(page).getByRole("timer").first()).toBeVisible();
+
+    // "Bought together" box: this product's struck price is its list price, not its compare-at price.
+    const bundle = main(page).getByTestId("bought-together");
+    if (await bundle.isVisible()) {
+      await expect(bundle.locator("li .line-through").first()).toHaveText(formatPrice(priced!.listPrice));
+    }
   });
 
   test("SALE-04 cart and checkout totals equal the discounted price", async ({ page, request }) => {

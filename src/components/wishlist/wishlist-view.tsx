@@ -80,7 +80,11 @@ export function WishlistView({ products }: { products: Product[] }) {
                   <Link href={`/product/${product.slug}`} className="hover:text-brand-700 hover:underline">{product.name}</Link>
                 </h3>
                 <RatingStars rating={product.rating} reviewsCount={product.reviewsCount} />
-                <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} />
+                <ProductPrice
+                  price={product.price}
+                  compareAtPrice={product.compareAtPrice}
+                  sale={product.sale ? { listPrice: product.sale.listPrice, endsAt: product.sale.endsAt } : undefined}
+                />
                 <p className={outOfStock ? "text-xs font-semibold text-danger" : "text-xs font-semibold text-brand-700"}>
                   {outOfStock ? "স্টকে নেই" : "স্টকে আছে"}
                 </p>

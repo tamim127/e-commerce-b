@@ -66,6 +66,22 @@ describe("bought together (#10) bundle", () => {
     expect(bundleTotals([a, b], new Set(["b"]))).toEqual({ total: 500, compareTotal: 500, count: 1 });
   });
 
+  it("strikes the list price, not the compare-at price, during a sale", () => {
+    const sale = { campaignId: "c1", listPrice: 1100, endsAt: "2026-12-31T17:59:00.000Z" };
+    const onSale = bundleLine(product({ id: "s", price: 770, compareAtPrice: 1400, sale }));
+    expect(onSale.compareAtPrice).toBe(1100);
+    expect(bundleTotals([onSale], new Set(["s"]))).toEqual({ total: 770, compareTotal: 1100, count: 1 });
+  });
+
+  it("uses the default variant's own list price during a sale", () => {
+    const sale = { campaignId: "c1", listPrice: 650, endsAt: "2026-12-31T17:59:00.000Z" };
+    const variant = { id: "v1", sku: "W-1", options: { color: "কালো" }, price: 455, listPrice: 650, compareAtPrice: 900, stock: 5 };
+    const line = bundleLine(
+      product({ id: "w", price: 455, compareAtPrice: 900, sale, variantOptions: [{ key: "color", label: "রং", values: ["কালো"] }], variants: [variant] }),
+    );
+    expect(line.compareAtPrice).toBe(650);
+  });
+
   it("marks a product with variants but no default variant as not purchasable", () => {
     const line = bundleLine(product({ variantOptions: [{ key: "size", label: "Size", values: ["M"] }], variants: [] }));
     expect(line.purchasable).toBe(false);

@@ -65,8 +65,9 @@ export async function getMegaMenuData(topCategories: Category[]): Promise<MegaCa
         name: p.name,
         image: p.images[0],
         price: p.price,
-        compareAtPrice: p.compareAtPrice,
-        discount: discountPercent(p.price, p.compareAtPrice),
+        // During a sale the struck price is the list price (price before the sale), never the compare-at price.
+        compareAtPrice: p.sale ? p.sale.listPrice : p.compareAtPrice,
+        discount: discountPercent(p.price, p.sale ? p.sale.listPrice : p.compareAtPrice),
       })),
     };
   });

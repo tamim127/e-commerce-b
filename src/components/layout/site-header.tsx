@@ -76,10 +76,10 @@ export function SiteHeader() {
         <div className="ml-auto md:hidden">
           <LocaleToggle />
         </div>
-        <div className="hidden flex-1 md:block">
+        <div className="hidden min-w-0 flex-1 md:block">
           <SearchBar />
         </div>
-        <div className="ml-auto hidden items-center md:ml-0 md:flex">
+        <div className="ml-auto hidden shrink-0 items-center md:ml-0 md:flex">
           <HeaderActions />
         </div>
       </div>

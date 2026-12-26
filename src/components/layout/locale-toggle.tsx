@@ -13,7 +13,9 @@ export function LocaleToggle() {
     <button
       type="button"
       onClick={() => setLocale(next)}
-      aria-label={t("nav.switchLanguageLabel")}
+      // The visible word is the accessible name (WCAG 2.5.3); the longer hint is a tooltip. lang lets screen readers say it right.
+      title={t("nav.switchLanguageLabel")}
+      lang={next === "en" ? "en" : "bn"}
       className="rounded-full border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition hover:border-brand-400 hover:text-brand-700"
     >
       {t("nav.switchLanguage")}

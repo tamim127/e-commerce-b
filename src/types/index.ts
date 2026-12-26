@@ -171,6 +171,21 @@ export interface OrderItem {
 /** Payment state as reported by the API (never inferred in the browser). */
 export type PaymentStatus = "pending" | "authorized" | "paid" | "failed" | "refunded" | "partially_refunded" | "cancelled";
 
+/** A "send money" proof (bKash / Nagad / Rocket): the customer's TrxID, checked by staff. */
+export interface PaymentProofInfo {
+  id: string;
+  /** FULL_PAYMENT: the whole order was paid by send money. DELIVERY_ADVANCE: the delivery charge of a cash-on-delivery order. */
+  purpose: "FULL_PAYMENT" | "DELIVERY_ADVANCE";
+  wallet: "BKASH" | "NAGAD" | "ROCKET";
+  amount: number;
+  senderNumber: string;
+  receiverNumber: string;
+  trxId: string;
+  status: "SUBMITTED" | "VERIFIED" | "REJECTED";
+  reviewNote: string | null;
+  createdAt: string;
+}
+
 export interface Order {
   id: ID;
   orderNumber: string;
@@ -197,6 +212,8 @@ export interface Order {
   timeline: { status: OrderStatus; at: string; note: string }[];
   /** Courier parcel (API mode only): null/absent before the shop books one. */
   shipment?: ShipmentInfo | null;
+  /** Send-money proofs (API mode only). */
+  paymentProofs?: PaymentProofInfo[];
 }
 
 export type ShipmentStatus =

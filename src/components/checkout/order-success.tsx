@@ -20,6 +20,7 @@ import { errorMessage } from "@/services/backend.service";
 import { loadPaymentStatus, loadPlacedOrder, readOrderToken, startPayment } from "@/services/checkout.service";
 import { orderOutcome, type OutcomeTone } from "./order-outcome";
 import { paymentMethodName } from "./payment-labels";
+import { PaymentProofCard } from "./wallet-payment";
 import { useAuthStore } from "@/stores/auth-store";
 import { useOrdersStore } from "@/stores/orders-store";
 import type { Order, PaymentStatus } from "@/types";
@@ -192,6 +193,12 @@ export function OrderSuccess({ orderNumber }: { orderNumber: string | null }) {
         </div>
         <div><dt className="text-ink-500">{pick("ডেলিভারি ঠিকানা", "Delivery address")}</dt><dd className="font-semibold">{order.shippingAddress.upazila}, {order.shippingAddress.district}</dd></div>
       </dl>
+
+      {!IS_DEMO && order.paymentProofs?.length ? (
+        <div className="mt-6">
+          <PaymentProofCard order={order} onUpdated={remote.replaceOrder} money={money} />
+        </div>
+      ) : null}
 
       {outcome.canRetryPayment ? (
         <div className="mt-6">

@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { OrderStatusBadge, OrderTimeline } from "./order-status";
 import { CancelOrderDialog } from "./cancel-order-dialog";
 import { ShipmentTracker } from "./shipment-tracker";
+import { PaymentProofCard } from "@/components/checkout/wallet-payment";
 import { mapTrackedOrder } from "@/lib/api/mappers";
 import { useLiveOrder } from "@/lib/realtime";
 import { useIsHydrated } from "@/hooks/use-hydrated";
@@ -212,6 +213,7 @@ export function OrderDetail({ id }: { id: string }) {
             {order.paymentStatus ? <p className="text-ink-700">{pick("পেমেন্টের অবস্থা: ", "Payment status: ")}{paymentStatusText(order.paymentStatus, locale, PAYMENT_STATUS_LABELS[order.paymentStatus])}</p> : null}
             <p className="mt-2 text-xs text-ink-500">{pick("স্ট্যাটাস: ", "Status: ")}{orderStatusText(order.status, locale)}</p>
           </section>
+          {order.paymentProofs?.length ? <PaymentProofCard order={order} onUpdated={replace} money={(n) => priceText(n, locale)} /> : null}
           <Button render={<Link href={`/invoice?order=${encodeURIComponent(order.orderNumber)}`} />} variant="outline" className="w-full">
             {pick("ইনভয়েস দেখুন", "View invoice")}
           </Button>

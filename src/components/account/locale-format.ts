@@ -56,13 +56,17 @@ const PAYMENT_EN: Record<string, string> = {
   cod: "Cash on delivery",
   bkash: "bKash",
   nagad: "Nagad",
+  rocket: "Rocket",
+  sslcommerz: "SSLCommerz (card / mobile banking)",
   card: "Debit / credit card",
 };
 
 /** Payment or delivery method name; English names come from the value, Bengali keeps the stored label. */
 export function methodText(kind: "payment" | "delivery", value: string, locale: Locale, bnLabel: string): string {
-  if (locale !== "en") return bnLabel;
-  return (kind === "payment" ? PAYMENT_EN : DELIVERY_EN)[value] ?? bnLabel;
+  const name = (kind === "payment" ? PAYMENT_EN : DELIVERY_EN)[value];
+  // A raw code (no stored label yet, e.g. "rocket") reads better as the method's name in Bengali too.
+  if (locale !== "en") return bnLabel === value && name ? name : bnLabel;
+  return name ?? bnLabel;
 }
 
 const PAYMENT_STATUS_EN: Record<string, string> = {

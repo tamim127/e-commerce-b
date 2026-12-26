@@ -33,4 +33,15 @@ describe("orderOutcome (checkout result follows the server status)", () => {
   it("refunds are not shown as success", () => {
     expect(orderOutcome({ ...online, orderStatus: "returned", payment: "refunded" }).tone).toBe("waiting");
   });
+
+  it("send money (bKash / Nagad / Rocket): waiting while staff check the TrxID, a retry hint when rejected, success once paid", () => {
+    for (const paymentMethod of ["bkash", "nagad", "rocket"]) {
+      const waiting = orderOutcome({ paymentMethod, orderStatus: "pending", payment: "pending" });
+      expect(waiting).toMatchObject({ tone: "waiting", canRetryPayment: false });
+      expect(waiting.heading).toContain("যাচাই");
+      expect(orderOutcome({ paymentMethod, orderStatus: "pending", payment: "pending", locale: "en" }).heading).toBe("Payment details received, we are checking them");
+      expect(orderOutcome({ paymentMethod, orderStatus: "pending", payment: "failed" })).toMatchObject({ tone: "problem", canRetryPayment: false });
+      expect(orderOutcome({ paymentMethod, orderStatus: "confirmed", payment: "paid" })).toMatchObject({ tone: "success" });
+    }
+  });
 });

@@ -14,6 +14,7 @@ import {
   PackagePlus,
   ShoppingBag,
   Star,
+  Smartphone,
   TrendingUp,
   TriangleAlert,
   UserPlus,
@@ -43,7 +44,7 @@ interface Overview {
   revenue: { allTime: Revenue; today: Revenue; last30Days: Revenue };
   customers: { total: number; newLast30Days: number };
   products: { total: number; active: number; lowStock: number };
-  inbox: { newContactMessages: number; pendingReviews: number };
+  inbox: { newContactMessages: number; pendingReviews: number; paymentProofs?: number };
   recentOrders: { orderNumber: string; customerName: string; total: number; status: string; paymentStatus: string; itemCount: number; placedAt: string }[];
 }
 
@@ -124,6 +125,7 @@ export function OverviewScreen() {
 
   const todo = o
     ? [
+        { key: "proof", n: o.inbox.paymentProofs ?? 0, icon: Smartphone, tone: "violet" as const, href: "/admin/orders?proof=SUBMITTED", label: pick("TrxID যাচাই করুন", "TrxIDs to verify") },
         { key: "pay", n: o.orders.pendingPayment, icon: Wallet, tone: "amber" as const, href: "/admin/orders?status=PENDING_PAYMENT", label: pick("পেমেন্টের অপেক্ষায়", "Awaiting payment") },
         { key: "open", n: o.orders.open, icon: ShoppingBag, tone: "brand" as const, href: "/admin/orders", label: pick("প্রক্রিয়া করতে হবে", "Orders to process") },
         { key: "stock", n: o.products.lowStock, icon: TriangleAlert, tone: "rose" as const, href: "/admin/inventory", label: pick("কম স্টক", "Low stock") },

@@ -28,7 +28,7 @@ const PAYMENT_TRANSITIONS: Readonly<Record<PaymentStatusValue, readonly PaymentS
 /** Transitions that may only be caused by a verified provider signal (webhook or status fetch). */
 const VERIFIED_ONLY: ReadonlySet<PaymentStatusValue> = new Set(["AUTHORIZED", "PAID"]);
 
-export type PaymentTransitionSource = "WEBHOOK" | "STATUS_FETCH" | "SYSTEM" | "ADMIN" | "COD_COLLECTION";
+export type PaymentTransitionSource = "WEBHOOK" | "STATUS_FETCH" | "SYSTEM" | "ADMIN" | "COD_COLLECTION" | "MANUAL_VERIFY";
 
 export function isPaymentStatus(value: unknown): value is PaymentStatusValue {
   return typeof value === "string" && (PAYMENT_STATUSES as readonly string[]).includes(value);
@@ -41,12 +41,13 @@ export function canTransitionPayment(from: PaymentStatusValue, to: PaymentStatus
 /**
  * Whether `source` is allowed to move a payment into `to`.
  * - AUTHORIZED/PAID: only WEBHOOK or STATUS_FETCH (verified provider data), or COD_COLLECTION
- *   (staff records cash collected on delivery for a COD order).
+ *   (staff records cash collected on delivery for a COD order), or MANUAL_VERIFY (staff confirmed a manual wallet
+ *   "send money" payment in the wallet app).
  * - Everything else: any server-side source.
  */
 export function sourceMayApply(to: PaymentStatusValue, source: PaymentTransitionSource): boolean {
   if (!VERIFIED_ONLY.has(to)) return true;
-  return source === "WEBHOOK" || source === "STATUS_FETCH" || source === "COD_COLLECTION";
+  return source === "WEBHOOK" || source === "STATUS_FETCH" || source === "COD_COLLECTION" || source === "MANUAL_VERIFY";
 }
 
 export function isPaidLike(status: PaymentStatusValue): boolean {

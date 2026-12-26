@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm, useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { toast } from "@/lib/toast";
-import { Lock, ShoppingBag, UserRound } from "lucide-react";
+import { Check, Lock, ShoppingBag, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
@@ -14,7 +14,7 @@ import { AddressFields } from "@/components/forms/address-fields";
 import { FormField } from "@/components/forms/form-field";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { resolveCartLines, type ResolvedLine } from "@/lib/cart";
-import { standardDeliveryDescription } from "@/lib/checkout";
+import { normalizePhone, standardDeliveryDescription } from "@/lib/checkout";
 import { IS_DEMO } from "@/config/app-mode";
 import { FormError } from "@/components/forms/form-error";
 import { callApi, errorMessage, orderRequest } from "@/services/backend.service";
@@ -39,6 +39,7 @@ import {
 import { formatCount, formatPrice } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { paymentOptionText } from "./payment-labels";
+import { AdvanceWalletPicker, isWalletKey, PaymentMark, WalletMark, WalletPaymentPanel } from "./wallet-payment";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/stores/auth-store";
 import { useCartStore } from "@/stores/cart-store";
@@ -59,18 +60,44 @@ function apiCheckoutSchema(locale: "bn" | "en") {
     walletNumber: z.string(),
     cardLast4: z.string(),
     cardholderName: z.string(),
+    // Send-money proof (bKash / Nagad / Rocket, or the cash-on-delivery advance); checked in onSubmit because it depends on the choice.
+    proofWallet: z.string(),
+    proofSenderNumber: z.string(),
+    proofTrxId: z.string(),
   });
 }
 
 /** Form values in both modes (demo narrows delivery/payment to its fixed option lists). */
-type FormValues = Omit<CheckoutValues, "deliveryMethod" | "paymentMethod"> & { deliveryMethod: string; paymentMethod: string };
+type FormValues = Omit<CheckoutValues, "deliveryMethod" | "paymentMethod"> & {
+  deliveryMethod: string;
+  paymentMethod: string;
+  proofWallet: string;
+  proofSenderNumber: string;
+  proofTrxId: string;
+};
 
 interface CheckoutOptions {
   delivery: Array<{ value: string; label: string; description: string; fee?: number }>;
-  payment: Array<{ value: string; label: string; description: string }>;
+  payment: PaymentOption[];
 }
 
-const FORM_FIELDS = ["fullName", "phone", "email", "division", "district", "upazila", "addressLine", "deliveryMethod", "paymentMethod"] as const;
+const FORM_FIELDS = [
+  "fullName",
+  "phone",
+  "email",
+  "division",
+  "district",
+  "upazila",
+  "addressLine",
+  "deliveryMethod",
+  "paymentMethod",
+  "proofWallet",
+  "proofSenderNumber",
+  "proofTrxId",
+] as const;
+
+const SENDER_NUMBER = /^01[3-9]\d{8,9}$/;
+const TRX_ID = /^[A-Z0-9]{6,20}$/;
 
 export function CheckoutView({ products }: { products: Product[] }) {
   const hydrated = useIsHydrated();
@@ -176,11 +203,15 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
       walletNumber: "",
       cardLast4: "",
       cardholderName: "",
+      proofWallet: options.payment.find((o) => o.value === "cod")?.advance?.wallets[0]?.method ?? "bkash",
+      proofSenderNumber: "",
+      proofTrxId: "",
     },
   });
 
   const deliveryMethod = useWatch({ control: form.control, name: "deliveryMethod" });
   const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
+  const proofWallet = useWatch({ control: form.control, name: "proofWallet" });
   // No quote while the order is being placed or once it exists: POST /orders empties the server cart, so a quote sent in
   // that window (a debounced one firing, or the coupon change when the local cart is cleared) gets a 422 for an empty cart.
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -198,6 +229,19 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
   };
   const shippingKnown = IS_DEMO || Boolean(quote.value);
 
+  // Send money (bKash / Nagad / Rocket): the whole order, or only the delivery charge of a cash-on-delivery order.
+  const selectedPayment = options.payment.find((o) => o.value === paymentMethod);
+  const manualWallet = !IS_DEMO && selectedPayment?.manual && isWalletKey(selectedPayment.value) ? selectedPayment : null;
+  const advanceOption = !IS_DEMO && selectedPayment?.value === "cod" ? selectedPayment.advance : undefined;
+  const advanceWallet = advanceOption ? (advanceOption.wallets.find((w) => w.method === proofWallet) ?? advanceOption.wallets[0]) : undefined;
+  const advanceDue = Boolean(advanceWallet) && shippingKnown && totals.shipping > 0;
+  const proofFields = {
+    senderNumber: form.register("proofSenderNumber"),
+    trxId: form.register("proofTrxId"),
+    senderError: form.formState.errors.proofSenderNumber?.message,
+    trxError: form.formState.errors.proofTrxId?.message,
+  };
+
   const onSubmit = form.handleSubmit(async (values) => {
     if (IS_DEMO) {
       let order: Order;
@@ -214,11 +258,30 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
       return;
     }
 
+    // The send-money proof is checked here (not in the schema) because whether it is needed depends on the payment choice.
+    let proof: { wallet?: string; senderNumber: string; trxId: string } | undefined;
+    if (manualWallet || (advanceDue && advanceWallet)) {
+      const senderNumber = normalizePhone(values.proofSenderNumber ?? "");
+      const trxId = (values.proofTrxId ?? "").replace(/\s+/g, "").toUpperCase();
+      let invalid = false;
+      if (!SENDER_NUMBER.test(senderNumber)) {
+        form.setError("proofSenderNumber", { type: "validate", message: pick("আপনার নম্বর সঠিকভাবে লিখুন (01XXXXXXXXX)", "Enter your number correctly (01XXXXXXXXX)") }, { shouldFocus: true });
+        invalid = true;
+      }
+      if (!TRX_ID.test(trxId)) {
+        form.setError("proofTrxId", { type: "validate", message: pick("TrxID লিখুন (৬–২০টি অক্ষর বা সংখ্যা)", "Enter the TrxID (6–20 letters or digits)") }, { shouldFocus: !invalid });
+        invalid = true;
+      }
+      if (invalid) return;
+      proof = { ...(advanceDue && advanceWallet ? { wallet: advanceWallet.method } : {}), senderNumber, trxId };
+    }
+
     const payload = {
       customer: { fullName: values.fullName, phone: values.phone, email: values.email },
       shippingAddress: { fullName: values.fullName, phone: values.phone, division: values.division, district: values.district, upazila: values.upazila, addressLine: values.addressLine },
       shippingMethodId: values.deliveryMethod,
       paymentMethod: values.paymentMethod,
+      ...(proof ? { proof } : {}),
       ...(couponCode ? { couponCode } : {}),
       ...(quote.value ? { expectedTotal: quote.value.total } : {}),
     };
@@ -232,7 +295,8 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
       void refreshFromServer();
       toast.success(pick("অর্ডার সফলভাবে দেওয়া হয়েছে", "Order placed successfully"), { description: `${pick("অর্ডার নম্বর", "Order number")}: ${order.orderNumber}` });
       const successUrl = `/checkout/success?order=${encodeURIComponent(order.orderNumber)}`;
-      if (values.paymentMethod.toLowerCase() !== "cod") {
+      // Cash on delivery and send money have no payment page: the proof already went with the order.
+      if (values.paymentMethod.toLowerCase() !== "cod" && !manualWallet) {
         try {
           const redirect = await startPayment(order.orderNumber, accessToken);
           if (redirect) {
@@ -257,6 +321,9 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
         "customer.fullName": "fullName",
         "customer.phone": "phone",
         "customer.email": "email",
+        "proof.senderNumber": "proofSenderNumber",
+        "proof.trxId": "proofTrxId",
+        "proof.wallet": "proofWallet",
       });
       if (!mapped) form.setError("root", { message: errorMessage(error) });
     }
@@ -348,17 +415,51 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
             <h2 id="payment-title" className="text-base font-bold text-ink-900">{pick("পেমেন্ট পদ্ধতি", "Payment method")}</h2>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label={pick("পেমেন্ট পদ্ধতি", "Payment method")}>
               {options.payment.map((option) => (
-                <OptionCard
+                <PaymentChoice
                   key={option.value}
-                  name="paymentMethod"
-                  value={option.value}
+                  option={option}
                   label={paymentOptionText(option.value, "label", option.label, locale)}
                   description={paymentOptionText(option.value, "description", option.description, locale)}
+                  badge={option.advance ? pick("ডেলিভারি চার্জ আগে পাঠাতে হবে", "Delivery charge paid in advance") : undefined}
                   register={form.register}
                   checked={paymentMethod === option.value}
                 />
               ))}
             </div>
+
+            {manualWallet && isWalletKey(manualWallet.value) && manualWallet.manual ? (
+              <div className="mt-5">
+                <WalletPaymentPanel wallet={manualWallet.value} receiver={manualWallet.manual.receiver} amount={totals.total} mode="full" money={money} fields={proofFields} />
+              </div>
+            ) : null}
+
+            {advanceOption && advanceWallet && isWalletKey(advanceWallet.method) ? (
+              <div className="mt-5 space-y-4">
+                {advanceDue ? (
+                  <>
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-ink-900">{pick("কোন ওয়ালেটে ডেলিভারি চার্জ পাঠাবেন?", "Which wallet will you send the delivery charge with?")}</p>
+                      <AdvanceWalletPicker wallets={advanceOption.wallets} value={advanceWallet.method} onChange={(method) => form.setValue("proofWallet", method)} />
+                    </div>
+                    <WalletPaymentPanel
+                      wallet={advanceWallet.method}
+                      receiver={advanceWallet.receiver}
+                      amount={totals.shipping}
+                      mode="advance"
+                      remaining={Math.max(0, totals.total - totals.shipping)}
+                      money={money}
+                      fields={proofFields}
+                    />
+                  </>
+                ) : (
+                  <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-900" role="status">
+                    {!shippingKnown
+                      ? pick("ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ আগে বিকাশ/নগদ/রকেটে পাঠাতে হয়। ঠিকানা দিলে পরিমাণ ও পাঠানোর নিয়ম এখানে দেখাবে।", "With cash on delivery the delivery charge is sent first by bKash / Nagad / Rocket. Add your address and the amount and steps appear here.")
+                      : pick("এই অর্ডারে ডেলিভারি চার্জ নেই, তাই অগ্রিম পাঠাতে হবে না। পুরো টাকা পণ্য হাতে পেয়ে দিন।", "This order has no delivery charge, so nothing to send in advance. Pay the full amount on delivery.")}
+                  </p>
+                )}
+              </div>
+            ) : null}
 
             {IS_DEMO && (paymentMethod === "bkash" || paymentMethod === "nagad") ? (
               <div className="mt-5 rounded-xl bg-white/50 p-4">
@@ -430,6 +531,45 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
         </aside>
       </form>
     </FormProvider>
+  );
+}
+
+/** A payment method tile: brand mark, name, one-line description and a selected tick. */
+function PaymentChoice({
+  option,
+  label,
+  description,
+  badge,
+  checked,
+  register,
+}: {
+  option: PaymentOption;
+  label: string;
+  description: string;
+  badge?: string;
+  checked: boolean;
+  register: UseFormRegister<FormValues>;
+}) {
+  const id = `paymentMethod-${option.value}`;
+  return (
+    <label
+      htmlFor={id}
+      className={cn(
+        "relative flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition focus-within:ring-2 focus-within:ring-brand-400",
+        checked ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-white/70 bg-white/60 backdrop-blur-md hover:border-brand-300",
+      )}
+    >
+      <input id={id} type="radio" value={option.value} className="sr-only" {...register("paymentMethod")} />
+      {isWalletKey(option.value) ? <WalletMark wallet={option.value} /> : <PaymentMark kind={option.value === "cod" ? "cod" : "gateway"} />}
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-ink-900">{label}</span>
+        <span className="mt-0.5 block text-xs text-ink-600">{description}</span>
+        {badge ? <span className="mt-1.5 inline-flex rounded-full bg-promo-100 px-2 py-0.5 text-[11px] font-semibold text-promo-800">{badge}</span> : null}
+      </span>
+      <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-full border", checked ? "border-brand-600 bg-brand-600 text-white" : "border-ink-300 bg-white")}>
+        {checked ? <Check className="size-3" /> : null}
+      </span>
+    </label>
   );
 }
 

@@ -23,6 +23,8 @@ import {
   type RefundResult,
   type VerifiedWebhookEvent,
 } from "./providers/payment-provider";
+import { isManualWalletProvider, type ManualWalletAdapter } from "./providers/manual-wallet.provider";
+import { readSetting } from "../settings/setting-reader";
 import type { SandboxPaymentProvider } from "./providers/sandbox.provider";
 import type { SslcommerzPaymentProvider } from "./providers/sslcommerz.provider";
 
@@ -37,6 +39,10 @@ export interface PaymentMethodView {
   reason?: string;
   /** true for simulated (sandbox) providers: no real money moves. */
   simulated: boolean;
+  /** Manual wallet "send money": the store's number the customer sends to. */
+  manual?: { receiver: string; accountType: "personal" };
+  /** COD only: the delivery charge is paid in advance by one of these wallets. */
+  advance?: { mode: "delivery"; wallets: Array<{ method: string; provider: string; name: string; receiver: string }> };
 }
 
 export interface InitiateView {
@@ -48,11 +54,12 @@ export interface InitiateView {
 
 const METHOD_ORDER: Array<[string, PaymentProviderCode]> = [
   ["cod", "COD"],
-  ["sandbox", "SANDBOX"],
   ["bkash", "BKASH"],
   ["nagad", "NAGAD"],
-  ["card", "STRIPE"],
+  ["rocket", "ROCKET"],
   ["sslcommerz", "SSLCOMMERZ"],
+  ["sandbox", "SANDBOX"],
+  ["card", "STRIPE"],
 ];
 
 export const methodUnavailable = (method: string, reason = "NOT_CONFIGURED") =>
@@ -89,12 +96,36 @@ export class PaymentsService {
     return this.provider("SANDBOX") as SandboxPaymentProvider;
   }
 
+  /** Reloads settings-backed availability (the store's wallet numbers) for every provider that has it. */
+  private async refreshAvailability(): Promise<void> {
+    await Promise.all([...this.byCode.values()].map((p) => p.refresh?.()));
+  }
+
+  /** Forget cached wallet numbers right after the owner changed them in Settings. */
+  invalidateWalletCache(): void {
+    for (const p of this.byCode.values()) (p as Partial<ManualWalletAdapter>).invalidate?.();
+  }
+
+  /** The store's number for a manual wallet provider, or null when it is not set. */
+  walletReceiver(code: PaymentProviderCode): string | null {
+    const p = this.byCode.get(code) as Partial<ManualWalletAdapter> | undefined;
+    return p?.receiverNumber?.() ?? null;
+  }
+
+  /** COD advance mode from Settings ("off" | "delivery"). */
+  async codAdvanceMode(): Promise<"off" | "delivery"> {
+    return (await readSetting(this.prisma, "codAdvanceMode")) === "delivery" ? "delivery" : "off";
+  }
+
   /** GET /payments/methods: every method with its real availability (no fake "enabled"). The sandbox is listed only when enabled. */
-  listMethods(): PaymentMethodView[] {
-    return METHOD_ORDER.filter(([, code]) => this.byCode.has(code))
-      .map(([method, code]) => {
+  async listMethods(): Promise<PaymentMethodView[]> {
+    await this.refreshAvailability();
+    const advanceMode = await this.codAdvanceMode();
+    const views = METHOD_ORDER.filter(([, code]) => this.byCode.has(code))
+      .map(([method, code]): PaymentMethodView => {
         const p = this.provider(code);
         const a = p.availability();
+        const receiver = isManualWalletProvider(code) ? this.walletReceiver(code) : null;
         return {
           method,
           provider: code,
@@ -102,15 +133,26 @@ export class PaymentsService {
           enabled: a.enabled,
           ...(a.enabled ? {} : { reason: a.reason }),
           simulated: code === "SANDBOX",
+          ...(a.enabled && receiver ? { manual: { receiver, accountType: "personal" as const } } : {}),
         };
       })
       .filter((m) => m.enabled || m.provider !== "SANDBOX");
+    if (advanceMode === "delivery") {
+      const wallets = views
+        .filter((m) => m.enabled && m.manual)
+        .map((m) => ({ method: m.method, provider: m.provider, name: m.name, receiver: m.manual!.receiver }));
+      const cod = views.find((m) => m.provider === "COD");
+      // Without any wallet number the advance cannot be paid, so COD is offered without it rather than blocking every order.
+      if (cod && wallets.length > 0) cod.advance = { mode: "delivery", wallets };
+    }
+    return views;
   }
 
   /** Maps the checkout `paymentMethod` to an ENABLED provider or throws 422 PAYMENT_METHOD_UNAVAILABLE. */
-  resolveForCheckout(method: string): PaymentProviderCode {
+  async resolveForCheckout(method: string): Promise<PaymentProviderCode> {
     const code = PAYMENT_METHOD_TO_PROVIDER[method];
     if (!code || !this.byCode.has(code)) throw methodUnavailable(method, "UNKNOWN_METHOD");
+    await this.provider(code).refresh?.();
     const a = this.provider(code).availability();
     if (!a.enabled) throw methodUnavailable(method, a.reason);
     return code;
@@ -140,6 +182,8 @@ export class PaymentsService {
         view: { orderNumber: order.orderNumber, provider, status, ...(redirectUrl ? { redirectUrl } : {}) } as InitiateView,
       });
       if (provider === "COD") return done((latest?.status ?? "PENDING") as PaymentStatusValue);
+      // Manual wallets have no gateway session: the customer's proof + staff verification decide the payment.
+      if (isManualWalletProvider(provider)) return done((latest?.status ?? "PENDING") as PaymentStatusValue);
       if (
         latest &&
         (latest.status === "PAID" ||
@@ -402,7 +446,13 @@ export class PaymentsService {
     let note: string | undefined;
     if (reported === "PAID") {
       if (order.status === "PENDING_PAYMENT") {
-        await transitionOrder(tx, order, "CONFIRMED", { actorId: actorId ?? null, note: "পেমেন্ট সম্পন্ন হয়েছে (প্রোভাইডার যাচাইকৃত)" });
+        await transitionOrder(tx, order, "CONFIRMED", {
+          actorId: actorId ?? null,
+          note:
+            source === "MANUAL_VERIFY"
+              ? "পেমেন্ট যাচাই করা হয়েছে (সেন্ড মানি, স্টাফ নিশ্চিত করেছেন)"
+              : "পেমেন্ট সম্পন্ন হয়েছে (প্রোভাইডার যাচাইকৃত)",
+        });
       } else if (order.status === "CANCELLED") {
         await tx.refund.create({
           data: {
@@ -545,6 +595,8 @@ export class PaymentsService {
     let remote: { status: PaymentStatusValue | "UNKNOWN"; amountPaisa?: number; error?: string };
     let fetched: FetchStatusResult | null = null;
     if (payment.provider === "COD") remote = { status: "UNKNOWN", error: "COD has no remote ledger; compare with courier cash reports" };
+    else if (isManualWalletProvider(payment.provider))
+      remote = { status: "UNKNOWN", error: "Manual wallet payment: check the TrxID in the wallet app, then verify the proof" };
     else {
       try {
         const r = await adapter.fetchStatus(payment.id, payment.providerReference, { acceptRisk: opts.acceptRisk });
@@ -621,7 +673,8 @@ export class PaymentsService {
         details: { paid: paisaToTaka(paid), alreadyRefundedOrPending: paisaToTaka(committed) },
       });
     }
-    const manual = payment.provider === "COD";
+    // Cash and manual wallets are returned by staff outside the system (cash / send money back) and recorded here.
+    const manual = payment.provider === "COD" || isManualWalletProvider(payment.provider);
     const refund = await tx.refund.create({
       data: {
         orderId: input.orderId,

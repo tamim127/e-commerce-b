@@ -9,7 +9,7 @@ export type SettingValue = string | number | boolean | null;
 export type SettingsValues = Record<string, SettingValue>;
 export type Draft = Record<string, string>;
 
-export type FieldKind = "text" | "email" | "url" | "httpsUrl" | "tel" | "whatsapp" | "couponCode" | "int" | "bool" | "enum";
+export type FieldKind = "text" | "email" | "url" | "httpsUrl" | "tel" | "whatsapp" | "wallet" | "couponCode" | "int" | "bool" | "enum";
 
 export interface FieldDef {
   key: string;
@@ -30,6 +30,11 @@ export interface FieldGroup {
   description: string;
   fields: FieldDef[];
 }
+
+export const COD_ADVANCE_OPTIONS = [
+  { value: "off", label: "লাগবে না (সম্পূর্ণ ক্যাশ অন ডেলিভারি)" },
+  { value: "delivery", label: "ডেলিভারি চার্জ আগে বিকাশ/নগদ/রকেটে পাঠাতে হবে" },
+];
 
 export const FESTIVAL_THEME_OPTIONS = [
   { value: "none", label: "কোনো থিম নয়" },
@@ -66,6 +71,16 @@ export const SETTINGS_GROUPS: FieldGroup[] = [
       { key: "chatMessengerUrl", label: "Messenger লিংক", kind: "httpsUrl", max: 300, hint: "যেমন https://m.me/yourpage" },
       { key: "chatWhatsappNumber", label: "WhatsApp নম্বর", kind: "whatsapp", max: 20, hint: "দেশের কোডসহ, যেমন 8801712345678" },
       { key: "chatPhone", label: "কল করার নম্বর", kind: "tel", max: 20 },
+    ],
+  },
+  {
+    title: "পেমেন্ট (বিকাশ / নগদ / রকেট সেন্ড মানি)",
+    description: "ক্রেতারা আপনার নম্বরে Send Money করে TrxID দেবেন; আপনি ওয়ালেট অ্যাপে মিলিয়ে অর্ডারের পাতা থেকে যাচাই করবেন। যে ওয়ালেটের নম্বর খালি, সেটি চেকআউটে দেখানো হবে না।",
+    fields: [
+      { key: "walletBkashNumber", label: "বিকাশ নম্বর (পার্সোনাল)", kind: "wallet", max: 20, hint: "যে নম্বরে টাকা আসবে, যেমন 01712345678" },
+      { key: "walletNagadNumber", label: "নগদ নম্বর (পার্সোনাল)", kind: "wallet", max: 20, hint: "খালি = নগদ দেখানো হবে না" },
+      { key: "walletRocketNumber", label: "রকেট নম্বর (পার্সোনাল)", kind: "wallet", max: 20, hint: "খালি = রকেট দেখানো হবে না" },
+      { key: "codAdvanceMode", label: "ক্যাশ অন ডেলিভারিতে অগ্রিম", kind: "enum", options: COD_ADVANCE_OPTIONS, hint: "“ডেলিভারি চার্জ আগে” বেছে নিলে ক্যাশ অন ডেলিভারির ক্রেতাকে শুধু ডেলিভারি চার্জ আগে পাঠাতে হবে, বাকি টাকা পণ্য হাতে পেয়ে। অন্তত একটি ওয়ালেটের নম্বর দেওয়া থাকতে হবে।" },
     ],
   },
   {
@@ -164,6 +179,11 @@ export function parseField(key: string, text: string): { value: SettingValue; er
     case "whatsapp": {
       const digits = normaliseDigits(t).replace(/[\s-]/g, "").replace(/^\+/, "");
       if (digits !== "" && !/^[1-9][0-9]{9,14}$/.test(digits)) return { value: digits, error: "দেশের কোডসহ নম্বর দিন, যেমন 8801712345678।" };
+      return { value: digits };
+    }
+    case "wallet": {
+      const digits = normaliseDigits(t).replace(/[\s-]/g, "").replace(/^\+?880/, "0");
+      if (digits !== "" && !/^01[3-9][0-9]{8,9}$/.test(digits)) return { value: digits, error: "সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।" };
       return { value: digits };
     }
     case "httpsUrl":

@@ -293,6 +293,10 @@ export interface PaymentMethodDto {
   description?: string | null;
   enabled?: boolean;
   provider?: string;
+  /** Manual wallet (bKash / Nagad / Rocket send money): the store's number customers send to. */
+  manual?: { receiver: string; accountType?: string };
+  /** Cash on delivery only: the delivery charge is paid in advance with one of these wallets. */
+  advance?: { mode: "delivery"; wallets: Array<{ method: string; provider?: string; name: string; receiver: string }> };
 }
 
 export interface QuoteAddressDto {
@@ -374,6 +378,18 @@ export interface OrderDto {
   statusLabel?: string;
   placedAt?: string;
   customer?: { fullName: string; email?: string | null; phone: string } | null;
+  paymentProofs?: Array<{
+    id: string;
+    purpose: "FULL_PAYMENT" | "DELIVERY_ADVANCE";
+    wallet: "BKASH" | "NAGAD" | "ROCKET";
+    amount: number | string;
+    senderNumber: string;
+    receiverNumber: string;
+    trxId: string;
+    status: "SUBMITTED" | "VERIFIED" | "REJECTED";
+    reviewNote?: string | null;
+    createdAt: string;
+  }>;
 }
 
 /** `POST /orders/track` response (masked public view). */

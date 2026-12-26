@@ -47,7 +47,7 @@ function Field({ f, value, error, onChange }: { f: FieldDef; value: string; erro
       ) : (
         <TextField
           label={label}
-          type={f.kind === "email" ? "email" : f.kind === "url" || f.kind === "httpsUrl" ? "url" : f.kind === "tel" || f.kind === "whatsapp" ? "tel" : "text"}
+          type={f.kind === "email" ? "email" : f.kind === "url" || f.kind === "httpsUrl" ? "url" : f.kind === "tel" || f.kind === "whatsapp" || f.kind === "wallet" ? "tel" : "text"}
           value={value}
           maxLength={f.max}
           hint={hint}

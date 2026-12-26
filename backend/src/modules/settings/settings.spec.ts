@@ -105,7 +105,12 @@ describe("SettingsService.update", () => {
       $transaction: jest.fn().mockResolvedValue([]),
     };
     const audit = { record: jest.fn().mockResolvedValue(undefined) };
-    const svc = new SettingsService(prisma as never, audit as never);
+    const svc = new SettingsService(
+      prisma as never,
+      audit as never,
+      { notify: jest.fn() } as never,
+      { invalidateWalletCache: jest.fn() } as never,
+    );
     return { svc, prisma, audit };
   }
 

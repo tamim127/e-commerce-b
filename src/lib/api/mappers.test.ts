@@ -246,4 +246,23 @@ describe("payment methods", () => {
     expect(list.map((m) => m.value)).toEqual(["cod", "sandbox"]);
     expect(list[1].description).toContain("স্যান্ডবক্স");
   });
+
+  it("passes through the manual wallets (send money) and the COD delivery advance", async () => {
+    const { mapPaymentMethods } = await import("./mappers");
+    const list = mapPaymentMethods([
+      {
+        method: "cod",
+        provider: "COD",
+        name: "ক্যাশ অন ডেলিভারি",
+        enabled: true,
+        advance: { mode: "delivery", wallets: [{ method: "bkash", provider: "BKASH", name: "bKash", receiver: "01711111111" }] },
+      },
+      { method: "bkash", provider: "BKASH", name: "bKash", enabled: true, manual: { receiver: "01711111111", accountType: "personal" } },
+      { method: "rocket", provider: "ROCKET", name: "Rocket", enabled: false, reason: "NOT_CONFIGURED" },
+    ]);
+    expect(list.map((m) => m.value)).toEqual(["cod", "bkash"]);
+    expect(list[0].advance?.wallets).toEqual([{ method: "bkash", name: "bKash", receiver: "01711111111" }]);
+    expect(list[1].manual).toEqual({ receiver: "01711111111" });
+    expect(list[1].description).toContain("TrxID");
+  });
 });

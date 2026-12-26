@@ -8,6 +8,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { paisaToTaka, toPaisa } from "../checkout/domain/totals";
 import { AdminPaymentListQueryDto } from "../orders/dto/orders.dto";
 import { safeEqualString } from "./domain/webhook-signature";
+import { PaymentProofsService } from "./payment-proofs.service";
 import { PaymentsService } from "./payments.service";
 import { PAYMENT_PROVIDER_CODES, type PaymentProviderCode } from "./providers/payment-provider";
 
@@ -16,6 +17,14 @@ export class ReconcileDto {
   @IsOptional()
   @IsBoolean()
   acceptRisk?: boolean;
+}
+
+export class RejectProofDto {
+  /** Shown to the customer, e.g. "TrxID পাওয়া যায়নি". */
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  note?: string;
 }
 
 export class SandboxCompleteDto {
@@ -182,7 +191,29 @@ ${
 @ApiCookieAuth("kb_session")
 @Controller("admin/payments")
 export class AdminPaymentsController {
-  constructor(private readonly payments: PaymentsService) {}
+  constructor(
+    private readonly payments: PaymentsService,
+    private readonly proofs: PaymentProofsService,
+  ) {}
+
+  @Post("proofs/:id/verify")
+  @HttpCode(200)
+  @RequirePermissions("payments:read", "orders:write")
+  @ApiOperation({
+    summary:
+      "Staff confirmed the send-money payment in the wallet app: marks a full payment PAID (and confirms the order) or a delivery advance verified",
+  })
+  verifyProof(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.proofs.verify(id, user.id);
+  }
+
+  @Post("proofs/:id/reject")
+  @HttpCode(200)
+  @RequirePermissions("payments:read", "orders:write")
+  @ApiOperation({ summary: "Staff could not find the send-money payment: the customer can send a new proof" })
+  rejectProof(@Param("id", ParseUUIDPipe) id: string, @Body() dto: RejectProofDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.proofs.reject(id, user.id, dto.note);
+  }
 
   @Get()
   @RequirePermissions("payments:read")

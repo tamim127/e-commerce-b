@@ -15,6 +15,7 @@ import { useAdminI18n } from "../admin-i18n";
 import { useCan } from "../admin-context";
 import { ConfirmDialog } from "../confirm-dialog";
 import { PaymentActions } from "./payment-actions";
+import { PaymentProofsCard } from "./payment-proofs-card";
 import { ShipmentPanel } from "./shipment-panel";
 import { RequirePermission } from "../require-permission";
 import { Card, CheckboxField, DefinitionList, ErrorState, LoadingState, PageHeader, SelectField, StatusBadge, Table, Td, TextAreaField, TextField, Th } from "../ui";
@@ -155,6 +156,8 @@ function OrderDetail() {
               <Row label={pick("সর্বমোট", "Grand total")} value={taka(order.total)} strong />
             </dl>
           </Card>
+
+          {order.paymentProofs && order.paymentProofs.length > 0 ? <PaymentProofsCard proofs={order.paymentProofs} canReview={canReconcile} onDone={reload} /> : null}
 
           <Card title={pick("পেমেন্ট", "Payment")}>
             {order.payments.length === 0 ? (

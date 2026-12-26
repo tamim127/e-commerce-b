@@ -40,6 +40,23 @@ export function orderOutcome(input: {
     };
   }
   const awaitingPayment = orderStatus === "pending";
+  // bKash / Nagad / Rocket "send money": the customer already paid; staff check the TrxID before the order is confirmed.
+  if (["bkash", "nagad", "rocket"].includes(paymentMethod) && payment !== "paid" && payment !== "refunded" && payment !== "partially_refunded") {
+    if (payment === "failed" || payment === "cancelled") {
+      return {
+        tone: "problem",
+        heading: t("পেমেন্ট যাচাই করা যায়নি", "We could not verify the payment"),
+        summary: t("আপনার অর্ডার সংরক্ষিত আছে। নিচে সঠিক নম্বর ও TrxID দিয়ে আবার পাঠান।", "Your order is saved. Send your number and the correct TrxID again below."),
+        canRetryPayment: false,
+      };
+    }
+    return {
+      tone: "waiting",
+      heading: t("পেমেন্টের তথ্য পাঠানো হয়েছে, যাচাই চলছে", "Payment details received, we are checking them"),
+      summary: t("আমরা আপনার TrxID মিলিয়ে দেখছি। যাচাই হলেই অর্ডার নিশ্চিত হবে।", "We are checking your TrxID. Your order is confirmed as soon as it is verified."),
+      canRetryPayment: false,
+    };
+  }
   switch (payment) {
     case "paid":
       return {

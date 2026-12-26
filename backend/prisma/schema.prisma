@@ -80,6 +80,27 @@ enum PaymentProvider {
   SSLCOMMERZ
   BKASH
   NAGAD
+  ROCKET
+}
+
+/// Mobile wallets used for manual "send money" payments (no merchant account: the customer sends money to the owner's number).
+enum PaymentWallet {
+  BKASH
+  NAGAD
+  ROCKET
+}
+
+enum PaymentProofPurpose {
+  /// The whole order is paid by send money; the order waits for staff to verify it.
+  FULL_PAYMENT
+  /// Cash on delivery order whose delivery charge is paid in advance by send money.
+  DELIVERY_ADVANCE
+}
+
+enum PaymentProofStatus {
+  SUBMITTED
+  VERIFIED
+  REJECTED
 }
 
 enum RefundStatus {
@@ -650,6 +671,7 @@ model Order {
   couponRedemptions CouponRedemption[]
   reviews           Review[]
   shipments         Shipment[]
+  paymentProofs     PaymentProof[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -736,6 +758,35 @@ model OrderStatusHistory {
 }
 
 // ───────────────────────────── Payments ─────────────────────────────
+
+/// A customer's claim "I sent the money": wallet, amount, sender number and TrxID. Staff verify it in their wallet app.
+model PaymentProof {
+  id             String              @id @default(uuid()) @db.Uuid
+  orderId        String              @map("order_id") @db.Uuid
+  paymentId      String?             @map("payment_id") @db.Uuid
+  purpose        PaymentProofPurpose
+  wallet         PaymentWallet
+  amount         Decimal             @db.Decimal(12, 2)
+  /// The customer's own wallet number the money came from.
+  senderNumber   String              @map("sender_number") @db.VarChar(20)
+  /// The store's wallet number shown at checkout (kept so a later number change does not rewrite history).
+  receiverNumber String              @map("receiver_number") @db.VarChar(20)
+  /// Wallet transaction id, upper case. One TrxID can be used once per wallet.
+  trxId          String              @map("trx_id") @db.VarChar(40)
+  status         PaymentProofStatus  @default(SUBMITTED)
+  reviewNote     String?             @map("review_note") @db.VarChar(300)
+  reviewedById   String?             @map("reviewed_by_id") @db.Uuid
+  reviewedAt     DateTime?           @map("reviewed_at") @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([wallet, trxId])
+  @@index([orderId])
+  @@index([status, createdAt])
+  @@map("payment_proofs")
+}
 
 model Payment {
   id                String          @id @default(uuid()) @db.Uuid

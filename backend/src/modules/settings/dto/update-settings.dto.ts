@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsBoolean, IsEmail, IsIn, IsInt, IsOptional, IsString, IsUrl, Matches, Max, MaxLength, Min, ValidateIf } from "class-validator";
-import { FESTIVAL_THEMES } from "../settings.registry";
+import { COD_ADVANCE_MODES, FESTIVAL_THEMES } from "../settings.registry";
 
 const trim = ({ value }: { value: unknown }) => (typeof value === "string" ? value.trim() : value);
 /** Empty string clears a value; validators below only run for non-empty strings. */
@@ -17,6 +17,9 @@ const DAYS_MSG = "০ থেকে ৬০ দিনের মধ্যে দি
 const present = (_: object, v: unknown) => v !== undefined;
 /** WhatsApp: keep digits only (spaces, hyphens and a leading + are dropped). */
 const digitsOnly = ({ value }: { value: unknown }) => (typeof value === "string" ? value.replace(/[\s-]/g, "").replace(/^\+/, "") : value);
+/** Store wallet number: a Bangladeshi mobile number, 11 digits (12 for Rocket, which adds a check digit). */
+const WALLET_NUMBER = /^01[3-9][0-9]{8,9}$/;
+const WALLET_NUMBER_MSG = "সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।";
 const upper = ({ value }: { value: unknown }) => (typeof value === "string" ? value.trim().toUpperCase() : value);
 
 /** Partial update: only the keys present are changed. Unknown keys are rejected by the global ValidationPipe. */
@@ -180,6 +183,38 @@ export class UpdateSettingsDto {
   @Min(0, { message: DAYS_MSG })
   @Max(60, { message: DAYS_MSG })
   deliveryOutsideDhakaMaxDays?: number;
+
+  @ApiPropertyOptional({ description: "Store bKash number customers send money to (11-12 digits); empty turns the wallet off" })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @Matches(WALLET_NUMBER, { message: WALLET_NUMBER_MSG })
+  walletBkashNumber?: string;
+
+  @ApiPropertyOptional({ description: "Store Nagad number customers send money to; empty turns the wallet off" })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @Matches(WALLET_NUMBER, { message: WALLET_NUMBER_MSG })
+  walletNagadNumber?: string;
+
+  @ApiPropertyOptional({ description: "Store Rocket number customers send money to; empty turns the wallet off" })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @ValidateIf(nonEmpty)
+  @Matches(WALLET_NUMBER, { message: WALLET_NUMBER_MSG })
+  walletRocketNumber?: string;
+
+  @ApiPropertyOptional({
+    enum: COD_ADVANCE_MODES,
+    description: "delivery = cash on delivery orders pay the delivery charge in advance by wallet send money",
+  })
+  @ValidateIf(present)
+  @IsIn(COD_ADVANCE_MODES as unknown as string[], { message: "তালিকা থেকে বেছে নিন।" })
+  codAdvanceMode?: (typeof COD_ADVANCE_MODES)[number];
 
   @ApiPropertyOptional({ enum: FESTIVAL_THEMES })
   @ValidateIf(present)

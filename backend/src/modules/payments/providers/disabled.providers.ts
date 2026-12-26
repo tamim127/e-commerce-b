@@ -44,17 +44,3 @@ export class StripePaymentProvider extends NotConfiguredProvider {
   readonly displayName = "ডেবিট / ক্রেডিট কার্ড (Stripe)";
   protected readonly env = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PUBLISHABLE_KEY"];
 }
-
-@Injectable()
-export class BkashPaymentProvider extends NotConfiguredProvider {
-  readonly code = "BKASH" as const;
-  readonly displayName = "bKash";
-  protected readonly env = ["BKASH_APP_KEY", "BKASH_APP_SECRET", "BKASH_USERNAME", "BKASH_PASSWORD", "BKASH_BASE_URL"];
-}
-
-@Injectable()
-export class NagadPaymentProvider extends NotConfiguredProvider {
-  readonly code = "NAGAD" as const;
-  readonly displayName = "Nagad";
-  protected readonly env = ["NAGAD_MERCHANT_ID", "NAGAD_MERCHANT_PRIVATE_KEY", "NAGAD_PG_PUBLIC_KEY", "NAGAD_BASE_URL"];
-}

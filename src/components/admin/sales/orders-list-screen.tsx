@@ -32,6 +32,7 @@ function OrdersList() {
   const [status, setStatus] = useState(() => initial(params.get("status"), ORDER_STATUSES));
   const [paymentStatus, setPaymentStatus] = useState(() => initial(params.get("paymentStatus"), PAYMENT_STATUSES));
   const [q, setQ] = useState(() => params.get("q") ?? "");
+  const [proofOnly, setProofOnly] = useState(() => params.get("proof") === "SUBMITTED");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
@@ -42,6 +43,7 @@ function OrdersList() {
   const { data, error, loading, reload } = useApiQuery<Page<AdminOrderListItem>>("/admin/orders", {
     status,
     paymentStatus,
+    proof: proofOnly ? "SUBMITTED" : undefined,
     q: debouncedQ.trim(),
     from: from ? dhakaDayStartIso(from) : undefined,
     to: to && !rangeInvalid ? dhakaDayEndIso(to) : undefined,
@@ -53,7 +55,7 @@ function OrdersList() {
     setter(v);
     setPage(1);
   };
-  const filtered = Boolean(status || paymentStatus || q || from || to);
+  const filtered = Boolean(status || paymentStatus || q || from || to || proofOnly);
 
   return (
     <>
@@ -78,6 +80,17 @@ function OrdersList() {
             onChange={reset(setPaymentStatus)}
             options={[{ value: "", label: pick("সব", "All") }, ...PAYMENT_STATUSES.map((s) => ({ value: s, label: tx(PAYMENT_STATUS[s]?.label ?? s) }))]}
           />
+          <button
+            type="button"
+            aria-pressed={proofOnly}
+            onClick={() => {
+              setProofOnly((v) => !v);
+              setPage(1);
+            }}
+            className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${proofOnly ? "border-amber-400 bg-amber-50 text-amber-900" : "border-ink-200 bg-white text-ink-700 hover:border-ink-300"}`}
+          >
+            {pick("TrxID যাচাইয়ের অপেক্ষায়", "Waiting for TrxID check")}
+          </button>
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
             <label htmlFor="orders-from">{pick("থেকে", "From")}</label>
             <input
@@ -105,6 +118,7 @@ function OrdersList() {
               onClick={() => {
                 setStatus("");
                 setPaymentStatus("");
+                setProofOnly(false);
                 setQ("");
                 setFrom("");
                 setTo("");

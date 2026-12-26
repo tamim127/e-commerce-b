@@ -438,6 +438,9 @@ export function mapOrder(dto: OrderDto): Order {
     createdAt: dto.placedAt ?? dto.createdAt,
     timeline: mapTimeline(dto),
     ...(dto.shipment !== undefined ? { shipment: mapShipment(dto.shipment) } : {}),
+    ...(Array.isArray(dto.paymentProofs)
+      ? { paymentProofs: dto.paymentProofs.map((p) => ({ ...p, amount: toNumber(p.amount), reviewNote: p.reviewNote ?? null })) }
+      : {}),
   };
 }
 
@@ -634,6 +637,10 @@ export interface PaymentOption {
   value: string;
   label: string;
   description: string;
+  /** Manual wallet: the store's number the customer sends money to. */
+  manual?: { receiver: string };
+  /** Cash on delivery with the delivery charge paid in advance by one of these wallets. */
+  advance?: { wallets: Array<{ method: string; name: string; receiver: string }> };
 }
 
 export function mapPaymentMethods(list: PaymentMethodDto[] | { items: PaymentMethodDto[] } | null | undefined): PaymentOption[] {
@@ -645,7 +652,17 @@ export function mapPaymentMethods(list: PaymentMethodDto[] | { items: PaymentMet
       return {
         value,
         label: m.label ?? m.name ?? value,
-        description: m.description ?? (m.simulated ? "স্যান্ডবক্স পরীক্ষা — কোনো প্রকৃত লেনদেন হয় না" : value === "cod" ? "পণ্য হাতে পেয়ে টাকা পরিশোধ করুন" : "নিরাপদ পেমেন্ট পেজে পরিশোধ করুন"),
+        description:
+          m.description ??
+          (m.simulated
+            ? "স্যান্ডবক্স পরীক্ষা — কোনো প্রকৃত লেনদেন হয় না"
+            : value === "cod"
+              ? "পণ্য হাতে পেয়ে টাকা পরিশোধ করুন"
+              : m.manual
+                ? "Send Money করে TrxID দিন"
+                : "নিরাপদ পেমেন্ট পেজে পরিশোধ করুন"),
+        ...(m.manual?.receiver ? { manual: { receiver: m.manual.receiver } } : {}),
+        ...(m.advance?.wallets?.length ? { advance: { wallets: m.advance.wallets.map((w) => ({ method: w.method, name: w.name, receiver: w.receiver })) } } : {}),
       };
     });
 }

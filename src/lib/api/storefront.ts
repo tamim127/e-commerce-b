@@ -218,6 +218,8 @@ export interface CreateOrderPayload {
   note?: string;
   /** Total the customer saw; the API answers 422 PRICE_CHANGED when its own total differs. */
   expectedTotal?: number;
+  /** "I sent the money": required for a bKash / Nagad / Rocket order and for the cash-on-delivery delivery advance. */
+  proof?: { wallet?: string; senderNumber: string; trxId: string };
 }
 
 export interface PlacedOrder {
@@ -242,6 +244,15 @@ export const checkoutApi = {
     const dto = await apiFetch<OrderDto>("/orders", { method: "POST", json: payload, idempotencyKey, timeoutMs: 30_000 });
     const token = dto.guestAccessToken ?? dto.accessToken ?? undefined;
     return { order: mapOrder(dto), ...(token ? { accessToken: token } : {}) };
+  },
+  /** A new send-money proof after staff rejected the first one. Returns the updated order. */
+  async submitProof(orderNumber: string, proof: { wallet?: string; senderNumber: string; trxId: string }, accessToken?: string): Promise<Order> {
+    const dto = await apiFetch<OrderDto>("/payments/proof", {
+      method: "POST",
+      json: { orderNumber, ...proof },
+      ...(accessToken ? { headers: { "x-order-token": accessToken } } : {}),
+    });
+    return mapOrder(dto);
   },
   async initiatePayment(orderNumber: string, idempotencyKey: string, accessToken?: string): Promise<PaymentInitiationDto> {
     return apiFetch<PaymentInitiationDto>("/payments/initiate", {

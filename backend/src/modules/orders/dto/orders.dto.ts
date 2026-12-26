@@ -3,7 +3,7 @@ import { Type } from "class-transformer";
 import { IsBoolean, IsDate, IsIn, IsNumber, IsOptional, IsString, IsUUID, Matches, MaxLength, Min, MinLength } from "class-validator";
 import { PageQueryDto } from "../../../common/pagination";
 import { Trim } from "../../../common/transforms";
-import { ToBdPhone } from "../../checkout/dto/checkout.dto";
+import { PaymentProofDto, ToBdPhone } from "../../checkout/dto/checkout.dto";
 import { ORDER_STATUSES } from "../domain/order-state-machine";
 import { BD_PHONE } from "../domain/security";
 import { PAYMENT_STATUSES } from "../../payments/domain/payment-state-machine";
@@ -42,6 +42,15 @@ export class InitiatePaymentDto {
   orderNumber!: string;
 }
 
+export class SubmitProofDto extends PaymentProofDto {
+  @ApiProperty({ example: "KB-261223-7QK2M9" })
+  @Trim()
+  @IsString()
+  @MinLength(4)
+  @MaxLength(32)
+  orderNumber!: string;
+}
+
 export class MyOrdersQueryDto extends PageQueryDto {}
 
 export class AdminOrderListQueryDto extends PageQueryDto {
@@ -54,6 +63,11 @@ export class AdminOrderListQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(PAYMENT_STATUSES)
   paymentStatus?: (typeof PAYMENT_STATUSES)[number];
+
+  @ApiPropertyOptional({ enum: ["SUBMITTED"], description: "Only orders with a send-money proof waiting for staff" })
+  @IsOptional()
+  @IsIn(["SUBMITTED"])
+  proof?: "SUBMITTED";
 
   @ApiPropertyOptional({ description: "Order number, customer name, email or phone" })
   @IsOptional()

@@ -69,8 +69,9 @@ export const PAYMENT_PROVIDER: Record<string, string> = {
   SANDBOX: "স্যান্ডবক্স (পরীক্ষা)",
   STRIPE: "Stripe",
   SSLCOMMERZ: "SSLCommerz",
-  BKASH: "বিকাশ",
-  NAGAD: "নগদ",
+  BKASH: "বিকাশ (সেন্ড মানি)",
+  NAGAD: "নগদ (সেন্ড মানি)",
+  ROCKET: "রকেট (সেন্ড মানি)",
 };
 
 export const PRODUCT_STATUS: Record<string, { label: string; tone: Tone }> = {

@@ -25,6 +25,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Smartphone,
   ShoppingBag,
   ShoppingCart,
   Star,
@@ -97,7 +98,7 @@ const ICONS: Record<AdminIcon, LucideIcon> = {
 interface InboxCounts {
   orders: { open: number; pendingPayment: number };
   products: { lowStock: number };
-  inbox: { newContactMessages: number; pendingReviews: number };
+  inbox: { newContactMessages: number; pendingReviews: number; paymentProofs?: number };
 }
 
 function isActive(pathname: string, href: string) {
@@ -237,6 +238,7 @@ function Notifications({ user }: { user: AdminUser }) {
   if (!allowed) return null;
   const items = data
     ? [
+        { n: data.inbox.paymentProofs ?? 0, icon: Smartphone, href: "/admin/orders?proof=SUBMITTED", label: pick("যাচাইয়ের অপেক্ষায় TrxID", "TrxIDs waiting to be verified"), tone: "text-violet-700 bg-violet-50" },
         { n: data.orders.pendingPayment, icon: Wallet, href: "/admin/orders?status=PENDING_PAYMENT", label: pick("পেমেন্টের অপেক্ষায় অর্ডার", "Orders awaiting payment"), tone: "text-amber-700 bg-amber-50" },
         { n: data.orders.open, icon: ShoppingBag, href: "/admin/orders", label: pick("প্রক্রিয়াধীন অর্ডার", "Open orders to handle"), tone: "text-brand-700 bg-brand-50" },
         { n: data.products.lowStock, icon: TriangleAlert, href: "/admin/inventory", label: pick("কম স্টকের পণ্য", "Low-stock items"), tone: "text-rose-700 bg-rose-50" },

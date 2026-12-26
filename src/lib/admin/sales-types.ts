@@ -54,6 +54,20 @@ export interface OrderPayment {
   createdAt: string;
 }
 
+/** A customer's "I sent the money" proof (bKash / Nagad / Rocket). */
+export interface AdminPaymentProof {
+  id: string;
+  purpose: "FULL_PAYMENT" | "DELIVERY_ADVANCE";
+  wallet: "BKASH" | "NAGAD" | "ROCKET";
+  amount: number;
+  senderNumber: string;
+  receiverNumber: string;
+  trxId: string;
+  status: "SUBMITTED" | "VERIFIED" | "REJECTED";
+  reviewNote: string | null;
+  createdAt: string;
+}
+
 export interface AdminOrderDetail {
   id: string;
   orderNumber: string;
@@ -93,6 +107,7 @@ export interface AdminOrderDetail {
   placedAt: string;
   updatedAt: string;
   payments: OrderPayment[];
+  paymentProofs?: AdminPaymentProof[];
   refunds: { id: string; paymentId: string | null; amount: number; reason: string; status: string; providerRefundId: string | null; processedAt: string | null; createdAt: string }[];
   timeline: { status: string; from: string | null; at: string; note: string | null; actorId: string | null }[];
   allowedTransitions: string[];
@@ -219,9 +234,9 @@ export function isRiskHeld(p: Pick<OrderPayment, "provider" | "status">): boolea
   return p.provider === "SSLCOMMERZ" && p.status === "AUTHORIZED";
 }
 
-/** COD has no remote ledger; every other provider can be compared with its gateway. */
+/** COD and the manual wallets (bKash / Nagad / Rocket send money) have no remote ledger; the others can be compared with their gateway. */
 export function canReconcilePayment(p: Pick<OrderPayment, "provider">): boolean {
-  return p.provider !== "COD";
+  return p.provider !== "COD" && p.provider !== "BKASH" && p.provider !== "NAGAD" && p.provider !== "ROCKET";
 }
 
 /** One-line Bengali summary of a reconcile result, given a status -> label lookup. */

@@ -11,6 +11,30 @@ type StatusTone = "neutral" | "success" | "warning" | "danger" | "info";
  * source string, so the constants stay untouched. Bengali (default) always returns the original text.
  */
 const EN_TEXT: Record<string, string> = {
+  // Manual wallet (bKash / Nagad / Rocket send money) and COD advance
+  "বিকাশ (সেন্ড মানি)": "bKash (send money)",
+  "নগদ (সেন্ড মানি)": "Nagad (send money)",
+  "রকেট (সেন্ড মানি)": "Rocket (send money)",
+  "অর্ডার গ্রহণ করা হয়েছে, পেমেন্ট যাচাইয়ের অপেক্ষায়": "Order received, waiting for payment verification",
+  "অর্ডার গ্রহণ করা হয়েছে (ক্যাশ অন ডেলিভারি, ডেলিভারি চার্জ অগ্রিম যাচাইয়ের অপেক্ষায়)": "Order received (cash on delivery, delivery charge advance awaiting verification)",
+  "পেমেন্ট যাচাই করা হয়েছে (সেন্ড মানি, স্টাফ নিশ্চিত করেছেন)": "Payment verified (send money, confirmed by staff)",
+  "পেমেন্ট যাচাই করা যায়নি। সঠিক TrxID দিয়ে আবার চেষ্টা করুন।": "The payment could not be verified. Try again with the correct TrxID.",
+  "পেমেন্ট (বিকাশ / নগদ / রকেট সেন্ড মানি)": "Payments (bKash / Nagad / Rocket send money)",
+  "ক্রেতারা আপনার নম্বরে Send Money করে TrxID দেবেন; আপনি ওয়ালেট অ্যাপে মিলিয়ে অর্ডারের পাতা থেকে যাচাই করবেন। যে ওয়ালেটের নম্বর খালি, সেটি চেকআউটে দেখানো হবে না।":
+    "Customers send money to your number and give the TrxID; you match it in the wallet app and verify it on the order page. A wallet with an empty number is not shown at checkout.",
+  "বিকাশ নম্বর (পার্সোনাল)": "bKash number (personal)",
+  "নগদ নম্বর (পার্সোনাল)": "Nagad number (personal)",
+  "রকেট নম্বর (পার্সোনাল)": "Rocket number (personal)",
+  "যে নম্বরে টাকা আসবে, যেমন 01712345678": "The number that receives the money, e.g. 01712345678",
+  "খালি = নগদ দেখানো হবে না": "Empty = Nagad is not shown",
+  "খালি = রকেট দেখানো হবে না": "Empty = Rocket is not shown",
+  "ক্যাশ অন ডেলিভারিতে অগ্রিম": "Advance on cash on delivery",
+  "“ডেলিভারি চার্জ আগে” বেছে নিলে ক্যাশ অন ডেলিভারির ক্রেতাকে শুধু ডেলিভারি চার্জ আগে পাঠাতে হবে, বাকি টাকা পণ্য হাতে পেয়ে। অন্তত একটি ওয়ালেটের নম্বর দেওয়া থাকতে হবে।":
+    "With “delivery charge first”, cash-on-delivery customers send only the delivery charge in advance and pay the rest on delivery. At least one wallet number must be set.",
+  "লাগবে না (সম্পূর্ণ ক্যাশ অন ডেলিভারি)": "Not needed (full cash on delivery)",
+  "ডেলিভারি চার্জ আগে বিকাশ/নগদ/রকেটে পাঠাতে হবে": "Delivery charge must be sent first by bKash / Nagad / Rocket",
+  "সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।": "Enter a valid mobile number, e.g. 01712345678.",
+  "TrxID যাচাই করুন": "TrxIDs to verify",
   // System notes, reasons and labels the backend stores in Bengali
   "অর্ডার গ্রহণ করা হয়েছে (ক্যাশ অন ডেলিভারি)": "Order received (cash on delivery)",
   "অর্ডার গ্রহণ করা হয়েছে, পেমেন্টের অপেক্ষায়": "Order received, awaiting payment",

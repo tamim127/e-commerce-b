@@ -1,7 +1,13 @@
 import { canTransitionPayment, isPaidLike, sourceMayApply, statusAfterRefund } from "./payment-state-machine";
 import { safeEqualString, sandboxPageToken, signPayload, verifySignature } from "./webhook-signature";
 import { SandboxPaymentProvider, SANDBOX_SIGNATURE_HEADER } from "../providers/sandbox.provider";
-import { BkashPaymentProvider, NagadPaymentProvider, StripePaymentProvider } from "../providers/disabled.providers";
+import { StripePaymentProvider } from "../providers/disabled.providers";
+import {
+  BkashPaymentProvider,
+  NagadPaymentProvider,
+  RocketPaymentProvider,
+  isManualWalletProvider,
+} from "../providers/manual-wallet.provider";
 import { CodPaymentProvider } from "../providers/cod.provider";
 import { ProviderUnavailableError, WebhookVerificationError } from "../providers/payment-provider";
 
@@ -132,7 +138,7 @@ describe("payment providers", () => {
   });
 
   it("real gateways report NOT_CONFIGURED with required env names and refuse to act", async () => {
-    for (const p of [new StripePaymentProvider(), new BkashPaymentProvider(), new NagadPaymentProvider()]) {
+    for (const p of [new StripePaymentProvider()]) {
       const a = p.availability();
       expect(a).toMatchObject({ enabled: false, reason: "NOT_CONFIGURED" });
       expect(a.requiredEnv.length).toBeGreaterThan(0);
@@ -146,5 +152,41 @@ describe("payment providers", () => {
     const p = new CodPaymentProvider();
     expect(p.availability().enabled).toBe(true);
     expect(await p.initiate()).toEqual({ status: "PENDING" });
+  });
+
+  describe("manual wallets (bKash / Nagad / Rocket send money)", () => {
+    const prismaWith = (value: unknown) =>
+      ({ businessSetting: { findUnique: async () => (value === undefined ? null : { value }) } }) as never;
+
+    it("stay off until the owner enters the wallet number, then offer it", async () => {
+      const off = new BkashPaymentProvider(prismaWith(undefined));
+      await off.refresh();
+      expect(off.availability()).toMatchObject({ enabled: false, reason: "NOT_CONFIGURED" });
+      expect(off.receiverNumber()).toBeNull();
+
+      const on = new NagadPaymentProvider(prismaWith("01712345678"));
+      await on.refresh();
+      expect(on.availability().enabled).toBe(true);
+      expect(on.receiverNumber()).toBe("01712345678");
+      const rocket = new RocketPaymentProvider(prismaWith("017123456789"));
+      await rocket.refresh();
+      expect(rocket.code).toBe("ROCKET");
+      expect(rocket.receiverNumber()).toBe("017123456789");
+    });
+
+    it("never reports PAID itself: initiate and fetchStatus stay PENDING, refunds are staff records", async () => {
+      const p = new BkashPaymentProvider(prismaWith("01712345678"));
+      await p.refresh();
+      expect(await p.initiate()).toEqual({ status: "PENDING" });
+      expect((await p.fetchStatus()).status).toBe("PENDING");
+      expect((await p.refund()).status).toBe("SUCCEEDED");
+      expect(() => p.verifyWebhook()).toThrow(WebhookVerificationError);
+    });
+
+    it("only staff verification may mark a manual payment PAID, and recognises the wallet providers", () => {
+      expect(sourceMayApply("PAID", "MANUAL_VERIFY")).toBe(true);
+      expect(isManualWalletProvider("ROCKET")).toBe(true);
+      expect(isManualWalletProvider("COD")).toBe(false);
+    });
   });
 });

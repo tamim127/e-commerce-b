@@ -85,6 +85,11 @@ export async function loadPlacedOrder(orderNumber: string, signedIn: boolean, si
   return token ? callApi(() => ordersApi.getGuest(orderNumber, token, { signal })) : null;
 }
 
+/** Sends a new send-money proof for an order whose earlier proof was rejected; returns the updated order. */
+export async function submitPaymentProof(orderNumber: string, proof: { wallet?: string; senderNumber: string; trxId: string }): Promise<Order> {
+  return callApi(() => checkoutApi.submitProof(orderNumber, proof, readOrderToken(orderNumber)));
+}
+
 export async function loadPaymentStatus(orderNumber: string, signal?: AbortSignal): Promise<PaymentStatus> {
   const { status } = await callApi(() => checkoutApi.paymentStatus(orderNumber, readOrderToken(orderNumber), { signal }));
   return status;

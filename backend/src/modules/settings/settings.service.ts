@@ -4,6 +4,8 @@ import { AppError } from "@/common/contracts";
 import { PrismaService } from "@/prisma/prisma.service";
 import { AuditService } from "@/modules/audit/audit.service";
 import type { AuditContext } from "../admin-dashboard/audit-context";
+import { PaymentsService } from "../payments/payments.service";
+import { RevalidateTags, StorefrontRevalidateService } from "../promotions/storefront-revalidate.service";
 import {
   DAY_RANGES,
   SETTING_DEFINITIONS,
@@ -32,6 +34,8 @@ export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly revalidate: StorefrontRevalidateService,
+    private readonly payments: PaymentsService,
   ) {}
 
   async getAll(): Promise<SettingsResponse> {
@@ -83,6 +87,9 @@ export class SettingsService {
         entityId: changes.length === 1 ? changes[0].key : "multiple",
         metadata: { changes },
       });
+      // Contact details, delivery estimates, wallet numbers and offers show on the storefront: drop its cached copy and the cached wallet numbers now.
+      this.payments.invalidateWalletCache();
+      this.revalidate.notify([RevalidateTags.content], "settings.update");
     }
     return this.getAll();
   }

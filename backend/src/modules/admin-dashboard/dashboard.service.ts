@@ -192,6 +192,7 @@ export class DashboardService {
       lowStockCount,
       newContacts,
       pendingReviews,
+      pendingProofs,
       recent,
     ] = await Promise.all([
       this.prisma.order.count(),
@@ -210,6 +211,7 @@ export class DashboardService {
       this.lowStockCountQuery(),
       this.prisma.contactSubmission.count({ where: { status: "NEW" } }),
       this.prisma.review.count({ where: { status: "PENDING" } }),
+      this.prisma.paymentProof.count({ where: { status: "SUBMITTED" } }),
       this.prisma.order.findMany({
         orderBy: { placedAt: "desc" },
         take: 8,
@@ -235,7 +237,7 @@ export class DashboardService {
       revenue: { allTime: revenueAll, today: revenueToday, last30Days: revenue30 },
       customers: { total: customers, newLast30Days: newCustomers30 },
       products: { total: productsTotal, active: productsActive, lowStock: lowStockCount },
-      inbox: { newContactMessages: newContacts, pendingReviews },
+      inbox: { newContactMessages: newContacts, pendingReviews, paymentProofs: pendingProofs },
       recentOrders: recent.map((o) => ({
         orderNumber: o.orderNumber,
         customerName: o.customerName,

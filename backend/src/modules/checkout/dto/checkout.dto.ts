@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform, Type } from "class-transformer";
-import { IsEmail, IsNumber, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateNested } from "class-validator";
+import { IsEmail, IsIn, IsNumber, IsOptional, IsString, Matches, MaxLength, Min, MinLength, ValidateNested } from "class-validator";
 import { Trim } from "../../../common/transforms";
 import { BD_PHONE, normalizeBdPhone } from "../../orders/domain/security";
 
@@ -119,6 +119,29 @@ export class CustomerDto {
   email?: string;
 }
 
+/**
+ * "I sent the money": the customer's wallet number and the wallet's TrxID. Required for bKash/Nagad/Rocket orders and for the
+ * delivery-charge advance of a cash-on-delivery order (then `wallet` says which wallet it was sent with). Format checks
+ * live in normaliseProofInput so the error keys stay `proof.senderNumber` / `proof.trxId`.
+ */
+export class PaymentProofDto {
+  @ApiPropertyOptional({ enum: ["bkash", "nagad", "rocket"], description: "COD advance only: the wallet the advance was sent with" })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === "string" ? value.toLowerCase() : value))
+  @IsIn(["bkash", "nagad", "rocket"], { message: "ওয়ালেট বেছে নিন" })
+  wallet?: "bkash" | "nagad" | "rocket";
+
+  @ApiProperty({ example: "01712345678" })
+  @IsString({ message: "আপনার নম্বর লিখুন" })
+  @MaxLength(30)
+  senderNumber!: string;
+
+  @ApiProperty({ example: "8N7A6D5EE4" })
+  @IsString({ message: "TrxID লিখুন" })
+  @MaxLength(40)
+  trxId!: string;
+}
+
 export class CreateOrderDto {
   @ApiProperty({ type: CustomerDto })
   @ValidateNested()
@@ -147,6 +170,15 @@ export class CreateOrderDto {
   @Transform(({ value }: { value: unknown }) => (typeof value === "string" ? value.toLowerCase() : value))
   @Matches(/^[a-z]{2,20}$/, { message: "পেমেন্ট পদ্ধতি বেছে নিন" })
   paymentMethod!: string;
+
+  @ApiPropertyOptional({
+    type: PaymentProofDto,
+    description: "Send-money proof for a bkash/nagad/rocket order, or for the COD delivery-charge advance",
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PaymentProofDto)
+  proof?: PaymentProofDto;
 
   @ApiPropertyOptional({ description: "Overrides the coupon applied to the cart" })
   @IsOptional()

@@ -3,7 +3,7 @@ import { ApiHeader, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request } from "express";
 import { CurrentUser, OptionalAuth, type AuthenticatedUser } from "../../common/contracts";
 import { hashRequest, IdempotencyService, requireIdempotencyKey } from "../../common/idempotency.service";
-import { InitiatePaymentDto } from "./dto/orders.dto";
+import { InitiatePaymentDto, SubmitProofDto } from "./dto/orders.dto";
 import { ORDER_TOKEN_HEADER, orderTokenFrom } from "./order-access";
 import { OrdersService } from "./orders.service";
 
@@ -15,6 +15,15 @@ export class OrderPaymentsController {
     private readonly orders: OrdersService,
     private readonly idempotency: IdempotencyService,
   ) {}
+
+  @Post("proof")
+  @HttpCode(200)
+  @OptionalAuth()
+  @ApiHeader({ name: ORDER_TOKEN_HEADER, required: false })
+  @ApiOperation({ summary: "Send a new bKash/Nagad/Rocket send-money proof (TrxID) for an order whose earlier proof staff rejected" })
+  submitProof(@Body() dto: SubmitProofDto, @Req() req: Request, @CurrentUser() user?: AuthenticatedUser) {
+    return this.orders.submitPaymentProof(dto, user, orderTokenFrom(req));
+  }
 
   @Post("initiate")
   @HttpCode(200)

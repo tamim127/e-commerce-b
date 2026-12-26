@@ -2,6 +2,7 @@ import type { Prisma } from "../../generated/prisma/client";
 import { paisaToTaka, toPaisa } from "../checkout/domain/totals";
 import { isOrderCancellableByCustomer, ORDER_STATUS_LABELS_BN, type OrderStatusValue } from "./domain/order-state-machine";
 import { maskName } from "./domain/security";
+import { toProofView, type PaymentProofView } from "../payments/payment-proofs.service";
 import {
   currentShipment,
   shipmentInclude,
@@ -15,6 +16,7 @@ export const orderInclude = {
   addresses: true,
   statusHistory: { orderBy: { createdAt: "asc" as const } },
   payments: { orderBy: { createdAt: "desc" as const } },
+  paymentProofs: { orderBy: { createdAt: "asc" as const } },
   refunds: { orderBy: { createdAt: "asc" as const } },
   shipments: { include: shipmentInclude, orderBy: { createdAt: "desc" as const } },
 } satisfies Prisma.OrderInclude;
@@ -87,6 +89,8 @@ export interface OrderView {
   createdAt: string;
   timeline: Array<{ status: string; at: string; note: string | null }>;
   payment: PaymentView | null;
+  /** Send-money proofs (bKash / Nagad / Rocket): the full payment, or the delivery-charge advance of a COD order. */
+  paymentProofs: PaymentProofView[];
   /** Courier parcel (active, else latest); null before booking. */
   shipment: PublicShipmentView | null;
 }
@@ -117,6 +121,7 @@ const PROVIDER_TO_METHOD: Record<string, string> = {
   SSLCOMMERZ: "sslcommerz",
   BKASH: "bkash",
   NAGAD: "nagad",
+  ROCKET: "rocket",
 };
 export const methodForProvider = (provider: string) => PROVIDER_TO_METHOD[provider] ?? provider.toLowerCase();
 
@@ -193,6 +198,7 @@ export function toOrderView(row: OrderRow): OrderView {
     createdAt: row.createdAt.toISOString(),
     timeline: row.statusHistory.map((h) => ({ status: h.toStatus, at: h.createdAt.toISOString(), note: h.note })),
     payment: row.payments[0] ? payment(row.payments[0]) : null,
+    paymentProofs: row.paymentProofs.map(toProofView),
     shipment: shipmentFor(row.shipments),
   };
 }

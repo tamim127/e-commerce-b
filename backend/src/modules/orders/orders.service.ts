@@ -5,15 +5,21 @@ import { RateLimitService } from "../../common/rate-limit.service";
 import type { AuthRateLimiter } from "../auth/rate-limiter";
 import { readIntSetting } from "../settings/setting-reader";
 import { appConfig, type AppConfig } from "../../config/app.config";
-import { Prisma, type PaymentProvider as PaymentProviderEnum } from "../../generated/prisma/client";
+import {
+  Prisma,
+  type PaymentProvider as PaymentProviderEnum,
+  type PaymentWallet as PaymentWalletEnum,
+} from "../../generated/prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { CheckoutService, EMPTY_CART_ERROR, toQuoteView, type PricedCheckout } from "../checkout/checkout.service";
 import { paisaToDecimalString, paisaToTaka, toPaisa } from "../checkout/domain/totals";
-import type { CreateOrderDto } from "../checkout/dto/checkout.dto";
+import type { CreateOrderDto, PaymentProofDto } from "../checkout/dto/checkout.dto";
 import { CART_PORT, COMMERCE_PORT, type CartPort, type CommercePort, type StockLine } from "../checkout/ports";
 import { MailService } from "../mail/mail.service";
+import { normaliseProofInput, PaymentProofsService, type ProofInput } from "../payments/payment-proofs.service";
 import { PaymentsService } from "../payments/payments.service";
+import { isManualWalletProvider } from "../payments/providers/manual-wallet.provider";
 import type { PaymentProviderCode } from "../payments/providers/payment-provider";
 import { generateOrderNumber, normalizeOrderNumber, withUniqueOrderNumber } from "./domain/order-number";
 import { initialOrderStatus, isOrderCancellable, isOrderCancellableByCustomer, type OrderStatusValue } from "./domain/order-state-machine";
@@ -25,8 +31,27 @@ import { orderInclude, toOrderView, toTrackingView, type OrderRow, type OrderVie
 import { shipmentInclude } from "../courier/domain/shipment-view";
 import { ordersConfig, type OrdersConfig } from "./orders.config";
 
+/** How long a send-money order may wait for staff to check the TrxID before it is released. */
+export const PROOF_REVIEW_HOURS = 24;
+
 /** Default for the `orderMaxOpenPerPhone` business setting (also the registry default). */
 export const DEFAULT_MAX_OPEN_ORDERS_PER_PHONE = 3;
+
+const proofRequired = () =>
+  new AppError(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "পেমেন্ট করার পর আপনার নম্বর ও TrxID দিন।", {
+    fieldErrors: { "proof.senderNumber": "আপনার নম্বর লিখুন।", "proof.trxId": "TrxID লিখুন।" },
+  });
+
+const advanceRequired = (shippingPaisa: number) =>
+  new AppError(
+    HttpStatus.BAD_REQUEST,
+    "ADVANCE_REQUIRED",
+    `ক্যাশ অন ডেলিভারিতে ডেলিভারি চার্জ ৳${paisaToTaka(shippingPaisa)} আগে বিকাশ/নগদ/রকেটে পাঠিয়ে TrxID দিন।`,
+    {
+      fieldErrors: { "proof.trxId": "ডেলিভারি চার্জ পাঠিয়ে TrxID দিন।" },
+      details: { advanceAmount: paisaToTaka(shippingPaisa) },
+    },
+  );
 
 export interface OrderCreatedView extends OrderView {
   /** Guest orders only, returned ONCE: send as `X-Order-Token` to read the order / payment status later. */
@@ -57,6 +82,7 @@ export class OrdersService {
     private readonly prisma: PrismaService,
     private readonly checkout: CheckoutService,
     private readonly payments: PaymentsService,
+    private readonly proofs: PaymentProofsService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
     @Inject(COMMERCE_PORT) private readonly commerce: CommercePort,
@@ -77,7 +103,17 @@ export class OrdersService {
    * history + coupon redemption + payment record, clear the cart. Email is sent after commit.
    */
   async place(dto: CreateOrderDto, req: Request, user: AuthenticatedUser | undefined): Promise<OrderCreatedView> {
-    const provider = this.payments.resolveForCheckout(dto.paymentMethod);
+    const provider = await this.payments.resolveForCheckout(dto.paymentMethod);
+    // bKash / Nagad / Rocket "send money": the order carries the customer's TrxID and waits for staff to verify it.
+    const fullWallet = this.proofs.walletFor(provider);
+    let fullProof: { input: ProofInput; receiver: string } | null = null;
+    if (fullWallet) {
+      if (!dto.proof) throw proofRequired();
+      fullProof = { input: normaliseProofInput(dto.proof), receiver: await this.proofs.receiverFor(fullWallet) };
+      await this.proofs.assertTrxFree(this.prisma, fullWallet, fullProof.input.trxId);
+    }
+    // Cash on delivery with the delivery charge paid in advance (Settings -> Payments), when a wallet number exists.
+    const advanceOn = provider === "COD" && (await this.proofs.codAdvanceActive());
     const email = (dto.customer.email ?? user?.email ?? "").trim().toLowerCase();
     if (!email) {
       throw new AppError(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "সঠিক ইমেইল ঠিকানা লিখুন", {
@@ -117,6 +153,16 @@ export class OrdersService {
             );
             this.assertPlaceable(priced, dto);
             const lines = priced.lines;
+            // The advance covers the delivery charge only; free delivery or pickup means nothing to send in advance.
+            let advanceProof: { input: ProofInput; receiver: string; wallet: PaymentWalletEnum } | null = null;
+            if (advanceOn && priced.totals.shippingPaisa > 0) {
+              const choice = dto.proof?.wallet?.toUpperCase();
+              if (!dto.proof || !choice || !["BKASH", "NAGAD", "ROCKET"].includes(choice))
+                throw advanceRequired(priced.totals.shippingPaisa);
+              const wallet = choice as PaymentWalletEnum;
+              const input = normaliseProofInput(dto.proof);
+              advanceProof = { input, wallet, receiver: await this.proofs.receiverFor(wallet) };
+            }
 
             const created = await tx.order.create({
               data: {
@@ -173,7 +219,14 @@ export class OrdersService {
                     {
                       fromStatus: null,
                       toStatus: initialOrderStatus(provider),
-                      note: provider === "COD" ? "অর্ডার গ্রহণ করা হয়েছে (ক্যাশ অন ডেলিভারি)" : "অর্ডার গ্রহণ করা হয়েছে, পেমেন্টের অপেক্ষায়",
+                      note:
+                        provider === "COD"
+                          ? advanceProof
+                            ? "অর্ডার গ্রহণ করা হয়েছে (ক্যাশ অন ডেলিভারি, ডেলিভারি চার্জ অগ্রিম যাচাইয়ের অপেক্ষায়)"
+                            : "অর্ডার গ্রহণ করা হয়েছে (ক্যাশ অন ডেলিভারি)"
+                          : fullProof
+                            ? "অর্ডার গ্রহণ করা হয়েছে, পেমেন্ট যাচাইয়ের অপেক্ষায়"
+                            : "অর্ডার গ্রহণ করা হয়েছে, পেমেন্টের অপেক্ষায়",
                       actorId: userId,
                       createdAt: at,
                     },
@@ -186,13 +239,47 @@ export class OrdersService {
                       status: "PENDING",
                       amount: paisaToDecimalString(priced.totals.totalPaisa),
                       attempt: 1,
-                      expiresAt: provider === "COD" ? null : new Date(at.getTime() + this.cfg.pendingTtlMinutes * 60_000),
+                      expiresAt: provider === "COD" || fullProof ? null : new Date(at.getTime() + this.cfg.pendingTtlMinutes * 60_000),
+                      ...(fullProof && fullWallet
+                        ? {
+                            providerReference: fullProof.input.trxId,
+                            providerData: {
+                              manual: true,
+                              wallet: fullWallet,
+                              senderNumber: fullProof.input.senderNumber,
+                              receiverNumber: fullProof.receiver,
+                              submittedAt: at.toISOString(),
+                            } as Prisma.InputJsonValue,
+                          }
+                        : {}),
                     },
                   ],
                 },
               },
               include: orderInclude,
             });
+
+            if (fullProof && fullWallet) {
+              await this.proofs.createInTx(tx, {
+                orderId: created.id,
+                paymentId: created.payments[0]?.id ?? null,
+                purpose: "FULL_PAYMENT",
+                wallet: fullWallet,
+                amountPaisa: priced.totals.totalPaisa,
+                receiver: fullProof.receiver,
+                input: fullProof.input,
+              });
+            } else if (advanceProof) {
+              await this.proofs.createInTx(tx, {
+                orderId: created.id,
+                paymentId: created.payments[0]?.id ?? null,
+                purpose: "DELIVERY_ADVANCE",
+                wallet: advanceProof.wallet,
+                amountPaisa: priced.totals.shippingPaisa,
+                receiver: advanceProof.receiver,
+                input: advanceProof.input,
+              });
+            }
 
             await this.commerce.decrementForOrder(
               tx,
@@ -225,13 +312,19 @@ export class OrdersService {
           { timeout: 20_000, maxWait: 10_000 },
         ),
       isOrderNumberCollision,
-    );
+    ).catch((err: unknown) => {
+      // Two orders racing with the same TrxID: the unique index decides, the loser gets the friendly 409.
+      PaymentProofsService.mapUniqueViolation(err);
+      throw err;
+    });
 
     await this.sendConfirmation(order);
+    const orderWithProofs = await this.prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
     return {
-      ...toOrderView(order),
+      ...toOrderView(orderWithProofs),
       ...(guestToken ? { accessToken: guestToken.token } : {}),
-      nextAction: provider === "COD" ? null : "PAY",
+      // Send-money orders need nothing more from the browser: the proof was sent with the order.
+      nextAction: provider === "COD" || isManualWalletProvider(provider) ? null : "PAY",
     };
   }
 
@@ -628,7 +721,7 @@ export class OrdersService {
   async paymentStatus(orderNumber: string, user: AuthenticatedUser | undefined, token: string | undefined) {
     let order = await findAccessibleOrder(this.prisma, orderNumber, user, token);
     const latest = order.payments[0];
-    if (latest && latest.status === "PENDING" && latest.provider !== "COD") {
+    if (latest && latest.status === "PENDING" && latest.provider !== "COD" && !isManualWalletProvider(latest.provider)) {
       await this.payments.refreshFromProvider(latest.id);
       order = await findAccessibleOrder(this.prisma, orderNumber, user, token);
     }
@@ -641,7 +734,107 @@ export class OrdersService {
       amount: paisaToTaka(toPaisa(order.grandTotal)),
       attempt: p?.attempt ?? 0,
       canRetry: order.status === "PENDING_PAYMENT" && (!p || p.status === "FAILED" || p.status === "CANCELLED"),
+      /** Send-money orders: "SUBMITTED" while staff have not checked the TrxID yet. */
+      proofStatus: order.paymentProofs.length ? order.paymentProofs[order.paymentProofs.length - 1].status : null,
     };
+  }
+
+  /**
+   * Sends a new send-money proof for an order whose earlier proof staff rejected (typo in the TrxID, wrong wallet number).
+   * A full wallet payment starts a new payment attempt; a COD delivery advance gets a new proof in the wallet the customer picks.
+   */
+  async submitPaymentProof(dto: PaymentProofDto & { orderNumber: string }, user: AuthenticatedUser | undefined, token: string | undefined) {
+    const order = await findAccessibleOrder(this.prisma, dto.orderNumber, user, token);
+    const input = normaliseProofInput(dto);
+    const open = order.paymentProofs.some((p) => p.status === "SUBMITTED");
+    const verified = order.paymentProofs.some((p) => p.status === "VERIFIED");
+    const conflict = (message: string) => new AppError(HttpStatus.CONFLICT, "CONFLICT", message);
+    if (open) throw conflict("আপনার পেমেন্টের তথ্য যাচাইয়ের অপেক্ষায় আছে।");
+    if (verified) throw conflict("এই অর্ডারের পেমেন্ট আগেই যাচাই হয়েছে।");
+
+    const fullWallet = this.proofs.walletFor(order.paymentProvider);
+    if (fullWallet) {
+      if (order.status !== "PENDING_PAYMENT") throw conflict("এই অর্ডারের জন্য এখন পেমেন্ট করা যাবে না।");
+      const receiver = await this.proofs.receiverFor(fullWallet);
+      await this.prisma
+        .$transaction(async (tx) => {
+          await lockOrder(tx, order.id);
+          const latest = await tx.payment.findFirst({ where: { orderId: order.id }, orderBy: { createdAt: "desc" } });
+          let payment = latest;
+          if (!latest || latest.status === "FAILED" || latest.status === "CANCELLED") {
+            payment = await tx.payment.create({
+              data: {
+                orderId: order.id,
+                provider: order.paymentProvider,
+                status: "PENDING",
+                amount: order.grandTotal,
+                currency: order.currency,
+                attempt: (latest?.attempt ?? 0) + 1,
+              },
+            });
+            await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "PENDING" } });
+          }
+          await tx.payment.update({
+            where: { id: payment!.id },
+            data: {
+              providerReference: input.trxId,
+              failureCode: null,
+              failureMessage: null,
+              providerData: {
+                manual: true,
+                wallet: fullWallet,
+                senderNumber: input.senderNumber,
+                receiverNumber: receiver,
+                submittedAt: new Date().toISOString(),
+              },
+            },
+          });
+          await this.proofs.createInTx(tx, {
+            orderId: order.id,
+            paymentId: payment!.id,
+            purpose: "FULL_PAYMENT",
+            wallet: fullWallet,
+            amountPaisa: toPaisa(order.grandTotal),
+            receiver,
+            input,
+          });
+        })
+        .catch((err: unknown) => {
+          PaymentProofsService.mapUniqueViolation(err);
+          throw err;
+        });
+    } else if (order.paymentProvider === "COD" && order.paymentProofs.some((p) => p.purpose === "DELIVERY_ADVANCE")) {
+      const choice = dto.wallet?.toUpperCase();
+      if (!choice || !["BKASH", "NAGAD", "ROCKET"].includes(choice)) {
+        throw new AppError(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "ওয়ালেট বেছে নিন।", {
+          fieldErrors: { "proof.wallet": "ওয়ালেট বেছে নিন।" },
+        });
+      }
+      const wallet = choice as PaymentWalletEnum;
+      const receiver = await this.proofs.receiverFor(wallet);
+      const advance = order.paymentProofs.filter((p) => p.purpose === "DELIVERY_ADVANCE").at(-1)!;
+      await this.prisma
+        .$transaction(async (tx) => {
+          await lockOrder(tx, order.id);
+          await this.proofs.createInTx(tx, {
+            orderId: order.id,
+            paymentId: advance.paymentId,
+            purpose: "DELIVERY_ADVANCE",
+            wallet,
+            amountPaisa: toPaisa(advance.amount),
+            receiver,
+            input,
+          });
+        })
+        .catch((err: unknown) => {
+          PaymentProofsService.mapUniqueViolation(err);
+          throw err;
+        });
+    } else {
+      throw conflict("এই অর্ডারে পেমেন্টের তথ্য দেওয়ার দরকার নেই।");
+    }
+    const fresh = await findAccessibleOrder(this.prisma, dto.orderNumber, user, token);
+    return toOrderView(fresh);
   }
 
   /**
@@ -650,8 +843,18 @@ export class OrdersService {
    */
   async expireUnpaid(now = new Date(), actorId: string | null = null): Promise<{ cancelled: string[] }> {
     const cutoff = new Date(now.getTime() - this.cfg.pendingTtlMinutes * 60_000);
+    const proofCutoff = new Date(now.getTime() - PROOF_REVIEW_HOURS * 3_600_000);
     const stale = await this.prisma.order.findMany({
-      where: { status: "PENDING_PAYMENT", placedAt: { lt: cutoff }, payments: { none: { status: { in: ["PAID", "AUTHORIZED"] } } } },
+      where: {
+        status: "PENDING_PAYMENT",
+        payments: { none: { status: { in: ["PAID", "AUTHORIZED"] } } },
+        OR: [
+          // Gateway orders: the short payment window.
+          { placedAt: { lt: cutoff }, paymentProofs: { none: { status: "SUBMITTED" } } },
+          // Send-money orders waiting for staff: kept a day (the customer already paid), then released so fake TrxIDs cannot hold stock.
+          { placedAt: { lt: proofCutoff }, paymentProofs: { some: { status: "SUBMITTED" } } },
+        ],
+      },
       select: { id: true, orderNumber: true },
       take: 200,
     });

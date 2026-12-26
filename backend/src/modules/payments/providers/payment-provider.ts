@@ -1,7 +1,7 @@
 import type { PaymentStatusValue } from "../domain/payment-state-machine";
 
 /** Provider codes (match the Prisma `PaymentProvider` enum). */
-export const PAYMENT_PROVIDER_CODES = ["COD", "SANDBOX", "STRIPE", "SSLCOMMERZ", "BKASH", "NAGAD"] as const;
+export const PAYMENT_PROVIDER_CODES = ["COD", "SANDBOX", "STRIPE", "SSLCOMMERZ", "BKASH", "NAGAD", "ROCKET"] as const;
 export type PaymentProviderCode = (typeof PAYMENT_PROVIDER_CODES)[number];
 
 /** Checkout `paymentMethod` values (lower case, as the storefront sends them) -> provider. */
@@ -13,6 +13,7 @@ export const PAYMENT_METHOD_TO_PROVIDER: Readonly<Record<string, PaymentProvider
   sslcommerz: "SSLCOMMERZ",
   bkash: "BKASH",
   nagad: "NAGAD",
+  rocket: "ROCKET",
 };
 
 export interface ProviderAvailability {
@@ -115,6 +116,8 @@ export interface PaymentProvider {
   readonly code: PaymentProviderCode;
   readonly displayName: string;
   availability(): ProviderAvailability;
+  /** Optional: reload settings-backed availability before it is read (manual wallets read the owner's numbers). */
+  refresh?(): Promise<void>;
   initiate(input: InitiateInput): Promise<InitiateResult>;
   /** Throws `WebhookVerificationError` for bad signatures, stale timestamps or malformed bodies. */
   verifyWebhook(req: WebhookRequest): VerifiedWebhookEvent | Promise<VerifiedWebhookEvent>;

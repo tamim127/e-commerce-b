@@ -9,8 +9,13 @@
  * directly: `lowStockThreshold` (A04, default for new products) and `highValueOrderThreshold` (A05 risk flag).
  */
 export type SettingKind = "text" | "longText" | "email" | "phone" | "url" | "int" | "bool" | "enum";
-export type SettingGroup = "store" | "contact" | "social" | "seo" | "offers" | "chat" | "delivery" | "appearance" | "operations";
+export type SettingGroup =
+  "store" | "contact" | "social" | "seo" | "offers" | "chat" | "delivery" | "appearance" | "operations" | "payments";
 export type SettingValue = string | number | boolean | null;
+
+/** Cash on delivery advance: "off" = none, "delivery" = the delivery charge is paid in advance by wallet send money. */
+export const COD_ADVANCE_MODES = ["off", "delivery"] as const;
+export type CodAdvanceMode = (typeof COD_ADVANCE_MODES)[number];
 
 export const FESTIVAL_THEMES = ["none", "eid", "boishakh", "victory", "winter"] as const;
 export type FestivalTheme = (typeof FESTIVAL_THEMES)[number];
@@ -65,6 +70,11 @@ export const SETTING_KEYS = [
   // order-spam protection (hardening, H2)
   "orderMaxOpenPerPhone",
   "codAutoCancelHours",
+  // manual wallet "send money" payments
+  "walletBkashNumber",
+  "walletNagadNumber",
+  "walletRocketNumber",
+  "codAdvanceMode",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -137,6 +147,18 @@ export const SETTING_DEFINITIONS: Record<SettingKey, SettingDefinition> = {
   /** Open (unconfirmed) orders one phone number may hold at once: PENDING_PAYMENT orders and COD orders staff have not moved to PROCESSING. */
   orderMaxOpenPerPhone: int("orderMaxOpenPerPhone", "operations", 1, 50, 3, { public: false }),
   /** null = off (default). Otherwise COD orders still CONFIRMED (never phone-confirmed / processed by staff) after this many hours are cancelled and their stock released. */
+  /** The store's own bKash/Nagad/Rocket number customers send money to; a wallet is offered at checkout only while its number is set. Served through GET /payments/methods. */
+  walletBkashNumber: text("walletBkashNumber", "payments", "phone", 20, "", false),
+  walletNagadNumber: text("walletNagadNumber", "payments", "phone", 20, "", false),
+  walletRocketNumber: text("walletRocketNumber", "payments", "phone", 20, "", false),
+  codAdvanceMode: {
+    key: "codAdvanceMode",
+    group: "payments",
+    kind: "enum",
+    public: false,
+    options: COD_ADVANCE_MODES,
+    defaultValue: "off",
+  },
   codAutoCancelHours: int("codAutoCancelHours", "operations", 1, 720, null, { nullable: true, public: false }),
 };
 

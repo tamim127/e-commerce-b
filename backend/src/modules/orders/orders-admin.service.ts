@@ -20,6 +20,8 @@ export interface AdminOrderListQuery {
   pageSize: number;
   status?: OrderStatus;
   paymentStatus?: PaymentStatus;
+  /** Only orders with a send-money proof waiting for staff. */
+  proof?: "SUBMITTED";
   q?: string;
   from?: Date;
   to?: Date;
@@ -63,6 +65,7 @@ export class OrdersAdminService {
     const where: Prisma.OrderWhereInput = {
       ...(q.status ? { status: q.status } : {}),
       ...(q.paymentStatus ? { paymentStatus: q.paymentStatus } : {}),
+      ...(q.proof ? { paymentProofs: { some: { status: q.proof } } } : {}),
       ...(q.from || q.to ? { placedAt: { ...(q.from ? { gte: q.from } : {}), ...(q.to ? { lte: q.to } : {}) } } : {}),
       ...(term
         ? {

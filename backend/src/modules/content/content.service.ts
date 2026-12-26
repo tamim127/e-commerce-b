@@ -26,7 +26,8 @@ import type {
   UpdateHomeSectionDto,
   UpdatePageDto,
 } from "./dto/content.dto";
-import { isBannerLive, normaliseHomeSectionConfig } from "./home-section-config";
+import { DEFAULT_HOME_LAYOUT, isBannerLive, normaliseHomeSectionConfig } from "./home-section-config";
+import { RevalidateTags, StorefrontRevalidateService } from "../promotions/storefront-revalidate.service";
 
 const PAGE_WHAT = "পেজটি";
 const BANNER_WHAT = "ব্যানারটি";
@@ -54,10 +55,13 @@ export class ContentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly revalidate: StorefrontRevalidateService,
   ) {}
 
-  private record(ctx: AuditContext, action: string, entityType: string, entityId: string, metadata?: Record<string, unknown>) {
-    return this.audit.record({ ...ctx, action, entityType, entityId, metadata });
+  /** Audit every content change and tell the storefront to drop its cached content (best effort, not awaited). */
+  private async record(ctx: AuditContext, action: string, entityType: string, entityId: string, metadata?: Record<string, unknown>) {
+    await this.audit.record({ ...ctx, action, entityType, entityId, metadata });
+    this.revalidate.notify([RevalidateTags.content], action);
   }
 
   // ---------------- Pages / policies ----------------
@@ -175,6 +179,9 @@ export class ContentService {
     const position = dto.position ?? (await this.prisma.contentBlock.count({ where: { type: BLOCK_TYPE_BANNER } }));
     const data: BannerData = {
       subtitle: dto.subtitle ?? null,
+      titleEn: dto.titleEn ?? null,
+      subtitleEn: dto.subtitleEn ?? null,
+      ctaLabelEn: dto.ctaLabelEn ?? null,
       imageUrl: dto.imageUrl,
       mobileImageUrl: dto.mobileImageUrl ?? null,
       linkUrl: dto.linkUrl ?? null,
@@ -204,6 +211,9 @@ export class ContentService {
     checkWindow(startsAt === undefined ? dateOrNull(prev.startsAt) : startsAt, endsAt === undefined ? dateOrNull(prev.endsAt) : endsAt);
     const data: BannerData = {
       subtitle: pick(dto.subtitle, prev.subtitle),
+      titleEn: pick(dto.titleEn, prev.titleEn),
+      subtitleEn: pick(dto.subtitleEn, prev.subtitleEn),
+      ctaLabelEn: pick(dto.ctaLabelEn, prev.ctaLabelEn),
       imageUrl: pick(dto.imageUrl, prev.imageUrl),
       mobileImageUrl: pick(dto.mobileImageUrl, prev.mobileImageUrl),
       linkUrl: pick(dto.linkUrl, prev.linkUrl),
@@ -270,7 +280,13 @@ export class ContentService {
           key: `${SECTION_KEY_PREFIX}${dto.key}`,
           type: BLOCK_TYPE_SECTION,
           title: dto.title,
-          data: { subtitle: dto.subtitle ?? null, sectionType: dto.type, config } as unknown as Prisma.InputJsonValue,
+          data: {
+            subtitle: dto.subtitle ?? null,
+            titleEn: dto.titleEn ?? null,
+            subtitleEn: dto.subtitleEn ?? null,
+            sectionType: dto.type,
+            config,
+          } as unknown as Prisma.InputJsonValue,
           isActive: dto.enabled ?? true,
           position,
         },
@@ -293,7 +309,13 @@ export class ContentService {
         data: {
           key: dto.key ? `${SECTION_KEY_PREFIX}${dto.key}` : undefined,
           title: dto.title,
-          data: { subtitle: pick(dto.subtitle, prev.subtitle), sectionType: type, config } as unknown as Prisma.InputJsonValue,
+          data: {
+            subtitle: pick(dto.subtitle, prev.subtitle),
+            titleEn: pick(dto.titleEn, prev.titleEn),
+            subtitleEn: pick(dto.subtitleEn, prev.subtitleEn),
+            sectionType: type,
+            config,
+          } as unknown as Prisma.InputJsonValue,
           isActive: dto.enabled,
           position: dto.position,
         },
@@ -314,6 +336,42 @@ export class ContentService {
   async reorderSections(ids: string[], ctx: AuditContext): Promise<HomeSection[]> {
     await this.reorder(BLOCK_TYPE_SECTION, ids);
     await this.record(ctx, "content.section.reorder", "ContentBlock", "home-sections", { ids });
+    return this.listSections();
+  }
+
+  /**
+   * Adds the built-in storefront blocks that are not in the layout yet (idempotent), so the owner can reorder,
+   * hide and re-word them. A store without any sections gets the default order; existing sections stay first.
+   */
+  async ensureDefaultSections(ctx: AuditContext): Promise<HomeSection[]> {
+    const existing = await this.listSections();
+    const present = new Set(existing.filter((s) => s.type === "BUILTIN").map((s) => String(s.config.block)));
+    const missing = DEFAULT_HOME_LAYOUT.filter((d) => !present.has(d.block));
+    if (missing.length > 0) {
+      const taken = new Set(existing.map((s) => s.key));
+      let position = existing.length;
+      await this.prisma.$transaction(
+        missing.map((d) =>
+          this.prisma.contentBlock.create({
+            data: {
+              key: `${SECTION_KEY_PREFIX}${taken.has(d.key) ? `${d.key}-${randomUUID().slice(0, 6)}` : d.key}`,
+              type: BLOCK_TYPE_SECTION,
+              title: d.title,
+              data: {
+                subtitle: null,
+                titleEn: null,
+                subtitleEn: null,
+                sectionType: "BUILTIN",
+                config: normaliseHomeSectionConfig("BUILTIN", { block: d.block }),
+              } as unknown as Prisma.InputJsonValue,
+              isActive: true,
+              position: position++,
+            },
+          }),
+        ),
+      );
+      await this.record(ctx, "content.section.defaults", "ContentBlock", "home-sections", { added: missing.map((d) => d.block) });
+    }
     return this.listSections();
   }
 
@@ -344,17 +402,29 @@ export class ContentService {
       heroBanners: banners
         .filter((b) => isBannerLive({ active: b.isActive, startsAt: b.startsAt, endsAt: b.endsAt }, now))
         .map(toBanner)
-        .map(({ id, title, subtitle, imageUrl, mobileImageUrl, linkUrl, ctaLabel, altText }) => ({
+        .map(({ id, title, subtitle, titleEn, subtitleEn, ctaLabelEn, imageUrl, mobileImageUrl, linkUrl, ctaLabel, altText }) => ({
           id,
           title,
           subtitle,
+          titleEn,
+          subtitleEn,
+          ctaLabelEn,
           imageUrl,
           mobileImageUrl,
           linkUrl,
           ctaLabel,
           altText,
         })),
-      sections: sections.map(toSection).map(({ id, key, title, subtitle, type, config }) => ({ id, key, title, subtitle, type, config })),
+      sections: sections.map(toSection).map(({ id, key, title, subtitle, titleEn, subtitleEn, type, config }) => ({
+        id,
+        key,
+        title,
+        subtitle,
+        titleEn,
+        subtitleEn,
+        type,
+        config,
+      })),
     };
   }
 }

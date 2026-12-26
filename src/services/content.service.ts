@@ -3,6 +3,7 @@ import { IS_DEMO } from "@/config/app-mode";
 import { SITE_CONFIG } from "@/config/site";
 import * as api from "@/lib/api/catalog";
 import { DEFAULT_DELIVERY_ESTIMATES, type SiteContent } from "@/lib/api/mappers";
+import { toHomeLayout, type HomeLayout } from "@/lib/home-layout";
 
 export type { SiteContent };
 
@@ -56,5 +57,20 @@ export async function getSiteInfo(): Promise<SiteContent> {
     // Business info is decorative on these pages: log and show only what the deployment configured.
     console.error("[content] GET /content/site failed; using configured values only:", error instanceof Error ? error.message : error);
     return config;
+  }
+}
+
+/**
+ * Home page layout from the admin's homepage builder. Demo, no API or a failed read: the default layout
+ * (the storefront keeps working; the failure is logged, not cached).
+ */
+export async function getHomeLayoutView(): Promise<HomeLayout> {
+  if (IS_DEMO || !api.isApiConfigured()) return toHomeLayout(null);
+  try {
+    return toHomeLayout(await api.getHomeLayout());
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("[content] home layout unavailable, using the default layout", error);
+    return toHomeLayout(null);
   }
 }

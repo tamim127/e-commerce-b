@@ -267,3 +267,46 @@ async function getSiteContentCached(): Promise<SiteContent> {
 export async function fetchProductSlugs(): Promise<string[]> {
   return mapSlugList(await apiFetch<unknown>("/products/slugs", { timeoutMs: 2_500, internalCaller: true }));
 }
+
+/** Home layout from the admin builder (`GET /content/home`): live hero banners and enabled sections in order. */
+export interface HomeLayoutDto {
+  heroBanners: Array<{
+    id: string;
+    title: string;
+    subtitle: string | null;
+    titleEn?: string | null;
+    subtitleEn?: string | null;
+    ctaLabelEn?: string | null;
+    imageUrl: string;
+    mobileImageUrl: string | null;
+    linkUrl: string | null;
+    ctaLabel: string | null;
+    altText: string;
+  }>;
+  sections: Array<{
+    id: string;
+    key: string;
+    title: string;
+    subtitle: string | null;
+    titleEn?: string | null;
+    subtitleEn?: string | null;
+    type: string;
+    config: Record<string, unknown>;
+  }>;
+}
+
+export async function getHomeLayout(): Promise<HomeLayoutDto> {
+  return readOrDefer(() => getHomeLayoutCached());
+}
+
+async function getHomeLayoutCached(): Promise<HomeLayoutDto> {
+  "use cache";
+  cacheTag("content");
+  try {
+    const data = await apiFetch<HomeLayoutDto>("/content/home", { timeoutMs: READ_TIMEOUT_MS });
+    cacheLife("hours");
+    return { heroBanners: Array.isArray(data?.heroBanners) ? data.heroBanners : [], sections: Array.isArray(data?.sections) ? data.sections : [] };
+  } catch (error) {
+    failRead(error);
+  }
+}

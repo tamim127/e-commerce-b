@@ -23,7 +23,36 @@ describe("home section config", () => {
   it("rejects out-of-range limits and empty rich text", () => {
     expect(() => normaliseHomeSectionConfig("CATEGORY_GRID", { limit: 0 })).toThrow();
     expect(() => normaliseHomeSectionConfig("RICH_TEXT", { body: "  " })).toThrow();
-    expect(normaliseHomeSectionConfig("RICH_TEXT", { body: " হ্যালো " })).toEqual({ body: "হ্যালো" });
+    expect(normaliseHomeSectionConfig("RICH_TEXT", { body: " হ্যালো " })).toEqual({ body: "হ্যালো", bodyEn: null });
+    expect(normaliseHomeSectionConfig("RICH_TEXT", { body: "হ্যালো", bodyEn: " Hello " })).toEqual({ body: "হ্যালো", bodyEn: "Hello" });
+  });
+  it("validates built-in blocks and their trust items", () => {
+    expect(() => normaliseHomeSectionConfig("BUILTIN", { block: "nope" })).toThrow();
+    expect(normaliseHomeSectionConfig("BUILTIN", { block: "newsletter", heading: " খবর পান ", headingEn: "", junk: 1 })).toEqual({
+      block: "newsletter",
+      heading: "খবর পান",
+      headingEn: null,
+      body: null,
+      bodyEn: null,
+      items: [],
+    });
+    const trust = normaliseHomeSectionConfig("BUILTIN", {
+      block: "trust",
+      items: [{ icon: "unknown", title: "দ্রুত ডেলিভারি", titleEn: "Fast delivery" }],
+    });
+    expect(trust).toMatchObject({ items: [{ icon: "star", title: "দ্রুত ডেলিভারি", titleEn: "Fast delivery", text: null, textEn: null }] });
+    expect(() => normaliseHomeSectionConfig("BUILTIN", { block: "trust", items: [{ icon: "truck" }] })).toThrow();
+  });
+  it("validates promo banners: image required, safe link, defaults for layout", () => {
+    expect(() => normaliseHomeSectionConfig("PROMO_BANNER", {})).toThrow();
+    expect(() => normaliseHomeSectionConfig("PROMO_BANNER", { imageUrl: "/media/a.webp", linkUrl: "javascript:alert(1)" })).toThrow();
+    expect(normaliseHomeSectionConfig("PROMO_BANNER", { imageUrl: "/media/a.webp", linkUrl: "/sale", heading: "অফার" })).toMatchObject({
+      imageUrl: "/media/a.webp",
+      linkUrl: "/sale",
+      heading: "অফার",
+      align: "left",
+      theme: "dark",
+    });
   });
 });
 

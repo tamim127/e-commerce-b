@@ -38,6 +38,7 @@ export type AdminIcon =
   | "inventory"
   | "marketing"
   | "content"
+  | "homepage"
   | "settings"
   | "communication"
   | "administration";
@@ -81,6 +82,7 @@ export const ADMIN_NAV: NavGroup[] = [
   {
     label: "স্টোর",
     items: [
+      { href: "/admin/homepage", label: "হোমপেজ বিল্ডার", icon: "homepage", anyOf: ["content:write"] },
       { href: "/admin/content", label: "কনটেন্ট", icon: "content", anyOf: ["content:write"] },
       { href: "/admin/communication", label: "যোগাযোগ", icon: "communication", anyOf: ["communication:read", "reviews:moderate"] },
       { href: "/admin/settings", label: "সেটিংস", icon: "settings", anyOf: ["settings:write"] },

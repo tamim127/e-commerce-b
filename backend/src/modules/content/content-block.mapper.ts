@@ -27,6 +27,9 @@ export interface ContentBlockRow {
 
 export interface BannerData {
   subtitle: string | null;
+  titleEn: string | null;
+  subtitleEn: string | null;
+  ctaLabelEn: string | null;
   imageUrl: string;
   mobileImageUrl: string | null;
   linkUrl: string | null;
@@ -50,6 +53,8 @@ export interface HomeSection {
   key: string;
   title: string;
   subtitle: string | null;
+  titleEn: string | null;
+  subtitleEn: string | null;
   type: HomeSectionType;
   config: Record<string, unknown>;
   position: number;
@@ -69,6 +74,9 @@ export function toBanner(row: ContentBlockRow): HeroBanner {
     id: row.id,
     title: row.title ?? "",
     subtitle: str(d.subtitle),
+    titleEn: str(d.titleEn),
+    subtitleEn: str(d.subtitleEn),
+    ctaLabelEn: str(d.ctaLabelEn),
     imageUrl: str(d.imageUrl) ?? "",
     mobileImageUrl: str(d.mobileImageUrl),
     linkUrl: str(d.linkUrl),
@@ -90,6 +98,8 @@ export function toSection(row: ContentBlockRow): HomeSection {
     key: row.key.startsWith(SECTION_KEY_PREFIX) ? row.key.slice(SECTION_KEY_PREFIX.length) : row.key,
     title: row.title ?? "",
     subtitle: str(d.subtitle),
+    titleEn: str(d.titleEn),
+    subtitleEn: str(d.subtitleEn),
     type: (str(d.sectionType) ?? "PRODUCT_LIST") as HomeSectionType,
     config: obj(d.config),
     position: row.position,

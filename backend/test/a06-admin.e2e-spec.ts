@@ -341,6 +341,42 @@ describe("A06 admin modules (e2e)", () => {
       const home2 = await t.http().get(`${API}/content/home`).expect(200);
       expect(home2.body.heroBanners).toHaveLength(0);
     });
+
+    it("builder: default layout is idempotent, built-ins and promo banners carry English text", async () => {
+      const first = await admin.post(`${API}/admin/content/home-sections/defaults`).expect(201);
+      const blocks = first.body
+        .filter((s: { type: string }) => s.type === "BUILTIN")
+        .map((s: { config: { block: string } }) => s.config.block);
+      expect(blocks).toEqual(expect.arrayContaining(["hero", "trust", "categories", "newsletter"]));
+      const again = await admin.post(`${API}/admin/content/home-sections/defaults`).expect(201);
+      expect(again.body).toHaveLength(first.body.length);
+      await support.post(`${API}/admin/content/home-sections/defaults`).expect(403);
+
+      const trust = first.body.find((s: { config: { block?: string } }) => s.config.block === "trust");
+      await admin
+        .patch(`${API}/admin/content/home-sections/${trust.id}`)
+        .send({ config: { block: "trust", items: [{ icon: "truck", title: "দ্রুত ডেলিভারি", titleEn: "Fast delivery" }] } })
+        .expect(200);
+      const promo = await admin
+        .post(`${API}/admin/content/home-sections`)
+        .send({
+          key: "winter-promo",
+          title: "শীতের অফার",
+          titleEn: "Winter offer",
+          type: "PROMO_BANNER",
+          config: { imageUrl: "/media/2026/12/p.webp", linkUrl: "/sale", heading: "শীতের অফার", headingEn: "Winter offer", theme: "light" },
+        })
+        .expect(201);
+      expect(promo.body).toMatchObject({ titleEn: "Winter offer", config: { theme: "light", align: "left" } });
+
+      const home = await t.http().get(`${API}/content/home`).expect(200);
+      const publicTrust = home.body.sections.find((s: { config: { block?: string } }) => s.config.block === "trust");
+      expect(publicTrust.config.items[0]).toMatchObject({ icon: "truck", titleEn: "Fast delivery" });
+      expect(home.body.sections.find((s: { key: string }) => s.key === "winter-promo")).toMatchObject({
+        titleEn: "Winter offer",
+        type: "PROMO_BANNER",
+      });
+    });
   });
 
   describe("communication", () => {

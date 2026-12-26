@@ -130,6 +130,13 @@ export class AdminContentController {
     return this.content.reorderSections(dto.ids, ctx);
   }
 
+  @Post("home-sections/defaults")
+  @RequirePermissions("content:write")
+  @ApiOperation({ summary: "Add the built-in storefront blocks missing from the home layout (idempotent)" })
+  ensureDefaultSections(@Audit() ctx: AuditContext) {
+    return this.content.ensureDefaultSections(ctx);
+  }
+
   @Get("home-sections/:id")
   @RequirePermissions("content:write")
   getSection(@Param("id", ParseUUIDPipe) id: string) {

@@ -84,6 +84,14 @@ export class PageListQueryDto extends PageQueryDto {
 export class CreateBannerDto {
   @ApiProperty() @Transform(trim) @IsString() @MinLength(1, { message: "শিরোনাম দিন।" }) @MaxLength(120) title: string;
   @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(200) subtitle?: string | null;
+  @ApiPropertyOptional({ description: "English title (shown when the visitor picks English)" })
+  @IsOptional()
+  @Transform(emptyToNull)
+  @IsString()
+  @MaxLength(120)
+  titleEn?: string | null;
+  @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(200) subtitleEn?: string | null;
+  @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(40) ctaLabelEn?: string | null;
 
   @ApiProperty({ description: "URL returned by POST /admin/media, or an absolute https URL" })
   @Transform(trim)
@@ -125,7 +133,7 @@ export class UpdateBannerDto extends PartialType(CreateBannerDto) {}
 
 // ---------- Home sections ----------
 
-export const HOME_SECTION_TYPES = ["PRODUCT_LIST", "CATEGORY_GRID", "RICH_TEXT"] as const;
+export const HOME_SECTION_TYPES = ["PRODUCT_LIST", "CATEGORY_GRID", "RICH_TEXT", "BUILTIN", "PROMO_BANNER"] as const;
 export type HomeSectionType = (typeof HOME_SECTION_TYPES)[number];
 
 export class CreateHomeSectionDto {
@@ -137,13 +145,15 @@ export class CreateHomeSectionDto {
   key: string;
   @ApiProperty() @Transform(trim) @IsString() @MinLength(1, { message: "শিরোনাম দিন।" }) @MaxLength(120) title: string;
   @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(200) subtitle?: string | null;
+  @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(120) titleEn?: string | null;
+  @ApiPropertyOptional() @IsOptional() @Transform(emptyToNull) @IsString() @MaxLength(200) subtitleEn?: string | null;
   @ApiProperty({ enum: HOME_SECTION_TYPES })
   @IsIn(HOME_SECTION_TYPES as unknown as string[], { message: "সেকশনের ধরন বেছে নিন।" })
   type: HomeSectionType;
 
   @ApiProperty({
     description:
-      "PRODUCT_LIST: {source: featured|new|bestseller|deals|category|manual, categorySlug?, productIds?, limit}; CATEGORY_GRID: {categorySlugs?, limit}; RICH_TEXT: {body}",
+      "PRODUCT_LIST: {source: featured|new|bestseller|deals|category|manual, categorySlug?, productIds?, limit}; CATEGORY_GRID: {categorySlugs?, limit}; RICH_TEXT: {body, bodyEn?}; BUILTIN: {block, heading?, headingEn?, body?, bodyEn?, items?}; PROMO_BANNER: {imageUrl, mobileImageUrl?, linkUrl?, heading?, headingEn?, text?, textEn?, ctaLabel?, ctaLabelEn?, align, theme}",
   })
   @IsObject()
   config: Record<string, unknown>;

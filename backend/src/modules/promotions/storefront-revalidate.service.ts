@@ -52,5 +52,6 @@ export const RevalidateTags = {
   category: (slug: string) => `category:${slug}`,
   brands: "brands",
   campaigns: "campaigns",
+  content: "content",
   reviews: (slug: string) => `reviews:${slug}`,
 } as const;

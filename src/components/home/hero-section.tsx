@@ -1,5 +1,7 @@
 import { formatPrice, toBengaliDigits } from "@/lib/format";
 import { getHomeShowcase, type ShowcaseKey } from "@/lib/home-showcase";
+import type { HeroBannerView } from "@/lib/home-layout";
+import { BannerHero } from "./banner-hero";
 import { HeroCarousel, type Bilingual, type HeroSlide } from "./hero-carousel";
 
 interface SlideCopy {
@@ -42,7 +44,9 @@ const SLIDE_COPY: Partial<Record<ShowcaseKey, SlideCopy>> = {
   },
 };
 
-export async function HeroSection() {
+/** The owner's hero banners (admin → Content) when any are live; otherwise slides built from the catalogue. */
+export async function HeroSection({ banners = [] }: { banners?: HeroBannerView[] } = {}) {
+  if (banners.length > 0) return <BannerHero banners={banners} />;
   const { hero } = await getHomeShowcase();
   const slides: HeroSlide[] = hero.flatMap((item) => {
     const copy = SLIDE_COPY[item.key];

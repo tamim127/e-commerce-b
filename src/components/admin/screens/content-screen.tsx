@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -320,6 +322,9 @@ interface Banner {
   mobileImageUrl: string | null;
   linkUrl: string | null;
   ctaLabel: string | null;
+  titleEn: string | null;
+  subtitleEn: string | null;
+  ctaLabelEn: string | null;
   altText: string;
   position: number;
   active: boolean;
@@ -335,6 +340,9 @@ function BannerDialog({ banner, open, onClose }: { banner: Banner | null; open: 
     mobileImageUrl: banner?.mobileImageUrl ?? null,
     linkUrl: banner?.linkUrl ?? "",
     ctaLabel: banner?.ctaLabel ?? "",
+    titleEn: banner?.titleEn ?? "",
+    subtitleEn: banner?.subtitleEn ?? "",
+    ctaLabelEn: banner?.ctaLabelEn ?? "",
     altText: banner?.altText ?? "",
     active: banner?.active ?? true,
     startsAt: toDhakaLocalInput(banner?.startsAt),
@@ -352,6 +360,9 @@ function BannerDialog({ banner, open, onClose }: { banner: Banner | null; open: 
       mobileImageUrl: v.mobileImageUrl ?? "",
       linkUrl: v.linkUrl,
       ctaLabel: v.ctaLabel,
+      titleEn: v.titleEn,
+      subtitleEn: v.subtitleEn,
+      ctaLabelEn: v.ctaLabelEn,
       altText: v.altText,
       active: v.active,
       startsAt: fromDhakaLocalInput(v.startsAt),
@@ -406,6 +417,21 @@ function BannerDialog({ banner, open, onClose }: { banner: Banner | null; open: 
             error={m.fieldErrors.subtitle}
           />
           <TextField
+            label={pick("শিরোনাম (ইংরেজি)", "Title (English)")}
+            value={v.titleEn}
+            maxLength={120}
+            hint={pick("খালি রাখলে বাংলাই দেখাবে", "Empty shows the Bangla text")}
+            onChange={(e) => setV((s) => ({ ...s, titleEn: e.target.value }))}
+            error={m.fieldErrors.titleEn}
+          />
+          <TextField
+            label={pick("উপশিরোনাম (ইংরেজি)", "Subtitle (English)")}
+            value={v.subtitleEn}
+            maxLength={200}
+            onChange={(e) => setV((s) => ({ ...s, subtitleEn: e.target.value }))}
+            error={m.fieldErrors.subtitleEn}
+          />
+          <TextField
             label={pick("ছবির বিকল্প লেখা", "Image alt text")}
             required
             value={v.altText}
@@ -428,6 +454,13 @@ function BannerDialog({ banner, open, onClose }: { banner: Banner | null; open: 
             maxLength={40}
             onChange={(e) => setV((s) => ({ ...s, ctaLabel: e.target.value }))}
             error={m.fieldErrors.ctaLabel}
+          />
+          <TextField
+            label={pick("বাটনের লেখা (ইংরেজি)", "Button text (English)")}
+            value={v.ctaLabelEn}
+            maxLength={40}
+            onChange={(e) => setV((s) => ({ ...s, ctaLabelEn: e.target.value }))}
+            error={m.fieldErrors.ctaLabelEn}
           />
           <div className="flex items-end">
             <CheckboxField label={pick("সক্রিয়", "Active")} checked={v.active} onChange={(e) => setV((s) => ({ ...s, active: e.target.checked }))} />
@@ -565,286 +598,27 @@ function BannersTab() {
   );
 }
 
-// ---------------------------------------------------------------- Home sections
+// ---------------------------------------------------------------- Home sections → homepage builder
 
-interface Section {
-  id: string;
-  key: string;
-  title: string;
-  subtitle: string | null;
-  type: "PRODUCT_LIST" | "CATEGORY_GRID" | "RICH_TEXT";
-  config: Record<string, unknown>;
-  enabled: boolean;
-}
-
-const SECTION_TYPES = [
-  { value: "PRODUCT_LIST", label: "পণ্যের তালিকা", labelEn: "Product list" },
-  { value: "CATEGORY_GRID", label: "ক্যাটাগরি গ্রিড", labelEn: "Category grid" },
-  { value: "RICH_TEXT", label: "লেখা", labelEn: "Text" },
-];
-const SOURCES = [
-  { value: "featured", label: "ফিচারড পণ্য", labelEn: "Featured products" },
-  { value: "new", label: "নতুন পণ্য", labelEn: "New products" },
-  { value: "bestseller", label: "বেস্টসেলার", labelEn: "Best sellers" },
-  { value: "deals", label: "অফার / ছাড়", labelEn: "Offers / discounts" },
-  { value: "category", label: "নির্দিষ্ট ক্যাটাগরি", labelEn: "A specific category" },
-  { value: "manual", label: "নির্বাচিত পণ্য (আইডি)", labelEn: "Selected products (IDs)" },
-];
-
-function SectionDialog({ section, onClose }: { section: Section | null; onClose: (saved: boolean) => void }) {
-  const c = section?.config ?? {};
-  const [v, setV] = useState({
-    key: section?.key ?? "",
-    title: section?.title ?? "",
-    subtitle: section?.subtitle ?? "",
-    type: section?.type ?? "PRODUCT_LIST",
-    enabled: section?.enabled ?? true,
-    source: typeof c.source === "string" ? c.source : "new",
-    categorySlug: typeof c.categorySlug === "string" ? c.categorySlug : "",
-    productIds: Array.isArray(c.productIds) ? (c.productIds as string[]).join("\n") : "",
-    categorySlugs: Array.isArray(c.categorySlugs) ? (c.categorySlugs as string[]).join(", ") : "",
-    limit: typeof c.limit === "number" ? String(c.limit) : "8",
-    body: typeof c.body === "string" ? c.body : "",
-  });
-  const m = useMutation();
+function SectionsMoved() {
   const { pick } = useAdminI18n();
-  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
-
-  function config(): Record<string, unknown> {
-    const limit = Number(v.limit);
-    if (v.type === "RICH_TEXT") return { body: v.body };
-    if (v.type === "CATEGORY_GRID") {
-      const slugs = v.categorySlugs
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      return { ...(slugs.length ? { categorySlugs: slugs } : {}), limit };
-    }
-    return {
-      source: v.source,
-      limit,
-      ...(v.source === "category" ? { categorySlug: v.categorySlug.trim() } : {}),
-      ...(v.source === "manual" ? { productIds: v.productIds.split(/[\s,]+/).filter(Boolean) } : {}),
-    };
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const body = { key: v.key, title: v.title, subtitle: v.subtitle, type: v.type, enabled: v.enabled, config: config() };
-    const res = await m.run(
-      () =>
-        section
-          ? apiFetch(`/admin/content/home-sections/${section.id}`, { method: "PATCH", json: body })
-          : apiFetch("/admin/content/home-sections", { method: "POST", json: body }),
-      section ? pick("সেকশন হালনাগাদ হয়েছে", "Section updated") : pick("সেকশন যোগ হয়েছে", "Section added"),
-    );
-    if (res !== undefined) onClose(true);
-  }
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && !m.pending && onClose(false)}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{section ? pick("সেকশন সম্পাদনা", "Edit section") : pick("নতুন হোম সেকশন", "New home section")}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label={pick("শিরোনাম", "Title")} required value={v.title} maxLength={120} onChange={set("title")} error={m.fieldErrors.title} />
-          <TextField
-            label={pick("কী", "Key")}
-            required
-            value={v.key}
-            maxLength={60}
-            onChange={set("key")}
-            hint={pick("যেমন: new-arrivals", "e.g. new-arrivals")}
-            error={m.fieldErrors.key}
-          />
-          <TextField
-            label={pick("উপশিরোনাম", "Subtitle")}
-            value={v.subtitle}
-            maxLength={200}
-            onChange={set("subtitle")}
-            error={m.fieldErrors.subtitle}
-            className="sm:col-span-2"
-          />
-          <SelectField
-            label={pick("ধরন", "Type")}
-            value={v.type}
-            onChange={set("type")}
-            options={SECTION_TYPES.map((o) => ({ value: o.value, label: pick(o.label, o.labelEn) }))}
-            error={m.fieldErrors.type}
-          />
-          {v.type !== "RICH_TEXT" ? (
-            <TextField label={pick("সর্বোচ্চ সংখ্যা", "Maximum items")} type="number" min={1} max={24} value={v.limit} onChange={set("limit")} />
-          ) : (
-            <span />
-          )}
-          {v.type === "PRODUCT_LIST" ? (
-            <>
-              <SelectField
-                label={pick("পণ্যের উৎস", "Product source")}
-                value={v.source}
-                onChange={set("source")}
-                options={SOURCES.map((o) => ({ value: o.value, label: pick(o.label, o.labelEn) }))}
-              />
-              {v.source === "category" ? (
-                <TextField label={pick("ক্যাটাগরির স্লাগ", "Category slug")} value={v.categorySlug} onChange={set("categorySlug")} />
-              ) : (
-                <span />
-              )}
-              {v.source === "manual" ? (
-                <TextAreaField
-                  label={pick("পণ্যের আইডি", "Product IDs")}
-                  className="sm:col-span-2"
-                  value={v.productIds}
-                  onChange={set("productIds")}
-                  hint={pick("প্রতি লাইনে একটি পণ্যের আইডি (পণ্য পেজের URL থেকে)", "One product ID per line (from the product page URL)")}
-                />
-              ) : null}
-            </>
-          ) : null}
-          {v.type === "CATEGORY_GRID" ? (
-            <TextField
-              label={pick("ক্যাটাগরির স্লাগ (ঐচ্ছিক)", "Category slugs (optional)")}
-              className="sm:col-span-2"
-              value={v.categorySlugs}
-              onChange={set("categorySlugs")}
-              hint={pick("কমা দিয়ে আলাদা করুন; খালি রাখলে প্রধান ক্যাটাগরিগুলো দেখানো হবে", "Separate with commas. If empty, main categories are shown.")}
-            />
-          ) : null}
-          {v.type === "RICH_TEXT" ? (
-            <TextAreaField
-              label={pick("লেখা", "Text")}
-              className="sm:col-span-2"
-              rows={6}
-              maxLength={5000}
-              value={v.body}
-              onChange={set("body")}
-            />
-          ) : null}
-          {m.fieldErrors.config ? (
-            <p className="text-xs text-rose-700 sm:col-span-2" role="alert">
-              {m.fieldErrors.config}
-            </p>
-          ) : null}
-          <div className="sm:col-span-2">
-            <CheckboxField
-              label={pick("হোমপেজে দেখান", "Show on home page")}
-              checked={v.enabled}
-              onChange={(e) => setV((s) => ({ ...s, enabled: e.target.checked }))}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <InlineError message={m.error} />
-          </div>
-          <div className="flex justify-end gap-2 sm:col-span-2">
-            <Button type="button" variant="outline" onClick={() => onClose(false)} disabled={m.pending}>
-              {pick("বাতিল", "Cancel")}
-            </Button>
-            <Button type="submit" disabled={m.pending} aria-busy={m.pending}>
-              {m.pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
-              {pick("সংরক্ষণ করুন", "Save")}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function SectionsTab() {
-  const list = useApiQuery<Section[]>("/admin/content/home-sections");
-  const [dialog, setDialog] = useState<{ section: Section | null; key: number } | null>(null);
-  const [toDelete, setToDelete] = useState<Section | null>(null);
-  const items = list.data ?? [];
-  const { pick, count } = useAdminI18n();
-
-  async function move(from: number, to: number) {
-    const ids = items.map((s) => s.id);
-    const [id] = ids.splice(from, 1);
-    ids.splice(to, 0, id);
-    try {
-      await saveOrder("/admin/content/home-sections/order", ids);
-      list.reload();
-    } catch {
-      toast.error(pick("ক্রম পরিবর্তন করা যায়নি।", "Could not change the order."));
-    }
-  }
-
   return (
     <Card>
-      <Toolbar>
-        <p className="text-sm text-ink-600">{pick("হোমপেজের সেকশনগুলো এই ক্রমে দেখানো হবে।", "Home page sections are shown in this order.")}</p>
-        <Button className="sm:ml-auto" onClick={() => setDialog({ section: null, key: Date.now() })}>
-          <Plus aria-hidden /> {pick("নতুন সেকশন", "New section")}
-        </Button>
-      </Toolbar>
-      <QueryBoundary
-        loading={list.loading}
-        error={list.error}
-        onRetry={list.reload}
-        empty={list.data ? items.length === 0 : undefined}
-        emptyTitle={pick("কোনো হোম সেকশন নেই", "No home sections")}
-      >
-        <ul className="divide-y divide-border">
-          {items.map((s, i) => (
-            <li key={s.id} className="flex flex-wrap items-center gap-3 py-3">
-              <span className="w-6 text-center text-sm text-ink-500 tabular-nums">{count(i + 1)}</span>
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-ink-900">{s.title}</p>
-                <p className="text-xs text-ink-500">
-                  {(() => {
-                    const t = SECTION_TYPES.find((x) => x.value === s.type);
-                    return t ? pick(t.label, t.labelEn) : "";
-                  })()}{" "}
-                  · {s.key}
-                </p>
-              </div>
-              <StatusBadge
-                tone={s.enabled ? "success" : "neutral"}
-                label={s.enabled ? pick("দেখানো হচ্ছে", "Visible") : pick("লুকানো", "Hidden")}
-              />
-              <MoveButtons index={i} total={items.length} onMove={move} label={s.title} />
-              <Button variant="ghost" size="sm" onClick={() => setDialog({ section: s, key: Date.now() })} aria-label={pick(`${s.title} সম্পাদনা`, `Edit ${s.title}`)}>
-                <Pencil aria-hidden /> {pick("সম্পাদনা", "Edit")}
-              </Button>
-              <Button variant="ghost" size="sm" className="text-rose-700" onClick={() => setToDelete(s)} aria-label={pick(`${s.title} মুছুন`, `Delete ${s.title}`)}>
-                <Trash2 aria-hidden />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </QueryBoundary>
-      {dialog ? (
-        <SectionDialog
-          key={dialog.key}
-          section={dialog.section}
-          onClose={(saved) => {
-            setDialog(null);
-            if (saved) list.reload();
-          }}
-        />
-      ) : null}
-      <ConfirmDialog
-        open={toDelete !== null}
-        onOpenChange={(o) => !o && setToDelete(null)}
-        title={pick("সেকশনটি মুছবেন?", "Delete this section?")}
-        description={
-          toDelete ? pick(`“${toDelete.title}” হোমপেজ থেকে স্থায়ীভাবে মুছে যাবে।`, `“${toDelete.title}” will be removed from the home page permanently.`) : undefined
-        }
-        confirmLabel={pick("মুছে ফেলুন", "Delete")}
-        onConfirm={async () => {
-          if (!toDelete) return;
-          await apiFetch(`/admin/content/home-sections/${toDelete.id}`, { method: "DELETE" });
-          toast.success(pick("সেকশন মুছে ফেলা হয়েছে", "Section deleted"));
-          list.reload();
-        }}
-      />
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink-600">
+          {pick("হোমপেজের সেকশনগুলো এখন হোমপেজ বিল্ডারে সাজানো হয়।", "Homepage sections are now arranged in the homepage builder.")}
+        </p>
+        <Button render={<Link href="/admin/homepage" />}>{pick("হোমপেজ বিল্ডার খুলুন", "Open the homepage builder")}</Button>
+      </div>
     </Card>
   );
 }
 
+const CONTENT_TABS = ["pages", "banners", "sections"];
+
 export function ContentScreen() {
-  const [tab, setTab] = useState("pages");
+  const requested = useSearchParams().get("tab");
+  const [tab, setTab] = useState(requested && CONTENT_TABS.includes(requested) ? requested : "pages");
   const { pick } = useAdminI18n();
   return (
     <RequirePermission anyOf={["content:write"]}>
@@ -865,7 +639,7 @@ export function ContentScreen() {
           { id: "sections", label: pick("হোম সেকশন", "Home sections") },
         ]}
       />
-      <TabPanel id={tab}>{tab === "pages" ? <PagesTab /> : tab === "banners" ? <BannersTab /> : <SectionsTab />}</TabPanel>
+      <TabPanel id={tab}>{tab === "pages" ? <PagesTab /> : tab === "banners" ? <BannersTab /> : <SectionsMoved />}</TabPanel>
     </RequirePermission>
   );
 }

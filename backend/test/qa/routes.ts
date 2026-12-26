@@ -62,6 +62,8 @@ export const PUBLIC_ROUTES = new Set<string>([
   "GET /payments/methods",
   "POST /payments/initiate",
   "POST /payments/webhooks/{provider}",
+  "POST /courier/webhooks/redx",
+  "POST /courier/webhooks/steadfast",
   "GET /orders/{orderNumber}/payment-status",
   // guest order detail: X-Order-Token or the owner session; unknown order or missing token is an identical 404 (no enumeration)
   "GET /orders/{orderNumber}",

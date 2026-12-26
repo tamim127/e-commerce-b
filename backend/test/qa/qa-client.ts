@@ -102,7 +102,7 @@ export async function staffAgent(role: StaffRole): Promise<TestAgent | null> {
   const cred = staffCredentials(role);
   if (!cred.password) return null;
   const agent = await client();
-  const res = await agent.post(`${PREFIX}/auth/login`).send(cred);
+  const res = await withRetryOn429(() => agent.post(`${PREFIX}/auth/login`).send(cred));
   if (res.status >= 300) throw new Error(`staff login ${role} (${cred.email}) failed: ${res.status} ${JSON.stringify(res.body)}`);
   return agent;
 }

@@ -1,0 +1,11 @@
+import lighthouse from "lighthouse"; import * as chromeLauncher from "chrome-launcher"; import fs from "fs";
+const url = process.argv[2] || "/"; const out = process.argv[3] || "../logs/lhdump.json";
+const chrome = await chromeLauncher.launch({ chromePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", chromeFlags: ["--headless=new", "--no-sandbox"] });
+const r = await lighthouse("http://localhost:3100/" + (url === "home" ? "" : url.replace(/^\//, "")), { port: chrome.port, output: "json", logLevel: "error", onlyCategories: ["performance"], formFactor: "mobile", screenEmulation: { mobile: true, width: 412, height: 823, deviceScaleFactor: 1.75, disabled: false } });
+await chrome.kill(); fs.writeFileSync(out, JSON.stringify(r.lhr, null, 1));
+const a = r.lhr.audits; const j = (k) => JSON.stringify(a[k]?.details ?? a[k]?.displayValue ?? null);
+for (const k of ["lcp-breakdown-insight", "lcp-discovery-insight", "render-blocking-insight", "image-delivery-insight", "font-display-insight", "legacy-javascript-insight", "forced-reflow-insight", "dom-size-insight", "network-dependency-tree-insight"]) console.log("\n##", k, a[k]?.score, a[k]?.displayValue || "", "\n", j(k).slice(0, 900));
+console.log("\n## unused-javascript", JSON.stringify((a["unused-javascript"]?.details?.items || []).slice(0, 8).map((x) => [x.url.split("/").slice(-1)[0].slice(0, 50), Math.round(x.totalBytes / 1024), Math.round(x.wastedBytes / 1024)])));
+console.log("\n## total-byte-weight", JSON.stringify((a["total-byte-weight"]?.details?.items || []).slice(0, 12).map((x) => [x.url.split("/").slice(-1)[0].slice(0, 60), Math.round(x.totalBytes / 1024)])));
+console.log("\n## bootup", JSON.stringify((a["bootup-time"]?.details?.items || []).slice(0, 6).map((x) => [x.url.split("/").slice(-1)[0].slice(0, 40), Math.round(x.total), Math.round(x.scripting)])));
+console.log("\n## lcp metric", a["largest-contentful-paint"].numericValue, "details", JSON.stringify(a["largest-contentful-paint"].details || "").slice(0, 200));

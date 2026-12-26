@@ -1,0 +1,16 @@
+
+C:\Project\New Ecommerce\qa-reports\tests\lib.cjs
+  2:12  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  3:14  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Project\New Ecommerce\qa-reports\tests\phase00.cjs
+  1:32  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Project\New Ecommerce\qa-reports\tests\smoke.cjs
+  1:39  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+C:\Project\New Ecommerce\qa-reports\tests\smoke2.cjs
+  1:22  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+✖ 5 problems (5 errors, 0 warnings)
+

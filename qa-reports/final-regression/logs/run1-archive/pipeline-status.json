@@ -1,0 +1,134 @@
+{
+ "gate-tsc": {
+  "done": true,
+  "exit": 0,
+  "secs": 7,
+  "at": "2026-12-22T11:22:40.535Z"
+ },
+ "gate-eslint": {
+  "done": true,
+  "exit": 0,
+  "secs": 23,
+  "at": "2026-12-22T11:23:03.835Z"
+ },
+ "gate-vitest-1": {
+  "done": true,
+  "exit": 0,
+  "secs": 8,
+  "at": "2026-12-22T11:23:11.786Z"
+ },
+ "gate-vitest-2": {
+  "done": true,
+  "exit": 0,
+  "secs": 7,
+  "at": "2026-12-22T11:23:18.820Z"
+ },
+ "gate-vitest-3": {
+  "done": true,
+  "exit": 0,
+  "secs": 7,
+  "at": "2026-12-22T11:23:25.644Z"
+ },
+ "build-main": {
+  "done": true,
+  "exit": 0,
+  "secs": 52,
+  "at": "2026-12-22T11:24:18.027Z"
+ },
+ "wait-server": {
+  "done": true,
+  "exit": 1,
+  "secs": 55,
+  "at": "2026-12-22T11:25:13.099Z"
+ },
+ "reset-store": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T11:25:13.102Z"
+ },
+ "run-all": {
+  "done": true,
+  "exit": 0,
+  "secs": 2895,
+  "at": "2026-12-22T12:13:28.571Z"
+ },
+ "run-all-retry": {
+  "done": true,
+  "exit": 0,
+  "secs": 34,
+  "at": "2026-12-22T12:14:02.170Z"
+ },
+ "fixtures": {
+  "done": true,
+  "exit": 1,
+  "secs": 169,
+  "at": "2026-12-22T12:16:51.624Z"
+ },
+ "fixtures2": {
+  "done": true,
+  "exit": 0,
+  "secs": 266,
+  "at": "2026-12-22T12:21:17.335Z"
+ },
+ "reeval": {
+  "done": true,
+  "exit": 0,
+  "secs": 169,
+  "at": "2026-12-22T12:24:06.576Z"
+ },
+ "reeval-d": {
+  "done": true,
+  "exit": 0,
+  "secs": 55,
+  "at": "2026-12-22T12:25:01.373Z"
+ },
+ "checkout-fields": {
+  "done": true,
+  "exit": 0,
+  "secs": 85,
+  "at": "2026-12-22T12:26:26.486Z"
+ },
+ "codecheck": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T12:26:26.754Z"
+ },
+ "scroll-matrix": {
+  "done": true,
+  "exit": 0,
+  "secs": 621,
+  "at": "2026-12-22T12:36:47.376Z"
+ },
+ "coldstart3": {
+  "done": true,
+  "exit": 0,
+  "secs": 90,
+  "at": "2026-12-22T12:38:17.545Z"
+ },
+ "reeval-b": {
+  "done": true,
+  "exit": 4294967295,
+  "secs": 2283,
+  "at": "2026-12-22T13:16:20.929Z"
+ },
+ "reeval-c": {
+  "done": true,
+  "exit": 0,
+  "secs": 60,
+  "at": "2026-12-22T13:17:20.578Z"
+ },
+ "lh5-mobile": {
+  "done": true,
+  "exit": 0,
+  "secs": 144,
+  "at": "2026-12-22T13:19:44.659Z"
+ },
+ "lh5-desktop": {
+  "done": true,
+  "exit": 0,
+  "secs": 157,
+  "at": "2026-12-22T13:22:21.729Z"
+ }
+}

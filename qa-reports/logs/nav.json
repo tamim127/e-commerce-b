@@ -1,0 +1,667 @@
+{
+ "inv": {
+  "header": [
+   "/",
+   "/login",
+   "/wishlist",
+   "/cart",
+   "/category/fashion",
+   "/category/electronics",
+   "/category/home-living",
+   "/category/home-decor",
+   "/category/kitchen",
+   "/category/beauty",
+   "/category/grocery",
+   "/category/sports",
+   "/category/books",
+   "/category/baby-kids",
+   "/category/gifts",
+   "/category/men-clothing",
+   "/category/women-clothing",
+   "/category/footwear"
+  ],
+  "footer": [
+   "/",
+   "https://facebook.com",
+   "https://instagram.com",
+   "https://youtube.com",
+   "/category/fashion",
+   "/category/electronics",
+   "/category/home-living",
+   "/category/home-decor",
+   "/category/kitchen",
+   "/category/beauty",
+   "/category/grocery",
+   "/category/sports",
+   "/category/books",
+   "/category/baby-kids",
+   "/category/gifts",
+   "/about",
+   "/contact",
+   "/track-order",
+   "/return-policy",
+   "/privacy-policy",
+   "/terms",
+   "tel:+8809612000000",
+   "mailto:support@example.com"
+  ],
+  "main": [
+   "/category/electronics",
+   "/product/amazon-echo-plus-99",
+   "/category/fashion",
+   "/product/puma-future-rider-trainers-90",
+   "/category/home-living",
+   "/product/annibale-colombo-bed-11",
+   "/category/beauty",
+   "/product/olay-ultra-moisture-shea-butter-body-wash-119",
+   "/categories",
+   "/category/home-decor",
+   "/category/kitchen",
+   "/category/grocery",
+   "/category/sports",
+   "/category/books",
+   "/category/baby-kids",
+   "/category/gifts",
+   "/product/iphone-x-124",
+   "/product/tennis-racket-152",
+   "/product/samsung-galaxy-s7-131",
+   "/product/man-plaid-shirt-85",
+   "/product/metal-baseball-bat-150",
+   "/product/mulberry-33",
+   "/product/water-42",
+   "/product/huawei-matebook-x-pro-80",
+   "/product/rolex-cellini-date-black-dial-95",
+   "/product/knoll-saarinen-executive-conference-chair-14",
+   "/product/kiwi-30",
+   "/product/lunch-box-65",
+   "/product/spice-rack-73",
+   "/product/essence-mascara-lash-princess-1",
+   "/product/eyeshadow-palette-with-mirror-2",
+   "/product/powder-canister-3",
+   "/product/red-lipstick-4",
+   "/product/red-nail-polish-5",
+   "/product/calvin-klein-ck-one-6",
+   "/product/chanel-coco-noir-eau-de-7",
+   "/product/dior-j-adore-8",
+   "/product/dolce-shine-eau-de-9",
+   "/product/gucci-bloom-eau-de-10",
+   "/product/cooking-oil-20",
+   "/product/dog-food-22",
+   "/product/nescafe-coffee-34",
+   "/product/potatoes-35",
+   "/product/soft-drinks-39",
+   "/search?brand=apple",
+   "/search?brand=rolex",
+   "/search?brand=samsung",
+   "/search?brand=fashion-shades",
+   "/search?brand=oppo",
+   "/cart",
+   "/",
+   "/category/men-clothing",
+   "/category/women-clothing",
+   "/category/footwear",
+   "/product/blue-black-check-shirt-83",
+   "/product/gigabyte-aorus-men-tshirt-84",
+   "/product/man-short-sleeve-shirt-86",
+   "/product/men-check-shirt-87",
+   "/product/nike-air-jordan-1-red-and-black-88",
+   "/product/nike-baseball-cleats-89",
+   "/product/sports-sneakers-off-white-red-91",
+   "/product/sports-sneakers-off-white-red-92",
+   "/product/brown-leather-belt-watch-93",
+   "/product/longines-master-collection-94",
+   "/category/fashion?page=2",
+   "/category/fashion?page=3",
+   "/category/fashion?page=4",
+   "/search?q=beauty",
+   "/search?q=mascara",
+   "/contact",
+   "tel:+8809612000000",
+   "mailto:support@example.com",
+   "/forgot-password",
+   "/register",
+   "/product/rolex-submariner-watch-98",
+   "/product/watch-gold-for-women-193",
+   "/product/rolex-cellini-moonphase-96",
+   "/product/rolex-datejust-97",
+   "/product/iwc-ingenieur-automatic-steel-190",
+   "/product/rolex-cellini-moonphase-191",
+   "/product/rolex-datejust-women-192",
+   "/product/women-s-wrist-watch-194",
+   "/login?next=%2Faccount",
+   "/category/mobile-accessories",
+   "/category/computer-accessories"
+  ]
+ },
+ "specials": {
+  "mailto": 13,
+  "tel": 13,
+  "external": [
+   {
+    "h": "https://facebook.com",
+    "t": "_blank",
+    "rel": "noopener noreferrer",
+    "txt": "Facebook পেজ",
+    "from": "footer"
+   },
+   {
+    "h": "https://instagram.com",
+    "t": "_blank",
+    "rel": "noopener noreferrer",
+    "txt": "Instagram পেজ",
+    "from": "footer"
+   },
+   {
+    "h": "https://youtube.com",
+    "t": "_blank",
+    "rel": "noopener noreferrer",
+    "txt": "YouTube পেজ",
+    "from": "footer"
+   }
+  ],
+  "hash": []
+ },
+ "linkStatus": {
+  "/": {
+   "status": 200,
+   "url": "/"
+  },
+  "/login": {
+   "status": 200,
+   "url": "/login"
+  },
+  "/wishlist": {
+   "status": 200,
+   "url": "/wishlist"
+  },
+  "/cart": {
+   "status": 200,
+   "url": "/cart"
+  },
+  "/category/fashion": {
+   "status": 200,
+   "url": "/category/fashion"
+  },
+  "/category/electronics": {
+   "status": 200,
+   "url": "/category/electronics"
+  },
+  "/category/home-living": {
+   "status": 200,
+   "url": "/category/home-living"
+  },
+  "/category/home-decor": {
+   "status": 200,
+   "url": "/category/home-decor"
+  },
+  "/category/kitchen": {
+   "status": 200,
+   "url": "/category/kitchen"
+  },
+  "/category/beauty": {
+   "status": 200,
+   "url": "/category/beauty"
+  },
+  "/category/grocery": {
+   "status": 200,
+   "url": "/category/grocery"
+  },
+  "/category/sports": {
+   "status": 200,
+   "url": "/category/sports"
+  },
+  "/category/books": {
+   "status": 200,
+   "url": "/category/books"
+  },
+  "/category/baby-kids": {
+   "status": 200,
+   "url": "/category/baby-kids"
+  },
+  "/category/gifts": {
+   "status": 200,
+   "url": "/category/gifts"
+  },
+  "/category/men-clothing": {
+   "status": 200,
+   "url": "/category/men-clothing"
+  },
+  "/category/women-clothing": {
+   "status": 200,
+   "url": "/category/women-clothing"
+  },
+  "/category/footwear": {
+   "status": 200,
+   "url": "/category/footwear"
+  },
+  "/about": {
+   "status": 200,
+   "url": "/about"
+  },
+  "/contact": {
+   "status": 200,
+   "url": "/contact"
+  },
+  "/track-order": {
+   "status": 200,
+   "url": "/track-order"
+  },
+  "/return-policy": {
+   "status": 200,
+   "url": "/return-policy"
+  },
+  "/privacy-policy": {
+   "status": 200,
+   "url": "/privacy-policy"
+  },
+  "/terms": {
+   "status": 200,
+   "url": "/terms"
+  },
+  "/product/amazon-echo-plus-99": {
+   "status": 200,
+   "url": "/product/amazon-echo-plus-99"
+  },
+  "/product/puma-future-rider-trainers-90": {
+   "status": 200,
+   "url": "/product/puma-future-rider-trainers-90"
+  },
+  "/product/annibale-colombo-bed-11": {
+   "status": 200,
+   "url": "/product/annibale-colombo-bed-11"
+  },
+  "/product/olay-ultra-moisture-shea-butter-body-wash-119": {
+   "status": 200,
+   "url": "/product/olay-ultra-moisture-shea-butter-body-wash-119"
+  },
+  "/categories": {
+   "status": 200,
+   "url": "/categories"
+  },
+  "/product/iphone-x-124": {
+   "status": 200,
+   "url": "/product/iphone-x-124"
+  },
+  "/product/tennis-racket-152": {
+   "status": 200,
+   "url": "/product/tennis-racket-152"
+  },
+  "/product/samsung-galaxy-s7-131": {
+   "status": 200,
+   "url": "/product/samsung-galaxy-s7-131"
+  },
+  "/product/man-plaid-shirt-85": {
+   "status": 200,
+   "url": "/product/man-plaid-shirt-85"
+  },
+  "/product/metal-baseball-bat-150": {
+   "status": 200,
+   "url": "/product/metal-baseball-bat-150"
+  },
+  "/product/mulberry-33": {
+   "status": 200,
+   "url": "/product/mulberry-33"
+  },
+  "/product/water-42": {
+   "status": 200,
+   "url": "/product/water-42"
+  },
+  "/product/huawei-matebook-x-pro-80": {
+   "status": 200,
+   "url": "/product/huawei-matebook-x-pro-80"
+  },
+  "/product/rolex-cellini-date-black-dial-95": {
+   "status": 200,
+   "url": "/product/rolex-cellini-date-black-dial-95"
+  },
+  "/product/knoll-saarinen-executive-conference-chair-14": {
+   "status": 200,
+   "url": "/product/knoll-saarinen-executive-conference-chair-14"
+  },
+  "/product/kiwi-30": {
+   "status": 200,
+   "url": "/product/kiwi-30"
+  },
+  "/product/lunch-box-65": {
+   "status": 200,
+   "url": "/product/lunch-box-65"
+  },
+  "/product/spice-rack-73": {
+   "status": 200,
+   "url": "/product/spice-rack-73"
+  },
+  "/product/essence-mascara-lash-princess-1": {
+   "status": 200,
+   "url": "/product/essence-mascara-lash-princess-1"
+  },
+  "/product/eyeshadow-palette-with-mirror-2": {
+   "status": 200,
+   "url": "/product/eyeshadow-palette-with-mirror-2"
+  },
+  "/product/powder-canister-3": {
+   "status": 200,
+   "url": "/product/powder-canister-3"
+  },
+  "/product/red-lipstick-4": {
+   "status": 200,
+   "url": "/product/red-lipstick-4"
+  },
+  "/product/red-nail-polish-5": {
+   "status": 200,
+   "url": "/product/red-nail-polish-5"
+  },
+  "/product/calvin-klein-ck-one-6": {
+   "status": 200,
+   "url": "/product/calvin-klein-ck-one-6"
+  },
+  "/product/chanel-coco-noir-eau-de-7": {
+   "status": 200,
+   "url": "/product/chanel-coco-noir-eau-de-7"
+  },
+  "/product/dior-j-adore-8": {
+   "status": 200,
+   "url": "/product/dior-j-adore-8"
+  },
+  "/product/dolce-shine-eau-de-9": {
+   "status": 200,
+   "url": "/product/dolce-shine-eau-de-9"
+  },
+  "/product/gucci-bloom-eau-de-10": {
+   "status": 200,
+   "url": "/product/gucci-bloom-eau-de-10"
+  },
+  "/product/cooking-oil-20": {
+   "status": 200,
+   "url": "/product/cooking-oil-20"
+  },
+  "/product/dog-food-22": {
+   "status": 200,
+   "url": "/product/dog-food-22"
+  },
+  "/product/nescafe-coffee-34": {
+   "status": 200,
+   "url": "/product/nescafe-coffee-34"
+  },
+  "/product/potatoes-35": {
+   "status": 200,
+   "url": "/product/potatoes-35"
+  },
+  "/product/soft-drinks-39": {
+   "status": 200,
+   "url": "/product/soft-drinks-39"
+  },
+  "/search?brand=apple": {
+   "status": 200,
+   "url": "/search?brand=apple"
+  },
+  "/search?brand=rolex": {
+   "status": 200,
+   "url": "/search?brand=rolex"
+  },
+  "/search?brand=samsung": {
+   "status": 200,
+   "url": "/search?brand=samsung"
+  },
+  "/search?brand=fashion-shades": {
+   "status": 200,
+   "url": "/search?brand=fashion-shades"
+  },
+  "/search?brand=oppo": {
+   "status": 200,
+   "url": "/search?brand=oppo"
+  },
+  "/product/blue-black-check-shirt-83": {
+   "status": 200,
+   "url": "/product/blue-black-check-shirt-83"
+  },
+  "/product/gigabyte-aorus-men-tshirt-84": {
+   "status": 200,
+   "url": "/product/gigabyte-aorus-men-tshirt-84"
+  },
+  "/product/man-short-sleeve-shirt-86": {
+   "status": 200,
+   "url": "/product/man-short-sleeve-shirt-86"
+  },
+  "/product/men-check-shirt-87": {
+   "status": 200,
+   "url": "/product/men-check-shirt-87"
+  },
+  "/product/nike-air-jordan-1-red-and-black-88": {
+   "status": 200,
+   "url": "/product/nike-air-jordan-1-red-and-black-88"
+  },
+  "/product/nike-baseball-cleats-89": {
+   "status": 200,
+   "url": "/product/nike-baseball-cleats-89"
+  },
+  "/product/sports-sneakers-off-white-red-91": {
+   "status": 200,
+   "url": "/product/sports-sneakers-off-white-red-91"
+  },
+  "/product/sports-sneakers-off-white-red-92": {
+   "status": 200,
+   "url": "/product/sports-sneakers-off-white-red-92"
+  },
+  "/product/brown-leather-belt-watch-93": {
+   "status": 200,
+   "url": "/product/brown-leather-belt-watch-93"
+  },
+  "/product/longines-master-collection-94": {
+   "status": 200,
+   "url": "/product/longines-master-collection-94"
+  },
+  "/category/fashion?page=2": {
+   "status": 200,
+   "url": "/category/fashion?page=2"
+  },
+  "/category/fashion?page=3": {
+   "status": 200,
+   "url": "/category/fashion?page=3"
+  },
+  "/category/fashion?page=4": {
+   "status": 200,
+   "url": "/category/fashion?page=4"
+  },
+  "/search?q=beauty": {
+   "status": 200,
+   "url": "/search?q=beauty"
+  },
+  "/search?q=mascara": {
+   "status": 200,
+   "url": "/search?q=mascara"
+  },
+  "/forgot-password": {
+   "status": 200,
+   "url": "/forgot-password"
+  },
+  "/register": {
+   "status": 200,
+   "url": "/register"
+  },
+  "/product/rolex-submariner-watch-98": {
+   "status": 200,
+   "url": "/product/rolex-submariner-watch-98"
+  },
+  "/product/watch-gold-for-women-193": {
+   "status": 200,
+   "url": "/product/watch-gold-for-women-193"
+  },
+  "/product/rolex-cellini-moonphase-96": {
+   "status": 200,
+   "url": "/product/rolex-cellini-moonphase-96"
+  },
+  "/product/rolex-datejust-97": {
+   "status": 200,
+   "url": "/product/rolex-datejust-97"
+  },
+  "/product/iwc-ingenieur-automatic-steel-190": {
+   "status": 200,
+   "url": "/product/iwc-ingenieur-automatic-steel-190"
+  },
+  "/product/rolex-cellini-moonphase-191": {
+   "status": 200,
+   "url": "/product/rolex-cellini-moonphase-191"
+  },
+  "/product/rolex-datejust-women-192": {
+   "status": 200,
+   "url": "/product/rolex-datejust-women-192"
+  },
+  "/product/women-s-wrist-watch-194": {
+   "status": 200,
+   "url": "/product/women-s-wrist-watch-194"
+  },
+  "/login?next=%2Faccount": {
+   "status": 200,
+   "url": "/login?next=%2Faccount"
+  },
+  "/category/mobile-accessories": {
+   "status": 200,
+   "url": "/category/mobile-accessories"
+  },
+  "/category/computer-accessories": {
+   "status": 200,
+   "url": "/category/computer-accessories"
+  }
+ },
+ "sm": {
+  "total": 209,
+  "bad": [
+   "/product/party-glasses-157 404",
+   "/product/sunglasses-158 404",
+   "/product/ipad-mini-2021-starlight-159 404",
+   "/product/samsung-galaxy-tab-s8-plus-grey-160 404",
+   "/product/samsung-galaxy-tab-white-161 404",
+   "/product/girl-summer-dress-163 404",
+   "/product/gray-dress-164 404",
+   "/product/blue-frock-162 404"
+  ]
+ },
+ "mega": {
+  "open": true,
+  "products": 5,
+  "heading": "ইলেকট্রনিকস",
+  "closedLeave": false,
+  "closedEsc": true,
+  "closedOutside": true,
+  "productClick": {
+   "href": "/product/huawei-matebook-x-pro-80",
+   "landed": "/product/huawei-matebook-x-pro-80"
+  }
+ },
+ "active": [
+  {
+   "h": "/category/fashion",
+   "cur": "page",
+   "cls": true
+  }
+ ],
+ "skip": {
+  "txt": "মূল কনটেন্টে যান",
+  "vis": true,
+  "hash": "#main-content",
+  "focusId": "main-content"
+ },
+ "history": {
+  "y0": 1800,
+  "product": "/product/annibale-colombo-bed-11",
+  "yNewPage": 0,
+  "yAfterBack": 0,
+  "backUrl": "/",
+  "forwardUrl": "/product/annibale-colombo-bed-11"
+ },
+ "refresh": {
+  "url": "/product/annibale-colombo-bed-11",
+  "h1": "আনিবালে কলম্বো বেড"
+ },
+ "filters": {
+  "sortInfo": {
+   "opts": [
+    "relevance",
+    "popular",
+    "newest",
+    "rating",
+    "price-asc",
+    "price-desc"
+   ],
+   "url": "/category/fashion?sort=newest"
+  },
+  "chipInfo": {
+   "url": "/category/fashion?minPrice=3000&sort=newest",
+   "count": 12,
+   "ctext": "৪১ টি পণ্য"
+  },
+  "urlFiltered": "/category/fashion?minPrice=3000&sort=newest",
+  "afterBack": "/category/fashion?minPrice=3000&sort=newest",
+  "afterBackCount": 20,
+  "restoredUrl": true,
+  "afterRefreshCount": 12,
+  "afterRefreshUrl": "/category/fashion?minPrice=3000&sort=newest"
+ },
+ "search": {
+  "inputValue": "",
+  "results": 11,
+  "afterRefresh": {
+   "inputValue": "",
+   "results": 11
+  }
+ },
+ "redirects": {
+  "/about/": {
+   "status": 308,
+   "loc": "/about"
+  },
+  "/ABOUT": {
+   "status": 404,
+   "loc": null
+  },
+  "/category/Fashion": {
+   "status": 404,
+   "loc": null
+  },
+  "//about": {
+   "status": 308,
+   "loc": "/about"
+  },
+  "/index": {
+   "status": 404,
+   "loc": null
+  },
+  "/home": {
+   "status": 404,
+   "loc": null
+  },
+  "/product": {
+   "status": 404,
+   "loc": null
+  },
+  "/category": {
+   "status": 404,
+   "loc": null
+  },
+  "/account/orders/": {
+   "status": 308,
+   "loc": "/account/orders"
+  },
+  "/checkout/success": {
+   "status": 200,
+   "loc": null
+  },
+  "/search": {
+   "status": 200,
+   "loc": null
+  }
+ },
+ "nf": {
+  "status": 404,
+  "h1": "পাতাটি খুঁজে পাওয়া যায়নি",
+  "links": [
+   "/",
+   "/categories"
+  ],
+  "headerPresent": true
+ },
+ "nfProduct": {
+  "h1": "পাতাটি খুঁজে পাওয়া যায়নি",
+  "headerPresent": true
+ }
+}

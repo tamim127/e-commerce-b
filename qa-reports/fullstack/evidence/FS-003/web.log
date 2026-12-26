@@ -1,0 +1,17 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3209
+- Network:       http://10.10.9.3:3209
+✓ Ready in 1638ms
+✓ Running next.config.ts took 467ms
+Failed to proxy http://localhost:4109/api/v1/products?pageSize=24&inStock=true Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:221:20) {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:221:20) {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}

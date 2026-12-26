@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { X } from "lucide-react";
-import { formatPrice, toBengaliDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { localDigits } from "@/components/shared/locale-digits";
 import { hrefWith, type ProductFacets, type ProductQuery } from "@/lib/product-query";
 
 interface Chip {
@@ -10,6 +14,8 @@ interface Chip {
 
 /** Removable chips for every active filter. Each chip is a plain link, so it works without JavaScript. */
 export function ActiveFilters({ basePath, query, facets }: { basePath: string; query: ProductQuery; facets: ProductFacets }) {
+  const { locale, pick } = useLocale();
+  const price = (amount: number) => formatPrice(amount, { bengaliDigits: locale !== "en" });
   const chips: Chip[] = [];
 
   for (const brand of query.brands) {
@@ -20,8 +26,8 @@ export function ActiveFilters({ basePath, query, facets }: { basePath: string; q
   }
 
   if (query.minPrice !== undefined || query.maxPrice !== undefined) {
-    const from = query.minPrice !== undefined ? formatPrice(query.minPrice) : formatPrice(0);
-    const to = query.maxPrice !== undefined ? formatPrice(query.maxPrice) : "এর উপরে";
+    const from = query.minPrice !== undefined ? price(query.minPrice) : price(0);
+    const to = query.maxPrice !== undefined ? price(query.maxPrice) : pick("এর উপরে", "and above");
     chips.push({
       label: query.maxPrice !== undefined ? `${from} – ${to}` : `${from} ${to}`,
       href: hrefWith(basePath, { ...query, minPrice: undefined, maxPrice: undefined, page: 1 }),
@@ -30,7 +36,7 @@ export function ActiveFilters({ basePath, query, facets }: { basePath: string; q
 
   if (query.minRating !== undefined) {
     chips.push({
-      label: `${toBengaliDigits(query.minRating)} ★ এবং তার বেশি`,
+      label: pick(`${localDigits(query.minRating, "bn")} ★ এবং তার বেশি`, `${query.minRating} ★ & up`),
       href: hrefWith(basePath, { ...query, minRating: undefined, page: 1 }),
     });
   }
@@ -53,7 +59,7 @@ export function ActiveFilters({ basePath, query, facets }: { basePath: string; q
         <Link
           key={`${chip.label}-${chip.href}`}
           href={chip.href}
-          aria-label={`${chip.label} ফিল্টার সরান`}
+          aria-label={pick(`${chip.label} ফিল্টার সরান`, `Remove ${chip.label} filter`)}
           className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 transition hover:bg-brand-100"
         >
           {chip.label}
@@ -61,7 +67,7 @@ export function ActiveFilters({ basePath, query, facets }: { basePath: string; q
         </Link>
       ))}
       <Link href={hrefWith(basePath, { q: query.q, sort: query.sort })} className="text-xs font-semibold text-ink-600 underline-offset-4 hover:text-brand-700 hover:underline">
-        সব মুছুন
+        {pick("সব মুছুন", "Clear all")}
       </Link>
     </div>
   );

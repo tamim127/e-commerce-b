@@ -1,0 +1,12 @@
+exit=0 signal=
+--- stdout ---
+HOME 25 buttons; no visible effect: 
+CATEGORY 19 buttons; no visible effect: 
+PRODUCT 13 buttons; no visible effect: পরিমাণ কমান[locator.click: Timeout 2500ms exceeded.]
+WISHLIST 33 buttons; no visible effect: 
+CONTACT 3 buttons; no visible effect: 
+LOGIN 3 buttons; no visible effect: 
+REGISTER 3 buttons; no visible effect: 
+TRACK 3 buttons; no visible effect: 
+
+--- stderr ---

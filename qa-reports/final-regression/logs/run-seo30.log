@@ -1,0 +1,10 @@
+exit=0 signal=
+--- stdout ---
+home                   /                          | হোম | ক্রয়বেলা                        |h1: ক্রয়বেলা — সব পণ্য, এক  |og: ক্রয়বেলা
+client-nav category    /category/beauty           | বিউটি | ক্রয়বেলা                      |h1: বিউটি |og: ক্রয়বেলা
+client-nav product     /product/essence-mascara-l | এসেন্স ম্যাসকারা লাশ প্রিন্সেস | ক্রয় |h1: এসেন্স ম্যাসকারা লাশ প্র |og: এসেন্স ম্যাসকারা লাশ প্রিন্সেস
+back to category       /category/beauty           | বিউটি | ক্রয়বেলা                      |h1: বিউটি |og: ক্রয়বেলা
+client-nav electronics /category/electronics      | ইলেকট্রনিকস | ক্রয়বেলা                |h1: ইলেকট্রনিকস |og: ক্রয়বেলা
+client-nav about       /about                     | আমাদের সম্পর্কে | ক্রয়বেলা            |h1: প্রতিদিনের প্রয়োজন, এক  |og: ক্রয়বেলা
+
+--- stderr ---

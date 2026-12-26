@@ -1,0 +1,279 @@
+{
+ "GRID-CATEGORY-375": {
+  "cards": 12,
+  "cols": 2,
+  "rows": 6,
+  "ragged": 0,
+  "widths": [
+   166
+  ]
+ },
+ "GRID-SEARCH-375": {
+  "cards": 11,
+  "cols": 2,
+  "rows": 6,
+  "ragged": 0,
+  "widths": [
+   166
+  ]
+ },
+ "GRID-CATEGORY-768": {
+  "cards": 12,
+  "cols": 3,
+  "rows": 4,
+  "ragged": 0,
+  "widths": [
+   229
+  ]
+ },
+ "GRID-SEARCH-768": {
+  "cards": 11,
+  "cols": 3,
+  "rows": 4,
+  "ragged": 0,
+  "widths": [
+   229
+  ]
+ },
+ "GRID-CATEGORY-1440": {
+  "cards": 12,
+  "cols": 5,
+  "rows": 3,
+  "ragged": 0,
+  "widths": [
+   201
+  ]
+ },
+ "GRID-SEARCH-1440": {
+  "cards": 11,
+  "cols": 5,
+  "rows": 3,
+  "ragged": 0,
+  "widths": [
+   201
+  ]
+ },
+ "PAGES": {
+  "HOME": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 533,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "CATEGORY": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 533,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "CART": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 533,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "ABOUT": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 533,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  },
+  "CONTACT": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 533,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com",
+    "000000",
+    "example.com"
+   ]
+  },
+  "LOGIN": {
+   "hdrH": 149,
+   "hdrLinks": "/,/login,/wishlist,/cart,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts",
+   "ftrH": 533,
+   "ftrLinks": "/,https://facebook.com,https://instagram.com,https://youtube.com,/category/fashion,/category/electronics,/category/home-living,/category/home-decor,/category/kitchen,/category/beauty,/category/grocery,/category/sports,/category/books,/category/baby-kids,/category/gifts,/about,/contact,/track-order,/return-policy,/privacy-policy,/terms",
+   "ftrBg": true,
+   "ph": [
+    "000000",
+    "example.com"
+   ]
+  }
+ },
+ "FOOTER_CONTACT": "ফ্যাশন, ইলেকট্রনিকস, হোম লিভিং, গ্রোসারি, বই ও আরও হাজারো পণ্য — ঢাকা থেকে সারা বাংলাদেশে দ্রুত ডেলিভারি। f ক্যাটাগরি ফ্যাশন ইলেকট্রনিকস হোম লিভিং হোম ডেকর কিচেন বিউটি গ্রোসারি স্পোর্টস বই ও স্টেশনারি বেবি ও কিডস গিফট ও লাইফস্টাইল সহায়তা আমাদের সম্পর্কে যোগাযোগ অর্ডার ট্র্যাক করুন রিটার্ন ও রিফান্ড প্রাইভেসি পলিসি শর্তাবলি যোগাযোগ +880 9612-000000 support@example.com ধানমন্ডি, ঢাকা-১২০৫ পেমেন্ট পদ্ধতি ক্যাশ অন ডেলিভারি bKash Nagad কার্ড © ২০২৬ ক্রয়বেলা। সর্বস্বত্ব সংরক্ষিত। ঢাকা, বাংলাদেশ · মূল্য টাকায় (৳)",
+ "SOCIAL": [
+  "https://facebook.com/",
+  "https://instagram.com/",
+  "https://youtube.com/"
+ ],
+ "BTN": [
+  "3.35544e+07px|h36|rgb(12, 125, 88)",
+  "10px|h36|rgb(9, 100, 71)",
+  "3.35544e+07px|h26|rgba(0, 0, 0, 0)",
+  "10px|h40|rgb(12, 125, 88)",
+  "10px|h40|rgb(247, 246, 243)",
+  "3.35544e+07px|h36|oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+  "10px|h36|rgb(12, 125, 88)",
+  "3.35544e+07px|h40|oklab(0.999994 0.0000455678 0.0000200868 / 0.1)"
+ ],
+ "STATES": {
+  "cardHover": {
+   "changed": true,
+   "before": "rgb(23, 22, 19)|rgba(255, 255, 255, 0.6)|rgba(255, 255, 255, 0.8) 0px 1px 0px 0px inset, rgba(23, 22, 19, 0.22) 0px 10px 30px -14px|none|rgba(255, 255, 255, 0.75)",
+   "after": "rgb(23, 22, 19)|rgba(255, 255, 255, 0.6)|rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(23, 22, 19, 0.07) 0px 0px 0px 1px, rgba(23, 22, 19, 0.22) 0px 12px 28px -14px|none|rgb(196, 191, 180)"
+  },
+  "navHover": {
+   "changed": true,
+   "c0": "rgba(0, 0, 0, 0)|rgb(59, 56, 50)",
+   "c1": "rgb(238, 236, 231)|rgb(9, 100, 71)"
+  },
+  "focus": [
+   {
+    "tag": "A",
+    "lbl": "মূল কনটেন্টে যান",
+    "outline": "solid 2px",
+    "ring": "shadow",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "ঘোষণা বন্ধ করুন",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "A",
+    "lbl": "ক্রয়বেলা — হোমপেজ",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "INPUT",
+    "lbl": "",
+    "outline": "none 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "খুঁজুন",
+    "outline": "none 3px",
+    "ring": "shadow",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "পাঞ্জাবি",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "পাওয়ার ব্যাংক",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "বাসমতী চাল",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "স্মার্টওয়াচ",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "যোগা ম্যাট",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "A",
+    "lbl": "লগইন",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "A",
+    "lbl": "উইশলিস্ট, ০টি পণ্য",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "A",
+    "lbl": "কার্ট, ০টি পণ্য",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   },
+   {
+    "tag": "BUTTON",
+    "lbl": "সব ক্যাটাগরি",
+    "outline": "solid 2px",
+    "ring": "-",
+    "vis": true
+   }
+  ]
+ },
+ "DISABLED": [],
+ "FAV": {
+  "/icon.png": "200 image/png",
+  "/apple-icon.png": "200 image/png",
+  "/favicon.ico": "404 text/html; charset=utf-8"
+ },
+ "ICONLINKS": [
+  "icon /icon.png?icon.3a5q6yyuc0s-k.png 512x512",
+  "apple-touch-icon /apple-icon.png?apple-icon.0ay3htg1wzrta.png 180x180"
+ ],
+ "THEME": "#059669",
+ "CLS": {
+  "HOME-375": 0,
+  "HOME-1440": 0,
+  "CATEGORY-375": 0,
+  "CATEGORY-1440": 0,
+  "PRODUCT-375": 0,
+  "PRODUCT-1440": 0
+ },
+ "TRANS": [
+  "0.15s",
+  "0.7s",
+  "0.5s",
+  "0.3s"
+ ]
+}

@@ -1,0 +1,9 @@
+exit=0 signal=
+--- stdout ---
+pw-chromium done 153.0.8010.12
+chrome done 159.0.8154.58
+edge done 159.0.4402.72
+firefox done 155.0
+webkit done 26.6
+
+--- stderr ---

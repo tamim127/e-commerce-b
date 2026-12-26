@@ -1,0 +1,9 @@
+exit=0
+--- stdout ---
+RUN forms-e
+  -> forms-e exit 0 20s
+RUN api-modes-recheck
+  -> api-modes-recheck exit 0 14s
+ALL STEPS FINISHED
+
+--- stderr ---

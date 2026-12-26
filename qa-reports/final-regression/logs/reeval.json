@@ -1,0 +1,632 @@
+{
+ "footer": {
+  "320x568/": {
+   "copyBottom": 448,
+   "barTop": 502,
+   "fixedTops": [
+    502
+   ],
+   "ok": true
+  },
+  "320x568/about": {
+   "copyBottom": 448,
+   "barTop": 502,
+   "fixedTops": [
+    502
+   ],
+   "ok": true
+  },
+  "320x568/category/fashion": {
+   "copyBottom": 448,
+   "barTop": 502,
+   "fixedTops": [
+    502
+   ],
+   "ok": true
+  },
+  "360x800/": {
+   "copyBottom": 680,
+   "barTop": 734,
+   "fixedTops": [
+    734
+   ],
+   "ok": true
+  },
+  "360x800/about": {
+   "copyBottom": 680,
+   "barTop": 734,
+   "fixedTops": [
+    734
+   ],
+   "ok": true
+  },
+  "360x800/category/fashion": {
+   "copyBottom": 680,
+   "barTop": 734,
+   "fixedTops": [
+    734
+   ],
+   "ok": true
+  },
+  "375x667/": {
+   "copyBottom": 547,
+   "barTop": 601,
+   "fixedTops": [
+    601
+   ],
+   "ok": true
+  },
+  "375x667/about": {
+   "copyBottom": 547,
+   "barTop": 601,
+   "fixedTops": [
+    601
+   ],
+   "ok": true
+  },
+  "375x667/category/fashion": {
+   "copyBottom": 547,
+   "barTop": 601,
+   "fixedTops": [
+    601
+   ],
+   "ok": true
+  },
+  "375x812/": {
+   "copyBottom": 692,
+   "barTop": 746,
+   "fixedTops": [
+    746
+   ],
+   "ok": true
+  },
+  "375x812/about": {
+   "copyBottom": 692,
+   "barTop": 746,
+   "fixedTops": [
+    746
+   ],
+   "ok": true
+  },
+  "375x812/category/fashion": {
+   "copyBottom": 692,
+   "barTop": 746,
+   "fixedTops": [
+    746
+   ],
+   "ok": true
+  },
+  "390x844/": {
+   "copyBottom": 724,
+   "barTop": 778,
+   "fixedTops": [
+    778
+   ],
+   "ok": true
+  },
+  "390x844/about": {
+   "copyBottom": 724,
+   "barTop": 778,
+   "fixedTops": [
+    778
+   ],
+   "ok": true
+  },
+  "390x844/category/fashion": {
+   "copyBottom": 724,
+   "barTop": 778,
+   "fixedTops": [
+    778
+   ],
+   "ok": true
+  },
+  "393x852/": {
+   "copyBottom": 732,
+   "barTop": 786,
+   "fixedTops": [
+    786
+   ],
+   "ok": true
+  },
+  "393x852/about": {
+   "copyBottom": 732,
+   "barTop": 786,
+   "fixedTops": [
+    786
+   ],
+   "ok": true
+  },
+  "393x852/category/fashion": {
+   "copyBottom": 732,
+   "barTop": 786,
+   "fixedTops": [
+    786
+   ],
+   "ok": true
+  },
+  "412x915/": {
+   "copyBottom": 795,
+   "barTop": 849,
+   "fixedTops": [
+    849
+   ],
+   "ok": true
+  },
+  "412x915/about": {
+   "copyBottom": 795,
+   "barTop": 849,
+   "fixedTops": [
+    849
+   ],
+   "ok": true
+  },
+  "412x915/category/fashion": {
+   "copyBottom": 795,
+   "barTop": 849,
+   "fixedTops": [
+    849
+   ],
+   "ok": true
+  },
+  "430x932/": {
+   "copyBottom": 812,
+   "barTop": 866,
+   "fixedTops": [
+    866
+   ],
+   "ok": true
+  },
+  "430x932/about": {
+   "copyBottom": 812,
+   "barTop": 866,
+   "fixedTops": [
+    866
+   ],
+   "ok": true
+  },
+  "430x932/category/fashion": {
+   "copyBottom": 812,
+   "barTop": 866,
+   "fixedTops": [
+    866
+   ],
+   "ok": true
+  },
+  "600x960/": {
+   "copyBottom": 840,
+   "barTop": 894,
+   "fixedTops": [
+    894
+   ],
+   "ok": true
+  },
+  "600x960/about": {
+   "copyBottom": 840,
+   "barTop": 894,
+   "fixedTops": [
+    894
+   ],
+   "ok": true
+  },
+  "600x960/category/fashion": {
+   "copyBottom": 840,
+   "barTop": 894,
+   "fixedTops": [
+    894
+   ],
+   "ok": true
+  }
+ },
+ "ui": {
+  "clip": {
+   "category": [],
+   "search": []
+  },
+  "tiny": {
+   "375": [],
+   "768": [],
+   "1440": []
+  },
+  "chip": {
+   "found": true,
+   "minGapToControls": 12
+  }
+ },
+ "axe": {
+  "home-375": [],
+  "category-375": [],
+  "product-375": [],
+  "cart-375": [],
+  "checkout-375": [],
+  "register-375": [],
+  "contact-375": [],
+  "home-1440": [],
+  "category-1440": [],
+  "product-1440": [],
+  "cart-1440": [],
+  "checkout-1440": [],
+  "register-1440": [],
+  "contact-1440": []
+ },
+ "touch": {
+  "a0": 0,
+  "a1": 1,
+  "a2": 0,
+  "touchAction": "pan-y"
+ },
+ "lightbox": {
+  "inline": 576,
+  "dlg": {
+   "w": 768,
+   "h": 768,
+   "imgW": 736
+  },
+  "trailOut": [],
+  "restored": "Amazon Echo Plus — বড় করে দেখুন",
+  "rotate": {
+   "top": 32,
+   "bottom": 343,
+   "vh": 375,
+   "fits": true
+  }
+ },
+ "scroll": {
+  "home": {
+   "before": 1400,
+   "after": 1400
+  },
+  "category": {
+   "before": 1318,
+   "after": 1318
+  }
+ },
+ "nav": {
+  "notFound": {
+   "status": 404,
+   "header": 1,
+   "nav": 2,
+   "search": 2,
+   "footer": 1
+  },
+  "active": {
+   "text": "ফ্যাশন",
+   "curColor": "rgb(7, 78, 56)",
+   "otherColor": "rgb(59, 56, 50)",
+   "curWeight": "600",
+   "otherWeight": "500",
+   "curBg": "rgb(240, 250, 246)",
+   "otherBg": "rgba(0, 0, 0, 0)"
+  },
+  "footerLinks": {
+   "tel": 1,
+   "mailto": 1,
+   "social": [
+    "https://facebook.com/",
+    "https://instagram.com/",
+    "https://youtube.com/"
+   ]
+  }
+ },
+ "interact": {
+  "prefilled": "ঘড়ি",
+  "title": "“ঘড়ি” এর ফলাফল | ক্রয়বেলা",
+  "escape": {
+   "open1": 1,
+   "afterOne": 0
+  },
+  "emptyFocus": "search-input",
+  "announce": {
+   "had": 1,
+   "afterReload": 0
+  },
+  "tabs": {
+   "arrow": "2/3",
+   "home": "0/3",
+   "end": "2/3"
+  },
+  "cartClear": {
+   "afterFirst": 1,
+   "confirmLabel": 1,
+   "afterConfirm": 0
+  },
+  "wishClear": {
+   "afterFirst": 1,
+   "confirmLabel": 1
+  },
+  "twoTabs": true
+ },
+ "offline": {
+  "banner": 1,
+  "bodyHasContent": true,
+  "crashed": 0,
+  "bannerGone": true
+ },
+ "forms": {
+  "register": [
+   {
+    "id": "fullName",
+    "req": "true",
+    "described": true
+   },
+   {
+    "id": "email",
+    "req": "true",
+    "described": true
+   },
+   {
+    "id": "phone",
+    "req": "true",
+    "described": true
+   },
+   {
+    "id": "password",
+    "req": "true",
+    "described": true
+   },
+   {
+    "id": "",
+    "req": null,
+    "described": true
+   }
+  ],
+  "contact": [
+   "নামটি অনেক লম্বা",
+   "সঠিক ইমেইল ঠিকানা লিখুন",
+   "একটি বিষয় বেছে নিন",
+   "বার্তাটি ১০০০ অক্ষরের বেশি হতে পারবে না"
+  ],
+  "login": [
+   {
+    "id": "email",
+    "req": "true",
+    "described": true
+   },
+   {
+    "id": "password",
+    "req": "true",
+    "described": true
+   }
+  ],
+  "trackAutocomplete": [
+   "orderNumber:off",
+   "phone:tel"
+  ],
+  "name500": "নামটি অনেক লম্বা",
+  "phones": {
+   "register": {
+    "123": "rejected",
+    "+8801712345678": "accepted",
+    "8801712345678": "accepted",
+    "01712-345678": "accepted",
+    "০১৭১২৩৪৫৬৭৮": "accepted",
+    "01712 345 678": "accepted",
+    "+14155552671": "rejected",
+    "01212345678": "rejected"
+   },
+   "contact": {
+    "123": "rejected",
+    "+8801712345678": "accepted",
+    "8801712345678": "accepted",
+    "01712-345678": "accepted",
+    "০১৭১২৩৪৫৬৭৮": "accepted",
+    "01712 345 678": "accepted",
+    "+14155552671": "rejected",
+    "01212345678": "rejected"
+   }
+  }
+ },
+ "http": {
+  "home": {
+   "status": 200,
+   "h": {
+    "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(self)",
+    "x-powered-by": null,
+    "strict-transport-security": null
+   }
+  },
+  "malformedCat": 400,
+  "malformedProd": 400,
+  "robots": "User-Agent: *\nAllow: /\nDisallow: /account\nDisallow: /cart\nDisallow: /checkout\nDisallow: /wishlist\nDisallow: /login\nDisallow: /register\nDisallow: /forgot-password\nDisallow: /api/\n\nSitemap: http://localhost:3000/sitemap.xml\n",
+  "sitemapHead": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url>\n<loc>http://localhost:3000/</loc>\n<lastmod>2026-12-22T17:11:50.940Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>1</priority>\n</url>\n<url>\n<loc>http://localhost:3000/categories</loc>\n<lastmod>2026-12-22T17:11:50.940Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.6</priority>\n</u"
+ },
+ "seo": {
+  "home": {
+   "canonical": "http://localhost:3000/",
+   "og": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "twitter": true,
+   "ld": [
+    "Organization+WebSite"
+   ],
+   "ldRawLt": false,
+   "title": "হোম | ক্রয়বেলা",
+   "desc": "ফ্যাশন, ইলেকট্রনিকস, হোম লিভিং, গ্রোসারি, বই ও আরও হাজারো পণ্য — ঢাকা থেকে সারা বাংলাদেশে দ্রুত ডেলিভারি।"
+  },
+  "category": {
+   "canonical": "http://localhost:3000/category/fashion",
+   "og": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "twitter": true,
+   "ld": [
+    "BreadcrumbList"
+   ],
+   "ldRawLt": false,
+   "title": "ফ্যাশন | ক্রয়বেলা",
+   "desc": "পুরুষ, মহিলা ও কিডস পোশাক, জুতা ও আনুষাঙ্গিক।"
+  },
+  "product": {
+   "canonical": "http://localhost:3000/product/essence-mascara-lash-princess-1",
+   "og": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "twitter": true,
+   "ld": [
+    "BreadcrumbList",
+    "Product"
+   ],
+   "ldRawLt": false,
+   "title": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস | ক্রয়বেলা",
+   "desc": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস একটি জনপ্রিয় ম্যাসকারা, যা পাপড়িকে ঘন ও লম্বা দেখায়। দীর্ঘস্থায়ী ও নিষ্ঠুরতামুক্ত ফর্মুলায় নাটকীয় পাপড়ি পান।"
+  },
+  "search": {
+   "canonical": "http://localhost:3000/search",
+   "og": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "twitter": true,
+   "ld": [
+    "BreadcrumbList"
+   ],
+   "ldRawLt": false,
+   "title": "“ঘড়ি” এর ফলাফল | ক্রয়বেলা",
+   "desc": "“ঘড়ি” খুঁজে পাওয়া পণ্যের তালিকা: দাম, রেটিং ও ডেলিভারির তথ্যসহ।",
+   "robots": "noindex, follow"
+  },
+  "about": {
+   "canonical": "http://localhost:3000/about",
+   "og": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "twitter": true,
+   "ld": [
+    "BreadcrumbList"
+   ],
+   "ldRawLt": false,
+   "title": "আমাদের সম্পর্কে | ক্রয়বেলা",
+   "desc": "ক্রয়বেলা — বাংলাদেশের বহু-ক্যাটাগরির অনলাইন বাজার। আমাদের লক্ষ্য, মূল্যবোধ ও যাত্রা সম্পর্কে জানুন।"
+  },
+  "cardAlt": {
+   "total": 12,
+   "empty": 0
+  },
+  "productImgAlt": {
+   "total": 6,
+   "empty": 0,
+   "main": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস"
+  }
+ },
+ "images": {
+  "home": {
+   "brokenWithSrc": 0,
+   "placeholders": 402,
+   "sw": 1440,
+   "cw": 1440,
+   "h1": true,
+   "errs": 0
+  },
+  "category": {
+   "brokenWithSrc": 0,
+   "placeholders": 132,
+   "sw": 1440,
+   "cw": 1440,
+   "h1": true,
+   "errs": 0
+  },
+  "product": {
+   "brokenWithSrc": 0,
+   "placeholders": 106,
+   "sw": 1440,
+   "cw": 1440,
+   "h1": true,
+   "errs": 0
+  }
+ },
+ "pii": {
+  "successText": "আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-261222-3843 পণ্যের সংখ্যা ১ টি মোট পরিশোধযোগ্য ৳১,২৬০ পেমেন্ট ক্যাশ অন ডেলিভারি ডেলিভারি ঠিকানা ধানমন্ডি, ঢাকা অর্ডারের বিবরণ দেখুন কেনাকাটা চালিয়ে যান",
+  "latinDigitsOutsideOrderNo": false,
+  "bengaliDigits": true,
+  "ordersText": "Q qa user qa.user@example.test ড্যাশবোর্ড আমার অর্ডার প্রোফাইল ঠিকানা উইশলিস্ট অর্ডার ট্র্যাক লগআউট আমার অর্ডার ৩টি অর্ডার BP-261222-3843 ২২ ডিসে, ২০২৬, রাত ১১:১২ · ১টি পণ্য অপেক্ষমাণ মোট: ৳১,২৬০ বিস্তারিত দেখুন BP-261201-1001 ১ ডিসে, ২০২৬, সকাল ১০:৩০ · ৩টি পণ্য পৌঁছে গেছে মোট: ৳১,৫২০ বিস্তারিত দেখু",
+  "before": {
+   "kroybela-auth": 175,
+   "kroybela-recently-viewed": 67,
+   "kroybela-orders": 3128,
+   "kroybela-cart": 52
+  },
+  "after": {
+   "kroybela-auth": 35,
+   "kroybela-recently-viewed": 67,
+   "kroybela-orders": 2313,
+   "kroybela-cart": 52
+  },
+  "ordersAfter": [
+   "BP-261201-1001",
+   "BP-261210-2044"
+  ],
+  "authAfter": "{\"state\":{\"user\":null},\"version\":0}"
+ },
+ "slow4g": {
+  "home": {
+   "cls": 0,
+   "lcp": 2848
+  },
+  "category": {
+   "cls": 0,
+   "lcp": 1588
+  }
+ },
+ "requests": {
+  "mobile-home": {
+   "prefetch": 8,
+   "fonts": 8,
+   "js": 16,
+   "total": 59,
+   "jsKB": 249
+  },
+  "mobile-category": {
+   "prefetch": 4,
+   "fonts": 8,
+   "js": 16,
+   "total": 42,
+   "jsKB": 34
+  },
+  "mobile-product": {
+   "prefetch": 4,
+   "fonts": 8,
+   "js": 18,
+   "total": 35,
+   "jsKB": 278
+  },
+  "desktop-home": {
+   "prefetch": 13,
+   "fonts": 8,
+   "js": 18,
+   "total": 67,
+   "jsKB": 291
+  },
+  "desktop-category": {
+   "prefetch": 4,
+   "fonts": 8,
+   "js": 16,
+   "total": 45,
+   "jsKB": 15
+  },
+  "desktop-product": {
+   "prefetch": 11,
+   "fonts": 8,
+   "js": 19,
+   "total": 48,
+   "jsKB": 60
+  }
+ }
+}

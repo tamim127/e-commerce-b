@@ -1,0 +1,156 @@
+{
+ "desktop": [
+  {
+   "id": "J-008",
+   "name": "Open product listing",
+   "ok": true,
+   "info": "/category/fashion cards 47",
+   "ms": 1798
+  },
+  {
+   "id": "J-009",
+   "name": "Find a product (search)",
+   "ok": true,
+   "info": "১২ টি পণ্য",
+   "ms": 669
+  },
+  {
+   "id": "J-010",
+   "name": "Open product details",
+   "ok": true,
+   "info": "Apple Watch সিরিজ ৪ গোল্ড",
+   "ms": 591
+  },
+  {
+   "id": "J-011",
+   "name": "Select variant",
+   "ok": false,
+   "info": "N/A: product has no variants (none exist in the live catalogue)",
+   "ms": 4
+  },
+  {
+   "id": "J-012",
+   "name": "Add product to cart",
+   "ok": true,
+   "info": "apple-watch-series-4-gold-106x1",
+   "ms": 630
+  },
+  {
+   "id": "J-013",
+   "name": "Update cart",
+   "ok": true,
+   "info": "qty ২",
+   "ms": 1553
+  },
+  {
+   "id": "J-014",
+   "name": "Proceed to checkout",
+   "ok": true,
+   "info": "checkout form",
+   "ms": 91
+  },
+  {
+   "id": "J-015",
+   "name": "Complete (simulated) payment",
+   "ok": true,
+   "info": "COD only; no real payment exists",
+   "ms": 1663
+  },
+  {
+   "id": "J-016",
+   "name": "Verify order confirmation",
+   "ok": true,
+   "info": "আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-261222-1200 পণ্যের সংখ্যা ২ টি মোট",
+   "ms": 838
+  },
+  {
+   "id": "J-017",
+   "name": "Verify order history",
+   "ok": true,
+   "info": "orders listed: 2 (incl. 2 seeded demo orders); new order present: false",
+   "ms": 1788
+  },
+  {
+   "id": "errors",
+   "ok": true,
+   "info": ""
+  }
+ ],
+ "mobile": [
+  {
+   "id": "J-008",
+   "name": "Open product listing",
+   "ok": true,
+   "info": "/category/fashion cards 47",
+   "ms": 2323
+  },
+  {
+   "id": "J-009",
+   "name": "Find a product (search)",
+   "ok": true,
+   "info": "১২ টি পণ্য",
+   "ms": 390
+  },
+  {
+   "id": "J-010",
+   "name": "Open product details",
+   "ok": true,
+   "info": "Apple Watch সিরিজ ৪ গোল্ড",
+   "ms": 573
+  },
+  {
+   "id": "J-011",
+   "name": "Select variant",
+   "ok": false,
+   "info": "N/A: product has no variants (none exist in the live catalogue)",
+   "ms": 2
+  },
+  {
+   "id": "J-012",
+   "name": "Add product to cart",
+   "ok": true,
+   "info": "apple-watch-series-4-gold-106x1",
+   "ms": 558
+  },
+  {
+   "id": "J-013",
+   "name": "Update cart",
+   "ok": true,
+   "info": "qty ২",
+   "ms": 1478
+  },
+  {
+   "id": "J-014",
+   "name": "Proceed to checkout",
+   "ok": true,
+   "info": "checkout form",
+   "ms": 179
+  },
+  {
+   "id": "J-015",
+   "name": "Complete (simulated) payment",
+   "ok": true,
+   "info": "COD only; no real payment exists",
+   "ms": 1662
+  },
+  {
+   "id": "J-016",
+   "name": "Verify order confirmation",
+   "ok": true,
+   "info": "আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-261222-5698 পণ্যের সংখ্যা ২ টি মোট",
+   "ms": 813
+  },
+  {
+   "id": "J-017",
+   "name": "Verify order history",
+   "ok": true,
+   "info": "orders listed: 2 (incl. 2 seeded demo orders); new order present: false",
+   "ms": 1793
+  },
+  {
+   "id": "errors",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}

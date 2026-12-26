@@ -1,0 +1,87 @@
+{
+ "200": {
+  "status": 200,
+  "ms": 36,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "201": {
+  "status": 200,
+  "ms": 37,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "204": {
+  "status": 200,
+  "ms": 26,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "400": {
+  "status": 200,
+  "ms": 163,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "401": {
+  "status": 200,
+  "ms": 47,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "403": {
+  "status": 200,
+  "ms": 42,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "404": {
+  "status": 200,
+  "ms": 38,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "409": {
+  "status": 200,
+  "ms": 37,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "422": {
+  "status": 200,
+  "ms": 29,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "429": {
+  "status": 200,
+  "ms": 29,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "500": {
+  "status": 200,
+  "ms": 24,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "503": {
+  "status": 200,
+  "ms": 23,
+  "h1": "“",
+  "cards": 0,
+  "err": false
+ },
+ "log": []
+}

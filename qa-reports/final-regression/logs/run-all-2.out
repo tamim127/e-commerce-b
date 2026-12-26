@@ -1,0 +1,17 @@
+RUN forms
+  -> forms exit 0 472s
+RUN forms-e
+  -> forms-e exit 1 42s
+RUN api-http
+  -> api-http exit 0 4s
+RUN edge-a
+  -> edge-a exit 0 25s
+RUN edge-b
+  -> edge-b exit 1 85s
+RUN a11y
+  -> a11y exit 0 87s
+RUN seo30
+  -> seo30 exit 0 9s
+RUN api-modes-recheck
+  -> api-modes-recheck exit 0 17s
+ALL STEPS FINISHED

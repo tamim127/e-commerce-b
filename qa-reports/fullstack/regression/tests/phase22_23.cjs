@@ -1,0 +1,64 @@
+const { rec, writeProgress } = require("./lib.cjs");
+const J = require("../logs/journey.json");
+const B = (id, br) => ({ base: id, browser: br || "Chrome 159", environment: "Local production build (http://localhost:3209)" });
+const R = (id, inst, page, vp, steps, expected, actual, status, ev, bugId, br) => rec({ ...B(id, br), instance: `${id}-${inst}`, page, viewport: vp, steps, expected, actual, status, evidence: ev, bug: bugId });
+// closers for earlier open items
+R("SEO-030", "CLIENT-NAV", "Client navigation", "1440", "home → category → product → Back → Back → Forward, read document.title", "Title tracks the page", "Titles: 'হোম', 'বিউটি', product name, 'বিউটি', 'হোম', 'বিউটি' (all correct). Meta description/OG were not re-read after client navigation", "PASS", "backnav.cjs output (this run)");
+R("UI-029", "OOS-BUTTONS", "Product (out of stock)", "1440", "Open an out-of-stock product (samsung-galaxy-s8-132, volleyball-153)", "Disabled buttons look disabled", "Add-to-cart, buy-now and quantity buttons are disabled; Tailwind disabled:opacity styling applies (screenshot)", "PASS", "screenshots/shop-out-of-stock.png");
+// ---- Phase 22 UX
+const U = (id, inst, actual, status, ev, bugId) => R(id, inst, "Whole site", "375/1440", "First-time-customer review of the live pages and journeys", "Good experience", actual, status, ev || "screenshots/, logs/journey.json", bugId);
+U("UX-001", "PURPOSE", "Hero 'ক্রয়বেলা — সব পণ্য, এক জায়গায়', category rail and trust bar make the multi-category shop obvious within a screen", "PASS");
+U("UX-002", "OFFER", "Hero slides and the flash-sale section show the offers prominently (but the countdown/prices are placeholders: BUG-046/BUG-055)", "PASS", undefined, "BUG-046");
+U("UX-003", "CTA", "'এখনই কেনাকাটা করুন' is the clear primary button; 'কার্টে যোগ করুন'/'এখনই কিনুন' on product pages; sticky buy bar on mobile", "PASS");
+U("UX-004", "NAV", "Mega menu, mobile tab bar and breadcrumbs are understandable; the current category is not highlighted on desktop (BUG-020)", "PASS", undefined, "BUG-020");
+U("UX-005", "DISCOVERABLE", "Search with suggestions, categories page, filters, track-order and contact reachable from footer/account; track-order is not in the header", "PASS");
+U("UX-006", "PRICING", "Prices in ৳ with lakh grouping, compare-at price, % off, delivery fee and free-shipping hint shown before checkout", "PASS");
+U("UX-007", "CONDITIONS", "Delivery time, 7-day return and payment methods are stated on product pages and in policies (their accuracy is unverified: BUG-056)", "PASS", undefined, "BUG-056");
+U("UX-008", "NEXT-STEP", "Cart → 'চেকআউটে যান' → single-page checkout → success page with 'অর্ডারের বিবরণ দেখুন'/'কেনাকাটা চালিয়ে যান'", "PASS");
+U("UX-009", "INTERACTIONS", "Single-page checkout, quick-add from cards, wishlist toggles: few steps", "PASS");
+U("UX-010", "RECOVERY", "Inline field errors keep input; 404/empty states link to home/categories; offline navigation shows only the browser page (BUG-039)", "PASS", undefined, "BUG-039");
+U("UX-011", "ACCURATE-MSGS", "Confirmation messages claim actions that never happened (message sent, subscribed, order received, logged in)", "FAIL", "logs/forms.json", "BUG-009");
+U("UX-012", "MOBILE", "Complete purchase journey works on 375px with the tab bar and sticky buy bar (issues: BUG-002, BUG-015, BUG-045)", "PASS", "logs/journey.json", "BUG-002");
+U("UX-013", "DESKTOP", "Complete purchase journey works on 1440px", "PASS", "logs/journey.json");
+U("UX-014", "INPUT-KEPT", "Failed validation keeps all input; saved default address prefills checkout; coupon and cart persist", "PASS", "logs/forms.json");
+U("UX-015", "LOADING", "Skeleton listings, disabled buttons with 'হচ্ছে…' labels, toasts", "PASS", "logs/state2.json");
+U("UX-016", "EMPTY", "Cart, wishlist, search, empty category and orders all explain what to do next", "PASS", "logs/func-d.json");
+U("UX-017", "DESTRUCTIVE", "Clear-all cart/wishlist and delete address happen instantly with no confirmation or undo", "FAIL", "logs/func-e.json", "BUG-026");
+U("UX-018", "CONTACT-INFO", "Phone/email/address in the footer and on /contact with tel:/mailto: links on the contact page", "PASS", "logs/nav.json");
+U("UX-019", "TRUST-INFO", "Contact details, social links, testimonials, delivery coverage and policies are placeholders or invented", "FAIL", "logs/ui-extra.json", "BUG-056");
+U("UX-020", "OBJECTIVES", "A visitor cannot actually place a paid order, create a real account or contact the business: the core business objectives are unreachable", "FAIL", "logs/forms.json", "BUG-009");
+// ---- Journeys
+const jr = (id, name, desktop, mobile, extra) => { for (const [vp, set, w] of [["desktop", desktop, "1440x900"], ["mobile", mobile, "375x812"]]) { const x = J[vp].find((y) => y.id === set); const ok = x.ok; R(id, vp.toUpperCase(), "Journey", w, name, "Step completes", x.info || "ok", ok ? "PASS" : "FAIL", "logs/journey.json, screenshots/journey-*.png"); } };
+const row = (vp, id) => J[vp].find((y) => y.id === id);
+for (const [id, jid, name] of [["JOURNEY-008", "J-008", "Open product listing"], ["JOURNEY-009", "J-009", "Find a product"], ["JOURNEY-010", "J-010", "Open product details"], ["JOURNEY-012", "J-012", "Add product to cart"], ["JOURNEY-013", "J-013", "Update cart"], ["JOURNEY-014", "J-014", "Proceed to checkout"]]) for (const vp of ["desktop", "mobile"]) { const x = row(vp, jid); R(id, vp.toUpperCase(), "Journey", vp === "desktop" ? "1440x900" : "375x812", name, "Step completes", x.info || "ok", x.ok ? "PASS" : "FAIL", "logs/journey.json, screenshots/journey-*.png"); }
+for (const vp of ["desktop", "mobile"]) R("JOURNEY-011", vp.toUpperCase(), "Journey", vp === "desktop" ? "1440x900" : "375x812", "Select variant", "Variant chosen", "No product in the live catalogue has variants", "BLOCKED", "logs/variants scan");
+for (const vp of ["desktop", "mobile"]) R("JOURNEY-015", vp.toUpperCase(), "Journey", vp === "desktop" ? "1440x900" : "375x812", "Complete sandbox payment", "Payment through a sandbox gateway", "Order submits as cash-on-delivery to a local store; no sandbox payment integration exists", "BLOCKED", "logs/journey.json");
+for (const vp of ["desktop", "mobile"]) R("JOURNEY-016", vp.toUpperCase(), "Journey", vp === "desktop" ? "1440x900" : "375x812", "Verify order confirmation", "Order number, summary", "Confirmation page shows order number, item count, total, COD and address (verified by screenshot; automated text read initially hit a hidden duplicate main)", "PASS", "screenshots/journey-desktop-success.png, journey-mobile-success.png");
+for (const vp of ["desktop", "mobile"]) R("JOURNEY-017", vp.toUpperCase(), "Journey", vp === "desktop" ? "1440x900" : "375x812", "Verify order history after guest order + login", "New order listed", "Not listed (only 2 seeded demo orders); guest order is not linked to the account", "FAIL", "logs/journey.json", "BUG-066");
+for (let i = 1; i <= 7; i++) R("JOURNEY-00" + i, "N-A", "Business website", "-", "Business-website journey", "-", "This is an e-commerce site (contact-form journey covered by FORM tests: simulated, BUG-009)", "N/A", "repo inspection");
+for (let i = 18; i <= 26; i++) R("JOURNEY-0" + i, "N-A", "Booking website", "-", "Booking journey", "-", "No booking feature", "N/A", "repo inspection");
+R("JOURNEY-027", "REGISTER", "/register", "1440", "Register", "Real account", "UI completes and redirects to /account but nothing is created server-side (BUG-009)", "FAIL", "logs/forms.json", "BUG-009");
+R("JOURNEY-028", "EMAIL-VERIFY", "-", "-", "Email verification", "-", "No email verification step exists or was specified", "N/A", "repo inspection");
+R("JOURNEY-029", "LOGIN", "/login", "1440", "Login", "Authenticated session", "Any credentials log in (simulation)", "FAIL", "logs/forms.json", "BUG-009");
+R("JOURNEY-030", "RECOVERY", "/forgot-password", "1440", "Password recovery", "Reset email", "Confirmation only; no email is sent", "FAIL", "logs/forms.json", "BUG-009");
+R("JOURNEY-031", "PROFILE", "/account/profile", "1440", "Profile update", "Saved", "Saved to localStorage and persists after reload; not server-side", "PASS", "logs/forms-c.json", "BUG-009");
+R("JOURNEY-032", "SESSION", "Reload", "1440", "Session restoration", "Stays signed in", "Auth state restored from localStorage after reload", "PASS", "logs/forms-c.json");
+R("JOURNEY-033", "LOGOUT", "/account", "1440", "Logout", "Signed out", "User cleared; protected pages gated (PII residue: BUG-054)", "PASS", "logs/forms-c.json", "BUG-054");
+// ---- Phase 23 DEPLOY
+const D = (id, inst, actual, status, ev, bugId) => R(id, inst, "Deployment", "-", "Pre-deployment verification", "Ready", actual, status, ev, bugId);
+D("DEPLOY-001", "BUILD", "npm run build exit 0, 230 pages, 0 warnings", "PASS", "logs/build-011-build.log");
+D("DEPLOY-002", "CONFIG", "No environment-based production configuration exists", "FAIL", "grep", "BUG-005");
+D("DEPLOY-003", "DEV-URLS", "No localhost URLs in source; placeholder https://www.example.com is used for site URL, sitemap and robots", "FAIL", "logs/sitemap.xml", "BUG-005");
+D("DEPLOY-004", "BACKEND", "Intended NestJS/MongoDB backend is not connected; the demo DummyJSON feed and local simulations are used", "FAIL", "logs/forms.json", "BUG-009");
+for (const [id, why] of [["DEPLOY-005", "No production domain exists yet"], ["DEPLOY-006", "No deployment, so no certificate to verify"], ["DEPLOY-007", "No deployment"], ["DEPLOY-008", "No domain configured"], ["DEPLOY-014", "No CDN configured or deployed"], ["DEPLOY-015", "No previous deployment exists"], ["DEPLOY-017", "Production not available"], ["DEPLOY-018", "Production not available"], ["DEPLOY-019", "Production and a physical phone are not available"], ["DEPLOY-022", "No deployment; robots.txt currently allows all environments identically"]]) D(id, "BLOCKED", why, "BLOCKED", "none");
+D("DEPLOY-009", "AUTH-CALLBACK", "No OAuth/identity provider is used", "N/A", "repo inspection"); D("DEPLOY-010", "PAYMENT-ENV", "No payment provider is configured, so there is no environment to verify", "BLOCKED", "repo inspection");
+D("DEPLOY-011", "ANALYTICS", "No analytics integration exists (none was specified)", "N/A", "package.json"); D("DEPLOY-012", "MONITORING", "No error monitoring (e.g. Sentry); the silent catalogue fallback would go unnoticed", "FAIL", "package.json", "BUG-068");
+D("DEPLOY-013", "CACHE", "s-maxage 3600 + SWR 1d for pages, immutable static assets; time-based only (BUG-042)", "PASS", "logs/api-net.json");
+D("DEPLOY-016", "ROLLBACK", "No rollback or release procedure is documented", "FAIL", "README.md", "BUG-068");
+D("DEPLOY-020", "REQUIREMENTS", "Real business details (domain, phone, email, address, hours, socials, stats) are still placeholders; the owner has said they will supply them", "FAIL", "src/config/site.ts", "BUG-010");
+D("DEPLOY-021", "SITEMAP-DOMAIN", "Sitemap <loc> uses www.example.com", "FAIL", "logs/sitemap.xml", "BUG-005");
+D("DEPLOY-023", "ALERTS", "No monitoring notification configuration", "FAIL", "repo inspection", "BUG-068");
+D("DEPLOY-024", "ASSETS", "All static chunks, fonts and icons return 200 with immutable caching", "PASS", "logs/api-net.json");
+D("DEPLOY-025", "DOCS", "README.md is the unmodified create-next-app template; no deployment documentation", "FAIL", "README.md", "BUG-068");
+writeProgress("Phases 22-23 recorded");
+console.log("phase22_23 recorded");

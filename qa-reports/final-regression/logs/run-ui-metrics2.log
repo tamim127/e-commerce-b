@@ -1,0 +1,43 @@
+exit=0 signal=
+--- stdout ---
+HOME-375       soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;mazon-echo-plus%2F1.webp&w=750&q=75 nat=337 need=686
+CATEGORY-375   soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+PRODUCT-375    soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;a-lash-princess%2F1.webp&w=750&q=75 nat=375 need=682
+SEARCH-375     soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+CART-375       soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+CHECKOUT-375   soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+LOGIN-375      soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214
+REGISTER-375   soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214
+CONTACT-375    soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+ACCOUNT-375    soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+ABOUT-375      soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+WISHLIST-375   soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+NOTFOUND-375   soft:rand%2Fkroybela-logo.png&w=256&q=75 nat=119 need=214;%2Fbrand%2Ffooter-bg.jpg&w=750&q=75 nat=375 need=750
+HOME-768       soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;azon-echo-plus%2F1.webp&w=1920&q=75 nat=360 need=1440
+CATEGORY-768   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+PRODUCT-768    soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;-lash-princess%2F1.webp&w=1080&q=75 nat=426 need=1436
+SEARCH-768     soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+CART-768       soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+CHECKOUT-768   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+LOGIN-768      soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262
+REGISTER-768   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262
+CONTACT-768    soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+ACCOUNT-768    soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+ABOUT-768      soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+WISHLIST-768   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+NOTFOUND-768   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=1920&q=75 nat=768 need=1536
+HOME-1440      soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;azon-echo-plus%2F1.webp&w=1920&q=75 nat=337 need=1288
+CATEGORY-1440  soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+PRODUCT-1440   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;-lash-princess%2F1.webp&w=1200&q=75 nat=466 need=1340
+SEARCH-1440    soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+CART-1440      soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+CHECKOUT-1440  soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+LOGIN-1440     soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262
+REGISTER-1440  soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262
+CONTACT-1440   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+ACCOUNT-1440   soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+ABOUT-1440     soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+WISHLIST-1440  soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+NOTFOUND-1440  soft:rand%2Fkroybela-logo.png&w=384&q=75 nat=160 need=262;2Fbrand%2Ffooter-bg.jpg&w=3840&q=75 nat=900 need=2880
+
+--- stderr ---

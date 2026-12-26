@@ -1,0 +1,12 @@
+exit=0 signal=
+--- stdout ---
+fail done
+http500 done
+http429 done
+badjson done
+empty done
+partial done
+slow10 done
+hang done
+
+--- stderr ---

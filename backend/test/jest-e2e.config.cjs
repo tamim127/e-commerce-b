@@ -1,0 +1,9 @@
+module.exports = {
+  rootDir: "..",
+  testEnvironment: "node",
+  moduleFileExtensions: ["js", "json", "ts"],
+  testRegex: "test/.*\\.e2e-spec\\.ts$",
+  transform: { "^.+\\.ts$": ["ts-jest", { tsconfig: "tsconfig.json" }] },
+  moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
+  testTimeout: 60000,
+};

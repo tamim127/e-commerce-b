@@ -1,0 +1,14 @@
+{
+ "sourceFiles": 173,
+ "unreachable": [],
+ "dupNames": [],
+ "unusedDeps": [],
+ "emptyCatch": [],
+ "commentOnlyCatchCount": 3,
+ "commentOnlyCatchFiles": [
+  "src/components/layout/announcement-bar.tsx",
+  "src/lib/monitoring.ts",
+  "src/stores/storage-keys.ts"
+ ],
+ "unusedPublic": []
+}

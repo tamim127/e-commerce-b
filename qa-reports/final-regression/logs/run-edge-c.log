@@ -1,0 +1,65 @@
+exit=0 signal=
+--- stdout ---
+{
+ "tz": {
+  "Pacific/Kiritimati": {
+   "countdown": "১০:০৫:৫৯"
+  },
+  "America/Los_Angeles": {
+   "countdown": "১০:০৫:৫৯"
+  },
+  "Asia/Dhaka": {
+   "countdown": "১০:০৫:৫৯"
+  },
+  "UTC": {
+   "countdown": "১০:০৫:৫৯"
+  },
+  "Pacific/Pago_Pago": {
+   "countdown": "১০:০৫:৫৯"
+  }
+ },
+ "clock": {
+  "dhaka-2026-12-31-23:59:30": {
+   "iso": "2026-12-31T17:59:30Z",
+   "tz": "Asia/Dhaka",
+   "coupon": {
+    "applied": 1,
+    "err": ""
+   },
+   "flash": "সীমিত সময় ফ্ল্যাশ সেল ০০ দিন ০০ ঘণ্টা ০০ মিনিট ২৫ সেকেন্ড -২০% Apple iPhone X (৩) ৳১,০৮,০০০ ৳১,৩৪,৩১০ ২০% ছাড"
+  },
+  "dhaka-2027-01-01-00:00:30": {
+   "iso": "2026-12-31T18:00:30Z",
+   "tz": "Asia/Dhaka",
+   "coupon": {
+    "applied": 0,
+    "err": "কুপনটির মেয়াদ শেষ হয়ে গেছে"
+   },
+   "flash": "section absent"
+  },
+  "la-still-dec31-evening": {
+   "iso": "2027-01-01T03:00:00Z",
+   "tz": "America/Los_Angeles",
+   "coupon": {
+    "applied": 0,
+    "err": "কুপনটির মেয়াদ শেষ হয়ে গেছে"
+   },
+   "flash": "section absent"
+  },
+  "leap-2028-02-29": {
+   "iso": "2028-02-29T06:00:00Z",
+   "tz": "Asia/Dhaka",
+   "coupon": {
+    "applied": 0,
+    "err": "কুপনটির মেয়াদ শেষ হয়ে গেছে"
+   },
+   "flash": "section absent"
+  }
+ },
+ "leap": {
+  "url": "/checkout/success?order=BP-280229-3996",
+  "text": "আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-280229-3996 পণ্যের সংখ্যা ১ টি মোট পরিশোধযোগ্য ৳১,২৬০ পেমেন্ট ক্যাশ অন ডেলিভারি ডেলিভারি ঠিকানা ধানমন্ডি, ঢাকা অর্"
+ }
+}
+
+--- stderr ---

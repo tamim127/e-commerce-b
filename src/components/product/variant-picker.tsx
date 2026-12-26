@@ -1,3 +1,6 @@
+"use client";
+
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 import { isValueAvailable, type VariantSelection } from "@/lib/variants";
 import type { Product } from "@/types";
@@ -10,12 +13,13 @@ interface VariantPickerProps {
 
 /** One group of chips per option axis (colour, size, …). Values with no stock for the current choice are struck through. */
 export function VariantPicker({ product, selection, onChange }: VariantPickerProps) {
+  const { pick } = useLocale();
   return (
     <div className="space-y-4">
       {product.variantOptions.map((option) => (
         <fieldset key={option.key} className="space-y-2">
           <legend className="text-sm font-semibold text-ink-900">
-            {option.label}: <span className="font-normal text-ink-600">{selection[option.key] ?? "বেছে নিন"}</span>
+            {option.label}: <span className="font-normal text-ink-600">{selection[option.key] ?? pick("বেছে নিন", "Select")}</span>
           </legend>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={option.label}>
             {option.values.map((value) => {

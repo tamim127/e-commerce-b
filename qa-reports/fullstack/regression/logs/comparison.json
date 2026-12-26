@@ -1,0 +1,6634 @@
+{
+ "generatedAt": "2026-12-23T10:42:12.235Z",
+ "baseline": {
+  "PASS": 2390,
+  "N/A": 173,
+  "BLOCKED": 122,
+  "FAIL": 80,
+  "NOT_TESTED": 16
+ },
+ "current": {
+  "PASS": 2071,
+  "N/A": 98,
+  "BLOCKED": 60,
+  "FAIL": 127,
+  "NOT_TESTED": 6
+ },
+ "transitions": {
+  "PASS -> PASS": 2070,
+  "FAIL -> FAIL": 65,
+  "BLOCKED -> BLOCKED": 51,
+  "PASS -> FAIL": 58,
+  "N/A -> N/A": 98,
+  "NOT_TESTED -> NOT_TESTED": 3,
+  "PASS -> NOT_EXECUTED": 250,
+  "N/A -> NOT_EXECUTED": 75,
+  "NOT_TESTED -> NOT_EXECUTED": 13,
+  "BLOCKED -> NOT_EXECUTED": 67,
+  "BLOCKED -> FAIL": 4,
+  "PASS -> NOT_TESTED": 3,
+  "PASS -> BLOCKED": 9,
+  "FAIL -> NOT_EXECUTED": 15,
+  "- -> PASS": 1
+ },
+ "changed": [
+  {
+   "id": "A11Y-019-PRODUCT",
+   "phase": "12",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "root font 200%: scrollWidth/clientWidth 377/375 at 375px, 1440/1440 at 1440px [final regression re-evaluation; baseline FAIL BUG-064]",
+   "evidence": "logs/reeval-d.json (f200)"
+  },
+  {
+   "id": "AI-002-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Seeded orders, bundled catalogue fallback, geography/coupons/brands are static data",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-005-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "src/data holds mock products/orders/reviews/coupons; UI discloses simulation only on login and the bKash option",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-006-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "All 184 products come from the DummyJSON demo feed; prices from a placeholder USD rate",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-007-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Reviews are the demo feed's (English) reviews; ratings likewise",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-009-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "0 href='#'; social links point to generic root domains",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-015-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "dependencies not referenced by source or config: 3 [final regression re-evaluation; baseline FAIL BUG-058]",
+   "evidence": "logs/codecheck.json"
+  },
+  {
+   "id": "AI-016-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "no duplicate component files; no unreachable duplicates [final regression re-evaluation; baseline FAIL BUG-058]",
+   "evidence": "logs/codecheck.json"
+  },
+  {
+   "id": "AI-022-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "3 invented named customers with quotes and ratings",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-023-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Stats block and urgency countdown are placeholders/invented",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-028-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "geography, coupons, brands, orders hard-coded",
+   "evidence": "see bug"
+  },
+  {
+   "id": "AI-031-ALL",
+   "phase": "16",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Support phone/email, socials, address, domain are placeholders",
+   "evidence": "see bug"
+  },
+  {
+   "id": "API-001-ENDPOINT",
+   "phase": "08",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "BASE_URL = 'https://dummyjson.com' hard-coded; no env",
+   "evidence": "src/services/remote/dummyjson.ts:11"
+  },
+  {
+   "id": "API-002-ENV",
+   "phase": "08",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "No environment variables exist; only one hard-coded host",
+   "evidence": "grep process.env (0 hits)"
+  },
+  {
+   "id": "API-025-MISSING-PROPS",
+   "phase": "08",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Mapper throws; whole feed dropped (BUG-035)",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "AUTO-001-VITEST",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-002-COMPONENTS",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-003-HOME",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-004-NAV",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-005-RESP",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-006-LINKS",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-007-FORMS",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-008-API-ERRORS",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-009-AUTH",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-010-CHECKOUT",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-011-BOOKING",
+   "phase": "21",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-012-AXE",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-013-VISUAL",
+   "phase": "21",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-014-MOBILE-E2E",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-015-DESKTOP-E2E",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-016-I18N",
+   "phase": "21",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-017-CONSOLE",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-018-REFRESH",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-019-CI",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "AUTO-020-RELIABILITY",
+   "phase": "21",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-CSS-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-DATE-PICKERS",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-DROPDOWNS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-FONT-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-FORMS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-MODALS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-NAVIGATION",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-001-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-CSS-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-DATE-PICKERS",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-DROPDOWNS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-FONT-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-FORMS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-MODALS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-NAVIGATION",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-002-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-CSS-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-DATE-PICKERS",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-DROPDOWNS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-FONT-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-FORMS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-MODALS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-NAVIGATION",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-003-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-CSS-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-DATE-PICKERS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-DROPDOWNS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-FONT-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-FORMS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-MODALS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-NAVIGATION",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-004-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-CSS-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-DATE-PICKERS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-DROPDOWNS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-FONT-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-FORMS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-MODALS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-NAVIGATION",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-005-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-CSS-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-DATE-PICKERS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-DROPDOWNS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-FONT-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-FORMS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-MODALS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-NAVIGATION",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-006-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-CSS-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-DATE-PICKERS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-DROPDOWNS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-FONT-RENDERING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-FORMS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-MODALS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-NAVIGATION",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-007-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-CSS-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-DATE-PICKERS",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-DROPDOWNS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-FONT-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-FORMS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-MODALS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-NAVIGATION",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-008-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-CSS-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-DATE-PICKERS",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-DROPDOWNS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-FONT-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-FORMS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-MODALS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-NAVIGATION",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-009-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-BROWSER-AUTOFILL",
+   "phase": "11",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-BROWSER-HISTORY",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-CRITICAL-BUSINESS-JOURNEYS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-CSS-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-DATE-PICKERS",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-DROPDOWNS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-FIXED-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-FONT-RENDERING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-FORMS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-MODALS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-NAVIGATION",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-RESPONSIVE-LAYOUTS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-STICKY-POSITIONING",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-TOUCH-INTERACTIONS",
+   "phase": "11",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "BROWSER-010-VIDEO-PLAYBACK",
+   "phase": "11",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "CODE-013-DUPLICATE",
+   "phase": "15",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "duplicate component file names: 1 [final regression re-evaluation; baseline FAIL BUG-058]",
+   "evidence": "logs/codecheck.json"
+  },
+  {
+   "id": "CODE-021-ENV",
+   "phase": "15",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "No process.env anywhere; hard-coded hosts",
+   "evidence": "grep"
+  },
+  {
+   "id": "DEPLOY-002-CONFIG",
+   "phase": "23",
+   "from": "BLOCKED",
+   "to": "FAIL",
+   "actual": "No environment-based production configuration exists",
+   "evidence": "grep"
+  },
+  {
+   "id": "DEPLOY-003-DEV-URLS",
+   "phase": "23",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "No localhost URLs in source; placeholder https://www.example.com is used for site URL, sitemap and robots",
+   "evidence": "logs/sitemap.xml"
+  },
+  {
+   "id": "DEPLOY-020-REQUIREMENTS",
+   "phase": "23",
+   "from": "BLOCKED",
+   "to": "FAIL",
+   "actual": "Real business details (domain, phone, email, address, hours, socials, stats) are still placeholders; the owner has said they will supply them",
+   "evidence": "src/config/site.ts"
+  },
+  {
+   "id": "DEPLOY-021-SITEMAP-DOMAIN",
+   "phase": "23",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Sitemap <loc> uses www.example.com",
+   "evidence": "logs/sitemap.xml"
+  },
+  {
+   "id": "DEV-001-ALL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-002-ALL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-003-ALL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-004-ALL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-005-ALL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-006-ALL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-007-404",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-008-500",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-009-CORS",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-010-IMG",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-011-FONT",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-012-DUP",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-013-LARGE",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-014-STALL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-015-REDIRECT",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-016-3P",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-017-LONGTASK",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-018-CPU",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-019-MEM",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-020-MEMGROW",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-021-SCROLL",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-022-ANIM",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "DEV-023-LAYOUT",
+   "phase": "20",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "EDGE-005-30S",
+   "phase": "09",
+   "from": "PASS",
+   "to": "NOT_TESTED",
+   "actual": "Same 8s timeout path as EDGE-004 (a 30s stub would be cut at 8s); not run separately",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "EDGE-008-LONG-TITLES",
+   "phase": "09",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "BLOCKED: the production server serves the build-time cached catalogue, so an injected feed (QA fetch stub) was never used (the two runs show unpatched data). Ne",
+   "evidence": "logs/edge-a.json"
+  },
+  {
+   "id": "EDGE-009-LONG-DESC",
+   "phase": "09",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "BLOCKED: the production server serves the build-time cached catalogue, so an injected feed (QA fetch stub) was never used (the two runs show unpatched data). Ne",
+   "evidence": "logs/edge-a.json"
+  },
+  {
+   "id": "EDGE-010-NO-IMAGE",
+   "phase": "09",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "BLOCKED: the production server serves the build-time cached catalogue, so an injected feed (QA fetch stub) was never used (the two runs show unpatched data). Ne",
+   "evidence": "logs/edge-a.json"
+  },
+  {
+   "id": "EDGE-011-ZERO-PRICE",
+   "phase": "09",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "BLOCKED: the production server serves the build-time cached catalogue, so an injected feed (QA fetch stub) was never used (the two runs show unpatched data). Ne",
+   "evidence": "logs/edge-a.json"
+  },
+  {
+   "id": "EDGE-012-UNAVAILABLE",
+   "phase": "09",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "BLOCKED: the production server serves the build-time cached catalogue, so an injected feed (QA fetch stub) was never used (the two runs show unpatched data). Ne",
+   "evidence": "logs/edge-a.json"
+  },
+  {
+   "id": "EDGE-015-1000-ITEMS",
+   "phase": "09",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "BLOCKED: the production server serves the build-time cached catalogue, so an injected feed (QA fetch stub) was never used (the two runs show unpatched data). Ne",
+   "evidence": "logs/edge-a.json"
+  },
+  {
+   "id": "EDGE-016-SLUGS",
+   "phase": "09",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "404 after first request; first request 200 (BUG-003); malformed encoding 500 (BUG-040)",
+   "evidence": "logs/nav.json"
+  },
+  {
+   "id": "FORM-031-TRACK",
+   "phase": "06",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Lookup runs against seeded local data; there is no backend request, failure path or CRM",
+   "evidence": "logs/forms-c.json"
+  },
+  {
+   "id": "FUNC-001-HOME",
+   "phase": "05",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "25 buttons; no-effect: সব ক্যাটাগরি (already-active/disabled state, benign); search button with empty input has no effect (BUG-028)",
+   "evidence": "logs/func-a.json"
+  },
+  {
+   "id": "FUNC-017-LIGHTBOX-SIZE",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-017-SINGLE",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-017-THUMBS",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-019-CART",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-019-PRODUCT",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-019-TAP-375",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-022-ALL",
+   "phase": "05",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-023-ALL",
+   "phase": "05",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-024-ALL",
+   "phase": "05",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-025-ALL",
+   "phase": "05",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-026-ALL",
+   "phase": "05",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-027-FILTER-BRAND",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-028-CHECKOUT",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-028-RATING",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-029-ALL",
+   "phase": "05",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-030-ADDCART",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-031-MOBILE-POS",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-031-TOAST",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-032-CARD",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-032-KEYBOARD",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-032-TAP",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-033-PRODUCT",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-034-ANNOUNCE",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-034-MOBILE-EXPANDER",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-035-CART-CLEAR",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-035-FILTER-CLEAR",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "FUNC-035-WISH-CLEAR",
+   "phase": "05",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "JOURNEY-011-DESKTOP",
+   "phase": "22",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "No product in the live catalogue has variants",
+   "evidence": "logs/variants scan"
+  },
+  {
+   "id": "JOURNEY-011-MOBILE",
+   "phase": "22",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "No product in the live catalogue has variants",
+   "evidence": "logs/variants scan"
+  },
+  {
+   "id": "JOURNEY-012-DESKTOP",
+   "phase": "22",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "locator.click: Timeout 30000ms exceeded.",
+   "evidence": "logs/journey.json, screenshots/journey-*.png"
+  },
+  {
+   "id": "JOURNEY-013-DESKTOP",
+   "phase": "22",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "locator.click: Timeout 30000ms exceeded.",
+   "evidence": "logs/journey.json, screenshots/journey-*.png"
+  },
+  {
+   "id": "JOURNEY-014-DESKTOP",
+   "phase": "22",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "locator.click: Timeout 30000ms exceeded.",
+   "evidence": "logs/journey.json, screenshots/journey-*.png"
+  },
+  {
+   "id": "LANG-001-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-002-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-003-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-004-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-005-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-006-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-007-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-008-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-009-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-010-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-011-BN",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-012-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-013-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-014-FALLBACK",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-015-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-016-META",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-017-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-018-DATES",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-019-NUMBERS",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-020-CURRENCY",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-021-MIXED",
+   "phase": "18",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-022-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-023-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-024-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-025-BN-JOURNEY",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-026-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-027-ALT",
+   "phase": "18",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-028-DYNAMIC",
+   "phase": "18",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-029-ALL",
+   "phase": "18",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "LANG-030-QUALITY",
+   "phase": "18",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "NAV-011-/login?next=%2Faccount",
+   "phase": "04",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "NAV-011-/login?next=%2Flogin",
+   "phase": "04",
+   "from": "-",
+   "to": "PASS",
+   "actual": "200 -> /login?next=%2Flogin",
+   "evidence": "logs/nav.json"
+  },
+  {
+   "id": "NAV-013-Facebook পেজ",
+   "phase": "04",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Placeholder root domain, not a profile (src/config/site.ts placeholder)",
+   "evidence": "logs/nav.json"
+  },
+  {
+   "id": "NAV-013-Instagram পেজ",
+   "phase": "04",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Placeholder root domain, not a profile (src/config/site.ts placeholder)",
+   "evidence": "logs/nav.json"
+  },
+  {
+   "id": "NAV-013-YouTube পেজ",
+   "phase": "04",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Placeholder root domain, not a profile (src/config/site.ts placeholder)",
+   "evidence": "logs/nav.json"
+  },
+  {
+   "id": "NAV-025-UNKNOWN-SLUG-FIRST",
+   "phase": "04",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "200 on first request (soft-404), 404 afterwards (see BUG-003)",
+   "evidence": "curl transcript in Phase 01 notes"
+  },
+  {
+   "id": "PERF-001-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-001-MOBILE-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-001-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-002-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-002-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-002-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-003-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-003-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-003-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-003-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-003-MOBILE-HOME",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-003-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-004-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-004-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-004-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-004-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-004-MOBILE-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-004-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-005-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-005-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-005-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-005-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-005-MOBILE-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-005-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-006-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-006-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-006-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-006-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-006-MOBILE-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-006-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-007-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-007-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-007-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-007-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-007-MOBILE-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-007-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-007-SITE-BUNDLE",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-008-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-008-DESKTOP-HOME",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-008-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-008-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-008-MOBILE-HOME",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-008-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-009-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-009-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-009-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-009-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-009-MOBILE-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-009-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-010-IMAGES",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-011-FORMATS",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-012-SRCSET",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-013-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-013-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-013-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-014-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-014-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-014-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-015-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-015-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-015-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-016-FONTS",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-017-FONT-SHIFT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-018-SPLIT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-019-DYNAMIC",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-020-RERENDER",
+   "phase": "10",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-021-MEMORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-022-MEMORY-GROWTH",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-023-SCROLL",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-024-ANIM",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-025-3P",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-026-API-CACHE",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-027-REPEAT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-028-SLOW4G",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-029-CPU",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-030-DESKTOP-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-030-DESKTOP-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-030-DESKTOP-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-030-MOBILE-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-030-MOBILE-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-030-MOBILE-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-031-RENDER-BLOCK",
+   "phase": "10",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-032-CATEGORY",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-032-HOME",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-032-PRODUCT",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-033-COMPRESSION",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-034-COLD_",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-034-COLD_category_fashion",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-034-COLD_product_essence_mas",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-034-WARM_",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-034-WARM_category_fashion",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-034-WARM_product_essence_mas",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "PERF-035-TRANSITIONS",
+   "phase": "10",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SEC-008-JSONLD",
+   "phase": "14",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Plain JSON.stringify inside dangerouslySetInnerHTML",
+   "evidence": "page.tsx:182"
+  },
+  {
+   "id": "SEO-001-_account",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "'লগইন | ক্রয়বেলা' shared with 5 other route(s)",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-001-_account_addresses",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "'লগইন | ক্রয়বেলা' shared with 5 other route(s)",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-001-_account_orders",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "'লগইন | ক্রয়বেলা' shared with 5 other route(s)",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-001-_account_orders_does_not_exist",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "'লগইন | ক্রয়বেলা' shared with 5 other route(s)",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-001-_account_profile",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "'লগইন | ক্রয়বেলা' shared with 5 other route(s)",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-001-_login",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "'লগইন | ক্রয়বেলা' shared with 5 other route(s)",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-002-_account",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "meta description present; shared with another route: true [final regression re-evaluation; baseline FAIL BUG-050]",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-002-_account_addresses",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "meta description present; shared with another route: true [final regression re-evaluation; baseline FAIL BUG-050]",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-002-_account_orders",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "meta description present; shared with another route: true [final regression re-evaluation; baseline FAIL BUG-050]",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-002-_account_orders_does_not_exist",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "meta description present; shared with another route: true [final regression re-evaluation; baseline FAIL BUG-050]",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-002-_account_profile",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "meta description present; shared with another route: true [final regression re-evaluation; baseline FAIL BUG-050]",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-002-_login",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "meta description present; shared with another route: true [final regression re-evaluation; baseline FAIL BUG-050]",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-003-_account",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "2 h1",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-003-_account_addresses",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "2 h1",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-003-_account_orders",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "2 h1",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-003-_account_orders_does_not_exist",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "2 h1",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-003-_account_profile",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "2 h1",
+   "evidence": "logs/crawl.json"
+  },
+  {
+   "id": "SEO-012-URLS",
+   "phase": "13",
+   "from": "BLOCKED",
+   "to": "FAIL",
+   "actual": "All 209 paths return 200 locally, but every <loc> uses https://www.example.com",
+   "evidence": "logs/sitemap.xml, logs/nav.json"
+  },
+  {
+   "id": "SEO-013-ROBOTS",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Allow /; Disallow /account /cart /checkout /wishlist /login /register /forgot-password /api/; Sitemap points to www.example.com",
+   "evidence": "robots.txt"
+  },
+  {
+   "id": "SEO-018-ESCAPING",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Plain JSON.stringify without escaping",
+   "evidence": "src/app/(shop)/product/[slug]/page.tsx:182"
+  },
+  {
+   "id": "SEO-022-SLUG",
+   "phase": "13",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "First request 200 (soft-404), subsequent 404",
+   "evidence": "Phase 01 curl"
+  },
+  {
+   "id": "SEO-028-DOMAIN",
+   "phase": "13",
+   "from": "BLOCKED",
+   "to": "FAIL",
+   "actual": "https://www.example.com in sitemap, robots, metadataBase",
+   "evidence": "logs/sitemap.xml"
+  },
+  {
+   "id": "SEO-030-PLACEHOLDER",
+   "phase": "13",
+   "from": "NOT_TESTED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-001-PRODUCT",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-002-NO-DATA",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-003-NO-DATA",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-004-MATH",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-005-STOCK",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-006-ADD",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-007-REMOVE",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-008-QTY",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-009-PERSIST",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-010-COUPON",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-011-INVALID",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-012-TAX",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-013-SHIPPING",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-014-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-015-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-016-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-017-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-018-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-019-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-020-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-021-CHECKOUT",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-022-NO-PAYMENT",
+   "phase": "19",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-023-NO-PAYMENT",
+   "phase": "19",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-024-NO-PAYMENT",
+   "phase": "19",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-025-DUPLICATE",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-026-NO-PAYMENT",
+   "phase": "19",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-027-PERSIST",
+   "phase": "19",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-028-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-029-NO-PAYMENT",
+   "phase": "19",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-030-HISTORY",
+   "phase": "19",
+   "from": "FAIL",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-031-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-032-REFRESH",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-033-NO-PAYMENT",
+   "phase": "19",
+   "from": "BLOCKED",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-034-PRICE-CHANGE",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-035-AVAILABILITY",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-036-CURRENCY",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-037-GUEST",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-038-MEMBER",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-039-ALL",
+   "phase": "19",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "SHOP-040-CONFIRMATION",
+   "phase": "19",
+   "from": "PASS",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "STATE-004-API-EMPTY",
+   "phase": "07",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Pages still show 11 product card(s): empty feed is treated as a failure and sample catalogue is substituted",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "STATE-005-API-PARTIAL",
+   "phase": "07",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Mapper threw 'n/a'; whole catalogue dropped, mock shown (11 card)",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "STATE-006-API-PARTIAL",
+   "phase": "07",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Mapper threw 'n/a'; whole catalogue dropped, mock shown (11 card)",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "STATE-007-API-PARTIAL",
+   "phase": "07",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Mapper threw 'n/a'; whole catalogue dropped, mock shown (11 card)",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "STATE-011-HANG",
+   "phase": "07",
+   "from": "PASS",
+   "to": "BLOCKED",
+   "actual": "Simulator artefact: the QA fetch stub ignores the abort signal so a true hang cannot be reproduced; real fetch would honour the 8s signal",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "STATE-017-FASHION-INTERMITTENT",
+   "phase": "07",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "404 on ~12 fresh instances; not reproducible from 18:20 (12 instances 200). Unverified cause.",
+   "evidence": "logs/api-modes.json, logs/server-dbg-*.log"
+  },
+  {
+   "id": "STATE-017-SLUG-FIRST",
+   "phase": "07",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "First response is 200 (soft-404), later 404",
+   "evidence": "Phase 01 curl evidence"
+  },
+  {
+   "id": "STATE-018-API-PARTIAL",
+   "phase": "07",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Mapper threw 'n/a'; whole catalogue dropped, mock shown (11 card)",
+   "evidence": "logs/api-modes.json"
+  },
+  {
+   "id": "STATE-019-ALL",
+   "phase": "07",
+   "from": "PASS",
+   "to": "NOT_TESTED",
+   "actual": "Could not force a render error without modifying code. src/app/(shop)/error.tsx has an 'আবার চেষ্টা করুন' reset button and home link (source only, not exercised",
+   "evidence": "src/app/(shop)/error.tsx"
+  },
+  {
+   "id": "STATE-021-ALL",
+   "phase": "07",
+   "from": "PASS",
+   "to": "NOT_TESTED",
+   "actual": "Not exercised (see STATE-019); no global-error.tsx exists for root-layout failures",
+   "evidence": "repo inspection"
+  },
+  {
+   "id": "UI-031-ALL",
+   "phase": "02",
+   "from": "PASS",
+   "to": "FAIL",
+   "actual": "Footer on every page shows +880 9612-000000, support@example.com, generic social URLs (facebook.com/instagram.com/youtube.com root).",
+   "evidence": "logs/ui-extra.json"
+  },
+  {
+   "id": "WIX-001-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-002-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-003-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-004-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-005-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-006-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-007-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-008-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-009-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-010-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-011-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-012-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-013-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-014-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-015-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-016-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-017-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-018-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-019-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-020-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-021-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-022-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-023-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-024-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-025-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-026-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-027-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-028-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-029-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-030-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-031-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-032-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-033-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-034-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  },
+  {
+   "id": "WIX-035-ALL",
+   "phase": "17",
+   "from": "N/A",
+   "to": "NOT_EXECUTED",
+   "actual": "",
+   "evidence": "-"
+  }
+ ],
+ "fullstack": [
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /categories",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /search?q=a",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /cart",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /login",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /register",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /forgot-password",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /contact",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /about",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /track-order",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /wishlist",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /privacy-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /return-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /terms",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y /this-page-does-not-exist-e2e",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y category and product pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y checkout with a cart and cart with items",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-desktop",
+   "title": "A11Y signed-in account pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []; []; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /categories",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /search?q=a",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /cart",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /login",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /register",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /forgot-password",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /contact",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /about",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /track-order",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /wishlist",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /privacy-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /return-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /terms",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y /this-page-does-not-exist-e2e",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y category and product pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y checkout with a cart and cart with items",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-chromium-mobile",
+   "title": "A11Y signed-in account pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []; []; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /categories",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /search?q=a",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /cart",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /login",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /register",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /forgot-password",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /contact",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /about",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /track-order",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /wishlist",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /privacy-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /return-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /terms",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y /this-page-does-not-exist-e2e",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y category and product pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y checkout with a cart and cart with items",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "FAIL",
+   "error": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByTestId('place-order')\n",
+   "skipReason": "[]; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-firefox",
+   "title": "A11Y signed-in account pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []; []; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /categories",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /search?q=a",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /cart",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /login",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /register",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /forgot-password",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /contact",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /about",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /track-order",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /wishlist",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /privacy-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /return-policy",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /terms",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y /this-page-does-not-exist-e2e",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y category and product pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y checkout with a cart and cart with items",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []; []"
+  },
+  {
+   "id": "FS-E2E-A11Y-webkit",
+   "title": "A11Y signed-in account pages",
+   "file": "a11y/axe.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": "[]; []; []; []"
+  },
+  {
+   "id": "FS-E2E-unauthenticated-chromium-desktop",
+   "title": "unauthenticated visit redirects to the admin login; wrong password shows an error",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-chromium-desktop",
+   "title": "admin signs in and sees live dashboard figures",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-chromium-desktop",
+   "title": "admin creates a product draft and edits it",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-chromium-desktop",
+   "title": "admin moves a COD order to processing",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-support-chromium-desktop",
+   "title": "support user cannot open settings or administration and the API refuses",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-unauthenticated-chromium-mobile",
+   "title": "unauthenticated visit redirects to the admin login; wrong password shows an error",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-chromium-mobile",
+   "title": "admin signs in and sees live dashboard figures",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-chromium-mobile",
+   "title": "admin creates a product draft and edits it",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-chromium-mobile",
+   "title": "admin moves a COD order to processing",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-support-chromium-mobile",
+   "title": "support user cannot open settings or administration and the API refuses",
+   "file": "admin/admin.spec.ts",
+   "project": "chromium-mobile",
+   "status": "FAIL",
+   "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('navigation', { name: 'অ্যাডমিন মেনু' }).getByRole('link', { name: 'যোগাযোগ' })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-unauthenticated-firefox",
+   "title": "unauthenticated visit redirects to the admin login; wrong password shows an error",
+   "file": "admin/admin.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-firefox",
+   "title": "admin signs in and sees live dashboard figures",
+   "file": "admin/admin.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-firefox",
+   "title": "admin creates a product draft and edits it",
+   "file": "admin/admin.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-firefox",
+   "title": "admin moves a COD order to processing",
+   "file": "admin/admin.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-support-firefox",
+   "title": "support user cannot open settings or administration and the API refuses",
+   "file": "admin/admin.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-unauthenticated-webkit",
+   "title": "unauthenticated visit redirects to the admin login; wrong password shows an error",
+   "file": "admin/admin.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-webkit",
+   "title": "admin signs in and sees live dashboard figures",
+   "file": "admin/admin.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-webkit",
+   "title": "admin creates a product draft and edits it",
+   "file": "admin/admin.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-admin-webkit",
+   "title": "admin moves a COD order to processing",
+   "file": "admin/admin.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-support-webkit",
+   "title": "support user cannot open settings or administration and the API refuses",
+   "file": "admin/admin.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-01-chromium-desktop",
+   "title": "J-AUTH-01 register through the UI creates a persistent account and signs in",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-02-chromium-desktop",
+   "title": "J-AUTH-02 duplicate registration shows the server error and creates no session",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-03-chromium-desktop",
+   "title": "J-AUTH-03 login, session survives reload, logout ends the server session",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-04-chromium-desktop",
+   "title": "J-AUTH-04 wrong password shows a generic error",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-05-chromium-desktop",
+   "title": "J-AUTH-05 account pages redirect guests to login",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-06-chromium-desktop",
+   "title": "J-AUTH-06 password recovery: request, token from outbox, reset, old password rejected",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-07-chromium-desktop",
+   "title": "J-AUTH-07 password reset request for an unknown email is indistinguishable (202)",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-01-chromium-mobile",
+   "title": "J-AUTH-01 register through the UI creates a persistent account and signs in",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-02-chromium-mobile",
+   "title": "J-AUTH-02 duplicate registration shows the server error and creates no session",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-03-chromium-mobile",
+   "title": "J-AUTH-03 login, session survives reload, logout ends the server session",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-04-chromium-mobile",
+   "title": "J-AUTH-04 wrong password shows a generic error",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-05-chromium-mobile",
+   "title": "J-AUTH-05 account pages redirect guests to login",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-06-chromium-mobile",
+   "title": "J-AUTH-06 password recovery: request, token from outbox, reset, old password rejected",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-07-chromium-mobile",
+   "title": "J-AUTH-07 password reset request for an unknown email is indistinguishable (202)",
+   "file": "customer/auth.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-01-firefox",
+   "title": "J-AUTH-01 register through the UI creates a persistent account and signs in",
+   "file": "customer/auth.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-02-firefox",
+   "title": "J-AUTH-02 duplicate registration shows the server error and creates no session",
+   "file": "customer/auth.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-03-firefox",
+   "title": "J-AUTH-03 login, session survives reload, logout ends the server session",
+   "file": "customer/auth.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-04-firefox",
+   "title": "J-AUTH-04 wrong password shows a generic error",
+   "file": "customer/auth.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-05-firefox",
+   "title": "J-AUTH-05 account pages redirect guests to login",
+   "file": "customer/auth.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-06-firefox",
+   "title": "J-AUTH-06 password recovery: request, token from outbox, reset, old password rejected",
+   "file": "customer/auth.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-07-firefox",
+   "title": "J-AUTH-07 password reset request for an unknown email is indistinguishable (202)",
+   "file": "customer/auth.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-01-webkit",
+   "title": "J-AUTH-01 register through the UI creates a persistent account and signs in",
+   "file": "customer/auth.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-02-webkit",
+   "title": "J-AUTH-02 duplicate registration shows the server error and creates no session",
+   "file": "customer/auth.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-03-webkit",
+   "title": "J-AUTH-03 login, session survives reload, logout ends the server session",
+   "file": "customer/auth.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-04-webkit",
+   "title": "J-AUTH-04 wrong password shows a generic error",
+   "file": "customer/auth.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-05-webkit",
+   "title": "J-AUTH-05 account pages redirect guests to login",
+   "file": "customer/auth.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-06-webkit",
+   "title": "J-AUTH-06 password recovery: request, token from outbox, reset, old password rejected",
+   "file": "customer/auth.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-AUTH-07-webkit",
+   "title": "J-AUTH-07 password reset request for an unknown email is indistinguishable (202)",
+   "file": "customer/auth.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-01-chromium-desktop",
+   "title": "J-CART-01 add to cart from the product page, change quantity, remove",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-02-chromium-desktop",
+   "title": "J-CART-02 cart totals are computed by the server (subtotal = sum of lines)",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-03-chromium-desktop",
+   "title": "J-CART-03 guest cart is merged into the customer cart on login",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-04-chromium-desktop",
+   "title": "J-CART-04 quantity above stock is rejected with OUT_OF_STOCK or capped",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-01-chromium-mobile",
+   "title": "J-CART-01 add to cart from the product page, change quantity, remove",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-mobile",
+   "status": "FAIL",
+   "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: 3\n\nCall Log:\n- Timeout 10000ms exceeded while waiting on the predicate",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-02-chromium-mobile",
+   "title": "J-CART-02 cart totals are computed by the server (subtotal = sum of lines)",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-03-chromium-mobile",
+   "title": "J-CART-03 guest cart is merged into the customer cart on login",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-04-chromium-mobile",
+   "title": "J-CART-04 quantity above stock is rejected with OUT_OF_STOCK or capped",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-01-firefox",
+   "title": "J-CART-01 add to cart from the product page, change quantity, remove",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-02-firefox",
+   "title": "J-CART-02 cart totals are computed by the server (subtotal = sum of lines)",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-03-firefox",
+   "title": "J-CART-03 guest cart is merged into the customer cart on login",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-04-firefox",
+   "title": "J-CART-04 quantity above stock is rejected with OUT_OF_STOCK or capped",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-01-webkit",
+   "title": "J-CART-01 add to cart from the product page, change quantity, remove",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-02-webkit",
+   "title": "J-CART-02 cart totals are computed by the server (subtotal = sum of lines)",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-03-webkit",
+   "title": "J-CART-03 guest cart is merged into the customer cart on login",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CART-04-webkit",
+   "title": "J-CART-04 quantity above stock is rejected with OUT_OF_STOCK or capped",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-01-chromium-desktop",
+   "title": "J-WISH-01 signed-in customer adds and removes a wishlist item; persisted server-side",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-02-chromium-desktop",
+   "title": "J-WISH-02 wishlist API requires a session",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-01-chromium-mobile",
+   "title": "J-WISH-01 signed-in customer adds and removes a wishlist item; persisted server-side",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-02-chromium-mobile",
+   "title": "J-WISH-02 wishlist API requires a session",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-01-firefox",
+   "title": "J-WISH-01 signed-in customer adds and removes a wishlist item; persisted server-side",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-02-firefox",
+   "title": "J-WISH-02 wishlist API requires a session",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-01-webkit",
+   "title": "J-WISH-01 signed-in customer adds and removes a wishlist item; persisted server-side",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-WISH-02-webkit",
+   "title": "J-WISH-02 wishlist API requires a session",
+   "file": "customer/cart-wishlist.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-01-chromium-desktop",
+   "title": "J-CAT-01 home renders products and links into a product page",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-02-chromium-desktop",
+   "title": "J-CAT-02 categories page lists API categories and a category page lists its products",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-03-chromium-desktop",
+   "title": "J-CAT-03 product page shows API price and name; unknown slug is a 404",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-04-chromium-desktop",
+   "title": "J-CAT-04 search from the header shows matching API results",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-05-chromium-desktop",
+   "title": "J-CAT-05 search with no results shows the empty state",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-06-chromium-desktop",
+   "title": "J-CAT-06 price filter and price sort are applied server-side and reflected in the UI",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-07-chromium-desktop",
+   "title": "J-CAT-07 sort select changes the URL and order",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-01-chromium-mobile",
+   "title": "J-CAT-01 home renders products and links into a product page",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-02-chromium-mobile",
+   "title": "J-CAT-02 categories page lists API categories and a category page lists its products",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-03-chromium-mobile",
+   "title": "J-CAT-03 product page shows API price and name; unknown slug is a 404",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-04-chromium-mobile",
+   "title": "J-CAT-04 search from the header shows matching API results",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-05-chromium-mobile",
+   "title": "J-CAT-05 search with no results shows the empty state",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-06-chromium-mobile",
+   "title": "J-CAT-06 price filter and price sort are applied server-side and reflected in the UI",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-07-chromium-mobile",
+   "title": "J-CAT-07 sort select changes the URL and order",
+   "file": "customer/catalog.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-01-firefox",
+   "title": "J-CAT-01 home renders products and links into a product page",
+   "file": "customer/catalog.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-02-firefox",
+   "title": "J-CAT-02 categories page lists API categories and a category page lists its products",
+   "file": "customer/catalog.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-03-firefox",
+   "title": "J-CAT-03 product page shows API price and name; unknown slug is a 404",
+   "file": "customer/catalog.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-04-firefox",
+   "title": "J-CAT-04 search from the header shows matching API results",
+   "file": "customer/catalog.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-05-firefox",
+   "title": "J-CAT-05 search with no results shows the empty state",
+   "file": "customer/catalog.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-06-firefox",
+   "title": "J-CAT-06 price filter and price sort are applied server-side and reflected in the UI",
+   "file": "customer/catalog.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-07-firefox",
+   "title": "J-CAT-07 sort select changes the URL and order",
+   "file": "customer/catalog.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-01-webkit",
+   "title": "J-CAT-01 home renders products and links into a product page",
+   "file": "customer/catalog.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-02-webkit",
+   "title": "J-CAT-02 categories page lists API categories and a category page lists its products",
+   "file": "customer/catalog.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-03-webkit",
+   "title": "J-CAT-03 product page shows API price and name; unknown slug is a 404",
+   "file": "customer/catalog.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-04-webkit",
+   "title": "J-CAT-04 search from the header shows matching API results",
+   "file": "customer/catalog.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-05-webkit",
+   "title": "J-CAT-05 search with no results shows the empty state",
+   "file": "customer/catalog.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-06-webkit",
+   "title": "J-CAT-06 price filter and price sort are applied server-side and reflected in the UI",
+   "file": "customer/catalog.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CAT-07-webkit",
+   "title": "J-CAT-07 sort select changes the URL and order",
+   "file": "customer/catalog.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-01-chromium-desktop",
+   "title": "J-CHK-01 guest COD checkout through the UI creates a persisted CONFIRMED order",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-02-chromium-desktop",
+   "title": "J-CHK-02 signed-in COD checkout -> success -> order history -> order detail",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-03-chromium-desktop",
+   "title": "J-CHK-03 track order page: correct phone shows status, wrong phone shows not found",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-04-chromium-desktop",
+   "title": "J-CHK-04 Idempotency-Key: same key + same body returns the same order, different body is 409",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-05-chromium-desktop",
+   "title": "J-CHK-05 orders without Idempotency-Key are rejected; client-supplied prices are ignored",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-01-chromium-desktop",
+   "title": "J-PAY-01 sandbox payment success: order becomes PAID only after server-side confirmation",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-02-chromium-desktop",
+   "title": "J-PAY-02 sandbox payment failure: payment FAILED, order not confirmed, retry allowed",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-03-chromium-desktop",
+   "title": "J-PAY-03 a browser redirect alone never marks a payment PAID",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-01-chromium-mobile",
+   "title": "J-CHK-01 guest COD checkout through the UI creates a persisted CONFIRMED order",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-02-chromium-mobile",
+   "title": "J-CHK-02 signed-in COD checkout -> success -> order history -> order detail",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-03-chromium-mobile",
+   "title": "J-CHK-03 track order page: correct phone shows status, wrong phone shows not found",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-04-chromium-mobile",
+   "title": "J-CHK-04 Idempotency-Key: same key + same body returns the same order, different body is 409",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-05-chromium-mobile",
+   "title": "J-CHK-05 orders without Idempotency-Key are rejected; client-supplied prices are ignored",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-01-chromium-mobile",
+   "title": "J-PAY-01 sandbox payment success: order becomes PAID only after server-side confirmation",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-02-chromium-mobile",
+   "title": "J-PAY-02 sandbox payment failure: payment FAILED, order not confirmed, retry allowed",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-03-chromium-mobile",
+   "title": "J-PAY-03 a browser redirect alone never marks a payment PAID",
+   "file": "customer/checkout.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-01-firefox",
+   "title": "J-CHK-01 guest COD checkout through the UI creates a persisted CONFIRMED order",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-02-firefox",
+   "title": "J-CHK-02 signed-in COD checkout -> success -> order history -> order detail",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-03-firefox",
+   "title": "J-CHK-03 track order page: correct phone shows status, wrong phone shows not found",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-04-firefox",
+   "title": "J-CHK-04 Idempotency-Key: same key + same body returns the same order, different body is 409",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-05-firefox",
+   "title": "J-CHK-05 orders without Idempotency-Key are rejected; client-supplied prices are ignored",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-01-firefox",
+   "title": "J-PAY-01 sandbox payment success: order becomes PAID only after server-side confirmation",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-02-firefox",
+   "title": "J-PAY-02 sandbox payment failure: payment FAILED, order not confirmed, retry allowed",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-03-firefox",
+   "title": "J-PAY-03 a browser redirect alone never marks a payment PAID",
+   "file": "customer/checkout.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-01-webkit",
+   "title": "J-CHK-01 guest COD checkout through the UI creates a persisted CONFIRMED order",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-02-webkit",
+   "title": "J-CHK-02 signed-in COD checkout -> success -> order history -> order detail",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-03-webkit",
+   "title": "J-CHK-03 track order page: correct phone shows status, wrong phone shows not found",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-04-webkit",
+   "title": "J-CHK-04 Idempotency-Key: same key + same body returns the same order, different body is 409",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-CHK-05-webkit",
+   "title": "J-CHK-05 orders without Idempotency-Key are rejected; client-supplied prices are ignored",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-PAY-01-webkit",
+   "title": "J-PAY-01 sandbox payment success: order becomes PAID only after server-side confirmation",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "FS-005: WebKit upgrades the sandbox form POST on http://localhost to https (helmet CSP upgrade-insecure-requests)"
+  },
+  {
+   "id": "FS-E2E-J-PAY-02-webkit",
+   "title": "J-PAY-02 sandbox payment failure: payment FAILED, order not confirmed, retry allowed",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "FS-005: WebKit upgrades the sandbox form POST on http://localhost to https (helmet CSP upgrade-insecure-requests)"
+  },
+  {
+   "id": "FS-E2E-J-PAY-03-webkit",
+   "title": "J-PAY-03 a browser redirect alone never marks a payment PAID",
+   "file": "customer/checkout.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-01-chromium-desktop",
+   "title": "J-FORM-01 contact form submission is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-02-chromium-desktop",
+   "title": "J-FORM-02 contact validation errors are shown and nothing is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-03-chromium-desktop",
+   "title": "J-FORM-03 newsletter subscription: 202, confirmation mail in outbox, confirm link works",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-04-chromium-desktop",
+   "title": "J-FORM-04 newsletter API answers 202 for an already subscribed email (no enumeration)",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-01-chromium-mobile",
+   "title": "J-FORM-01 contact form submission is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-02-chromium-mobile",
+   "title": "J-FORM-02 contact validation errors are shown and nothing is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-03-chromium-mobile",
+   "title": "J-FORM-03 newsletter subscription: 202, confirmation mail in outbox, confirm link works",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-04-chromium-mobile",
+   "title": "J-FORM-04 newsletter API answers 202 for an already subscribed email (no enumeration)",
+   "file": "customer/forms.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-01-firefox",
+   "title": "J-FORM-01 contact form submission is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-02-firefox",
+   "title": "J-FORM-02 contact validation errors are shown and nothing is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-03-firefox",
+   "title": "J-FORM-03 newsletter subscription: 202, confirmation mail in outbox, confirm link works",
+   "file": "customer/forms.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-04-firefox",
+   "title": "J-FORM-04 newsletter API answers 202 for an already subscribed email (no enumeration)",
+   "file": "customer/forms.spec.ts",
+   "project": "firefox",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-01-webkit",
+   "title": "J-FORM-01 contact form submission is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-02-webkit",
+   "title": "J-FORM-02 contact validation errors are shown and nothing is stored",
+   "file": "customer/forms.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-03-webkit",
+   "title": "J-FORM-03 newsletter subscription: 202, confirmation mail in outbox, confirm link works",
+   "file": "customer/forms.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-J-FORM-04-webkit",
+   "title": "J-FORM-04 newsletter API answers 202 for an already subscribed email (no enumeration)",
+   "file": "customer/forms.spec.ts",
+   "project": "webkit",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-desktop",
+   "title": "RESP-01 320px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-desktop",
+   "title": "RESP-01 375px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-desktop",
+   "title": "RESP-01 414px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-desktop",
+   "title": "RESP-01 768px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-desktop",
+   "title": "RESP-01 1024px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-desktop",
+   "title": "RESP-01 1280px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-desktop",
+   "title": "RESP-01 1440px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-02-chromium-desktop",
+   "title": "RESP-02 mobile emulation: tab bar / menu reachable and no overflow",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-desktop",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "mobile projects only"
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-mobile",
+   "title": "RESP-01 320px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-mobile",
+   "title": "RESP-01 375px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-mobile",
+   "title": "RESP-01 414px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-mobile",
+   "title": "RESP-01 768px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-mobile",
+   "title": "RESP-01 1024px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-mobile",
+   "title": "RESP-01 1280px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-chromium-mobile",
+   "title": "RESP-01 1440px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-02-chromium-mobile",
+   "title": "RESP-02 mobile emulation: tab bar / menu reachable and no overflow",
+   "file": "responsive/responsive.spec.ts",
+   "project": "chromium-mobile",
+   "status": "PASS",
+   "error": "",
+   "skipReason": ""
+  },
+  {
+   "id": "FS-E2E-RESP-01-firefox",
+   "title": "RESP-01 320px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-firefox",
+   "title": "RESP-01 375px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-firefox",
+   "title": "RESP-01 414px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-firefox",
+   "title": "RESP-01 768px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-firefox",
+   "title": "RESP-01 1024px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-firefox",
+   "title": "RESP-01 1280px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-firefox",
+   "title": "RESP-01 1440px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-02-firefox",
+   "title": "RESP-02 mobile emulation: tab bar / menu reachable and no overflow",
+   "file": "responsive/responsive.spec.ts",
+   "project": "firefox",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "mobile projects only"
+  },
+  {
+   "id": "FS-E2E-RESP-01-webkit",
+   "title": "RESP-01 320px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-webkit",
+   "title": "RESP-01 375px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-webkit",
+   "title": "RESP-01 414px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-webkit",
+   "title": "RESP-01 768px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-webkit",
+   "title": "RESP-01 1024px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-webkit",
+   "title": "RESP-01 1280px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-01-webkit",
+   "title": "RESP-01 1440px: no horizontal overflow on key pages",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "sweep runs once, on chromium-desktop"
+  },
+  {
+   "id": "FS-E2E-RESP-02-webkit",
+   "title": "RESP-02 mobile emulation: tab bar / menu reachable and no overflow",
+   "file": "responsive/responsive.spec.ts",
+   "project": "webkit",
+   "status": "NOT_TESTED",
+   "error": "",
+   "skipReason": "mobile projects only"
+  },
+  {
+   "id": "FS-API-QA-RATE-001",
+   "title": "QA-RATE rate limits QA-RATE-001 login: 6th attempt for the same email within a minute is 429 with Retry-After",
+   "file": "backend\\test\\qa\\qa-rate-limit.e2e-spec.ts",
+   "project": "jest",
+   "status": "NOT_TESTED",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-RATE-002",
+   "title": "QA-RATE rate limits QA-RATE-002 password reset requests are limited",
+   "file": "backend\\test\\qa\\qa-rate-limit.e2e-spec.ts",
+   "project": "jest",
+   "status": "NOT_TESTED",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-RATE-003",
+   "title": "QA-RATE rate limits QA-RATE-003 contact form: 6th submission within 10 minutes is 429",
+   "file": "backend\\test\\qa\\qa-rate-limit.e2e-spec.ts",
+   "project": "jest",
+   "status": "NOT_TESTED",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-RATE-004",
+   "title": "QA-RATE rate limits QA-RATE-004 track order: 11th attempt within 10 minutes is 429",
+   "file": "backend\\test\\qa\\qa-rate-limit.e2e-spec.ts",
+   "project": "jest",
+   "status": "NOT_TESTED",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-000",
+   "title": "QA-AUTHZ deny by default QA-AUTHZ-000 OpenAPI document lists routes and every contract module is present",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-001",
+   "title": "QA-AUTHZ deny by default QA-AUTHZ-001 every non-public route returns 401 UNAUTHENTICATED without a session",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-002",
+   "title": "QA-AUTHZ deny by default QA-AUTHZ-002 a customer session gets 403 FORBIDDEN on every /admin route",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-003",
+   "title": "QA-AUTHZ deny by default QA-AUTHZ-003 a forged / random session cookie is rejected",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-10",
+   "title": "QA-AUTHZ permission matrix (seeded staff roles) QA-AUTHZ-10 role support",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-11",
+   "title": "QA-AUTHZ permission matrix (seeded staff roles) QA-AUTHZ-11 role catalog_manager",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-12",
+   "title": "QA-AUTHZ permission matrix (seeded staff roles) QA-AUTHZ-12 role order_manager",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-AUTHZ-13",
+   "title": "QA-AUTHZ permission matrix (seeded staff roles) QA-AUTHZ-13 role admin",
+   "file": "backend\\test\\qa\\qa-auth-matrix.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-ERR-001",
+   "title": "QA-ERR error body and request id QA-ERR-001 unknown route: 404 NOT_FOUND with the error shape",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-ERR-002",
+   "title": "QA-ERR error body and request id QA-ERR-002 X-Request-Id is echoed in header and error body",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-ERR-003",
+   "title": "QA-ERR error body and request id QA-ERR-003 request id is generated when absent",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-ERR-004",
+   "title": "QA-ERR error body and request id QA-ERR-004 unknown product slug is 404 NOT_FOUND",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-ERR-005",
+   "title": "QA-ERR error body and request id QA-ERR-005 malformed JSON body is a 400, not a 500",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-VAL-001",
+   "title": "QA-VAL validation QA-VAL-001 register with invalid fields: 400 VALIDATION_FAILED with fieldErrors keyed by DTO property",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-VAL-002",
+   "title": "QA-VAL validation QA-VAL-002 unknown properties are rejected (forbidNonWhitelisted)",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-VAL-003",
+   "title": "QA-VAL validation QA-VAL-003 registration cannot self-assign roles (mass assignment)",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-VAL-004",
+   "title": "QA-VAL validation QA-VAL-004 phone is normalised to 01XXXXXXXXX",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-VAL-005",
+   "title": "QA-VAL validation QA-VAL-005 duplicate email: 409 EMAIL_TAKEN",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-001",
+   "title": "QA-PAGE pagination QA-PAGE-001 list shape Page<T> with defaults page=1 pageSize=20",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-002",
+   "title": "QA-PAGE pagination QA-PAGE-002 pageSize above 100 is rejected or capped at 100",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-003",
+   "title": "QA-PAGE pagination QA-PAGE-003 invalid query page=0 is 400",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-003",
+   "title": "QA-PAGE pagination QA-PAGE-003 invalid query page=-1 is 400",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-003",
+   "title": "QA-PAGE pagination QA-PAGE-003 invalid query pageSize=0 is 400",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-003",
+   "title": "QA-PAGE pagination QA-PAGE-003 invalid query page=abc is 400",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-003",
+   "title": "QA-PAGE pagination QA-PAGE-003 invalid query sort=password is 400",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-003",
+   "title": "QA-PAGE pagination QA-PAGE-003 invalid query sort=;DROP TABLE is 400",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-PAGE-004",
+   "title": "QA-PAGE pagination QA-PAGE-004 pages do not overlap and total is stable",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-MONEY-001",
+   "title": "QA-MONEY money format QA-MONEY-001 catalogue and product detail money fields are numbers with <= 2 decimals",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-MONEY-002",
+   "title": "QA-MONEY money format QA-MONEY-002 cart money fields: numbers, <= 2 decimals, subtotal = sum(lineTotal)",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-MONEY-003",
+   "title": "QA-MONEY money format QA-MONEY-003 dates are ISO 8601 UTC",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-CSRF-001",
+   "title": "QA-CSRF origin rule QA-CSRF-001 state-changing request from a foreign Origin is rejected (403)",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-CSRF-002",
+   "title": "QA-CSRF origin rule QA-CSRF-002 foreign Referer without Origin is rejected (403)",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-CSRF-003",
+   "title": "QA-CSRF origin rule QA-CSRF-003 look-alike host (suffix attack) is rejected",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-CSRF-004",
+   "title": "QA-CSRF origin rule QA-CSRF-004 GET requests are not blocked by the Origin rule",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-CSRF-005",
+   "title": "QA-CSRF origin rule QA-CSRF-005 CORS does not allow foreign origins with credentials",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-SEC-001",
+   "title": "QA-SEC secrets and headers QA-SEC-001 auth responses never contain password hashes, tokens or secrets",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-SEC-002",
+   "title": "QA-SEC secrets and headers QA-SEC-002 session cookie flags: HttpOnly, SameSite=Lax, Path=/",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-SEC-003",
+   "title": "QA-SEC secrets and headers QA-SEC-003 login failures are generic (no user enumeration)",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-SEC-004",
+   "title": "QA-SEC secrets and headers QA-SEC-004 security headers present, X-Powered-By absent",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-SEC-005",
+   "title": "QA-SEC secrets and headers QA-SEC-005 health endpoints are unprefixed and public",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-SEC-006",
+   "title": "QA-SEC secrets and headers QA-SEC-006 SQL/HTML injection in search is handled as text",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  },
+  {
+   "id": "FS-API-QA-SEC-007",
+   "title": "QA-SEC secrets and headers QA-SEC-007 another customer's order is not readable (IDOR)",
+   "file": "backend\\test\\qa\\qa-contract.e2e-spec.ts",
+   "project": "jest",
+   "status": "PASS",
+   "error": ""
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+RUN gate-tsc 2026-12-22T11:22:34.010Z
+  -> gate-tsc exit 0 7s
+RUN gate-eslint 2026-12-22T11:22:40.536Z
+  -> gate-eslint exit 0 23s
+RUN gate-vitest-1 2026-12-22T11:23:03.837Z
+  -> gate-vitest-1 exit 0 8s
+RUN gate-vitest-2 2026-12-22T11:23:11.787Z
+  -> gate-vitest-2 exit 0 7s
+RUN gate-vitest-3 2026-12-22T11:23:18.821Z
+  -> gate-vitest-3 exit 0 7s
+RUN build-main 2026-12-22T11:23:25.645Z
+  -> build-main exit 0 52s
+RUN wait-server 2026-12-22T11:24:18.032Z
+  -> wait-server exit 1 55s
+RUN reset-store 2026-12-22T11:25:13.100Z
+  -> reset-store exit 0 0s
+RUN run-all 2026-12-22T11:25:13.103Z
+  -> run-all exit 0 2895s
+RUN run-all-retry 2026-12-22T12:13:28.572Z
+  -> run-all-retry exit 0 34s
+RUN fixtures 2026-12-22T12:14:02.171Z
+  -> fixtures exit 1 169s
+RUN fixtures2 2026-12-22T12:16:51.629Z
+  -> fixtures2 exit 0 266s
+RUN reeval 2026-12-22T12:21:17.338Z
+  -> reeval exit 0 169s
+RUN reeval-d 2026-12-22T12:24:06.578Z
+  -> reeval-d exit 0 55s
+RUN checkout-fields 2026-12-22T12:25:01.375Z
+  -> checkout-fields exit 0 85s
+RUN codecheck 2026-12-22T12:26:26.487Z
+  -> codecheck exit 0 0s
+RUN scroll-matrix 2026-12-22T12:26:26.755Z
+  -> scroll-matrix exit 0 621s
+RUN coldstart3 2026-12-22T12:36:47.379Z
+  -> coldstart3 exit 0 90s
+RUN reeval-b 2026-12-22T12:38:17.548Z
+  -> reeval-b exit 4294967295 2283s
+RUN reeval-c 2026-12-22T13:16:20.937Z
+  -> reeval-c exit 0 60s
+RUN lh5-mobile 2026-12-22T13:17:20.579Z
+  -> lh5-mobile exit 0 144s
+RUN lh5-desktop 2026-12-22T13:19:44.661Z
+  -> lh5-desktop exit 0 157s
+PIPELINE FINISHED
+(node:31456) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {
-  title: string;
-  subtitle?: string;
-  eyebrow?: string;
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  eyebrow?: React.ReactNode;
   className?: string;
   /** Optional slot rendered on the right, e.g. a "সব দেখুন" link. */
   action?: React.ReactNode;

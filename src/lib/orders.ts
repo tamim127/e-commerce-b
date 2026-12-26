@@ -7,6 +7,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   shipped: "পথে আছে",
   delivered: "পৌঁছে গেছে",
   cancelled: "বাতিল",
+  returned: "ফেরত দেওয়া হয়েছে",
 };
 
 export const ORDER_STATUS_STEPS: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered"];

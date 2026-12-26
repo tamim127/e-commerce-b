@@ -1,0 +1,47 @@
+# EXAMPLE ONLY (not deployed). Synthetic monitoring with Prometheus + blackbox_exporter.
+# Replace shop.example.test with the real domain. Any uptime vendor can run the same probes instead.
+#
+# Probes:
+#   storefront   GET https://<domain>/            expect 200 (exercises Next + server-side API calls)
+#   api-public   GET https://<domain>/api/v1/content/site   expect 200 (Next rewrite -> API -> DB)
+#   api-ready    GET http://<api-internal>:4000/health/ready expect 200 (from inside the private network only)
+#   tls          certificate expiry (probe_ssl_earliest_cert_expiry)
+
+global:
+  scrape_interval: 60s
+  evaluation_interval: 60s
+
+rule_files:
+  - alerts.example.yml
+
+scrape_configs:
+  - job_name: blackbox-public
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://shop.example.test/
+          - https://shop.example.test/api/v1/content/site
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: blackbox-internal
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://api:4000/health/ready
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115

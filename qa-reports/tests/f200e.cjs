@@ -1,0 +1,5 @@
+const { chromium } = require("playwright-core");
+(async () => { const b = await chromium.launch({ channel: "chrome" });
+ for (const [w, u] of [[320, ""], [375, "categories"], [375, "about"], [320, "product/essence-mascara-lash-princess-1"], [320, "contact"]]) { const p = await (await b.newContext({ viewport: { width: w, height: 800 } })).newPage(); await p.goto("http://localhost:3100/" + u, { waitUntil: "load" }); await p.addStyleTag({ content: "html{font-size:200% !important}" }); await p.waitForTimeout(500);
+  console.log(w, u, JSON.stringify(await p.evaluate(() => { const de = document.documentElement; const base = de.scrollWidth; const res = []; const walk = (el, tag, depth) => { for (const c of [...el.children]) { const d = c.style.display; c.style.display = "none"; const sw = de.scrollWidth; c.style.display = d; if (sw < base) { res.push(tag + ":" + c.tagName + "." + (c.className + "").slice(0, 40) + " -" + (base - sw)); if (depth < 3) walk(c, tag + ">", depth + 1); } } }; walk(document.body, "", 0); return { base, res: res.slice(0, 10) }; }))); }
+ await b.close(); })();

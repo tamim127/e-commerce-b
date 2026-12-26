@@ -1,0 +1,24 @@
+{
+ "logoDesktop": "/",
+ "logoMobile": "/",
+ "tab": {
+  "/": [
+   "/"
+  ],
+  "/categories": [
+   "/categories"
+  ],
+  "/wishlist": [
+   "/wishlist"
+  ],
+  "/cart": [
+   "/cart"
+  ],
+  "/login": []
+ },
+ "tabnav/categories": true,
+ "tabnav/cart": true,
+ "tabnav/wishlist": true,
+ "tabnav/login": true,
+ "categoriesLinks": 16
+}

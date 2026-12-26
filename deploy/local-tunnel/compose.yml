@@ -1,0 +1,303 @@
+# KroyBela "live demo" stack: production mode on the owner's own PC, public only through a Cloudflare Tunnel.
+# Owner: Agent 11 (deployment). Guide: engineering/DEPLOY_LOCAL_TUNNEL.md.
+#
+# Do not run this file by hand; use the scripts next to it (they pass the env files):
+#   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\new-env.ps1     # once: generates .env.live (secrets)
+#   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\start.ps1       # build/start + tunnel + print URL
+#   powershell -ExecutionPolicy Bypass -File deploy\local-tunnel\stop.ps1        # stop this project only
+#
+# Separate compose project (kroybela-live): own volumes kroybela-live_pgdata / kroybela-live_uploads, own network.
+# Nothing is published on the host except the web app on 127.0.0.1:${LIVE_LOCAL_PORT:-3390} (this PC only).
+# The ONLY public entry point is the `cloudflared` container (outbound connection to Cloudflare, no inbound port).
+#
+# Env: .env.live (secrets, generated, gitignored) + .env.live.url (PUBLIC_URL, written by start.ps1, gitignored).
+
+name: kroybela-live
+
+# Log rotation on EVERY service (an unrotated json-file log can fill the PC's disk under a request flood).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-hardening: &hardening
+  init: true
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  logging: *logging
+
+# Least privilege (SECURITY_AUDIT_V2 H1). The API and the seed step connect as kb_app (DML only: cannot DROP, CREATE
+# ROLE or read other databases). Only the migrate step connects as kb_migrator (owns the schema). The Postgres
+# superuser (POSTGRES_USER) is used only inside the db container (local socket: backup, role setup) and is never put in
+# a connection string of another container. Roles are created by deploy/db-roles.sql (db-roles-apply.sh); for an
+# EXISTING database the owner runs apply-db-roles.ps1 once (DEPLOY_LOCAL_TUNNEL.md, "Database roles").
+x-db-url-app: &db-url-app "postgresql://kb_app:${KB_APP_PASSWORD:?KB_APP_PASSWORD missing, run new-env.ps1 then apply-db-roles.ps1}@db:5432/${POSTGRES_DB:-kroybela}"
+x-db-url-migrator: &db-url-migrator "postgresql://kb_migrator:${KB_MIGRATOR_PASSWORD:?KB_MIGRATOR_PASSWORD missing, run new-env.ps1 then apply-db-roles.ps1}@db:5432/${POSTGRES_DB:-kroybela}"
+
+services:
+  db:
+    image: postgres:17-alpine
+    init: true
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kroybela}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing}
+      POSTGRES_DB: ${POSTGRES_DB:-kroybela}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      # Read once by db-roles-apply.sh (fresh volume: initdb script; existing volume: apply-db-roles.ps1).
+      KB_MIGRATOR_PASSWORD: ${KB_MIGRATOR_PASSWORD:?KB_MIGRATOR_PASSWORD missing, run new-env.ps1}
+      KB_APP_PASSWORD: ${KB_APP_PASSWORD:?KB_APP_PASSWORD missing, run new-env.ps1}
+      KB_BACKUP_PASSWORD: ${KB_BACKUP_PASSWORD:?KB_BACKUP_PASSWORD missing, run new-env.ps1}
+      TZ: UTC
+    # The official entrypoint starts as root, chowns the data dir and drops to the postgres user: only those caps stay.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETUID", "SETGID"]
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    shm_size: 256m
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # backup.ps1 reads dumps through docker exec; the plaintext never lands here. backups/ holds the encrypted copies.
+      - ./backups:/backups
+      - ../backup.sh:/opt/kb/backup.sh:ro
+      - ../restore.sh:/opt/kb/restore.sh:ro
+      - ../db-roles.sql:/opt/kb/db-roles.sql:ro
+      - ./db-roles-apply.sh:/opt/kb/db-roles-apply.sh:ro
+      - ./initdb/10-db-roles.sh:/docker-entrypoint-initdb.d/10-db-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    logging: *logging
+    deploy:
+      resources:
+        limits: { memory: 1536m, cpus: "2.0" }
+
+  # Rate-limit store (D11). Ephemeral, never published on the host.
+  redis:
+    <<: *hardening
+    image: redis:7.4-alpine
+    # Runs as the unprivileged redis user from the start (the image's root-then-su-exec entrypoint would need caps).
+    user: "999:1000"
+    read_only: true
+    tmpfs: ["/tmp"]
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: { memory: 256m, cpus: "0.5" }
+
+  # One-off: prisma migrate deploy, then exits.
+  migrate:
+    build:
+      context: ../../backend
+      target: migrate
+    image: kroybela-live-migrate:local
+    environment:
+      # The ONLY service that connects as the schema owner.
+      DATABASE_URL: *db-url-migrator
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging: *logging
+    deploy:
+      resources:
+        limits: { memory: 1024m, cpus: "2.0" }
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # One-off, runs on every start (idempotent): reference data (roles, permissions, settings, shipping, tax) and the single
+  # owner admin from ADMIN_* (an existing admin keeps its password). This is the ONLY seed mode of the live stack: it
+  # creates no *@example.test account and no demo catalogue. The demo seed (prisma/seed-dev.ts) is not reachable from
+  # this file: it is not run here, it refuses NODE_ENV=production and it refuses to run without SEED_DEMO_CATALOGUE=1,
+  # which this file never sets. Connects as kb_app (DML only).
+  bootstrap:
+    image: kroybela-live-migrate:local
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *db-url-app
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL missing}
+      ADMIN_NAME: ${ADMIN_NAME:-Store Owner}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD missing}
+    volumes:
+      # Read-only; used only by backend/scripts/demo-data-report.mjs (demo-report.ps1) to know which slugs are demo data.
+      - ../../src/data:/src/data:ro
+    command:
+      - sh
+      - -ec
+      - |
+        case "$$ADMIN_EMAIL" in *@example.test) echo "WARNING: the owner admin e-mail $$ADMIN_EMAIL is on the reserved example.test domain. Use a real address (new-env.ps1 -AdminEmail) before real customers arrive." ;; esac
+        npm run --silent db:seed
+        npx tsx src/modules/users/cli/create-admin.ts
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging: *logging
+    deploy:
+      resources:
+        limits: { memory: 512m, cpus: "1.0" }
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    <<: *hardening
+    build:
+      context: ../../backend
+      target: runtime
+    image: kroybela-live-api:local
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      # Cap the V8 heap below the container limit so an out-of-memory situation ends as a clean restart, not a kill.
+      NODE_OPTIONS: --max-old-space-size=768
+      # Capacity (load test 2026-12-24): pool 30 of Postgres' 100 connections (migrate, backup and admin sessions keep the rest),
+      # shed with 503 + Retry-After only when more than 120 requests wait for a connection.
+      DB_POOL_MAX: ${DB_POOL_MAX:-30}
+      DB_POOL_QUEUE_MAX: ${DB_POOL_QUEUE_MAX:-120}
+      DATABASE_URL: *db-url-app
+      REDIS_URL: redis://redis:6379/0
+      # Public origin (the trycloudflare / own-domain URL). start.ps1 writes PUBLIC_URL to .env.live.url and recreates
+      # only this service when it changes. The local port is accepted too so the owner can use the site on this PC.
+      WEB_ORIGIN: ${PUBLIC_URL:-http://127.0.0.1:3390},http://127.0.0.1:${LIVE_LOCAL_PORT:-3390},http://localhost:${LIVE_LOCAL_PORT:-3390}
+      APP_URL: ${PUBLIC_URL:-http://127.0.0.1:3390}
+      PAYMENT_CALLBACK_BASE_URL: ${PUBLIC_URL:-http://127.0.0.1:3390}
+      # Secure cookies: the public site is https (Cloudflare). Only the local verification run sets false.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # D14: visitor -> Cloudflare edge (writes XFF) -> cloudflared -> web (passes XFF unchanged) -> api.
+      # 1 = trust exactly one hop (web); req.ip = right-most XFF entry = the address Cloudflare appended.
+      TRUST_PROXY: "1"
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?INTERNAL_API_SECRET missing}
+      STOREFRONT_REVALIDATE_URL: http://web:3000/api/revalidate
+      STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+      LOG_LEVEL: info
+      SWAGGER_ENABLED: "false"
+      MAIL_TRANSPORT: outbox
+      MEDIA_ROOT: /app/uploads
+      PAYMENT_COD_ENABLED: "true"
+      PAYMENT_SANDBOX_ENABLED: "false"
+      # SSLCommerz SANDBOX (owner decision 2026-12-23). Enabled only when both credentials are in .env.live (copied by
+      # sslcommerz-env.ps1, never printed). Sandbox host and "no live" are hard-coded here, NOT read from .env.live,
+      # so live mode cannot be switched on by an env value. Callback base = the public tunnel URL (IPN must reach it).
+      SSLCOMMERZ_STORE_ID: ${SSLCOMMERZ_STORE_ID:-}
+      SSLCOMMERZ_STORE_PASSWORD: ${SSLCOMMERZ_STORE_PASSWORD:-}
+      SSLCOMMERZ_SANDBOX: "true"
+      SSLCOMMERZ_ALLOW_LIVE: "false"
+      # Couriers (owner instruction 2026-12-25): RedX SANDBOX only, hard-coded here like SSLCommerz. Steadfast is the
+      # owner's real, verified account with no sandbox, so booking is hard-coded OFF (status reads only). Tokens come
+      # from .env.live and are never printed. Empty = that courier shows as "not configured" in the admin panel.
+      REDX_SANDBOX: "true"
+      REDX_SANDBOX_TOKEN: ${REDX_SANDBOX_TOKEN:-}
+      REDX_WEBHOOK_TOKEN: ${REDX_WEBHOOK_TOKEN:-}
+      STEADFAST_API_KEY: ${STEADFAST_API_KEY:-}
+      STEADFAST_SECRET_KEY: ${STEADFAST_SECRET_KEY:-}
+      STEADFAST_CREATE_ENABLED: "false"
+      STEADFAST_WEBHOOK_TOKEN: ${STEADFAST_WEBHOOK_TOKEN:-}
+    read_only: true
+    tmpfs: ["/tmp"]
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        limits: { memory: 1024m, cpus: "2.0" }
+
+  web:
+    <<: *hardening
+    build:
+      context: ../..
+      args:
+        # Baked at build time. Only used for metadata (canonical/OG URLs, sitemap, robots). Built once with the
+        # local address so a changing trycloudflare URL does not need a rebuild; see DEPLOY_LOCAL_TUNNEL.md.
+        NEXT_PUBLIC_SITE_URL: ${BUILD_SITE_URL:-http://127.0.0.1:3390}
+        NEXT_PUBLIC_APP_MODE: production
+        API_INTERNAL_URL: http://api:4000
+    image: kroybela-live-web:local
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?INTERNAL_API_SECRET missing}
+      STOREFRONT_REVALIDATE_SECRET: ${STOREFRONT_REVALIDATE_SECRET:-}
+      # scripts/web-cluster.mjs (start.sh): WEB_WORKERS Next processes behind web:3000 (cloudflared still targets web:3000),
+      # each with a V8 old-space cap of WEB_WORKER_HEAP_MB. 2 x (384 MB heap + ~160 MB non-heap) = ~1.1 GB of the 1.5 GB limit.
+      # A single process peaked at 1.1 GB and saturated one core at 500+ users (LOAD_TEST_REPORT). The PC has 15.8 GB but often
+      # only 1 to 2 GB free: set WEB_WORKERS=1 in .env.live if Windows starts swapping.
+      WEB_WORKERS: ${WEB_WORKERS:-2}
+      WEB_WORKER_HEAP_MB: ${WEB_WORKER_HEAP_MB:-384}
+    stop_grace_period: 15s
+    read_only: true
+    # Read-only root. Next writes only /tmp, its image/fetch cache and the route cache (pages regenerated at request time
+    # after a revalidation; without it they could not be saved and visitors kept the build-time copy). Both are lost on
+    # recreate and rebuilt on demand from the build seeds. uid/gid 1000 = the image's node user.
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000,mode=0755,size=256m
+      - /app/.next/server/route-cache:uid=1000,gid=1000,mode=0755,size=256m
+    # The ONLY published port of the whole stack: this PC only. Public traffic arrives through cloudflared.
+    ports:
+      - "127.0.0.1:${LIVE_LOCAL_PORT:-3390}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { memory: 1536m, cpus: "2.0" }
+
+  # Public entry point. Quick tunnel: no Cloudflare account, random https://<words>.trycloudflare.com that changes
+  # every time this container starts. Profile `tunnel`: started only by start.ps1 (never by a plain `up`).
+  cloudflared:
+    <<: *hardening
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "--url", "http://web:3000"]
+    user: "65532:65532"
+    read_only: true
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { memory: 256m, cpus: "0.5" }
+
+  # Named tunnel (owner's Cloudflare account, remotely managed): stable hostname configured in the Cloudflare dashboard
+  # (Public Hostname -> service http://web:3000). The token comes ONLY from TUNNEL_TOKEN in .env.live (environment,
+  # never the command line, never printed). Profile `named`: start.ps1 uses it when TUNNEL_TOKEN is set.
+  cloudflared-named:
+    <<: *hardening
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    profiles: ["named"]
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    user: "65532:65532"
+    read_only: true
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { memory: 256m, cpus: "0.5" }
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,42 @@
+{
+ "add": {
+  "dialogOpen": false,
+  "toast": "নতুন ঠিকানা যোগ হয়েছে",
+  "text": "বাসা ডিফল্ট QA User · 01712345678 House 12, Road 5, Dhanmondi, Dhaka, ধানমন্ডি, ঢাকা, ঢাকা সম্পাদনা মুছুন"
+ },
+ "persisted": {
+  "home": true,
+  "office": true,
+  "defaultBadge": "ডিফল্ট করুন মুছুন অফিস ডিফল্ট Office User · 01"
+ },
+ "buttons": [
+  "লগআউট",
+  "নতুন ঠিকানা",
+  "সম্পাদনা",
+  "ডিফল্ট করুন",
+  "মুছুন",
+  "সম্পাদনা",
+  "মুছুন"
+ ],
+ "editBtn": 1,
+ "editPrefilled": "QA User",
+ "edited": true,
+ "setDefaultBtn": 1,
+ "deleteBtn": 1,
+ "del": {
+  "native": false,
+  "custom": 0,
+  "labelsBefore": 2,
+  "labelsAfter": 2
+ },
+ "checkoutPrefill": {
+  "email": "qa.user@example.test",
+  "name": "Office User",
+  "phone": "01712345678",
+  "savedPicker": []
+ },
+ "orderUrl": "/checkout/success?order=BP-261222-2530",
+ "orders": "Q qa user qa.user@example.test ড্যাশবোর্ড আমার অর্ডার প্রোফাইল ঠিকানা উইশলিস্ট অর্ডার ট্র্যাক লগআউট আমার অর্ডার ৩টি অর্ডার BP-261222-2530 ২২ ডিসে, ২০২৬, রাত ৮:৩২ · ১টি পণ্য অপেক্ষমাণ মোট: ৳১,২৬০ বিস্তারিত দেখুন BP-261201-1001 ১ ডিসে, ২০২৬, সকাল ১০:৩০ · ৩টি পণ্",
+ "orderLink": 1,
+ "orderDetail": "Q qa user qa.user@example.test ড্যাশবোর্ড আমার অর্ডার প্রোফাইল ঠিকানা উইশলিস্ট অর্ডার ট্র্যাক লগআউট অর্ডার নম্বর BP-261222-2530 ২২ ডিসে, ২০২৬, রাত ৮:৩২ অপেক্ষমাণ পণ্যসমূহ এসেন্স ম্যাসকারা লাশ প্রিন্সেস ১ × ৳১,২০০ ৳১,২০০ সাবটোটাল ৳১,২০০ ছাড় ৳০ ডেলিভারি ৳৬০ মোট ৳১,২৬০ অবস্থা অপেক্ষমাণ অর্ডার গ্রহণ কর"
+}

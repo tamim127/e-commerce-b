@@ -1,0 +1,21 @@
+# Build context for backend/Dockerfile (API + migrate job). Keep it small and secret-free.
+node_modules
+dist
+coverage
+.logs
+.pgdata
+.mail
+uploads
+src/generated
+*.tsbuildinfo
+npm-debug.log*
+
+# Secrets and local env files (inject at runtime; .env.example is documentation only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+Dockerfile
+.dockerignore

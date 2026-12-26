@@ -1,0 +1,57 @@
+{
+ "011 hero chip vs controls": {
+  "chip": [
+   1272,
+   604,
+   1383,
+   632
+  ],
+  "controlsOverlapping": 0
+ },
+ "020 aria-current": [
+  "ফ্যাশন",
+  "১",
+  "ক্যাটাগরি"
+ ],
+ "023 long query overflow": {
+  "sw": 3666,
+  "cw": 1440
+ },
+ "030 aria wiring": {
+  "required": "true",
+  "describedby": null
+ },
+ "030 invalid+describedby after submit": {
+  "invalid": "true",
+  "target": "email-error",
+  "exists": true
+ },
+ "053 card img alt": {
+  "total": 12,
+  "emptyAlt": 0
+ },
+ "login demo": "http://localhost:3100/account",
+ "034 latin digits near count": "পণ্যের সংখ্যা ১ টি মোট পরিশোধযোগ্য ৳",
+ "034 any latin digit outside order no": false,
+ "054 storage before logout": {
+  "bajarplus-auth": 175,
+  "bajarplus-orders": 3128,
+  "bajarplus-recently-viewed": 67,
+  "bajarplus-cart": 52
+ },
+ "054 storage after logout": {
+  "bajarplus-auth": 35,
+  "bajarplus-orders": 2313,
+  "bajarplus-recently-viewed": 67,
+  "bajarplus-cart": 52
+ },
+ "054 orders after logout": [
+  "BP-261201-1001",
+  "BP-261210-2044"
+ ],
+ "044 tab2 sees item without reload": {
+  "hasLine": true,
+  "text": false
+ },
+ "041 CLS home slow-4G+4x CPU": 0.1412
+}

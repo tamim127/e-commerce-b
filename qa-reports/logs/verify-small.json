@@ -1,0 +1,44 @@
+{
+ "dupIds": {
+  "/": [],
+  "/category/fashion": [],
+  "/product/essence-mascara-lash-princess-1": [],
+  "/checkout": [],
+  "/cart": [],
+  "/login": [],
+  "/contact": []
+ },
+ "021 tel/mailto in footer": {
+  "tel": 1,
+  "mailto": 1
+ },
+ "022 search prefilled": "",
+ "049 title": "পণ্য খুঁজুন | ক্রয়বেলা",
+ "024 escape closes in one press": {
+  "before": 0,
+  "after": 0
+ },
+ "028 empty submit focuses input": "site-search-_R_qabrb_",
+ "032 name maxlength enforced by schema": "see unit/validation",
+ "029/032 register errors": [
+  "নামটি অনেক লম্বা",
+  "পাসওয়ার্ডে অক্ষর ও সংখ্যা থাকতে হবে এবং শুরুতে বা শেষে ফাঁক",
+  "দুটি পাসওয়ার্ড মিলছে না",
+  "শর্তাবলি মেনে নিতে হবে",
+  ""
+ ],
+ "026 clear needs confirm": {
+  "label1": "সব মুছুন",
+  "itemsAfterFirstClick": 3,
+  "label2": "সব মুছুন"
+ },
+ "044 cross-tab cart sync": {
+  "tab2HasItems": 3
+ },
+ "027 announcement stays dismissed": true,
+ "025 End key": true,
+ "064 200% font, 375px": {
+  "scrollW": 577,
+  "clientW": 375
+ }
+}

@@ -1,0 +1,81 @@
+exit=0 signal=
+--- stdout ---
+{
+ "megaLeave": {
+  "open1": true,
+  "closedAfterLeavingToBody": true
+ },
+ "activeStyle": [
+  {
+   "h": "/category/fashion",
+   "color": "rgb(7, 78, 56)",
+   "bg": "rgb(240, 250, 246)",
+   "cur": "page"
+  },
+  {
+   "h": "/category/electronics",
+   "color": "rgb(59, 56, 50)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "cur": null
+  },
+  {
+   "h": "/category/home-living",
+   "color": "rgb(59, 56, 50)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "cur": null
+  },
+  {
+   "h": "/category/home-decor",
+   "color": "rgb(59, 56, 50)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "cur": null
+  }
+ ],
+ "restore_home": {
+  "y0": 1400,
+  "afterBack": [
+   0,
+   0,
+   0
+  ]
+ },
+ "restore_category": {
+  "y0": 1400,
+  "afterBack": [
+   203,
+   203,
+   203
+  ]
+ },
+ "nf": {
+  "header": true,
+  "footer": true,
+  "search": true
+ },
+ "upperCat": {
+  "h1": "পাতাটি খুঁজে পাওয়া যায়নি",
+  "canonical": "http://localhost:3000/_not-found",
+  "title": "পাতাটি পাওয়া যায়নি | ক্রয়বেলা"
+ },
+ "contactLinks": [
+  "tel:+8809612000000 in main",
+  "mailto:support@example.com in main",
+  "tel:+8809612000000 in footer",
+  "mailto:support@example.com in footer"
+ ],
+ "homeContactLinks": [
+  "tel:+8809612000000",
+  "mailto:support@example.com"
+ ],
+ "footerPhoneIsLink": {
+  "telLinks": 1,
+  "mailLinks": 1
+ },
+ "searchUi": {
+  "headerInput": "ঘড়ি",
+  "h1": "“ঘড়ি” এর ফলাফল",
+  "inMain": []
+ }
+}
+
+--- stderr ---

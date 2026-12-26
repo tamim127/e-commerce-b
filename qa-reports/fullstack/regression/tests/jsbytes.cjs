@@ -1,0 +1,2 @@
+const { chromium } = require("playwright-core");
+(async () => { const b = await chromium.launch({ channel: "chrome" }); const p = await (await b.newContext()).newPage(); let tot = 0, n = 0; p.on("response", async (r) => { if (/\.js(\?|$)/.test(r.url())) { try { const buf = await r.body(); tot += buf.length; n++; } catch {} } }); await p.goto("http://localhost:3209/", { waitUntil: "networkidle" }); await p.waitForTimeout(1000); console.log("home JS raw bytes", tot, "files", n); await b.close(); })();

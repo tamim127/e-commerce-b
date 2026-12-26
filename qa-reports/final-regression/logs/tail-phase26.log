@@ -1,0 +1,5 @@
+exit=0
+firefox tabBar {"visible":true,"top":746,"bottom":812,"vh":812} stickyBuy {"top":738,"bottom":812,"vh":812,"inView":true}
+webkit tabBar {"visible":true,"top":746,"bottom":812,"vh":812} stickyBuy {"top":738,"bottom":812,"vh":812,"inView":true}
+re-evaluated instances: 221 {"FAIL->PASS":134,"BLOCKED->PASS":11,"NOT_TESTED->PASS":18,"FAIL->FAIL":9,"PASS->PASS":43,"FAIL->BLOCKED":6}
+

@@ -1,0 +1,77 @@
+# KroyBela TLS proxy (Caddy 2.11). The ONLY service that publishes ports (80, 443) in docker-compose.prod.yml.
+# Owner: Agent 11. Runbook: engineering/DEPLOY_ORACLE.md.
+#
+# Values come from caddy.env on the host (no secrets in it):
+#   SITE_DOMAIN   public host name, e.g. shop.example.com (DNS A record -> the VM's public IP)
+#   ACME_EMAIL    contact address for Let's Encrypt expiry notices
+#
+# Certificates: Caddy gets and renews Let's Encrypt certificates automatically (HTTP-01 on port 80 / TLS-ALPN-01 on
+# 443) and stores them in the caddy_data volume. Port 80 only redirects to HTTPS.
+#
+# Client IP (D14): reverse_proxy does not trust X-Forwarded-For from the internet (no trusted_proxies set), so it
+# sends web an X-Forwarded-For that ends with the real client socket address (it replaces any value the client
+# sent). Next passes it through, the API runs TRUST_PROXY=1 and takes the right-most entry. If you later put
+# Cloudflare's proxy (orange cloud) in front, read "Cloudflare proxy" in DEPLOY_ORACLE.md first (trusted_proxies +
+# TRUST_PROXY=2).
+{
+	email {$ACME_EMAIL}
+	# No admin API on the network (the config is reloaded by restarting the container).
+	admin off
+	servers {
+		# Slowloris / idle connection limits.
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# Bodies: media uploads are capped at 5 MB by the API; 10 MB leaves room for multipart overhead.
+	request_body {
+		max_size 10MB
+	}
+
+	header {
+		# D-4: HSTS is set here, never by the app. Add "preload" only once the domain is final.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# Next already sends X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options and (in
+		# production) Content-Security-Policy. The "?" defaults below apply ONLY when the upstream did not set the
+		# header, so they never override or duplicate the app's values.
+		?X-Content-Type-Options "nosniff"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?X-Frame-Options "SAMEORIGIN"
+		# Do not advertise software versions.
+		-Server
+		-X-Powered-By
+	}
+
+	# The API is reached only through web (Next rewrites /api/v1/* and /media/*). The API's own /health endpoints
+	# and Swagger are not routed here.
+	reverse_proxy web:3000 {
+		# Fail fast while web restarts during a rollout instead of hanging the client.
+		lb_try_duration 10s
+		health_uri /robots.txt
+		health_interval 15s
+	}
+
+	# Access log to stdout (Docker json-file rotation). Caddy already redacts Cookie/Authorization headers; the query
+	# parameters below are masked like the API does (backend/src/common/logger.config.ts SENSITIVE_QUERY), so links
+	# such as password-reset or email-verification URLs never put tokens in the log.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>uri query {
+				replace token REDACTED
+				replace password REDACTED
+				replace code REDACTED
+				replace signature REDACTED
+				replace session REDACTED
+				replace key REDACTED
+			}
+		}
+	}
+}

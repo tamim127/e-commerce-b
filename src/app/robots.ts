@@ -7,8 +7,20 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Account, cart and checkout pages are personal and should not be indexed.
-        disallow: ["/account", "/cart", "/checkout", "/wishlist", "/login", "/register", "/forgot-password", "/api/"],
+        // Account, cart, checkout and auth pages are personal and should not be indexed; /admin is the staff dashboard.
+        disallow: [
+          "/account",
+          "/cart",
+          "/checkout",
+          "/wishlist",
+          "/login",
+          "/register",
+          "/forgot-password",
+          "/reset-password",
+          "/verify-email",
+          "/admin",
+          "/api/",
+        ],
       },
     ],
     sitemap: `${SITE_CONFIG.url}/sitemap.xml`,

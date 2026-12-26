@@ -1,0 +1,938 @@
+{
+ "noop": {
+  "HOME": [
+   {
+    "label": "ঘোষণা বন্ধ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 4,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 3,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "স্লাইড ১: গ্যাজেট ও ইলেকট্রনিকস",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 19,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "স্লাইড ২: ফ্যাশন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "স্লাইড ৩: হোম ও লিভিং",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 21,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "স্লাইড ৪: বিউটি ও কেয়ার",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 21,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "আগের স্লাইড",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 19,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "পরের স্লাইড",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "iPhone X উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "টেনিস র‍্যাকেট উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Samsung Galaxy S7 উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পুরুষদের প্লেইড শার্ট উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "মেটাল বেসবল ব্যাট উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 3,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "এখন ট্রেন্ডিং",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 11,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সর্বাধিক বিক্রিত",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 11,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সেরা রেটিং",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 22,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "তুঁত উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পানি উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Huawei ম্যাটবুক X প্রো উইশলিস্টে যোগ করু",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Rolex সেলিনি ডেট কালো ডায়াল উইশলিস্টে য",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Amazon Echo Plus উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 22,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "নল সারিনেন এক্সিকিউটিভ কনফারেন্স চেয়ার ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 22,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কিউই উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "লাঞ্চ বক্স উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "মসলা রাখার র‍্যাক উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 18,
+    "storageChanged": true,
+    "effect": true
+   }
+  ],
+  "CATEGORY": [
+   {
+    "label": "খুঁজুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 5,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "১০০০ টাকার নিচে",
+    "disabled": false,
+    "err": null,
+    "urlChanged": true,
+    "mutations": 32,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "১০০০ – ৩০০০",
+    "disabled": false,
+    "err": null,
+    "urlChanged": true,
+    "mutations": 43,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "৩০০০ টাকার উপরে",
+    "disabled": false,
+    "err": null,
+    "urlChanged": true,
+    "mutations": 23,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "ফিল্টার প্রয়োগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 104,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "মুছুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 200,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "নীল ও কালো চেক শার্ট উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Gigabyte Aorus পুরুষদের টি-শার্ট উইশলিস্",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পুরুষদের প্লেইড শার্ট উইশলিস্ট থেকে সরান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পুরুষদের হাফ হাতা শার্ট উইশলিস্টে যোগ কর",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পুরুষদের চেক শার্ট উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Nike Air Jordan ১ লাল ও কালো উইশলিস্টে য",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Nike বেসবল ক্লিটস উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Puma ফিউচার রাইডার ট্রেইনার উইশলিস্ট থেক",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "স্পোর্টস স্নিকার্স অফ হোয়াইট ও লাল উইশল",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "স্পোর্টস স্নিকার্স অফ হোয়াইট লাল উইশলিস",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "বাদামি চামড়ার বেল্ট ঘড়ি উইশলিস্টে যোগ ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Longines মাস্টার কালেকশন উইশলিস্টে যোগ ক",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 15,
+    "storageChanged": true,
+    "effect": true
+   }
+  ],
+  "PRODUCT": [
+   {
+    "label": "খুঁজুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 5,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস — বড় করে",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 46,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "পরিমাণ কমান",
+    "disabled": true,
+    "err": "locator.click: Timeout 2500ms exceeded.",
+    "urlChanged": false,
+    "mutations": 0,
+    "storageChanged": false,
+    "effect": false
+   },
+   {
+    "label": "পরিমাণ বাড়ান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 2,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 10,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "এখনই কিনুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": true,
+    "mutations": 43,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পাউডার ক্যানিস্টার উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Olay আল্ট্রা ময়েশ্চার শি বাটার বডি ওয়া",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "লাল লিপস্টিক উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "ক্যালভিন ক্লেইন CK One সুগন্ধি উইশলিস্টে",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "লাল নেইল পলিশ উইশলিস্টে যোগ করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": true,
+    "effect": true
+   }
+  ],
+  "WISHLIST": [
+   {
+    "label": "খুঁজুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 5,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব মুছুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 1,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "লাল নেইল পলিশ উইশলিস্ট থেকে সরান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "ক্যালভিন ক্লেইন CK One সুগন্ধি উইশলিস্ট ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "লাল লিপস্টিক উইশলিস্ট থেকে সরান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Olay আল্ট্রা ময়েশ্চার শি বাটার বডি ওয়া",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পাউডার ক্যানিস্টার উইশলিস্ট থেকে সরান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস উইশলিস্ট ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Longines মাস্টার কালেকশন উইশলিস্ট থেকে স",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "বাদামি চামড়ার বেল্ট ঘড়ি উইশলিস্ট থেকে ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "স্পোর্টস স্নিকার্স অফ হোয়াইট লাল উইশলিস",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "স্পোর্টস স্নিকার্স অফ হোয়াইট ও লাল উইশল",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Nike বেসবল ক্লিটস উইশলিস্ট থেকে সরান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Nike Air Jordan ১ লাল ও কালো উইশলিস্ট থে",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পুরুষদের চেক শার্ট উইশলিস্ট থেকে সরান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "পুরুষদের হাফ হাতা শার্ট উইশলিস্ট থেকে সর",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "কার্টে যোগ",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 12,
+    "storageChanged": true,
+    "effect": true
+   },
+   {
+    "label": "Gigabyte Aorus পুরুষদের টি-শার্ট উইশলিস্",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 13,
+    "storageChanged": true,
+    "effect": true
+   }
+  ],
+  "CONTACT": [
+   {
+    "label": "খুঁজুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 5,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "বার্তা পাঠান",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 34,
+    "storageChanged": false,
+    "effect": true
+   }
+  ],
+  "LOGIN": [
+   {
+    "label": "খুঁজুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 5,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "লগইন করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 24,
+    "storageChanged": false,
+    "effect": true
+   }
+  ],
+  "REGISTER": [
+   {
+    "label": "খুঁজুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 5,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "অ্যাকাউন্ট তৈরি করুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 56,
+    "storageChanged": false,
+    "effect": true
+   }
+  ],
+  "TRACK": [
+   {
+    "label": "খুঁজুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 5,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "সব ক্যাটাগরি",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 14,
+    "storageChanged": false,
+    "effect": true
+   },
+   {
+    "label": "অবস্থা দেখুন",
+    "disabled": false,
+    "err": null,
+    "urlChanged": false,
+    "mutations": 23,
+    "storageChanged": false,
+    "effect": true
+   }
+  ]
+ }
+}

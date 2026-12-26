@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export interface ProductTab {
   id: string;
-  label: string;
+  label: React.ReactNode;
   panel: React.ReactNode;
 }
 
@@ -41,6 +41,8 @@ export function ProductTabs({ tabs, labelledBy }: { tabs: ProductTab[]; labelled
               onKeyDown={(event) => {
                 if (event.key === "ArrowRight") focusTab(index + 1);
                 if (event.key === "ArrowLeft") focusTab(index - 1);
+                if (event.key === "Home") { event.preventDefault(); focusTab(0); }
+                if (event.key === "End") { event.preventDefault(); focusTab(tabs.length - 1); }
               }}
               className={cn(
                 "h-10 shrink-0 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition",

@@ -1,0 +1,106 @@
+{
+ "esc": {
+  "before": 6,
+  "afterEsc": 0,
+  "afterEsc2": 0,
+  "expanded": "false"
+ },
+ "blurClose": 0,
+ "watch": {
+  "text": "১২ টি পণ্য",
+  "cards": 12,
+  "pager": 0
+ },
+ "gallery": {
+  "thumbs": 2,
+  "s0": "sories%2Famazon-echo-plus%2F1.webp&w=750&q=75",
+  "s1": "sories%2Famazon-echo-plus%2F2.webp&w=640&q=75",
+  "changed": true,
+  "current": "true",
+  "keyBack": true
+ },
+ "qty": {
+  "initial": "১",
+  "minusDisabled": true,
+  "max": "১০",
+  "plusDisabledAtMax": true,
+  "maxLabel": "সর্বোচ্চ ১০টি",
+  "afterMinus": "৯"
+ },
+ "toast": {
+  "visible": true,
+  "text": "কার্টে যোগ হয়েছে এসেন্স ম্যাসকারা লাশ প্রিন্সেস × ৯ কার্ট দেখুন",
+  "hasAction": 1,
+  "hasClose": 1,
+  "autoDismissed": true,
+  "cartBadge": "কার্ট",
+  "storage": "{\"state\":{\"items\":[{\"lineId\":\"essence-mascara-lash-princess-1::base\",\"productId\":\"essence-mascara-lash-princess-1\",\"vari"
+ },
+ "toastAction": "/cart",
+ "cart": {
+  "persisted": true,
+  "qtyStart": "১০",
+  "plusDisabledAtStart": true,
+  "qtyAfterPlus": "১০",
+  "subtotal": "মোট\n৳১২,০০০",
+  "removeBtn": 1,
+  "afterRemoveEmpty": true
+ },
+ "wishlist": {
+  "label0": "নীল ও কালো চেক শার্ট উইশলিস্টে যোগ করুন",
+  "pressed0": "false",
+  "label1": "নীল ও কালো চেক শার্ট উইশলিস্ট থেকে সরান",
+  "pressed1": "true",
+  "toast": "উইশলিস্টে যোগ হয়েছে নীল ও কালো চেক শার্ট",
+  "badge": "উইশলিস্ট, ১টি পণ্য",
+  "persistedPressed": "true",
+  "labelAfterReload": "নীল ও কালো চেক শার্ট উইশলিস্ট থেকে সরান",
+  "pageCards": 1,
+  "removeLabel": "নীল ও কালো চেক শার্ট উইশলিস্ট থেকে সরান",
+  "afterRemoveCards": 0,
+  "emptyMsg": "হোম উইশলিস্ট আমার উইশলিস্ট উইশলিস্ট খালি পছন্দের পণ্যে হার্ট চিহ্নে ক্লিক করে এখানে জমা রাখুন। পণ্য "
+ },
+ "wishlistProduct": {
+  "text": "উইশলিস্টে আছে",
+  "pressed": "true"
+ },
+ "announce": {
+  "closed": true,
+  "reappearsAfterReload": false
+ },
+ "checkoutRadios": {
+  "n": 7,
+  "checked": [
+   true,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "labels": [
+   "ইমেইল*",
+   "পূর্ণ নাম*",
+   "মোবাইল নম্বর*",
+   "বিভাগ*",
+   "জেলা*",
+   "উপজেলা / থানা*",
+   "সম্পূর্ণ ঠিকানা*",
+   "স্ট্যান্ডার্ড ডেলিভারি ৳৬০ ২–৫",
+   "এক্সপ্রেস ডেলিভারি ৳১৫০ ঢাকায়",
+   "স্টোর পিকআপ ৳০ ধানমন্ডি স্টোর ",
+   "ক্যাশ অন ডেলিভারি পণ্য হাতে পে",
+   "bKash সিমুলেশন — কোনো প্রকৃত ল"
+  ],
+  "afterCheck": [
+   false,
+   true,
+   false,
+   true,
+   false,
+   false,
+   false
+  ]
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "rapidAdd": {
+  "cart": [
+   "essence-mascara-lash-princess-1x10"
+  ],
+  "toasts": 10
+ },
+ "rapidHeart": {
+  "wishlist": 0
+ },
+ "rapidQty": "১০",
+ "refreshDuringOrder": {
+  "url": "/checkout",
+  "ordersBefore": 0,
+  "ordersAfter": 0,
+  "cartAfter": [
+   "essence-mascara-lash-princess-1x10"
+  ]
+ },
+ "twoTabs": {
+  "tabBHeader": "কার্ট, ১টি পণ্য",
+  "tabBBody": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (১টি) সব মু",
+  "afterReload": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (১টি) সব মু"
+ },
+ "ghostCart": {
+  "text": "হোম শপিং কার্ট শপিং কার্ট কার্টের পণ্য (১টি) সব মুছুন এসেন্স ম্যাসকারা লাশ প্রিন্সেস ৳১,২০০ ৳১,৩৪০ ১০% ছাড় ১ ৳১,২০০ অর্ডার সারাংশ আর ৳৩০০ যোগ করলেই ফ",
+  "errs": []
+ },
+ "ghostWish": "হোম উইশলিস্ট আমার উইশলিস্ট ১টি পণ্য সংরক্ষিত সব মুছুন Essence এসেন্স ম্যাসকারা লাশ প্রিন্সেস (৩) ৳১,",
+ "ghostCheckout": "হোম কার্ট চেকআউট চেকআউট গ্রাহকের তথ্য ইমেইল* ডেলিভারি ঠিকানা পূর্ণ নাম* মোবাইল নম্বর* যেমন 017123456",
+ "corruptStorage": {
+  "text": "হোম শপিং কার্ট শপিং কার্ট আপনার কার্ট খালি পছন্দের পণ্য কার্টে যোগ করে এখানে দেখ",
+  "errs": []
+ },
+ "clearedStorage": "হোম শপিং কার্ট শপিং কার্ট আপনার কার্ট খালি পছন্দের পণ্য কার্",
+ "storageDisabled": {
+  "home": {
+   "h1": "ক্রয়বেলা — সব পণ্য,",
+   "cards": 35
+  },
+  "toast": "কার্টে যোগ হয়েছে\nএসেন্স ম্যাসকারা লাশ প",
+  "cartText": "হোম শপিং কার্ট শপিং কার্ট আপনার কার্ট খালি পছন্দের পণ্য কার্",
+  "pageErrors": [],
+  "consoleErrors": []
+ },
+ "rotateModal": {
+  "top": 32,
+  "bottom": 343,
+  "left": 22,
+  "right": 790,
+  "vh": 375,
+  "vw": 812,
+  "fits": true
+ },
+ "rotateMenu": {
+  "bottom": 375,
+  "vh": 375,
+  "scrollable": "auto",
+  "fits": true
+ },
+ "rapidNav": {
+  "url": "/category/fashion",
+  "h1": "ফ্যাশন",
+  "errs": []
+ },
+ "rapidFilters": {
+  "url": "/category/fashion",
+  "selected": "relevance",
+  "cards": 12,
+  "errs": []
+ },
+ "navDuringPending": {
+  "url": "/wishlist",
+  "h1": "আমার উইশলিস্ট"
+ },
+ "repeatInvalid": {
+  "alerts": 4,
+  "toasts": 0
+ },
+ "slowImages": {
+  "heightBefore": 2314,
+  "heightAfter": 2314,
+  "cls": 0
+ }
+}

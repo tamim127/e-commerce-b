@@ -1,0 +1,62 @@
+[BABEL] Note: The code generator has deoptimised the styling of C:\Project\New Ecommerce\backend\src\generated\prisma\internal\class.ts as it exceeds the max of 500KB.
+(node:50120) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+FAIL test/commerce.e2e-spec.ts
+  ● Test suite failed to run
+
+    ReferenceError: ClientIpThrottlerGuard is not defined
+
+    [0m [90m 75 |[39m [33m@[39m[33mModule[39m({
+     [90m 76 |[39m   imports[33m:[39m [[33m...[39minfrastructure[33m,[39m [33m...[39mfeatures][33m,[39m
+    [31m[1m>[22m[39m[90m 77 |[39m   providers[33m:[39m [{ provide[33m:[39m [33mAPP_GUARD[39m[33m,[39m useClass[33m:[39m [33mClientIpThrottlerGuard[39m }][33m,[39m
+     [90m    |[39m                                               [31m[1m^[22m[39m
+     [90m 78 |[39m })
+     [90m 79 |[39m [36mexport[39m [36mclass[39m [33mAppModule[39m {}
+     [90m 80 |[39m[0m
+
+      at Object.ClientIpThrottlerGuard (src/app.module.ts:77:47)
+      at Object.require (test/helpers/create-test-app.ts:7:1)
+      at Object.require (test/helpers/index.ts:1:1)
+      at Object.<anonymous> (test/commerce.e2e-spec.ts:14:1)
+
+FAIL test/auth.e2e-spec.ts (82.155 s)
+  ● register -> verify -> login -> me -> logout › runs the full journey
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 1
+
+      Object {
+        "email": "user1-1798016724299@example.test",
+        "emailVerified": false,
+        "permissions": Array [],
+        "phone": "01712345678",
+    -   "roles": Array [
+    -     "customer",
+    -   ],
+    +   "roles": Array [],
+      }
+
+    [0m [90m 50 |[39m
+     [90m 51 |[39m     [36mconst[39m reg [33m=[39m [36mawait[39m a[33m.[39mpost([32m"/api/v1/auth/register"[39m)[33m.[39msend(registerBody(e[33m.[39mtoUpperCase()))[33m.[39mexpect([35m201[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 52 |[39m     expect(reg[33m.[39mbody)[33m.[39mtoMatchObject({ email[33m:[39m e[33m,[39m phone[33m:[39m [32m"01712345678"[39m[33m,[39m emailVerified[33m:[39m [36mfalse[39m[33m,[39m roles[33m:[39m [[32m"customer"[39m][33m,[39m permissions[33m:[39m [] })[33m;[39m
+     [90m    |[39m                      [31m[1m^[22m[39m
+     [90m 53 |[39m     expect([33mJSON[39m[33m.[39mstringify(reg[33m.[39mbody))[33m.[39mnot[33m.[39mtoMatch([33mSECRET_KEYS[39m)[33m;[39m
+     [90m 54 |[39m     [36mconst[39m cookie [33m=[39m cookieOf(reg)[33m![39m[33m;[39m
+     [90m 55 |[39m     expect(cookie)[33m.[39mtoMatch([35m/HttpOnly/i[39m)[33m;[39m[0m
+
+      at Object.<anonymous> (test/auth.e2e-spec.ts:52:22)
+
+
+=============================== Coverage summary ===============================
+Statements   : 71% ( 5002/7045 )
+Branches     : 50.79% ( 2486/4894 )
+Functions    : 60.35% ( 845/1400 )
+Lines        : 74.52% ( 4418/5928 )
+================================================================================
+Test Suites: 2 failed, 1 skipped, 5 passed, 7 of 8 total
+Tests:       1 failed, 2 skipped, 120 passed, 123 total
+Snapshots:   0 total
+Time:        359.775 s
+Ran all test suites.

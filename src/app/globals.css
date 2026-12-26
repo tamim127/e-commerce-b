@@ -34,6 +34,8 @@
   --color-promo-500: #e8651c;
   --color-promo-600: #cf5414;
   --color-promo-700: #a8420f;
+  --color-promo-800: #8a360b;
+  --color-promo-300: #fbb08a;
 
   /* Ink — warm neutrals for text and surfaces */
   --color-ink-50: #f7f6f3;
@@ -73,8 +75,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Typography — Bengali-first (Hind Siliguri via next/font), Latin fallback */
-  --font-sans: var(--font-bn), "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Typography — Inter for Latin, Hind Siliguri for Bengali (both via next/font). Latin glyphs resolve from Inter first. */
+  --font-sans: var(--font-en), var(--font-bn), "Segoe UI", system-ui, -apple-system, sans-serif;
 
   /* Shape — tighter than before: crisp cards, pills only for chips and search */
   --radius-xs: 0.25rem;
@@ -93,6 +95,11 @@
   /* Motion */
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
+
+  /* Festival theme tokens (A07): set by <html data-festival="eid|boishakh|victory|winter">, default = brand */
+  --color-festival: var(--festival-accent);
+  --color-festival-soft: var(--festival-accent-soft);
+  --color-festival-contrast: var(--festival-accent-contrast);
 }
 
 :root {
@@ -113,8 +120,46 @@
   --accent-foreground: #074e38;
   --destructive: #be123c;
   --border: #e6e2da;
-  --input: #dfdbd3;
+  --input: #8c867b;
   --ring: #1a9b6f;
+
+  /* Festival accent (defaults = brand). Overridden below per html[data-festival]. Colours only, never layout. */
+  --festival-accent: #0c7d58;
+  --festival-accent-soft: #f0faf6;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: none;
+}
+
+/* Eid: deep teal with gold */
+html[data-festival="eid"] {
+  --festival-accent: #0f6b5c;
+  --festival-accent-soft: #fbf6e6;
+  --festival-accent-contrast: #fff8e1;
+  --festival-ornament: radial-gradient(circle at 50% 50%, #c9a227 1.5px, transparent 2px) 0 0 / 14px 4px repeat-x, linear-gradient(#0f6b5c, #0f6b5c);
+}
+
+/* Pohela Boishakh: red and white */
+html[data-festival="boishakh"] {
+  --festival-accent: #c8102e;
+  --festival-accent-soft: #fdeef0;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: repeating-linear-gradient(90deg, #c8102e 0 14px, #ffffff 14px 22px, #f2c14e 22px 26px, #ffffff 26px 34px);
+}
+
+/* Victory Day (16 December): flag green and red */
+html[data-festival="victory"] {
+  --festival-accent: #006a4e;
+  --festival-accent-soft: #eaf6f1;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: linear-gradient(90deg, #006a4e 0 42%, #f42a41 42% 58%, #006a4e 58% 100%);
+}
+
+/* Winter: icy blue */
+html[data-festival="winter"] {
+  --festival-accent: #1d6fa5;
+  --festival-accent-soft: #eef6fc;
+  --festival-accent-contrast: #ffffff;
+  --festival-ornament: radial-gradient(circle, #ffffff 1px, transparent 1.5px) 0 0 / 10px 4px repeat-x, linear-gradient(90deg, #9cc9e8, #1d6fa5, #9cc9e8);
 }
 
 @keyframes fade-up {
@@ -140,6 +185,16 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /*
+   * Anek Bangla's space glyph is narrow (0.16-0.18em vs 0.23-0.25em in Hind Siliguri), so Bengali words ran together.
+   * Declared on every element (not inherited from body) so the em is each element's own font size.
+   */
+  *,
+  ::before,
+  ::after {
+    word-spacing: 0.07em;
   }
 
   html {
@@ -221,6 +276,31 @@
   /* Small uppercase label for Latin-script eyebrows and metadata */
   .eyebrow {
     @apply text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-500;
+  }
+
+  /*
+   * Read-only star rating drawn by ONE element (was 5 x [span > svg + span > svg] = 30 nodes per rating, ~1,500 of the
+   * home page's 2,700 DOM nodes). Same lucide star outline, same 14px/20px stars and 2px gaps, same colours.
+   * --rating-full = whole stars, --rating-part = fraction of the next star (0..1), set by <RatingStars>.
+   */
+  .rating-stars {
+    --rating-star: 0.875rem;
+    --rating-gap: 0.125rem;
+    --rating-fill: calc(var(--rating-full, 0) * (var(--rating-star) + var(--rating-gap)) + var(--rating-part, 0) * var(--rating-star));
+    flex: none;
+    width: calc(var(--rating-star) * 5 + var(--rating-gap) * 4);
+    height: var(--rating-star);
+    background: linear-gradient(to right, var(--color-promo-400) var(--rating-fill), var(--color-ink-200) var(--rating-fill));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E") 0 0 / var(--rating-star) var(--rating-star) space no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E") 0 0 / var(--rating-star) var(--rating-star) space no-repeat;
+    /* Keep the stars visible in Windows High Contrast and when printing (backgrounds are dropped by default). */
+    forced-color-adjust: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rating-stars-md {
+    --rating-star: 1.25rem;
   }
 }
 
@@ -313,5 +393,216 @@
     background-color: #ffffff;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* App-like touch behaviour on phones. */
+@media (max-width: 767px) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* =====================================================================================================================
+ * Motion pack (A07). All effects: transform/opacity only, no layout shift, off with prefers-reduced-motion
+ * (the global reduced-motion rule above also cuts CSS animations to ~0; JS effects check matchMedia themselves).
+ * ===================================================================================================================== */
+
+@layer components {
+  /* Festival ornament: a 4px strip drawn inside the bottom edge of the sticky header (background only, no size change). */
+  html[data-festival] header.glass-bar {
+    background-image: var(--festival-ornament);
+    background-size: auto 4px;
+    background-position: left bottom;
+    background-repeat: repeat-x;
+  }
+
+  /* Fly-to-cart: the flying product image (created by flyToCart()). */
+  .kb-flyer {
+    position: fixed;
+    z-index: 70;
+    pointer-events: none;
+    object-fit: contain;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 10px 30px -10px rgb(23 22 19 / 0.45);
+    will-change: transform, opacity;
+  }
+  span.kb-flyer {
+    background: var(--color-brand-600);
+  }
+
+  /* Cart / count badge bounce. */
+  @keyframes kb-bump {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.35); }
+    55% { transform: scale(0.9); }
+    80% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .kb-bump {
+    animation: kb-bump 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  /* Wishlist heart burst: heart pops and a ring pulses out (box-shadow, so no positioning or size change). */
+  @keyframes kb-heart-pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.45); }
+    65% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+  @keyframes kb-heart-ring {
+    from { box-shadow: 0 0 0 0 rgb(232 101 28 / 0.5), 0 0 0 0 rgb(245 138 84 / 0.35); }
+    to { box-shadow: 0 0 0 14px rgb(232 101 28 / 0), 0 0 0 22px rgb(245 138 84 / 0); }
+  }
+  .kb-heart-burst {
+    animation: kb-heart-ring 0.6s ease-out;
+  }
+  .kb-heart-burst svg {
+    animation: kb-heart-pop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  /* Confetti layer (fireConfetti()). */
+  .kb-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .kb-confetti > span {
+    position: absolute;
+    top: 18vh;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    will-change: transform, opacity;
+  }
+
+  /* Flip countdown digit (FlipCountdown). */
+  @keyframes kb-flip-in {
+    from { transform: perspective(200px) rotateX(-90deg); opacity: 0.2; }
+    to { transform: perspective(200px) rotateX(0deg); opacity: 1; }
+  }
+  .kb-flip-in {
+    display: inline-block;
+    transform-origin: 50% 0%;
+    animation: kb-flip-in 0.35s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .kb-flip-digit::after {
+    /* the fold line of a flip card */
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  /* Skeleton shimmer: a light band sweeping across (transform only). */
+  @keyframes kb-shimmer-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  .kb-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kb-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+      animation: kb-shimmer-sweep 1.4s ease-in-out infinite;
+    }
+  }
+
+  /* Product card hover lift (pointer devices only; press feedback stays on touch). */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    [data-testid="product-card"]:hover,
+    .kb-lift:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  /* Scroll reveal for home sections: CSS scroll-driven animation, no JS. Content already in view at load is at its
+   * end state immediately (nothing hidden before hydration, LCP unaffected); browsers without support just show it. */
+  @keyframes kb-reveal {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .kb-reveal,
+      .kb-reveal-sections > section:nth-of-type(n + 3) {
+        animation: kb-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+
+}
+
+/* Sonner rich-colour toasts (sonner.tsx uses richColors): the library's light-theme text shades give 4.3:1 or less on
+ * the tinted toast backgrounds, below WCAG AA for the 14px description text. Same hues, darker text, light theme only
+ * (dark theme keeps the library values, which already pass). */
+.toaster[data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: hsl(140, 100%, 23%);
+  --info-text: hsl(210, 92%, 39%);
+  --warning-text: hsl(31, 92%, 32%);
+  --error-text: hsl(360, 100%, 39%);
+}
+
+/* =====================================================================================================================
+ * Sale banners (src/components/sale). Festive crimson -> orange gradient; white text stays >= 4.5:1 on every stop
+ * (#5b0a2a 16:1, #8f1239 9.6:1, #b4370c 5.6:1). Motion is transform/opacity only and stops with prefers-reduced-motion.
+ * ===================================================================================================================== */
+@layer components {
+  .kb-sale-hero,
+  .kb-sale-band {
+    background-color: #7a0f33;
+    background-image: linear-gradient(118deg, #4c0822 0%, #8f1239 40%, #b4370c 100%);
+  }
+  .kb-sale-percent {
+    background-image: linear-gradient(180deg, #ffffff 30%, #fde68a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.35));
+  }
+  @media (forced-colors: active) {
+    .kb-sale-percent {
+      color: CanvasText;
+      background-image: none;
+    }
+  }
+  .kb-sale-spark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, #fff7d6 0%, rgb(253 230 138 / 0.6) 40%, transparent 70%);
+    opacity: 0.8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes kb-sale-float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -8px; }
+    }
+    @keyframes kb-sale-twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+    @keyframes kb-sale-wobble {
+      0%, 100% { transform: rotate(12deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.06); }
+    }
+    .kb-sale-photo { animation: kb-sale-float 5s ease-in-out infinite; }
+    .kb-sale-spark { animation: kb-sale-twinkle 3.2s ease-in-out infinite; }
+    .kb-sale-sticker { animation: kb-sale-wobble 3.6s ease-in-out infinite; }
   }
 }

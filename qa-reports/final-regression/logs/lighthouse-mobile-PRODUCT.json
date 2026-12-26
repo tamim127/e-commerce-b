@@ -1,0 +1,27 @@
+{
+ "failing": [
+  "interactive:0.78",
+  "unused-javascript:0.5",
+  "image-delivery-insight:0.5",
+  "legacy-javascript-insight:0.5",
+  "network-dependency-tree-insight:0",
+  "render-blocking-insight:0"
+ ],
+ "audits": {
+  "interactive": {
+   "title": "Time to Interactive",
+   "score": 0.78,
+   "display": "4.9 s",
+   "items": []
+  },
+  "network-dependency-tree-insight": {
+   "title": "Network dependency tree",
+   "score": 0,
+   "items": [
+    "{\"type\":\"list-section\",\"value\":{\"type\":\"network-tree\",\"chains\":{\"279177D18021D3215B3C90601AD837D5\":{",
+    "{\"type\":\"list-section\",\"title\":\"Preconnected origins\",\"description\":\"[preconnect](https://developer.",
+    "{\"type\":\"list-section\",\"title\":\"Preconnect candidates\",\"description\":\"Add [preconnect](https://devel"
+   ]
+  }
+ }
+}

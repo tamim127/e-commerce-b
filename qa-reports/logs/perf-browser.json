@@ -1,0 +1,101 @@
+{
+ "dom": {
+  "home": {
+   "nodes": 2629,
+   "maxDepth": 15,
+   "imgs": 62,
+   "lazy": 58,
+   "eager": 0,
+   "fetchPrio": 0,
+   "belowFoldNotLazy": 0,
+   "aboveFoldLazy": 3,
+   "preload": 4
+  },
+  "category": {
+   "nodes": 1082,
+   "maxDepth": 14,
+   "imgs": 15,
+   "lazy": 12,
+   "eager": 0,
+   "fetchPrio": 0,
+   "belowFoldNotLazy": 0,
+   "aboveFoldLazy": 8,
+   "preload": 3
+  },
+  "product": {
+   "nodes": 914,
+   "maxDepth": 16,
+   "imgs": 9,
+   "lazy": 7,
+   "eager": 0,
+   "fetchPrio": 0,
+   "belowFoldNotLazy": 0,
+   "aboveFoldLazy": 0,
+   "preload": 2
+  }
+ },
+ "cold": {
+  "/": {
+   "ttfb": 12,
+   "dcl": 78,
+   "load": 252
+  },
+  "/category/fashion": {
+   "ttfb": 9,
+   "dcl": 83,
+   "load": 215
+  },
+  "/product/essence-mascara-lash-princess-1": {
+   "ttfb": 8,
+   "dcl": 55,
+   "load": 184
+  }
+ },
+ "warm": {
+  "/": {
+   "ttfb": 6,
+   "dcl": 92,
+   "load": 121
+  },
+  "/category/fashion": {
+   "ttfb": 9,
+   "dcl": 109,
+   "load": 113
+  },
+  "/product/essence-mascara-lash-princess-1": {
+   "ttfb": 4,
+   "dcl": 28,
+   "load": 53
+  }
+ },
+ "routeTransitionMs": [
+  198,
+  491,
+  527,
+  411
+ ],
+ "categoryToProductMs": 161,
+ "heapMB": {
+  "start": 7.8,
+  "mid": 5.8,
+  "end": 7.5
+ },
+ "listeners": {
+  "JSEventListeners": 658,
+  "Nodes": 3638,
+  "LayoutCount": 4,
+  "RecalcStyleCount": 6
+ },
+ "scroll": {
+  "frames": 36,
+  "avgMs": 16.7,
+  "over33": 0,
+  "over100": 0,
+  "worst": 17
+ },
+ "carouselAnim": {
+  "frames": 143,
+  "over33": 1,
+  "worst": 34
+ }
+}

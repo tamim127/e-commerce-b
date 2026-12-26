@@ -1,0 +1,422 @@
+{
+ "write-build-001-engines.log": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T14:00:27.368Z"
+ },
+ "build-002": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T14:00:29.634Z"
+ },
+ "build-003": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T14:00:31.760Z"
+ },
+ "build-006-lint": {
+  "done": true,
+  "exit": 0,
+  "secs": 45,
+  "at": "2026-12-22T14:01:17.136Z"
+ },
+ "build-007-tsc": {
+  "done": true,
+  "exit": 0,
+  "secs": 8,
+  "at": "2026-12-22T14:01:25.467Z"
+ },
+ "build-008-vitest": {
+  "done": true,
+  "exit": 0,
+  "secs": 4,
+  "at": "2026-12-22T14:01:29.904Z"
+ },
+ "build-019": {
+  "done": true,
+  "exit": 1,
+  "secs": 2,
+  "at": "2026-12-22T14:01:31.516Z"
+ },
+ "copy-logs": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T14:01:31.655Z"
+ },
+ "curl-artifacts": {
+  "done": true,
+  "exit": 0,
+  "secs": 1,
+  "at": "2026-12-22T14:01:32.738Z"
+ },
+ "write-sitemap-paths.json": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T14:01:32.740Z"
+ },
+ "crawl": {
+  "done": true,
+  "exit": 0,
+  "secs": 230,
+  "at": "2026-12-22T17:05:07.462Z"
+ },
+ "devcheck": {
+  "done": true,
+  "exit": 0,
+  "secs": 94,
+  "at": "2026-12-22T14:06:58.742Z"
+ },
+ "ui-metrics": {
+  "done": true,
+  "exit": 0,
+  "secs": 98,
+  "at": "2026-12-22T14:08:36.358Z"
+ },
+ "ui-metrics2": {
+  "done": true,
+  "exit": 0,
+  "secs": 133,
+  "at": "2026-12-22T15:39:31.022Z"
+ },
+ "ui-extra": {
+  "done": true,
+  "exit": 0,
+  "secs": 30,
+  "at": "2026-12-22T15:40:01.483Z"
+ },
+ "resp-sweep": {
+  "done": true,
+  "exit": 0,
+  "secs": 317,
+  "at": "2026-12-22T15:45:18.257Z"
+ },
+ "resp-interact": {
+  "done": true,
+  "exit": 0,
+  "secs": 85,
+  "at": "2026-12-22T14:18:06.736Z"
+ },
+ "nav": {
+  "done": true,
+  "exit": 0,
+  "secs": 49,
+  "at": "2026-12-22T15:46:06.803Z"
+ },
+ "nav2": {
+  "done": true,
+  "exit": 0,
+  "secs": 35,
+  "at": "2026-12-22T14:19:31.901Z"
+ },
+ "nav3": {
+  "done": true,
+  "exit": 0,
+  "secs": 6,
+  "at": "2026-12-22T14:19:37.741Z"
+ },
+ "func-a": {
+  "done": true,
+  "exit": 0,
+  "secs": 122,
+  "at": "2026-12-22T15:48:08.853Z"
+ },
+ "func-b": {
+  "done": true,
+  "exit": 0,
+  "secs": 54,
+  "at": "2026-12-22T17:06:01.659Z"
+ },
+ "func-c": {
+  "done": true,
+  "exit": 0,
+  "secs": 25,
+  "at": "2026-12-22T17:06:26.172Z"
+ },
+ "func-d": {
+  "done": true,
+  "exit": 0,
+  "secs": 25,
+  "at": "2026-12-22T15:49:52.762Z"
+ },
+ "func-e": {
+  "done": true,
+  "exit": 0,
+  "secs": 19,
+  "at": "2026-12-22T15:50:11.310Z"
+ },
+ "forms": {
+  "done": true,
+  "exit": 0,
+  "secs": 445,
+  "at": "2026-12-22T14:31:07.328Z"
+ },
+ "forms-b": {
+  "done": true,
+  "exit": 0,
+  "secs": 36,
+  "at": "2026-12-22T14:31:42.945Z"
+ },
+ "forms-c": {
+  "done": true,
+  "exit": 0,
+  "secs": 25,
+  "at": "2026-12-22T14:32:08.310Z"
+ },
+ "forms-d": {
+  "done": true,
+  "exit": 0,
+  "secs": 18,
+  "at": "2026-12-22T14:32:26.145Z"
+ },
+ "forms-e": {
+  "done": true,
+  "exit": 0,
+  "secs": 20,
+  "at": "2026-12-22T14:48:35.603Z"
+ },
+ "state2": {
+  "done": true,
+  "exit": 0,
+  "secs": 42,
+  "at": "2026-12-22T15:50:52.841Z"
+ },
+ "api-modes": {
+  "done": true,
+  "exit": 0,
+  "secs": 161,
+  "at": "2026-12-22T14:36:07.493Z"
+ },
+ "api-http": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T14:36:09.063Z"
+ },
+ "api-net": {
+  "done": true,
+  "exit": 0,
+  "secs": 20,
+  "at": "2026-12-22T14:36:28.599Z"
+ },
+ "edge-a": {
+  "done": true,
+  "exit": 0,
+  "secs": 18,
+  "at": "2026-12-22T14:36:46.813Z"
+ },
+ "edge-b": {
+  "done": true,
+  "exit": 0,
+  "secs": 51,
+  "at": "2026-12-22T14:37:38.035Z"
+ },
+ "edge-c": {
+  "done": true,
+  "exit": 0,
+  "secs": 36,
+  "at": "2026-12-22T14:38:13.882Z"
+ },
+ "a11y": {
+  "done": true,
+  "exit": 0,
+  "secs": 69,
+  "at": "2026-12-22T17:07:35.354Z"
+ },
+ "a11y2": {
+  "done": true,
+  "exit": 0,
+  "secs": 8,
+  "at": "2026-12-22T17:07:43.432Z"
+ },
+ "oos": {
+  "done": true,
+  "exit": 0,
+  "secs": 10,
+  "at": "2026-12-22T14:39:40.329Z"
+ },
+ "journey": {
+  "done": true,
+  "exit": 0,
+  "secs": 21,
+  "at": "2026-12-22T17:08:04.905Z"
+ },
+ "dev-net": {
+  "done": true,
+  "exit": 0,
+  "secs": 12,
+  "at": "2026-12-22T14:40:12.936Z"
+ },
+ "lang": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T14:40:14.854Z"
+ },
+ "variants-scan": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T14:40:16.514Z"
+ },
+ "inventory": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T14:40:16.579Z"
+ },
+ "sec-browser": {
+  "done": true,
+  "exit": 0,
+  "secs": 10,
+  "at": "2026-12-22T14:40:26.360Z"
+ },
+ "seo30": {
+  "done": true,
+  "exit": 0,
+  "secs": 8,
+  "at": "2026-12-22T14:40:34.106Z"
+ },
+ "perf-browser": {
+  "done": true,
+  "exit": 0,
+  "secs": 34,
+  "at": "2026-12-22T14:41:08.134Z"
+ },
+ "xbrowser": {
+  "done": true,
+  "exit": 0,
+  "secs": 136,
+  "at": "2026-12-22T15:54:44.285Z"
+ },
+ "xb2": {
+  "done": true,
+  "exit": 0,
+  "secs": 50,
+  "at": "2026-12-22T17:08:55.254Z"
+ },
+ "api-modes-recheck": {
+  "done": true,
+  "exit": 0,
+  "secs": 14,
+  "at": "2026-12-22T14:48:49.172Z"
+ },
+ "lighthouse": {
+  "done": true,
+  "exit": 0,
+  "secs": 181,
+  "at": "2026-12-22T14:47:43.324Z"
+ },
+ "phase00": {
+  "done": true,
+  "exit": 0,
+  "secs": 1,
+  "at": "2026-12-22T17:09:00.874Z"
+ },
+ "phase01": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-22T17:09:01.370Z"
+ },
+ "phase02": {
+  "done": true,
+  "exit": 0,
+  "secs": 6,
+  "at": "2026-12-22T17:09:07.771Z"
+ },
+ "phase03": {
+  "done": true,
+  "exit": 0,
+  "secs": 13,
+  "at": "2026-12-22T17:09:20.371Z"
+ },
+ "phase04": {
+  "done": true,
+  "exit": 0,
+  "secs": 4,
+  "at": "2026-12-22T17:09:24.064Z"
+ },
+ "phase05": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T17:09:25.977Z"
+ },
+ "phase06": {
+  "done": true,
+  "exit": 0,
+  "secs": 5,
+  "at": "2026-12-22T17:09:31.028Z"
+ },
+ "phase07": {
+  "done": true,
+  "exit": 0,
+  "secs": 1,
+  "at": "2026-12-22T17:09:32.121Z"
+ },
+ "phase08": {
+  "done": true,
+  "exit": 0,
+  "secs": 1,
+  "at": "2026-12-22T17:09:33.002Z"
+ },
+ "phase09": {
+  "done": true,
+  "exit": 0,
+  "secs": 1,
+  "at": "2026-12-22T17:09:34.167Z"
+ },
+ "phase10": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T17:09:36.267Z"
+ },
+ "phase11": {
+  "done": true,
+  "exit": 0,
+  "secs": 3,
+  "at": "2026-12-22T17:32:21.502Z"
+ },
+ "phase12": {
+  "done": true,
+  "exit": 0,
+  "secs": 6,
+  "at": "2026-12-22T17:30:38.033Z"
+ },
+ "phase13": {
+  "done": true,
+  "exit": 0,
+  "secs": 4,
+  "at": "2026-12-22T17:30:41.656Z"
+ },
+ "phase14_16": {
+  "done": true,
+  "exit": 0,
+  "secs": 3,
+  "at": "2026-12-22T17:09:50.919Z"
+ },
+ "phase17_23": {
+  "done": true,
+  "exit": 0,
+  "secs": 3,
+  "at": "2026-12-22T17:09:54.044Z"
+ },
+ "phase22_23": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-22T17:09:55.747Z"
+ },
+ "phase25": {
+  "done": true,
+  "exit": 0,
+  "secs": 1,
+  "at": "2026-12-22T17:09:56.274Z"
+ }
+}

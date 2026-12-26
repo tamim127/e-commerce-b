@@ -1,0 +1,49 @@
+{
+ "mobileExpander": {
+  "expanderCount": 2,
+  "ex0": "false",
+  "ex1": "true",
+  "childrenVisible": 3,
+  "ex2": "false",
+  "childrenAfterCollapse": 0
+ },
+ "tap": {
+  "tabTap": "true",
+  "heartTap": {
+   "before": "false",
+   "after": "true"
+  },
+  "qtyTap": "২",
+  "buyBarAdd": "কার্টে যোগ হয়েছে এসেন্স ম্যাসকারা লাশ প্রিন্সেস × ২ কার্ট দ",
+  "toastPosition": {
+   "toastTop": 16,
+   "toastBottom": 90,
+   "barTop": 738
+  },
+  "tabBarTap": "/"
+ },
+ "keyboard": {
+  "enter": "true",
+  "space": "false",
+  "selectKey": "/category/fashion?sort=popular",
+  "megaOnFocus": true,
+  "megaEscFocus": true,
+  "tabArrows": "false,false,true",
+  "tabHome": "false,false,true",
+  "tabEnd": "false,false,true",
+  "carouselKey": 1
+ },
+ "clear": {
+  "cartClear": {
+   "lines0": 2,
+   "nativeConfirm": false,
+   "customConfirm": 0,
+   "emptyAfter": true
+  },
+  "wishClear": {
+   "nativeConfirm": false,
+   "customConfirm": 0,
+   "emptyAfter": true
+  }
+ }
+}

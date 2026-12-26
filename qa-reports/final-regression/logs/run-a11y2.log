@@ -1,0 +1,78 @@
+exit=0 signal=
+--- stdout ---
+{
+ "lightboxTab": [
+  {
+   "in": true,
+   "el": "BUTTON:Close"
+  },
+  {
+   "in": false,
+   "el": "SPAN:"
+  },
+  {
+   "in": false,
+   "el": "BODY:মূল কনটেন্টে যাননতুন১৫"
+  },
+  {
+   "in": true,
+   "el": "BUTTON:Close"
+  },
+  {
+   "in": false,
+   "el": "SPAN:"
+  },
+  {
+   "in": false,
+   "el": "BODY:মূল কনটেন্টে যাননতুন১৫"
+  },
+  {
+   "in": false,
+   "el": "SPAN:"
+  },
+  {
+   "in": false,
+   "el": "SPAN:"
+  }
+ ],
+ "dialogAttrs": {
+  "ariaModal": null,
+  "focusables": 1,
+  "inertOutside": true
+ },
+ "menuTrap": {
+  "inside": 22,
+  "of": 25
+ },
+ "obscuredDesktop": {
+  "count": 1,
+  "sample": [
+   {
+    "label": "মূল কনটেন্টে যান",
+    "top": 12,
+    "hdrBottom": 149,
+    "scrollY": 0
+   }
+  ],
+  "scrollPaddingTop": "auto"
+ },
+ "obscuredMobile": {
+  "count": 2,
+  "sample": [
+   {
+    "label": "মূল কনটেন্টে যান",
+    "underH": true,
+    "underB": false,
+    "top": 12
+   },
+   {
+    "label": "মূল কনটেন্টে যান",
+    "underH": true,
+    "underB": false,
+    "top": 12
+   }
+  ]
+ }
+}
+
+--- stderr ---

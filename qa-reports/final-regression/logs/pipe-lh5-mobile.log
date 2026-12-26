@@ -1,0 +1,7 @@
+exit=0
+--- stdout ---
+mobile-HOME perf 82 [78-88] LCP 3658 [3094-3735] FCP 1062 TBT 334 CLS 0.000 JS 205 IMG 487 TOT 972 reqs 68 LT 5 parts {"timeToFirstByte":19,"resourceLoadDelay":45,"resourceLoadDuration":16,"elementRenderDelay":588}
+mobile-CATEGORY perf 90 [86-93] LCP 3343 [3300-3403] FCP 1060 TBT 175 CLS 0.000 JS 205 IMG 198 TOT 686 reqs 45 LT 4 parts {"timeToFirstByte":14,"resourceLoadDelay":82,"resourceLoadDuration":9,"elementRenderDelay":520}
+mobile-PRODUCT perf 92 [88-98] LCP 3228 [2342-3356] FCP 1061 TBT 82 CLS 0.000 JS 215 IMG 94 TOT 601 reqs 41 LT 5 parts {"timeToFirstByte":13,"resourceLoadDelay":39,"resourceLoadDuration":14,"elementRenderDelay":291}
+
+--- stderr ---

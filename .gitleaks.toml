@@ -1,0 +1,23 @@
+# gitleaks configuration (CI job "Secret scan"). Default rules stay ON; only known-safe placeholders are allowed.
+title = "KroyBela gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders, synthetic test values and generated output"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)package-lock\.json$''',
+  '''^engineering/.*\.md$''',
+  '''^qa-reports/''',
+  '''^backend/test/''',
+  '''^e2e/''',
+  '''\.spec\.tsx?$''',
+  '''\.test\.tsx?$''',
+]
+regexes = [
+  '''example\.test''',
+  '''kroybela_dev_only''',
+  '''change[-_ ]?me''',
+]

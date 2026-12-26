@@ -1,0 +1,6 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3151
+- Network:       http://10.10.9.3:3151
+✓ Ready in 304ms
+✓ Running next.config.ts took 94ms
+[qa-fetch] mode=recheck call#1 https://dummyjson.com/products?limit=200

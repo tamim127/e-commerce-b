@@ -1,6 +1,5 @@
 import type { CartLine } from "@/stores/cart-store";
 import { MAX_QUANTITY } from "@/stores/cart-store";
-import { SITE_CONFIG } from "@/config/site";
 import { evaluateCoupon, couponDiscount } from "@/lib/coupons";
 import type { Coupon, Product, ProductVariant } from "@/types";
 
@@ -16,8 +15,19 @@ export interface ResolvedLine {
   stock: number;
   unitPrice: number;
   compareAtPrice?: number;
+  /**
+   * Running sale campaign on this line: `listPrice` is the price without it. Shown instead of `compareAtPrice`, exactly
+   * like the product page, so the cart never shows a different "before" price or percentage than the product page.
+   */
+  sale?: { listPrice: number; endsAt: string };
   lineTotal: number;
   optionLabel: string;
+}
+
+/** The line's sale (see ResolvedLine.sale) when a campaign prices the product and the list price is above the unit price. */
+export function lineSale(product: Product, listPrice: number | undefined, unitPrice: number): { sale?: ResolvedLine["sale"] } {
+  if (!product.sale || listPrice === undefined || !(listPrice > unitPrice)) return {};
+  return { sale: { listPrice, endsAt: product.sale.endsAt } };
 }
 
 /** Join stored cart lines with live product data. Drops lines whose product or variant no longer exists. */
@@ -48,6 +58,7 @@ export function resolveCartLines(items: CartLine[], products: Product[]): Resolv
         stock,
         unitPrice,
         compareAtPrice: variant?.compareAtPrice ?? product.compareAtPrice,
+        ...lineSale(product, variant ? variant.listPrice : product.sale?.listPrice, unitPrice),
         lineTotal: unitPrice * quantity,
         optionLabel,
       },
@@ -68,13 +79,14 @@ export interface CartTotals {
 }
 
 /** Totals for the cart. Out-of-stock lines (quantity 0) are excluded. */
-export function computeTotals(lines: ResolvedLine[], couponCode: string | null, now: Date): CartTotals {
+export function computeTotals(lines: ResolvedLine[], couponCode: string | null, now: Date, freeDeliveryThreshold: number | null): CartTotals {
   const purchasable = lines.filter((line) => line.quantity > 0);
   const subtotal = purchasable.reduce((sum, line) => sum + line.lineTotal, 0);
   const itemCount = purchasable.reduce((sum, line) => sum + line.quantity, 0);
-  const threshold = SITE_CONFIG.freeShippingThreshold;
+  // Owner setting (freeDeliveryThreshold): the same value the free-delivery bar and the backend waiver use. null = no offer.
+  const threshold = freeDeliveryThreshold;
 
-  let delivery = subtotal === 0 || subtotal >= threshold ? 0 : STANDARD_DELIVERY_CHARGE;
+  let delivery = subtotal === 0 || (threshold !== null && subtotal >= threshold) ? 0 : STANDARD_DELIVERY_CHARGE;
   let discount = 0;
   let appliedCoupon: Coupon | undefined;
   let couponError: string | undefined;
@@ -96,7 +108,7 @@ export function computeTotals(lines: ResolvedLine[], couponCode: string | null, 
     discount,
     delivery,
     total: subtotal - discount + delivery,
-    freeDeliveryRemaining: subtotal > 0 && subtotal < threshold ? threshold - subtotal : 0,
+    freeDeliveryRemaining: threshold !== null && subtotal > 0 && subtotal < threshold ? threshold - subtotal : 0,
     appliedCoupon,
     couponError,
   };

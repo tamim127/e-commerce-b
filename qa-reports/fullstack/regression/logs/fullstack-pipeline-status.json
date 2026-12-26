@@ -1,0 +1,53 @@
+{
+ "build-demo": {
+  "done": true,
+  "exit": 0,
+  "secs": 41,
+  "at": "2026-12-23T09:34:56.667Z"
+ },
+ "reset-store": {
+  "done": true
+ },
+ "run-all": {
+  "done": true,
+  "exit": 0,
+  "secs": 2927,
+  "at": "2026-12-23T10:23:44.636Z"
+ },
+ "reeval": {
+  "done": true,
+  "exit": 0,
+  "secs": 165,
+  "at": "2026-12-23T10:26:29.543Z"
+ },
+ "reeval-d": {
+  "done": true,
+  "exit": 0,
+  "secs": 29,
+  "at": "2026-12-23T10:26:58.893Z"
+ },
+ "checkout-fields": {
+  "done": true,
+  "exit": 0,
+  "secs": 84,
+  "at": "2026-12-23T10:28:22.637Z"
+ },
+ "codecheck": {
+  "done": true,
+  "exit": 0,
+  "secs": 0,
+  "at": "2026-12-23T10:28:22.852Z"
+ },
+ "scroll-matrix": {
+  "done": true,
+  "exit": 0,
+  "secs": 171,
+  "at": "2026-12-23T10:31:13.801Z"
+ },
+ "phase26-reeval": {
+  "done": true,
+  "exit": 0,
+  "secs": 2,
+  "at": "2026-12-23T10:31:16.142Z"
+ }
+}

@@ -1,0 +1,9 @@
+exit=0 signal=
+--- stdout ---
+pw-chromium {"back":"/","forward":"/category/beauty","wishlist":"true"}
+chrome {"back":"/","forward":"/category/beauty","wishlist":"true"}
+edge {"back":"/","forward":"/category/beauty","wishlist":"true"}
+firefox {"back":"/","forward":"/category/beauty","wishlist":"true"}
+webkit {"back":"/","forward":"/category/beauty","wishlist":"false"}
+
+--- stderr ---

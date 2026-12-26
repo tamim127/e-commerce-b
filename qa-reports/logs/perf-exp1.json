@@ -1,0 +1,566 @@
+{
+ "mobile-HOME": {
+  "n": 5,
+  "errors": 0,
+  "metrics": {
+   "perf": {
+    "med": 89,
+    "min": 80,
+    "max": 92
+   },
+   "a11y": {
+    "med": 100,
+    "min": 100,
+    "max": 100
+   },
+   "bp": {
+    "med": 100,
+    "min": 100,
+    "max": 100
+   },
+   "seo": {
+    "med": 100,
+    "min": 100,
+    "max": 100
+   },
+   "fcp": {
+    "med": 1075.416,
+    "min": 1063.3815,
+    "max": 1084.5995
+   },
+   "lcp": {
+    "med": 3549.399,
+    "min": 3095.07225,
+    "max": 3660.2468500000004
+   },
+   "cls": {
+    "med": 0,
+    "min": 0,
+    "max": 0
+   },
+   "tbt": {
+    "med": 150,
+    "min": 136.49999999999932,
+    "max": 400.50895000000014
+   },
+   "si": {
+    "med": 1991.769,
+    "min": 1063.3815,
+    "max": 2614.9516061941567
+   },
+   "ttfb": {
+    "med": 13,
+    "min": 10,
+    "max": 63
+   },
+   "jsKB": {
+    "med": 353.271,
+    "min": 353.2705078125,
+    "max": 353.2705078125
+   },
+   "imgKB": {
+    "med": 486.979,
+    "min": 483.3828125,
+    "max": 504.8173828125
+   },
+   "fontKB": {
+    "med": 189.207,
+    "min": 189.20703125,
+    "max": 189.20703125
+   },
+   "cssKB": {
+    "med": 15.516,
+    "min": 15.515625,
+    "max": 15.515625
+   },
+   "totalKB": {
+    "med": 1185.553,
+    "min": 1181.95703125,
+    "max": 1203.3916015625
+   },
+   "reqs": {
+    "med": 80,
+    "min": 79,
+    "max": 81
+   },
+   "longTasks": {
+    "med": 6,
+    "min": 3,
+    "max": 9
+   },
+   "mainThread": {
+    "med": 2523.196,
+    "min": 1919.7040000000034,
+    "max": 3608.2079999999883
+   },
+   "bootup": {
+    "med": 997.344,
+    "min": 855.9559999999992,
+    "max": 1259.2639999999976
+   },
+   "unusedJsKB": {
+    "med": 109.333,
+    "min": 107.9140625,
+    "max": 109.5439453125
+   }
+  },
+  "lcpParts": {
+   "timeToFirstByte": {
+    "med": 17,
+    "min": 13,
+    "max": 69
+   },
+   "resourceLoadDelay": {
+    "med": 33,
+    "min": 18,
+    "max": 45
+   },
+   "resourceLoadDuration": {
+    "med": 24,
+    "min": 15,
+    "max": 1455
+   },
+   "elementRenderDelay": {
+    "med": 296,
+    "min": 101,
+    "max": 571
+   }
+  },
+  "lcpEl": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "raw": [
+   {
+    "perf": 80,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1080.9821,
+    "lcp": 3625.7276249999995,
+    "cls": 0,
+    "tbt": 400.50895000000014,
+    "si": 2614.9516061941567,
+    "ttfb": 63,
+    "jsKB": 353.2705078125,
+    "imgKB": 504.8173828125,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 1203.3916015625,
+    "reqs": 81,
+    "longTasks": 9,
+    "mainThread": 3608.2079999999883,
+    "bootup": 1259.2639999999976,
+    "unusedJsKB": 107.9560546875,
+    "sub": {
+     "timeToFirstByte": 69,
+     "resourceLoadDelay": 45,
+     "resourceLoadDuration": 1455,
+     "elementRenderDelay": 101
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 89,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1084.5995,
+    "lcp": 3549.399250000001,
+    "cls": 0,
+    "tbt": 150,
+    "si": 1991.7685279345021,
+    "ttfb": 13,
+    "jsKB": 353.2705078125,
+    "imgKB": 486.978515625,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 1185.552734375,
+    "reqs": 80,
+    "longTasks": 6,
+    "mainThread": 2709.528000000005,
+    "bootup": 997.3440000000005,
+    "unusedJsKB": 109.3955078125,
+    "sub": {
+     "timeToFirstByte": 17,
+     "resourceLoadDelay": 40,
+     "resourceLoadDuration": 90,
+     "elementRenderDelay": 571
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 88,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1064.4979,
+    "lcp": 3660.2468500000004,
+    "cls": 0,
+    "tbt": 139.49999999999955,
+    "si": 2183.410154750077,
+    "ttfb": 15,
+    "jsKB": 353.2705078125,
+    "imgKB": 486.978515625,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 1185.552734375,
+    "reqs": 80,
+    "longTasks": 5,
+    "mainThread": 2334.092,
+    "bootup": 931.231999999999,
+    "unusedJsKB": 107.9140625,
+    "sub": {
+     "timeToFirstByte": 18,
+     "resourceLoadDelay": 26,
+     "resourceLoadDuration": 18,
+     "elementRenderDelay": 543
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 91,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1063.3815,
+    "lcp": 3095.07225,
+    "cls": 0,
+    "tbt": 192.30924999999957,
+    "si": 1063.3815,
+    "ttfb": 13,
+    "jsKB": 353.2705078125,
+    "imgKB": 483.3828125,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 1181.95703125,
+    "reqs": 79,
+    "longTasks": 3,
+    "mainThread": 1919.7040000000034,
+    "bootup": 855.9559999999992,
+    "unusedJsKB": 109.5439453125,
+    "sub": {
+     "timeToFirstByte": 15,
+     "resourceLoadDelay": 18,
+     "resourceLoadDuration": 15,
+     "elementRenderDelay": 296
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 92,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1075.4156500000001,
+    "lcp": 3100.2469499999993,
+    "cls": 0,
+    "tbt": 136.49999999999932,
+    "si": 1612.5043768557066,
+    "ttfb": 10,
+    "jsKB": 353.2705078125,
+    "imgKB": 483.3828125,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 1181.95703125,
+    "reqs": 79,
+    "longTasks": 8,
+    "mainThread": 2523.196000000004,
+    "bootup": 1058.4159999999986,
+    "unusedJsKB": 109.3330078125,
+    "sub": {
+     "timeToFirstByte": 13,
+     "resourceLoadDelay": 33,
+     "resourceLoadDuration": 24,
+     "elementRenderDelay": 245
+    },
+    "lcpEl": null
+   }
+  ]
+ },
+ "mobile-CATEGORY": {
+  "n": 5,
+  "errors": 0,
+  "metrics": {
+   "perf": {
+    "med": 88,
+    "min": 75,
+    "max": 100
+   },
+   "a11y": {
+    "med": 100,
+    "min": 100,
+    "max": 100
+   },
+   "bp": {
+    "med": 100,
+    "min": 100,
+    "max": 100
+   },
+   "seo": {
+    "med": 100,
+    "min": 100,
+    "max": 100
+   },
+   "fcp": {
+    "med": 1067.273,
+    "min": 1060.766,
+    "max": 1211.854
+   },
+   "lcp": {
+    "med": 3159.317,
+    "min": 1810.766,
+    "max": 3934.546
+   },
+   "cls": {
+    "med": 0,
+    "min": 0,
+    "max": 0
+   },
+   "tbt": {
+    "med": 51.5,
+    "min": 34.5,
+    "max": 746.5000000000002
+   },
+   "si": {
+    "med": 1592.771,
+    "min": 1060.766,
+    "max": 2235.2210638739684
+   },
+   "ttfb": {
+    "med": 8,
+    "min": 7,
+    "max": 45
+   },
+   "jsKB": {
+    "med": 362.786,
+    "min": 362.7861328125,
+    "max": 362.7861328125
+   },
+   "imgKB": {
+    "med": 197.541,
+    "min": 197.541015625,
+    "max": 197.541015625
+   },
+   "fontKB": {
+    "med": 189.207,
+    "min": 189.20703125,
+    "max": 189.20703125
+   },
+   "cssKB": {
+    "med": 15.516,
+    "min": 15.515625,
+    "max": 15.515625
+   },
+   "totalKB": {
+    "med": 946.974,
+    "min": 946.9560546875,
+    "max": 946.9765625
+   },
+   "reqs": {
+    "med": 62,
+    "min": 62,
+    "max": 62
+   },
+   "longTasks": {
+    "med": 3,
+    "min": 2,
+    "max": 17
+   },
+   "mainThread": {
+    "med": 1527.892,
+    "min": 1219.580000000005,
+    "max": 4364.607999999978
+   },
+   "bootup": {
+    "med": 657.364,
+    "min": 568.2280000000028,
+    "max": 1779.2959999999953
+   },
+   "unusedJsKB": {
+    "med": 110.314,
+    "min": 110.166015625,
+    "max": 110.3603515625
+   }
+  },
+  "lcpParts": {
+   "timeToFirstByte": {
+    "med": 10,
+    "min": 9,
+    "max": 53
+   },
+   "resourceLoadDelay": {
+    "med": 90,
+    "min": 59,
+    "max": 615
+   },
+   "resourceLoadDuration": {
+    "med": 20,
+    "min": 7,
+    "max": 57
+   },
+   "elementRenderDelay": {
+    "med": 375,
+    "min": 220,
+    "max": 560
+   }
+  },
+  "lcpEl": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "raw": [
+   {
+    "perf": 75,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1196.0905,
+    "lcp": 3159.31675,
+    "cls": 0,
+    "tbt": 746.5000000000002,
+    "si": 2235.2210638739684,
+    "ttfb": 45,
+    "jsKB": 362.7861328125,
+    "imgKB": 197.541015625,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 946.9736328125,
+    "reqs": 62,
+    "longTasks": 17,
+    "mainThread": 4364.607999999978,
+    "bootup": 1779.2959999999953,
+    "unusedJsKB": 110.314453125,
+    "sub": {
+     "timeToFirstByte": 53,
+     "resourceLoadDelay": 615,
+     "resourceLoadDuration": 57,
+     "elementRenderDelay": 560
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 88,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1063.473,
+    "lcp": 3926.946,
+    "cls": 0,
+    "tbt": 51.5,
+    "si": 1592.7713668948672,
+    "ttfb": 8,
+    "jsKB": 362.7861328125,
+    "imgKB": 197.541015625,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 946.9765625,
+    "reqs": 62,
+    "longTasks": 3,
+    "mainThread": 1493.524000000008,
+    "bootup": 618.8280000000027,
+    "unusedJsKB": 110.166015625,
+    "sub": {
+     "timeToFirstByte": 10,
+     "resourceLoadDelay": 90,
+     "resourceLoadDuration": 7,
+     "elementRenderDelay": 375
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 100,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1060.766,
+    "lcp": 1810.766,
+    "cls": 0,
+    "tbt": 42,
+    "si": 1060.766,
+    "ttfb": 7,
+    "jsKB": 362.7861328125,
+    "imgKB": 197.541015625,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 946.9736328125,
+    "reqs": 62,
+    "longTasks": 3,
+    "mainThread": 1219.580000000005,
+    "bootup": 568.2280000000028,
+    "unusedJsKB": 110.3603515625,
+    "sub": {
+     "timeToFirstByte": 9,
+     "resourceLoadDelay": 59,
+     "resourceLoadDuration": 9,
+     "elementRenderDelay": 220
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 90,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1211.854,
+    "lcp": 1831.708,
+    "cls": 0,
+    "tbt": 411,
+    "si": 1572.3864077487005,
+    "ttfb": 17,
+    "jsKB": 362.7861328125,
+    "imgKB": 197.541015625,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 946.974609375,
+    "reqs": 62,
+    "longTasks": 12,
+    "mainThread": 3294.5559999999914,
+    "bootup": 1498.3280000000034,
+    "unusedJsKB": 110.3603515625,
+    "sub": {
+     "timeToFirstByte": 27,
+     "resourceLoadDelay": 202,
+     "resourceLoadDuration": 28,
+     "elementRenderDelay": 411
+    },
+    "lcpEl": null
+   },
+   {
+    "perf": 88,
+    "a11y": 100,
+    "bp": 100,
+    "seo": 100,
+    "fcp": 1067.273,
+    "lcp": 3934.546,
+    "cls": 0,
+    "tbt": 34.5,
+    "si": 1786.525739429316,
+    "ttfb": 8,
+    "jsKB": 362.7861328125,
+    "imgKB": 197.541015625,
+    "fontKB": 189.20703125,
+    "cssKB": 15.515625,
+    "totalKB": 946.9560546875,
+    "reqs": 62,
+    "longTasks": 2,
+    "mainThread": 1527.892000000006,
+    "bootup": 657.3640000000031,
+    "unusedJsKB": 110.166015625,
+    "sub": {
+     "timeToFirstByte": 10,
+     "resourceLoadDelay": 62,
+     "resourceLoadDuration": 20,
+     "elementRenderDelay": 375
+    },
+    "lcpEl": null
+   }
+  ]
+ }
+}

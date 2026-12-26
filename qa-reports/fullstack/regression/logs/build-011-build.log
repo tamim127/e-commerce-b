@@ -1,0 +1,89 @@
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 35ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 19.5s
+  Running TypeScript ...
+  Finished TypeScript in 7.9s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/253) ...
+  Generating static pages using 11 workers (63/253) 
+  Generating static pages using 11 workers (126/253) 
+  Generating static pages using 11 workers (189/253) 
+✓ Generating static pages using 11 workers (253/253) in 11.0s
+  Finalizing page optimization ...
+
+Route (app)                                     Revalidate  Expire
+┌ ○ /                                                   1h      1d
+├ ○ /_not-found                                         1h      1d
+├ ○ /about                                              1h      1d
+├ ○ /account                                            1h      1d
+├ ○ /account/addresses                                  1h      1d
+├ ○ /account/orders                                     1h      1d
+├   /account/orders/[id]                                1h      1d
+│ └ ◐ /account/orders/[id]                              1h      1d
+├ ○ /account/profile                                    1h      1d
+├ ◐ /admin                                              1h      1d
+├ ◐ /admin/administration                               1h      1d
+├ ◐ /admin/brands                                       1h      1d
+├ ◐ /admin/categories                                   1h      1d
+├ ◐ /admin/communication                                1h      1d
+├ ◐ /admin/content                                      1h      1d
+├ ◐ /admin/customers                                    1h      1d
+├   /admin/customers/[id]                               1h      1d
+│ └ ◐ /admin/customers/[id]                             1h      1d
+├ ◐ /admin/inventory                                    1h      1d
+├ ○ /admin/login                                        1h      1d
+├ ◐ /admin/marketing                                    1h      1d
+├ ◐ /admin/orders                                       1h      1d
+├   /admin/orders/[orderNumber]                         1h      1d
+│ └ ◐ /admin/orders/[orderNumber]                       1h      1d
+├ ◐ /admin/products                                     1h      1d
+├   /admin/products/[id]                                1h      1d
+│ └ ◐ /admin/products/[id]                              1h      1d
+├ ◐ /admin/products/new                                 1h      1d
+├ ◐ /admin/settings                                     1h      1d
+├ ○ /api/product-slugs                                  1h      1d
+├ ƒ /api/revalidate
+├ ƒ /api/search/suggestions
+├ ○ /apple-icon.png
+├ ○ /cart                                               1h      1d
+├ ○ /categories                                         1h      1d
+├   /category/[slug]                                    1h      1d
+│ ├ ◐ /category/[slug]                                  1h      1d
+│ ├ ◐ /category/fashion                                 1h      1d
+│ ├ ◐ /category/electronics                             1h      1d
+│ └ ◐ [+14 more paths]
+├ ○ /checkout                                           1h      1d
+├ ○ /checkout/success                                   1h      1d
+├ ○ /contact                                            1h      1d
+├ ○ /forgot-password                                    1h      1d
+├ ○ /icon.png
+├ ○ /login                                              1h      1d
+├ ○ /newsletter/confirm                                 1h      1d
+├ ○ /privacy-policy                                     1h      1d
+├   /product/[slug]                                     1h      1d
+│ ├ ◐ /product/[slug]                                   1h      1d
+│ ├ ○ /product/essence-mascara-lash-princess-1          1h      1d
+│ ├ ○ /product/eyeshadow-palette-with-mirror-2          1h      1d
+│ └ ○ [+182 more paths]
+├ ○ /register                                           1h      1d
+├ ○ /reset-password                                     1h      1d
+├ ○ /return-policy                                      1h      1d
+├ ○ /robots.txt
+├ ◐ /search                                             1h      1d
+├ ƒ /sitemap.xml
+├ ○ /terms                                              1h      1d
+├ ○ /track-order                                        1h      1d
+├ ○ /verify-email                                       1h      1d
+└ ○ /wishlist                                           1h      1d
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

@@ -1,0 +1,70 @@
+{
+ "sugg": 1,
+ "edge": {
+  "longTitleList": {
+   "status": 0,
+   "h1": "“লম্বা” এর ফলাফল",
+   "overflow": false,
+   "sw": 375,
+   "cards": 1,
+   "text": "হোম অনুসন্ধান “লম্বা” এর ফলাফল ফিল্টার ১ টি পণ্য সাজান: প্রাসঙ্গিকতা জনপ্রিয়তা নতুন রেটিং দাম: কম থেকে বেশি দাম: বেশি থ"
+  },
+  "longSlugs": 1,
+  "longTitleProduct": {
+   "status": 0,
+   "h1": "এসেন্স ম্যাসকারা লাশ প্রিন্সেস",
+   "overflow": false,
+   "sw": 375,
+   "cards": 5,
+   "text": "হোম বিউটি এসেন্স ম্যাসকারা লাশ প্রিন্সেস Essence এসেন্স ম্যাসকারা লাশ প্রিন্সেস ৩ টি রিভিউ ৳১,২০০ ৳১,৩৪০ ১০% ছাড় স্টকে ",
+   "slugLen": 6
+  },
+  "sampleCards": 36,
+  "noImageCards": 0,
+  "zeroPrice": [],
+  "xss": [],
+  "alert": false,
+  "pageErrors": []
+ },
+ "many": {
+  "search-a": {
+   "status": 200,
+   "ttfbMs": 246,
+   "htmlKB": 542,
+   "cards": 12,
+   "dom": 1938,
+   "count": "১৭৪",
+   "pages": 4
+  },
+  "category": {
+   "status": 200,
+   "ttfbMs": 65,
+   "htmlKB": 429,
+   "cards": 12,
+   "dom": 1085,
+   "count": "৪৬",
+   "pages": 5
+  },
+  "category-p20": {
+   "status": 200,
+   "ttfbMs": 49,
+   "htmlKB": 388,
+   "cards": 10,
+   "dom": 983,
+   "count": "৪৬",
+   "pages": 5
+  },
+  "searchAll": {
+   "status": 200,
+   "ttfbMs": 32,
+   "htmlKB": 146,
+   "cards": 0,
+   "dom": 295,
+   "pages": 0
+  },
+  "home": {
+   "ms": 195,
+   "cards": 35
+  }
+ }
+}

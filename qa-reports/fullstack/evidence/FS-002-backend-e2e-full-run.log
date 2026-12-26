@@ -1,0 +1,104 @@
+FAIL test/users.e2e-spec.ts
+  ● admin: authorization › customers get 403 on admin routes; support can read customers but not write or manage roles
+
+    PrismaClientKnownRequestError: 
+    Invalid `t.prisma.role.findUniqueOrThrow()` invocation in
+    C:\Project\New Ecommerce\backend\test\users.e2e-spec.ts:37:33
+
+      34 }
+      35 async function staffWithRole(role: string): Promise<{ agent: TestAgent; id: string }> {
+      36   const c = await customer();
+    → 37   const r = await t.prisma.role.findUniqueOrThrow(
+    An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+
+      35 | async function staffWithRole(role: string): Promise<{ agent: TestAgent; id: string }> {
+      36 |   const c = await customer();
+    > 37 |   const r = await t.prisma.role.findUniqueOrThrow({ where: { name: role } });
+         |             ^
+      38 |   await t.prisma.userRole.create({ data: { userId: c.id, roleId: r.id } });
+      39 |   return { agent: c.agent, id: c.id };
+      40 | }
+
+      at vn.handleRequestError (node_modules/@prisma/client/src/runtime/RequestHandler.ts:238:13)
+      at vn.handleAndLogRequestError (node_modules/@prisma/client/src/runtime/RequestHandler.ts:184:12)
+      at vn.request (node_modules/@prisma/client/src/runtime/RequestHandler.ts:153:12)
+      at a (node_modules/@prisma/client/src/runtime/getPrismaClient.ts:1012:24)
+      at staffWithRole (test/users.e2e-spec.ts:37:13)
+      at Object.<anonymous> (test/users.e2e-spec.ts:128:15)
+
+  ● admin: customers › lists, searches, shows detail and suspends (revoking sessions, audited)
+
+    Role 'admin' not found. Run the reference seed first (npm run db:seed).
+
+      51 | export async function createAdmin(prisma: PrismaClient, input: CreateAdminInput): Promise<{ userId: string; created: boolean }> {
+      52 |   const adminRole = await prisma.role.findUnique({ where: { name: "admin" }, select: { id: true } });
+    > 53 |   if (!adminRole) throw new Error("Role 'admin' not found. Run the reference seed first (npm run db:seed).");
+         |                         ^
+      54 |   const customerRole = await prisma.role.findUnique({ where: { name: "customer" }, select: { id: true } });
+      55 |   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
+      56 |   if (!existing) {
+
+      at createAdmin (src/modules/users/cli/create-admin.ts:53:25)
+      at admin (test/users.e2e-spec.ts:43:22)
+      at Object.<anonymous> (test/users.e2e-spec.ts:137:15)
+
+  ● admin: roles › lists roles/permissions, creates/updates/deletes custom roles, protects system roles, audits
+
+    Role 'admin' not found. Run the reference seed first (npm run db:seed).
+
+      51 | export async function createAdmin(prisma: PrismaClient, input: CreateAdminInput): Promise<{ userId: string; created: boolean }> {
+      52 |   const adminRole = await prisma.role.findUnique({ where: { name: "admin" }, select: { id: true } });
+    > 53 |   if (!adminRole) throw new Error("Role 'admin' not found. Run the reference seed first (npm run db:seed).");
+         |                         ^
+      54 |   const customerRole = await prisma.role.findUnique({ where: { name: "customer" }, select: { id: true } });
+      55 |   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
+      56 |   if (!existing) {
+
+      at createAdmin (src/modules/users/cli/create-admin.ts:53:25)
+      at admin (test/users.e2e-spec.ts:43:22)
+      at Object.<anonymous> (test/users.e2e-spec.ts:177:15)
+
+  ● admin: roles › assigning roles: grants permissions, shows in staff list, blocks self-change, escalation and last-admin removal
+
+    Role 'admin' not found. Run the reference seed first (npm run db:seed).
+
+      51 | export async function createAdmin(prisma: PrismaClient, input: CreateAdminInput): Promise<{ userId: string; created: boolean }> {
+      52 |   const adminRole = await prisma.role.findUnique({ where: { name: "admin" }, select: { id: true } });
+    > 53 |   if (!adminRole) throw new Error("Role 'admin' not found. Run the reference seed first (npm run db:seed).");
+         |                         ^
+      54 |   const customerRole = await prisma.role.findUnique({ where: { name: "customer" }, select: { id: true } });
+      55 |   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
+      56 |   if (!existing) {
+
+      at createAdmin (src/modules/users/cli/create-admin.ts:53:25)
+      at admin (test/users.e2e-spec.ts:43:22)
+      at Object.<anonymous> (test/users.e2e-spec.ts:239:15)
+
+  ● create-admin CLI › promotes an existing user and resets the password only when asked
+
+    Role 'admin' not found. Run the reference seed first (npm run db:seed).
+
+      51 | export async function createAdmin(prisma: PrismaClient, input: CreateAdminInput): Promise<{ userId: string; created: boolean }> {
+      52 |   const adminRole = await prisma.role.findUnique({ where: { name: "admin" }, select: { id: true } });
+    > 53 |   if (!adminRole) throw new Error("Role 'admin' not found. Run the reference seed first (npm run db:seed).");
+         |                         ^
+      54 |   const customerRole = await prisma.role.findUnique({ where: { name: "customer" }, select: { id: true } });
+      55 |   const existing = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
+      56 |   if (!existing) {
+
+      at createAdmin (src/modules/users/cli/create-admin.ts:53:25)
+      at Object.<anonymous> (test/users.e2e-spec.ts:308:16)
+
+
+=============================== Coverage summary ===============================
+Statements   : 36.46% ( 2752/7547 )
+Branches     : 25.73% ( 1119/4349 )
+Functions    : 21.56% ( 366/1697 )
+Lines        : 37.84% ( 2426/6410 )
+================================================================================
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       5 failed, 81 passed, 86 total
+Snapshots:   0 total
+Time:        42.654 s, estimated 51 s
+Ran all test suites.

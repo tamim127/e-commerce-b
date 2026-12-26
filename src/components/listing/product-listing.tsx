@@ -3,6 +3,8 @@ import { ProductCard } from "@/components/product/product-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ProductGrid } from "@/components/shared/product-grid";
 import { formatCount } from "@/lib/format";
+import { LocalizedText } from "@/components/shared/localized-text";
+import { localCount } from "@/components/shared/locale-digits";
 import {
   applyProductQuery,
   countActiveFilters,
@@ -24,8 +26,8 @@ interface ProductListingProps {
   /** The unfiltered product set for this page (category or search matches). */
   baseProducts: Product[];
   facets: ProductFacets;
-  emptyTitle: string;
-  emptyDescription?: string;
+  emptyTitle: React.ReactNode;
+  emptyDescription?: React.ReactNode;
   emptyAction?: React.ReactNode;
 }
 
@@ -40,7 +42,7 @@ export function ProductListing({ basePath, query, baseProducts, facets, emptyTit
   const currentQuery: ProductQuery = { ...query, page };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="hidden lg:sticky lg:top-40 lg:block lg:self-start">
         <div className="max-h-[calc(100vh-11rem)] overflow-y-auto rounded-2xl glass p-5 ">
           <FilterPanel key={hrefWith(basePath, query)} basePath={basePath} query={query} facets={facets} />
@@ -52,7 +54,8 @@ export function ProductListing({ basePath, query, baseProducts, facets, emptyTit
           <div className="flex items-center gap-3">
             <MobileFilterDrawer basePath={basePath} query={query} facets={facets} activeCount={countActiveFilters(query)} />
             <p className="text-sm text-ink-600" aria-live="polite">
-              <span className="font-semibold text-ink-900">{formatCount(total)}</span> টি পণ্য
+              <span className="font-semibold text-ink-900"><LocalizedText bn={formatCount(total)} en={localCount(total, "en")} /></span>{" "}
+              <LocalizedText bn="টি পণ্য" en="products" />
             </p>
           </div>
           <SortSelect basePath={basePath} query={query} />
@@ -62,18 +65,18 @@ export function ProductListing({ basePath, query, baseProducts, facets, emptyTit
 
         {items.length === 0 ? (
           <EmptyState
-            title="কোনো পণ্য মেলেনি"
-            description="ফিল্টার কিছু কমিয়ে আবার চেষ্টা করুন।"
+            title={<LocalizedText bn="কোনো পণ্য মেলেনি" en="No products found" />}
+            description={<LocalizedText bn="ফিল্টার কিছু কমিয়ে আবার চেষ্টা করুন।" en="Try removing a few filters and search again." />}
             action={
               <Link href={hrefWith(basePath, { q: query.q, sort: query.sort })} className="text-sm font-semibold text-brand-700 hover:underline">
-                সব ফিল্টার মুছুন
+                <LocalizedText bn="সব ফিল্টার মুছুন" en="Clear all filters" />
               </Link>
             }
           />
         ) : (
           <ProductGrid>
             {items.map((product, index) => (
-              <ProductCard key={product.id} product={product} priority={index < 2} />
+              <ProductCard key={product.id} product={product} priority={index < 2} eager={index < 8} headingLevel={2} />
             ))}
           </ProductGrid>
         )}

@@ -1,0 +1,28 @@
+▲ Next.js 16.5.1
+- Local:         http://localhost:3113
+- Network:       http://10.10.9.3:3113
+✓ Ready in 243ms
+✓ Running next.config.ts took 36ms
+[qa-fetch] mode=http429 call#1 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 429
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:83828)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7) {
+  digest: '1937270345'
+}
+[qa-fetch] mode=http429 call#2 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 429
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:83828)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runNextTicks (node:internal/process/task_queues:69:3)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7) {
+  digest: '1937270345'
+}
+[qa-fetch] mode=http429 call#3 https://dummyjson.com/products?limit=200
+⨯ Error: DummyJSON responded 429
+    at l (C:\Project\New Ecommerce\.next\server\chunks\ssr\_1fu8pcpksr_wi._.js:78:83828) {
+  digest: '4058279594'
+}

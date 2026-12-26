@@ -1,0 +1,10 @@
+const { chromium } = require("playwright-core"); const BASE = "http://localhost:3100";
+(async () => {
+  const b = await chromium.launch({ channel: "chrome" }); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
+  await p.goto(BASE + "/register", { waitUntil: "load" }); await p.fill("#fullName", "Sec Test"); await p.fill("#email", "sec.test@example.test"); await p.fill("#phone", "01712345678"); await p.fill("#password", "Passw0rd!x"); await p.fill("#confirmPassword", "Passw0rd!x"); await p.locator("[name=terms]").check(); await p.locator("main form button[type=submit]").click(); await p.waitForURL("**/account"); await p.waitForTimeout(600);
+  await p.goto(BASE + "/product/essence-mascara-lash-princess-1", { waitUntil: "load" }); await p.locator("button:has-text('কার্টে যোগ করুন')").first().click(); await p.goto(BASE + "/checkout", { waitUntil: "load" }); await p.waitForTimeout(700); await p.fill("#phone", "01712345678"); await p.fill("#fullName", "Sec Test"); await p.fill("#addressLine", "House 12, Road 5, Dhanmondi"); for (const id of ["division", "district", "upazila"]) { await p.selectOption(`#${id}`, { index: 1 }); await p.waitForTimeout(100); } await p.locator("button:has-text('অর্ডার নিশ্চিত করুন')").click(); await p.waitForTimeout(2000);
+  const dump = () => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, { bytes: localStorage.getItem(k).length, hasPassword: /passw|pwd/i.test(localStorage.getItem(k)), hasEmail: /sec\.test@/.test(localStorage.getItem(k)), hasPhone: /01712345678/.test(localStorage.getItem(k)), hasAddress: /Dhanmondi/.test(localStorage.getItem(k)) }])));
+  const before = await dump(); const cookies = await ctx.cookies(); const docCookie = await p.evaluate(() => document.cookie);
+  await p.goto(BASE + "/account", { waitUntil: "load" }); await p.waitForTimeout(500); await p.locator("button:has-text('লগআউট')").first().click(); await p.waitForTimeout(900); const after = await dump();
+  console.log(JSON.stringify({ before, afterLogout: after, cookies: cookies.length, docCookie }, null, 1)); await b.close();
+})();

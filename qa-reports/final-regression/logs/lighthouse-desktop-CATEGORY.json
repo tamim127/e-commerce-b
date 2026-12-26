@@ -1,0 +1,29 @@
+{
+ "failing": [
+  "unused-javascript:0.5",
+  "image-delivery-insight:0",
+  "lcp-discovery-insight:0",
+  "legacy-javascript-insight:0.5",
+  "network-dependency-tree-insight:0",
+  "render-blocking-insight:0.5"
+ ],
+ "audits": {
+  "lcp-discovery-insight": {
+   "title": "LCP request discovery",
+   "score": 0,
+   "items": [
+    "{\"type\":\"checklist\",\"items\":{\"priorityHinted\":{\"label\":\"fetchpriority=high should be applied\",\"value",
+    "{\"type\":\"node\",\"lhId\":\"page-2-IMG\",\"path\":\"1,HTML,1,BODY,4,DIV,4,MAIN,3,DIV,1,DIV,1,DIV,4,ARTICLE,0,"
+   ]
+  },
+  "network-dependency-tree-insight": {
+   "title": "Network dependency tree",
+   "score": 0,
+   "items": [
+    "{\"type\":\"list-section\",\"value\":{\"type\":\"network-tree\",\"chains\":{\"B6D18101656D3086B258A2018C6DB266\":{",
+    "{\"type\":\"list-section\",\"title\":\"Preconnected origins\",\"description\":\"[preconnect](https://developer.",
+    "{\"type\":\"list-section\",\"title\":\"Preconnect candidates\",\"description\":\"Add [preconnect](https://devel"
+   ]
+  }
+ }
+}

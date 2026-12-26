@@ -1,21 +1,26 @@
-import { COUPONS } from "@/data/coupons";
+import { IS_DEMO } from "@/config/app-mode";
+import { COUPONS as DEMO_COUPONS } from "@/data/coupons";
 import { formatPrice } from "@/lib/format";
 import type { Coupon } from "@/types";
+
+/** Sample coupons exist in demo mode only: discount rules are business decisions and must come from the backend. */
+const COUPONS = IS_DEMO ? DEMO_COUPONS : [];
 
 export type CouponResult = { ok: true; coupon: Coupon } | { ok: false; error: string };
 
 /** Check a coupon code against the subtotal and the current date. */
-export function evaluateCoupon(rawCode: string, subtotal: number, now: Date): CouponResult {
+export function evaluateCoupon(rawCode: string, subtotal: number, now: Date, locale: "bn" | "en" = "bn"): CouponResult {
+  const en = locale === "en";
   const code = rawCode.trim().toUpperCase();
   const coupon = COUPONS.find((c) => c.code === code && c.isActive);
-  if (!coupon) return { ok: false, error: "কুপনটি সঠিক নয়" };
+  if (!coupon) return { ok: false, error: en ? "This coupon is not valid" : "কুপনটি সঠিক নয়" };
 
   // Expiry is the end of the day in Bangladesh time (UTC+6).
   const expiresAt = new Date(`${coupon.expiresAt}T23:59:59+06:00`);
-  if (now > expiresAt) return { ok: false, error: "কুপনটির মেয়াদ শেষ হয়ে গেছে" };
+  if (now > expiresAt) return { ok: false, error: en ? "This coupon has expired" : "কুপনটির মেয়াদ শেষ হয়ে গেছে" };
 
   if (subtotal < coupon.minSubtotal) {
-    return { ok: false, error: `এই কুপনে সর্বনিম্ন ${formatPrice(coupon.minSubtotal)} এর অর্ডার লাগবে` };
+    return { ok: false, error: en ? `This coupon needs a minimum order of ${formatPrice(coupon.minSubtotal)}` : `এই কুপনে সর্বনিম্ন ${formatPrice(coupon.minSubtotal)} এর অর্ডার লাগবে` };
   }
   return { ok: true, coupon };
 }

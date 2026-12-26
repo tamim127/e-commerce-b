@@ -1,0 +1,156 @@
+{
+ "desktop": [
+  {
+   "id": "J-008",
+   "name": "Open product listing",
+   "ok": true,
+   "info": "/category/fashion cards 47",
+   "ms": 1914
+  },
+  {
+   "id": "J-009",
+   "name": "Find a product (search)",
+   "ok": true,
+   "info": "",
+   "ms": 1262
+  },
+  {
+   "id": "J-010",
+   "name": "Open product details",
+   "ok": true,
+   "info": "Apple Watch সিরিজ ৪ গোল্ড",
+   "ms": 456
+  },
+  {
+   "id": "J-011",
+   "name": "Select variant",
+   "ok": false,
+   "info": "N/A: product has no variants (none exist in the live catalogue)",
+   "ms": 3
+  },
+  {
+   "id": "J-012",
+   "name": "Add product to cart",
+   "ok": false,
+   "info": "page.evaluate: TypeError: Cannot read properties of null (reading 'state')",
+   "ms": 599
+  },
+  {
+   "id": "J-013",
+   "name": "Update cart",
+   "ok": true,
+   "info": "qty ২",
+   "ms": 1492
+  },
+  {
+   "id": "J-014",
+   "name": "Proceed to checkout",
+   "ok": true,
+   "info": "checkout form",
+   "ms": 113
+  },
+  {
+   "id": "J-015",
+   "name": "Complete (simulated) payment",
+   "ok": true,
+   "info": "COD only; no real payment exists",
+   "ms": 1725
+  },
+  {
+   "id": "J-016",
+   "name": "Verify order confirmation",
+   "ok": true,
+   "info": "আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-261222-9027 পণ্যের সংখ্যা ২ টি মোট",
+   "ms": 847
+  },
+  {
+   "id": "J-017",
+   "name": "Verify order history",
+   "ok": true,
+   "info": "orders listed: 2 (incl. 2 seeded demo orders); new order present: false",
+   "ms": 1912
+  },
+  {
+   "id": "errors",
+   "ok": true,
+   "info": ""
+  }
+ ],
+ "mobile": [
+  {
+   "id": "J-008",
+   "name": "Open product listing",
+   "ok": true,
+   "info": "/category/fashion cards 47",
+   "ms": 1941
+  },
+  {
+   "id": "J-009",
+   "name": "Find a product (search)",
+   "ok": true,
+   "info": "",
+   "ms": 474
+  },
+  {
+   "id": "J-010",
+   "name": "Open product details",
+   "ok": true,
+   "info": "Apple Watch সিরিজ ৪ গোল্ড",
+   "ms": 631
+  },
+  {
+   "id": "J-011",
+   "name": "Select variant",
+   "ok": false,
+   "info": "N/A: product has no variants (none exist in the live catalogue)",
+   "ms": 4
+  },
+  {
+   "id": "J-012",
+   "name": "Add product to cart",
+   "ok": false,
+   "info": "page.evaluate: TypeError: Cannot read properties of null (reading 'state')",
+   "ms": 562
+  },
+  {
+   "id": "J-013",
+   "name": "Update cart",
+   "ok": true,
+   "info": "qty ২",
+   "ms": 1392
+  },
+  {
+   "id": "J-014",
+   "name": "Proceed to checkout",
+   "ok": true,
+   "info": "checkout form",
+   "ms": 172
+  },
+  {
+   "id": "J-015",
+   "name": "Complete (simulated) payment",
+   "ok": true,
+   "info": "COD only; no real payment exists",
+   "ms": 1651
+  },
+  {
+   "id": "J-016",
+   "name": "Verify order confirmation",
+   "ok": true,
+   "info": "আপনার অর্ডার গ্রহণ করা হয়েছে অর্ডার নম্বর BP-261222-4021 পণ্যের সংখ্যা ২ টি মোট",
+   "ms": 836
+  },
+  {
+   "id": "J-017",
+   "name": "Verify order history",
+   "ok": true,
+   "info": "orders listed: 2 (incl. 2 seeded demo orders); new order present: false",
+   "ms": 1952
+  },
+  {
+   "id": "errors",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}

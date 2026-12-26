@@ -1,0 +1,139 @@
+{
+ "footer": {
+  "375/": {
+   "barTop": 746,
+   "copyBottom": 692,
+   "ok": true
+  },
+  "375/about": {
+   "barTop": 746,
+   "copyBottom": 692,
+   "ok": true
+  },
+  "375/category/fashion": {
+   "barTop": 746,
+   "copyBottom": 692,
+   "ok": true
+  },
+  "320/": {
+   "barTop": 502,
+   "copyBottom": 448,
+   "ok": true
+  },
+  "320/about": {
+   "barTop": 502,
+   "copyBottom": 448,
+   "ok": true
+  },
+  "320/category/fashion": {
+   "barTop": 502,
+   "copyBottom": 448,
+   "ok": true
+  },
+  "390/": {
+   "barTop": 778,
+   "copyBottom": 724,
+   "ok": true
+  },
+  "390/about": {
+   "barTop": 778,
+   "copyBottom": 724,
+   "ok": true
+  },
+  "390/category/fashion": {
+   "barTop": 778,
+   "copyBottom": 724,
+   "ok": true
+  }
+ },
+ "swipe": {
+  "start": 0,
+  "afterLeft": 1,
+  "afterRight": 0,
+  "touchAction": "pan-y",
+  "verticalScrollStillWorks": true
+ },
+ "heroSmall": {
+  "ctaTop": 472,
+  "ctaBottom": 520,
+  "vh": 568,
+  "visible": true
+ },
+ "lightboxDesktop": {
+  "inline": 576,
+  "dialog": [
+   768,
+   768
+  ]
+ },
+ "lightboxFocus": [
+  true,
+  false,
+  false,
+  false,
+  false,
+  true
+ ],
+ "lightboxRestore": true,
+ "lightboxLandscape": {
+  "top": 32,
+  "bottom": 343,
+  "vh": 375,
+  "fits": true
+ },
+ "placeholders": [
+  {
+   "ph": "সর্বনিম্ন",
+   "textW": 41,
+   "avail": 63,
+   "clipped": false
+  },
+  {
+   "ph": "সর্বোচ্চ",
+   "textW": 40,
+   "avail": 63,
+   "clipped": false
+  }
+ ],
+ "axe": {
+  "HOME-375": [],
+  "CATEGORY-375": [],
+  "PRODUCT-375": [],
+  "SEARCH-375": [],
+  "CART-375": [],
+  "CHECKOUT-375": [],
+  "LOGIN-375": [],
+  "REGISTER-375": [],
+  "CONTACT-375": [],
+  "ACCOUNT-375": [],
+  "ABOUT-375": [],
+  "WISHLIST-375": [],
+  "NOTFOUND-375": [],
+  "HOME-768": [],
+  "CATEGORY-768": [],
+  "PRODUCT-768": [],
+  "SEARCH-768": [],
+  "CART-768": [],
+  "CHECKOUT-768": [],
+  "LOGIN-768": [],
+  "REGISTER-768": [],
+  "CONTACT-768": [],
+  "ACCOUNT-768": [],
+  "ABOUT-768": [],
+  "WISHLIST-768": [],
+  "NOTFOUND-768": [],
+  "HOME-1440": [],
+  "CATEGORY-1440": [],
+  "PRODUCT-1440": [],
+  "SEARCH-1440": [],
+  "CART-1440": [],
+  "CHECKOUT-1440": [],
+  "LOGIN-1440": [],
+  "REGISTER-1440": [],
+  "CONTACT-1440": [],
+  "ACCOUNT-1440": [],
+  "ABOUT-1440": [],
+  "WISHLIST-1440": [],
+  "NOTFOUND-1440": []
+ }
+}

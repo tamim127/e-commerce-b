@@ -1,0 +1,11 @@
+{
+ "errorBoundary": {
+  "alertShown": true,
+  "retryButton": 1,
+  "sampleDataShown": 0,
+  "afterRetry": {
+   "alertGone": true,
+   "h1": "ফ্যাশন"
+  }
+ }
+}

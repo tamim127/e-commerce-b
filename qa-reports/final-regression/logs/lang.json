@@ -1,0 +1,186 @@
+{
+ "n": 184,
+ "titleBn": 168,
+ "titleEn": [
+  "Amazon Echo Plus",
+  "iPhone 5s",
+  "iPhone 6",
+  "Oppo A57",
+  "iPhone X",
+  "Oppo F19 Pro Plus",
+  "Oppo K1",
+  "Realme C35"
+ ],
+ "descBn": 184,
+ "descEn": 0,
+ "dollar": [],
+ "latinDigitUI": [
+  "/product/essence-mascara-lash-princess-1:880,9612,00000,1",
+  "/product/dolce-shine-eau-de-9:880,9612,00000,3",
+  "/product/red-lipstick-4:880,9612,00000,3",
+  "/product/powder-canister-3:880,9612,00000,3",
+  "/product/eyeshadow-palette-with-mirror-2:880,9612,00000,1",
+  "/product/calvin-klein-ck-one-6:880,9612,00000,1"
+ ],
+ "noPrice": 0,
+ "ratingEn": 0,
+ "englishUI": {
+  "/": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad",
+   "FREESHIP",
+   "Amazon",
+   "Echo",
+   "Plus",
+   "Puma",
+   "Olay",
+   "Apple",
+   "iPhone",
+   "Samsung",
+   "Galaxy",
+   "Classic",
+   "Wear",
+   "Huawei",
+   "Rolex",
+   "Knoll",
+   "Essence",
+   "Glamour",
+   "Beauty",
+   "Velvet",
+   "Touch",
+   "Chic"
+  ],
+  "/:digits": [
+   "880",
+   "9612",
+   "00000",
+   "0",
+   "00"
+  ],
+  "/about": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/about:digits": [
+   "880",
+   "9612",
+   "00000"
+  ],
+  "/contact": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/contact:digits": [
+   "880",
+   "9612",
+   "00000"
+  ],
+  "/cart": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/cart:digits": [
+   "880",
+   "9612",
+   "00000"
+  ],
+  "/checkout": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/checkout:digits": [
+   "880",
+   "9612",
+   "00000"
+  ],
+  "/login": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/login:digits": [
+   "880",
+   "9612",
+   "00000"
+  ],
+  "/register": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/register:digits": [
+   "880",
+   "9612",
+   "00000"
+  ],
+  "/track-order": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/track-order:digits": [
+   "880",
+   "9612",
+   "00000",
+   "61201",
+   "001"
+  ],
+  "/categories": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad",
+   "Fashion",
+   "Clothing",
+   "Electronics",
+   "Gadgets",
+   "Home",
+   "Living",
+   "Decoration",
+   "Kitchen",
+   "Accessories",
+   "Beauty",
+   "Personal",
+   "Care",
+   "Grocery",
+   "Sports",
+   "Outdoors",
+   "Books",
+   "Stationery",
+   "Baby",
+   "Kids",
+   "Gifts",
+   "Lifestyle"
+  ],
+  "/categories:digits": [
+   "880",
+   "9612",
+   "00000"
+  ],
+  "/wishlist": [
+   "support",
+   "example",
+   "bKash",
+   "Nagad"
+  ],
+  "/wishlist:digits": [
+   "880",
+   "9612",
+   "00000"
+  ]
+ },
+ "titleEnN": 16
+}

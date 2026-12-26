@@ -1,0 +1,732 @@
+[
+ {
+  "label": "prod cold sequential #1",
+  "mode": "start",
+  "startMs": 3220,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 229,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 73,
+    "bytes": 420078,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 66,
+    "bytes": 606034,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 39,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 21,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 54,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 16,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 6,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod cold sequential #2",
+  "mode": "start",
+  "startMs": 1902,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 199,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 70,
+    "bytes": 420078,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 63,
+    "bytes": 606034,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 35,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 21,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 55,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 12,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 4,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod cold sequential #3",
+  "mode": "start",
+  "startMs": 1841,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 215,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 80,
+    "bytes": 420078,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 53,
+    "bytes": 606034,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 34,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 18,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 54,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 12,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 5,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod cold sequential #4",
+  "mode": "start",
+  "startMs": 1854,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 212,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 69,
+    "bytes": 420078,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 69,
+    "bytes": 606034,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 37,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 18,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 50,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 12,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 4,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod cold burst #1",
+  "mode": "start",
+  "startMs": 1848,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 450,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 447,
+    "bytes": 420078,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 454,
+    "bytes": 606034,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 470,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 467,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 451,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 441,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 443,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod cold burst #2",
+  "mode": "start",
+  "startMs": 1819,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 419,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 413,
+    "bytes": 420078,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 420,
+    "bytes": 606034,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 429,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 431,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 417,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 408,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 409,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod cold burst #3",
+  "mode": "start",
+  "startMs": 1826,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 416,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 409,
+    "bytes": 420078,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 414,
+    "bytes": 606034,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 424,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 430,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 412,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 406,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 406,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod feed DOWN #1",
+  "mode": "start",
+  "startMs": 1855,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 208,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 85,
+    "bytes": 373981,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 70,
+    "bytes": 293159,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 58,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 19,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 27,
+    "bytes": 325301,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 16,
+    "bytes": 105158,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 8,
+    "bytes": 105158,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": [
+   "⨯ [TypeError: fetch failed] {",
+   "Error: bad port",
+   "Error (node:internal/deps/undici/undici:11898:35)",
+   "error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest"
+  ]
+ },
+ {
+  "label": "prod feed DOWN #2",
+  "mode": "start",
+  "startMs": 2113,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 201,
+    "bytes": 588184,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 47,
+    "bytes": 273797,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/beauty",
+    "status": 200,
+    "ms": 41,
+    "bytes": 293159,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 44,
+    "bytes": 505929,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/iphone-x-124",
+    "status": 200,
+    "ms": 17,
+    "bytes": 513557,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 30,
+    "bytes": 325301,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 11,
+    "bytes": 92922,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/does-not-exist",
+    "status": 404,
+    "ms": 6,
+    "bytes": 92922,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": [
+   "⨯ [TypeError: fetch failed] {",
+   "Error: bad port",
+   "Error (node:internal/deps/undici/undici:11898:35)",
+   "error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest"
+  ]
+ },
+ {
+  "label": "prod prod-mode no API #1",
+  "mode": "start",
+  "startMs": 1879,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 132,
+    "bytes": 193056,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/anything",
+    "status": 404,
+    "ms": 38,
+    "bytes": 92922,
+    "notFoundUi": false
+   },
+   {
+    "u": "/",
+    "status": 200,
+    "ms": 33,
+    "bytes": 948177,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 5,
+    "bytes": 92922,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "prod prod-mode no API #2",
+  "mode": "start",
+  "startMs": 1823,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 131,
+    "bytes": 193056,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/anything",
+    "status": 404,
+    "ms": 39,
+    "bytes": 92922,
+    "notFoundUi": false
+   },
+   {
+    "u": "/",
+    "status": 200,
+    "ms": 23,
+    "bytes": 948177,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/does-not-exist",
+    "status": 404,
+    "ms": 6,
+    "bytes": 92922,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "dev cold #1",
+  "mode": "dev",
+  "startMs": 2971,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 13069,
+    "bytes": 443123,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 447,
+    "bytes": 295307,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 3049,
+    "bytes": 531231,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 249,
+    "bytes": 442975,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ },
+ {
+  "label": "dev cold #2",
+  "mode": "dev",
+  "startMs": 4177,
+  "requests": [
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 11650,
+    "bytes": 443123,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/men-clothing",
+    "status": 200,
+    "ms": 964,
+    "bytes": 295307,
+    "notFoundUi": false
+   },
+   {
+    "u": "/product/essence-mascara-lash-princess-1",
+    "status": 200,
+    "ms": 3532,
+    "bytes": 531231,
+    "notFoundUi": false
+   },
+   {
+    "u": "/category/fashion",
+    "status": 200,
+    "ms": 308,
+    "bytes": 442975,
+    "notFoundUi": false
+   }
+  ],
+  "serverErrors": []
+ }
+]

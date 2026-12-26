@@ -1,14 +1,29 @@
 "use client"
 
 import * as React from "react"
+import { useInertBackground } from "@/hooks/use-inert-background"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({ open, onOpenChange, ...props }: DialogPrimitive.Root.Props) {
+  // Uncontrolled use is tracked through onOpenChange so the page behind can be made inert in both cases.
+  const [internalOpen, setInternalOpen] = React.useState(Boolean(props.defaultOpen))
+  const isOpen = open ?? internalOpen
+  useInertBackground(isOpen)
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      open={open}
+      onOpenChange={(next, details) => {
+        setInternalOpen(next)
+        onOpenChange?.(next, details)
+      }}
+      {...props}
+    />
+  )
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

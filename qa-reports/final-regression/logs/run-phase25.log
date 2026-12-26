@@ -1,0 +1,7 @@
+exit=0 signal=
+--- stdout ---
+bugs defined: 67
+referenced but undefined: none
+phase25 recorded
+
+--- stderr ---

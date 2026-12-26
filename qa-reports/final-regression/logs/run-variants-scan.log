@@ -1,0 +1,5 @@
+exit=0 signal=
+--- stdout ---
+{"n":184,"withVariants":0,"stock":{"out":11,"low":9,"none":0},"zeroPrice":0,"noImg":0,"discount":0,"sample":[]}
+
+--- stderr ---

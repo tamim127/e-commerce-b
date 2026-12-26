@@ -1,0 +1,46 @@
+# Build context for the root Dockerfile (Next.js web app). Keep it small and secret-free.
+.git
+.github
+.claude
+**/node_modules
+.next
+.next-*
+out
+build
+coverage
+playwright-report
+test-results
+blob-report
+*.tsbuildinfo
+npm-debug.log*
+
+# Secrets and local env files (configure the platform instead; .env.example is documentation only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Not part of the web image
+backend
+deploy
+docs
+engineering
+qa-reports
+tests
+e2e
+# Unit tests next to the code (A11, 2026-12-23): their jest-dom matcher types come from tests/setup.ts (excluded above),
+# so `next build` type-checking them inside Docker fails. Tests never belong in the image.
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+playwright.config.ts
+vitest.config.mts
+Dockerfile
+docker-compose*.yml
+.dockerignore
+README.md
+FRONTEND_PRODUCTION_QA.md
+AGENTS.md
+CLAUDE.md

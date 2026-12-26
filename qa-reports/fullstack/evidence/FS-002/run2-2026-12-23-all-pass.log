@@ -1,0 +1,15 @@
+(node:77296) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+=============================== Coverage summary ===============================
+Statements   : 84.06% ( 5833/6939 )
+Branches     : 64.14% ( 3124/4870 )
+Functions    : 81.42% ( 1131/1389 )
+Lines        : 87.69% ( 5162/5886 )
+================================================================================
+
+Test Suites: 1 skipped, 8 passed, 8 of 9 total
+Tests:       2 skipped, 139 passed, 141 total
+Snapshots:   0 total
+Time:        333.18 s
+Ran all test suites.

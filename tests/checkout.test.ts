@@ -54,12 +54,12 @@ describe("checkoutSchema", () => {
 
 describe("shippingCost", () => {
   it("charges standard delivery below the threshold and nothing above it", () => {
-    expect(shippingCost("standard", 1000)).toBe(60);
-    expect(shippingCost("standard", 1500)).toBe(0);
+    expect(shippingCost("standard", 1000, 1500)).toBe(60);
+    expect(shippingCost("standard", 1500, 1500)).toBe(0);
   });
 
   it("charges a flat express fee and nothing for pickup", () => {
-    expect(shippingCost("express", 100)).toBe(150);
-    expect(shippingCost("pickup", 100)).toBe(0);
+    expect(shippingCost("express", 100, 1500)).toBe(150);
+    expect(shippingCost("pickup", 100, 1500)).toBe(0);
   });
 });

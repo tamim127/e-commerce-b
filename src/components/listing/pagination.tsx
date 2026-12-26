@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { localDigits } from "@/components/shared/locale-digits";
 import { hrefWith, type ProductQuery } from "@/lib/product-query";
 import { cn } from "@/lib/utils";
 
@@ -18,19 +21,20 @@ function pageWindow(current: number, total: number): Array<number | "…"> {
 const navClass = "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-ink-200 bg-white/70 px-3 text-sm font-medium text-ink-700 transition hover:border-brand-400 hover:text-brand-700";
 
 export function Pagination({ basePath, query, totalPages }: { basePath: string; query: ProductQuery; totalPages: number }) {
+  const { locale, pick } = useLocale();
   if (totalPages <= 1) return null;
   const current = query.page;
   const link = (page: number) => hrefWith(basePath, { ...query, page });
 
   return (
-    <nav aria-label="পৃষ্ঠা নম্বর" className="mt-10 flex flex-wrap items-center justify-center gap-1.5">
+    <nav aria-label={pick("পৃষ্ঠা নম্বর", "Page numbers")} className="mt-10 flex flex-wrap items-center justify-center gap-1.5">
       {current > 1 ? (
         <Link href={link(current - 1)} className={navClass} rel="prev">
-          <ChevronLeft className="size-4" aria-hidden /> আগের
+          <ChevronLeft className="size-4" aria-hidden /> {pick("আগের", "Previous")}
         </Link>
       ) : (
         <span className={cn(navClass, "pointer-events-none opacity-40")} aria-disabled="true">
-          <ChevronLeft className="size-4" aria-hidden /> আগের
+          <ChevronLeft className="size-4" aria-hidden /> {pick("আগের", "Previous")}
         </span>
       )}
       {pageWindow(current, totalPages).map((item, index) =>
@@ -41,20 +45,20 @@ export function Pagination({ basePath, query, totalPages }: { basePath: string; 
             key={item}
             href={link(item)}
             aria-current={item === current ? "page" : undefined}
-            aria-label={`পৃষ্ঠা ${toBengaliDigits(item)}`}
+            aria-label={pick(`পৃষ্ঠা ${localDigits(item, "bn")}`, `Page ${localDigits(item, "en")}`)}
             className={cn(navClass, item === current && "border-brand-600 bg-brand-600 text-white hover:border-brand-600 hover:text-white")}
           >
-            {toBengaliDigits(item)}
+            {localDigits(item, locale)}
           </Link>
         ),
       )}
       {current < totalPages ? (
         <Link href={link(current + 1)} className={navClass} rel="next">
-          পরের <ChevronRight className="size-4" aria-hidden />
+          {pick("পরের", "Next")} <ChevronRight className="size-4" aria-hidden />
         </Link>
       ) : (
         <span className={cn(navClass, "pointer-events-none opacity-40")} aria-disabled="true">
-          পরের <ChevronRight className="size-4" aria-hidden />
+          {pick("পরের", "Next")} <ChevronRight className="size-4" aria-hidden />
         </span>
       )}
     </nav>

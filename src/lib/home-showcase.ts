@@ -2,25 +2,30 @@
  * Picks every product the homepage features, in one place, so the hero slides,
  * category covers and promo tiles never show the same photo twice.
  */
-import { CATEGORIES } from "@/data/categories";
 import { discountPercent } from "@/lib/format";
-import { getAllProducts, getTopCategories } from "@/services/catalog.service";
-import type { Product } from "@/types";
+import { getAllCategories, getAllProducts, getTopCategories } from "@/services/catalog.service";
+import type { Category, Product } from "@/types";
 
-/** A top-level category plus its subcategories. */
-const family = (...roots: string[]) =>
-  roots.flatMap((root) => [root, ...CATEGORIES.filter((c) => c.parentId === root).map((c) => c.id)]);
+/** Category slugs of a family: top-level categories (with their subcategories) or single categories. */
+type Family = { roots: string[]; withChildren: boolean };
+const family = (...roots: string[]): Family => ({ roots, withChildren: true });
+
+/** Resolves family slugs to the ids of the live category list (API ids differ from the sample data ids). */
+function familyIds({ roots, withChildren }: Family, categories: Category[]): string[] {
+  const rootIds = categories.filter((c) => roots.includes(c.slug)).map((c) => c.id);
+  return withChildren ? [...rootIds, ...categories.filter((c) => c.parentId && rootIds.includes(c.parentId)).map((c) => c.id)] : rootIds;
+}
 
 export type ShowcaseKey = "gadgets" | "fashion" | "home" | "beauty" | "kitchen" | "sports" | "accessories";
 
-const FAMILIES: Record<ShowcaseKey, { categoryIds: string[]; href: string }> = {
-  gadgets: { categoryIds: family("electronics"), href: "/category/electronics" },
-  fashion: { categoryIds: family("fashion"), href: "/category/fashion" },
-  home: { categoryIds: family("home-living", "home-decor"), href: "/category/home-living" },
-  beauty: { categoryIds: family("beauty"), href: "/category/beauty" },
-  kitchen: { categoryIds: family("kitchen"), href: "/category/kitchen" },
-  sports: { categoryIds: family("sports"), href: "/category/sports" },
-  accessories: { categoryIds: ["fashion", "gifts"], href: "/category/fashion" },
+const FAMILIES: Record<ShowcaseKey, { family: Family; href: string }> = {
+  gadgets: { family: family("electronics"), href: "/category/electronics" },
+  fashion: { family: family("fashion"), href: "/category/fashion" },
+  home: { family: family("home-living", "home-decor"), href: "/category/home-living" },
+  beauty: { family: family("beauty"), href: "/category/beauty" },
+  kitchen: { family: family("kitchen"), href: "/category/kitchen" },
+  sports: { family: family("sports"), href: "/category/sports" },
+  accessories: { family: { roots: ["fashion", "gifts"], withChildren: false }, href: "/category/fashion" },
 };
 
 const HERO_ORDER: ShowcaseKey[] = ["gadgets", "fashion", "home", "beauty"];
@@ -37,7 +42,7 @@ export interface ShowcaseItem {
 }
 
 export async function getHomeShowcase(): Promise<{ hero: ShowcaseItem[]; bento: ShowcaseItem[] }> {
-  const [products, topCategories] = await Promise.all([getAllProducts(), getTopCategories()]);
+  const [products, topCategories, allCategories] = await Promise.all([getAllProducts(), getTopCategories(), getAllCategories()]);
   const covers = new Set(topCategories.map((c) => c.image));
   const ranked = products
     .filter((p) => p.images.length > 0 && !covers.has(p.images[0]))
@@ -45,7 +50,8 @@ export async function getHomeShowcase(): Promise<{ hero: ShowcaseItem[]; bento: 
   const used = new Set<string>();
 
   const build = (key: ShowcaseKey): ShowcaseItem[] => {
-    const { categoryIds, href } = FAMILIES[key];
+    const { family: keyFamily, href } = FAMILIES[key];
+    const categoryIds = familyIds(keyFamily, allCategories);
     const product = ranked.find((p) => !used.has(p.id) && categoryIds.includes(p.categoryId));
     if (!product) return [];
     used.add(product.id);

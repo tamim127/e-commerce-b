@@ -1,0 +1,35 @@
+# EXAMPLE ONLY. Prometheus alert rules for the probes in prometheus.example.yml.
+# Log-based alerts (5xx rate, payment webhook failures, login brute force) are described in
+# engineering/DEPLOYMENT_GUIDE.md "Monitoring" because they depend on the chosen log platform.
+groups:
+  - name: kroybela-availability
+    rules:
+      - alert: StorefrontDown
+        expr: probe_success{job="blackbox-public"} == 0
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.instance }} failing for 3 minutes"
+          runbook: engineering/DEPLOYMENT_GUIDE.md#incident-response-runbook
+
+      - alert: ApiNotReady
+        expr: probe_success{job="blackbox-internal"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "API readiness (database) failing: {{ $labels.instance }}"
+          runbook: engineering/DEPLOYMENT_GUIDE.md#incident-response-runbook
+
+      - alert: SlowStorefront
+        expr: probe_duration_seconds{job="blackbox-public"} > 3
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.instance }} slower than 3 s for 10 minutes"
+
+      - alert: TlsCertificateExpiresSoon
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox-public"} - time() < 14 * 24 * 3600
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "TLS certificate for {{ $labels.instance }} expires in under 14 days"

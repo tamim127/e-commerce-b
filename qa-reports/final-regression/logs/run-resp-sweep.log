@@ -1,0 +1,6 @@
+exit=0 signal=
+--- stdout ---
+...................
+sweep 247 bp 45 land 15
+
+--- stderr ---

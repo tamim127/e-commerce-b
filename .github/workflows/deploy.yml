@@ -1,0 +1,218 @@
+name: Deploy (manual)
+
+# PREPARED, NOT ACTIVATED. Manual trigger only; there is no push/schedule trigger.
+#
+# As committed this workflow cannot deploy anything: the `preflight` job fails unless the chosen GitHub Environment
+# defines the variable DEPLOY_ENABLED=true plus the variables and secrets listed below. No registry, host or database
+# is configured in the repository. See engineering/DEPLOYMENT_GUIDE.md for the setup checklist.
+#
+# GitHub Environments to create (Settings > Environments): development, staging, production.
+#   production: add "Required reviewers" (manual approval) and restrict deployment branches to `main`.
+# Per-environment VARIABLES: DEPLOY_ENABLED, REGISTRY (e.g. ghcr.io/<org>), PUBLIC_URL (https://...),
+#   API_INTERNAL_URL (in-network API URL baked into the web build, e.g. http://api:4000), DEPLOY_HOST, DEPLOY_USER,
+#   DEPLOY_PATH (directory on the host holding docker-compose.prod.yml and env files), NEXT_PUBLIC_ERROR_REPORT_URL (optional).
+# Per-environment SECRETS: DEPLOY_SSH_KEY (private key, deploy-only user), DEPLOY_KNOWN_HOSTS (pinned host key),
+#   REGISTRY_USERNAME, REGISTRY_PASSWORD (push token). Database and application secrets live ONLY on the host in
+#   env files (api.env, migrate.env), never in this repository or in workflow logs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [development, staging, production]
+        required: true
+      ref:
+        description: Git ref (commit SHA or tag) to deploy. Production accepts commits reachable from main only.
+        type: string
+        required: true
+      run_migrations:
+        description: Apply database migrations (prisma migrate deploy) before the rollout
+        type: boolean
+        default: true
+      rollback_to:
+        description: Optional. Image tag (commit SHA) to roll back to instead of building `ref`. Skips build and migrations.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Preflight (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: ${{ inputs.environment }}
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Require explicit activation and configuration
+        env:
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+          REGISTRY: ${{ vars.REGISTRY }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          API_INTERNAL_URL: ${{ vars.API_INTERNAL_URL }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          HAS_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+          HAS_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS != '' }}
+          HAS_REGISTRY_USER: ${{ secrets.REGISTRY_USERNAME != '' }}
+          HAS_REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD != '' }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          if [ "$DEPLOY_ENABLED" != "true" ]; then
+            echo "::error::Deployment is not activated for '$TARGET_ENVIRONMENT' (variable DEPLOY_ENABLED != true). Nothing was deployed. See engineering/DEPLOYMENT_GUIDE.md."
+            exit 1
+          fi
+          missing=""
+          for v in REGISTRY PUBLIC_URL API_INTERNAL_URL DEPLOY_HOST DEPLOY_USER DEPLOY_PATH; do
+            [ -n "$(printenv "$v")" ] || missing="$missing $v"
+          done
+          for s in HAS_SSH_KEY HAS_KNOWN_HOSTS HAS_REGISTRY_USER HAS_REGISTRY_PASSWORD; do
+            [ "$(printenv "$s")" = "true" ] || missing="$missing ${s#HAS_}"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing configuration:$missing"; exit 1; fi
+          case "$PUBLIC_URL" in https://*) ;; *) echo "::error::PUBLIC_URL must be https"; exit 1;; esac
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.rollback_to != '' && inputs.rollback_to || inputs.ref }}
+          fetch-depth: 0
+      - name: Resolve image tag
+        id: tag
+        run: echo "tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Production deploys only commits on main
+        if: inputs.environment == 'production'
+        env:
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git fetch origin main --quiet
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$RELEASE_TAG is not on main"; exit 1; }
+      - name: Require a green CI run for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          sha="$RELEASE_TAG"
+          concl=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&per_page=1" --jq '.total_count')
+          [ "${concl:-0}" -gt 0 ] || { echo "::error::No successful CI run for $sha"; exit 1; }
+
+  build:
+    name: Build and push images
+    needs: preflight
+    if: inputs.rollback_to == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.preflight.outputs.tag }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.REGISTRY }}
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: API runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          target: runtime
+          push: true
+          provenance: true
+          sbom: true
+          tags: ${{ vars.REGISTRY }}/kroybela-api:${{ needs.preflight.outputs.tag }}
+      - name: API migrate image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          target: migrate
+          push: true
+          tags: ${{ vars.REGISTRY }}/kroybela-api-migrate:${{ needs.preflight.outputs.tag }}
+      - name: Web image (NEXT_PUBLIC_* and rewrites are baked in per environment)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: true
+          sbom: true
+          tags: ${{ vars.REGISTRY }}/kroybela-web:${{ inputs.environment }}-${{ needs.preflight.outputs.tag }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.PUBLIC_URL }}
+            NEXT_PUBLIC_APP_MODE=production
+            API_INTERNAL_URL=${{ vars.API_INTERNAL_URL }}
+            NEXT_PUBLIC_ERROR_REPORT_URL=${{ vars.NEXT_PUBLIC_ERROR_REPORT_URL }}
+
+  deploy:
+    name: Migrate, roll out, verify (${{ inputs.environment }})
+    needs: [preflight, build]
+    # Runs after a successful build, or directly for a rollback (build skipped).
+    if: always() && needs.preflight.result == 'success' && (needs.build.result == 'success' || (inputs.rollback_to != '' && needs.build.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # production: GitHub pauses here for the required reviewers (manual approval).
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.preflight.outputs.tag }}
+          sparse-checkout: deploy
+      - name: Configure SSH (pinned host key)
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+      # Repository variables reach the shell through env, never spliced into run: lines (SECURITY_REVIEW P2-4).
+      - name: Upload host scripts
+        env:
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes deploy/deploy-host.sh deploy/backup.sh deploy/healthcheck.sh deploy/docker-compose.prod.yml \
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+      - name: Deploy on host (backup -> migrate -> rollout -> health -> auto-rollback of containers on failure)
+        env:
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          REGISTRY: ${{ vars.REGISTRY }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          RUN_MIGRATIONS: ${{ inputs.rollback_to == '' && inputs.run_migrations }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+        run: |
+          # printf %q quotes each value for the remote shell, so no value can inject commands there.
+          remote="cd $(printf %q "$DEPLOY_PATH") && REGISTRY=$(printf %q "$REGISTRY") ENVIRONMENT=$(printf %q "$TARGET_ENVIRONMENT") RUN_MIGRATIONS=$(printf %q "$RUN_MIGRATIONS") sh ./deploy-host.sh $(printf %q "$RELEASE_TAG")"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "$remote"
+      - name: Verify public health
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: sh deploy/healthcheck.sh "$PUBLIC_URL"
+      - name: Summary
+        if: always()
+        env:
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          JOB_STATUS: ${{ job.status }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+          IS_ROLLBACK: ${{ inputs.rollback_to != '' }}
+          RUNS_MIGRATIONS: ${{ inputs.rollback_to == '' && inputs.run_migrations }}
+        run: |
+          {
+            echo "### Deploy $TARGET_ENVIRONMENT: $JOB_STATUS"
+            echo "- image tag: $RELEASE_TAG"
+            echo "- rollback: $IS_ROLLBACK"
+            echo "- migrations: $RUNS_MIGRATIONS"
+          } >> "$GITHUB_STEP_SUMMARY"

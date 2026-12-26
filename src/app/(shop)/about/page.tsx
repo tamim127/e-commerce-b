@@ -1,73 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SITE_CONFIG } from "@/config/site";
-import { Breadcrumb } from "@/components/shared/breadcrumb";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { Button } from "@/components/ui/button";
-import { ShieldCheck, Truck, Headphones, Sparkles } from "lucide-react";
+import { getSiteInfo } from "@/services/content.service";
+import { AboutView } from "./about-view";
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে",
   description: `${SITE_CONFIG.name} — বাংলাদেশের বহু-ক্যাটাগরির অনলাইন বাজার। আমাদের লক্ষ্য, মূল্যবোধ ও যাত্রা সম্পর্কে জানুন।`,
 };
 
-const VALUES = [
-  { icon: ShieldCheck, title: "বিশ্বস্ততা", text: "আসল পণ্য, সঠিক বিবরণ ও স্বচ্ছ মূল্য — এটাই আমাদের প্রতিশ্রুতি।" },
-  { icon: Truck, title: "দ্রুত ডেলিভারি", text: "ঢাকায় দ্রুত এবং সারা দেশে নির্ভরযোগ্য ডেলিভারি নেটওয়ার্ক।" },
-  { icon: Headphones, title: "আন্তরিক সহায়তা", text: "বাংলায় কথা বলা গ্রাহক সেবা, অর্ডার থেকে ডেলিভারি পর্যন্ত পাশে।" },
-  { icon: Sparkles, title: "বৈচিত্র্য", text: "ফ্যাশন থেকে গ্রোসারি, গ্যাজেট থেকে বই — প্রয়োজনের সব পণ্য এক জায়গায়।" },
-];
-
-
-export default function AboutPage() {
-  return (
-    <main className="flex-1">
-      <section className="glass-bar py-16 sm:py-20">
-        <div className="container-page max-w-3xl">
-          <Breadcrumb items={[{ label: "হোম", href: "/" }, { label: "আমাদের সম্পর্কে" }]} />
-          <h1 className="mt-5 text-4xl leading-tight font-bold tracking-tight text-ink-900 sm:text-5xl">প্রতিদিনের প্রয়োজন, এক জায়গায়</h1>
-          <p className="mt-5 text-lg leading-relaxed text-ink-600">
-            {SITE_CONFIG.name} একটি বহু-ক্যাটাগরির অনলাইন বাজার। আমরা চাই বাংলাদেশের প্রতিটি পরিবার সহজে, নির্ভরযোগ্যভাবে ও ন্যায্য দামে প্রয়োজনীয় পণ্য কিনতে পারুক।
-          </p>
-        </div>
-      </section>
-
-      <div className="container-page py-12">
-        <dl className="grid gap-4 sm:grid-cols-3">
-          {SITE_CONFIG.stats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl glass p-6 text-center ">
-              <dt className="text-sm text-ink-500">{stat.label}</dt>
-              <dd className="mt-1 text-2xl font-bold text-brand-700">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <section aria-labelledby="values-title" className="mt-14">
-          <SectionHeading eyebrow="আমাদের মূল্যবোধ" title="যা আমাদের পরিচালিত করে" />
-          <h2 id="values-title" className="sr-only">মূল্যবোধ</h2>
-          <ul className="grid gap-5 sm:grid-cols-2">
-            {VALUES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4 rounded-2xl glass p-6 ">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-5" aria-hidden /></span>
-                <div>
-                  <h3 className="font-bold text-ink-900">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-600">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="story-title" className="mt-14 max-w-3xl space-y-4 text-[15px] leading-relaxed text-ink-700">
-          <h2 id="story-title" className="text-2xl font-bold text-ink-900">আমাদের যাত্রা</h2>
-          <p>ছোট একটি দোকান থেকে শুরু করে আমরা বুঝেছি, মানুষ চায় একই জায়গায় বিশ্বাসযোগ্যভাবে সব কিছু খুঁজে পেতে। তাই ফ্যাশন, ইলেকট্রনিকস, হোম লিভিং, গ্রোসারি, বই ও গিফট — সব ক্যাটাগরি একসাথে আনা হয়েছে।</p>
-          <p>আমরা প্রতিনিয়ত ডেলিভারি সময়, পণ্যের মান ও গ্রাহক সেবা উন্নত করছি। আপনার মতামত আমাদের পথ দেখায়।</p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Button render={<Link href="/categories" />} className="bg-brand-600 text-white hover:bg-brand-700">কেনাকাটা শুরু করুন</Button>
-            <Button render={<Link href="/contact" />} variant="outline">আমাদের সাথে যোগাযোগ করুন</Button>
-          </div>
-        </section>
-      </div>
-    </main>
-  );
+export default async function AboutPage() {
+  // Owner-approved figures only (admin settings in production); none are shown until they exist.
+  const { stats } = await getSiteInfo();
+  return <AboutView stats={stats} />;
 }

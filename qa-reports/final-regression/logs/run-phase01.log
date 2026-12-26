@@ -1,0 +1,5 @@
+exit=0 signal=
+--- stdout ---
+phase01 recorded
+
+--- stderr ---

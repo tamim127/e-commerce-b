@@ -84,8 +84,10 @@ test.describe("admin dashboard", () => {
   test("admin signs in and sees live dashboard figures", async ({ page }) => {
     await signIn(page, ADMIN);
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole("heading", { name: "ড্যাশবোর্ড" })).toBeVisible();
-    await expect(page.getByText("নিট আয় (গত ৩০ দিন)")).toBeVisible();
+    // The dashboard opens with a greeting heading; the KPI tiles name their period.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("নিট আয় · গত ৩০ দিন")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "বিক্রয়ের ধারা" })).toBeVisible();
     await openNavIfCollapsed(page);
     await expect(page.getByRole("navigation", { name: "অ্যাডমিন মেনু" }).getByRole("link", { name: "প্রশাসন" })).toBeVisible();
     // noindex on admin pages

@@ -341,6 +341,7 @@ export interface OrderEventDto {
 }
 
 export interface OrderDto {
+  shipment?: ShipmentDto | null;
   id: string;
   orderNumber: string;
   status: string;
@@ -390,6 +391,19 @@ export interface TrackedOrderDto {
   timeline?: OrderEventDto[];
   statusHistory?: OrderEventDto[];
   events?: OrderEventDto[];
+  shipment?: ShipmentDto | null;
+}
+
+/** PublicShipmentView (backend/src/modules/courier/domain/shipment-view.ts). */
+export interface ShipmentDto {
+  courier: string;
+  courierName: string;
+  trackingId: string;
+  sandbox: boolean;
+  status: string;
+  statusLabel: string;
+  updatedAt: string;
+  events: { status: string | null; label: string; at: string }[];
 }
 
 export interface PaymentInitiationDto {

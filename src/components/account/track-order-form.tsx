@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/forms/form-field";
 import { OrderStatusBadge, OrderTimeline } from "./order-status";
+import { ShipmentTracker } from "./shipment-tracker";
+import { mapTrackedOrder } from "@/lib/api/mappers";
+import { useLiveOrder } from "@/lib/realtime";
 import { formatCount, formatPrice } from "@/lib/format";
 import { formatDateBn } from "@/lib/date";
 import { orderItemCount } from "@/lib/orders";
@@ -26,6 +29,10 @@ type TrackValues = z.infer<typeof schema>;
 
 export function TrackOrderForm() {
   const [result, setResult] = useState<Order | "not-found" | null>(null);
+  // The phone that matched, kept only in memory: it is the proof for following the order live (same as the form).
+  const [proofPhone, setProofPhone] = useState<string | undefined>(undefined);
+  const followed = result && result !== "not-found" ? result.orderNumber : null;
+  const live = useLiveOrder(followed, proofPhone, (view) => setResult(mapTrackedOrder(view)));
   const form = useForm<TrackValues>({ resolver: zodResolver(schema), defaultValues: { orderNumber: "", phone: "" } });
   const errors = form.formState.errors;
 
@@ -42,9 +49,11 @@ export function TrackOrderForm() {
         onSubmit={form.handleSubmit(async ({ orderNumber, phone }) => {
           try {
             const match = await trackOrderRequest({ orderNumber, phone });
+            setProofPhone(match ? phone : undefined);
             setResult(match ?? "not-found");
           } catch (error) {
             setResult(null);
+            setProofPhone(undefined);
             if (!applyFieldErrors(error, form.setError, ["orderNumber", "phone"])) form.setError("root", { message: errorMessage(error) });
           }
         })}
@@ -80,6 +89,13 @@ export function TrackOrderForm() {
               <OrderStatusBadge status={result.status} />
             </div>
             <OrderTimeline order={result} />
+            {result.shipment ? (
+              <div className="border-t border-ink-100 pt-5">
+                <ShipmentTracker shipment={result.shipment} live={live} />
+              </div>
+            ) : live ? (
+              <p className="text-xs text-ink-500">কুরিয়ারে পাঠানো হলে এখানে নিজে থেকেই পার্সেলের অবস্থা দেখা যাবে।</p>
+            ) : null}
           </div>
         )}
       </div>

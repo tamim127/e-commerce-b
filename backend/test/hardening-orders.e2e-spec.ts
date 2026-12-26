@@ -281,7 +281,7 @@ describe("scheduled jobs: unpaid expiry and COD auto-cancel", () => {
   it("the scheduler is wired: JOBS_ENABLED=true arms the timers and shutdown clears them", async () => {
     const { t: t2 } = await boot({ JOBS_ENABLED: "true" });
     const svc = t2.app.get(JobsService) as unknown as { timers: Map<string, unknown> };
-    expect([...svc.timers.keys()].sort()).toEqual(["cod-auto-cancel", "expire-unpaid", "retention"]);
+    expect([...svc.timers.keys()].sort()).toEqual(["cod-auto-cancel", "courier-sync", "expire-unpaid", "retention"]);
     await t2.close();
     expect(svc.timers.size).toBe(0);
     expect((t.app.get(JobsService) as unknown as { timers: Map<string, unknown> }).timers.size).toBe(0); // disabled in test env

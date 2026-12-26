@@ -8,6 +8,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { OrderStatusBadge, OrderTimeline } from "./order-status";
 import { CancelOrderDialog } from "./cancel-order-dialog";
+import { ShipmentTracker } from "./shipment-tracker";
+import { mapTrackedOrder } from "@/lib/api/mappers";
+import { useLiveOrder } from "@/lib/realtime";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useCustomerOrder, useCustomerOrders } from "@/hooks/use-orders";
 import { FormError } from "@/components/forms/form-error";
@@ -126,6 +129,12 @@ function OrderCards({ orders }: { orders: Order[] }) {
 export function OrderDetail({ id }: { id: string }) {
   const hydrated = useIsHydrated();
   const { order, error, reload, replace } = useCustomerOrder(decodeURIComponent(id));
+  // Signed-in owner follows the order live (no phone needed); only status, timeline and parcel change.
+  const live = useLiveOrder(order ? order.orderNumber : null, undefined, (view) => {
+    if (!order) return;
+    const fresh = mapTrackedOrder(view);
+    replace({ ...order, status: fresh.status, timeline: fresh.timeline, ...(fresh.shipment !== undefined ? { shipment: fresh.shipment } : {}) });
+  });
   if (order === undefined && error) return <LoadError message={error} onRetry={reload} />;
   if (!hydrated || order === undefined) return <LoadingSkeleton className="h-96" />;
   if (!order) {
@@ -176,6 +185,11 @@ export function OrderDetail({ id }: { id: string }) {
             <h2 className="mb-4 font-bold text-ink-900">অবস্থা</h2>
             <OrderTimeline order={order} />
           </section>
+          {order.shipment ? (
+            <section className="rounded-2xl glass p-5 ">
+              <ShipmentTracker shipment={order.shipment} live={live} />
+            </section>
+          ) : null}
         </div>
 
         <aside className="space-y-4">

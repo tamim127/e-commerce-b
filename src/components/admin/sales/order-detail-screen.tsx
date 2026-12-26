@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast";
 import { useCan } from "../admin-context";
 import { ConfirmDialog } from "../confirm-dialog";
 import { PaymentActions } from "./payment-actions";
+import { ShipmentPanel } from "./shipment-panel";
 import { RequirePermission } from "../require-permission";
 import { Card, CheckboxField, DefinitionList, ErrorState, LoadingState, PageHeader, SelectField, StatusBadge, Table, Td, TextAreaField, TextField, Th } from "../ui";
 
@@ -228,6 +229,15 @@ function OrderDetail() {
 
         <div className="flex flex-col gap-5">
           {canWrite ? <StatusPanel order={order} path={path} onDone={reload} /> : null}
+          <ShipmentPanel
+            orderNumber={order.orderNumber}
+            orderStatus={order.status}
+            paymentMethod={order.paymentMethod}
+            paymentStatus={order.paymentStatus}
+            total={order.total}
+            canWrite={canWrite}
+            onOrderChanged={reload}
+          />
           {canRefund ? <RefundPanel order={order} path={path} onDone={reload} /> : null}
 
           <Card title="গ্রাহক">

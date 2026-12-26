@@ -23,6 +23,7 @@ import { UsersModule } from "./modules/users/users.module";
 import { OrdersModule } from "./modules/orders/orders.module";
 import { CommerceModule } from "./modules/catalog/commerce.module";
 import { JobsModule } from "./modules/jobs/jobs.module";
+import { CourierModule } from "./modules/courier/courier.module";
 
 /** Infrastructure (Agent 01). Do not edit from other modules. */
 const infrastructure = [
@@ -73,6 +74,7 @@ const features = [
   OrdersModule,
   CommerceModule,
   JobsModule,
+  CourierModule,
 ];
 
 @Module({

@@ -144,6 +144,30 @@ describe("orders", () => {
     expect(o.createdAt).toBe("2026-12-21T09:30:00Z");
     expect(o.timeline[0].at).toBe("2026-12-21T09:30:00Z");
   });
+  it("maps the courier parcel; unknown statuses fall back to UNKNOWN; absent stays absent", () => {
+    const o = mapTrackedOrder({
+      orderNumber: "KB-3",
+      status: "SHIPPED",
+      placedAt: "2026-12-21T09:30:00Z",
+      shipment: {
+        courier: "REDX",
+        courierName: "রেডএক্স (RedX)",
+        trackingId: "20A316MOG0DI",
+        sandbox: true,
+        status: "OUT_FOR_DELIVERY",
+        statusLabel: "ডেলিভারির জন্য বের হয়েছে",
+        updatedAt: "2026-12-25T10:00:00Z",
+        events: [
+          { status: null, label: "পার্সেলটি সফল ভাবে প্লেস করা হয়েছে", at: "2026-12-25T09:00:00Z" },
+          { status: "SOMETHING_NEW", label: "x", at: "2026-12-25T09:30:00Z" },
+        ],
+      },
+    });
+    expect(o.shipment).toMatchObject({ courier: "REDX", trackingId: "20A316MOG0DI", sandbox: true, status: "OUT_FOR_DELIVERY" });
+    expect(o.shipment?.events.map((e) => e.status)).toEqual([null, "UNKNOWN"]);
+    expect(mapTrackedOrder({ orderNumber: "KB-4", status: "CONFIRMED", shipment: null }).shipment).toBeNull();
+    expect("shipment" in mapTrackedOrder({ orderNumber: "KB-5", status: "CONFIRMED" })).toBe(false);
+  });
 });
 
 describe("cart, wishlist, quote", () => {

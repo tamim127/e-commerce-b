@@ -649,6 +649,7 @@ model Order {
   refunds           Refund[]
   couponRedemptions CouponRedemption[]
   reviews           Review[]
+  shipments         Shipment[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -1271,4 +1272,91 @@ model IdempotencyKey {
   @@index([expiresAt])
   @@index([userId])
   @@map("idempotency_keys")
+}
+
+// ───────────────────────────── Courier shipments ─────────────────────────────
+
+enum CourierCode {
+  REDX
+  STEADFAST
+}
+
+/// Courier-independent parcel status (couriers' own codes are kept in courierStatus).
+enum ShipmentStatus {
+  CREATED
+  PICKUP_PENDING
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  HOLD
+  DELIVERED
+  PARTIALLY_DELIVERED
+  RETURNING
+  RETURNED
+  CANCELLED
+  UNKNOWN
+}
+
+enum ShipmentEventSource {
+  CREATE
+  WEBHOOK
+  POLL
+  MANUAL
+}
+
+/// A parcel booked with a courier for an order. At most one active (isActive) shipment per order, enforced in CourierService under the order row lock.
+model Shipment {
+  id             String         @id @default(uuid()) @db.Uuid
+  orderId        String         @map("order_id") @db.Uuid
+  courier        CourierCode
+  /// True when booked against the courier's sandbox (test parcel, never picked up).
+  sandbox        Boolean        @default(false)
+  /// RedX tracking_id / Steadfast tracking_code.
+  trackingId     String         @map("tracking_id") @db.VarChar(64)
+  /// Steadfast consignment_id (null for RedX).
+  consignmentId  String?        @map("consignment_id") @db.VarChar(64)
+  status         ShipmentStatus @default(CREATED)
+  /// Courier's own status code, e.g. "delivery-in-progress".
+  courierStatus  String?        @map("courier_status") @db.VarChar(64)
+  codAmount      Decimal        @map("cod_amount") @db.Decimal(12, 2)
+  deliveryCharge Decimal?       @map("delivery_charge") @db.Decimal(12, 2)
+  deliveryAreaId Int?           @map("delivery_area_id")
+  deliveryArea   String?        @map("delivery_area") @db.VarChar(120)
+  weightGrams    Int            @map("weight_grams")
+  isActive       Boolean        @default(true) @map("is_active")
+  createdById    String?        @map("created_by_id") @db.Uuid
+  lastSyncedAt   DateTime?      @map("last_synced_at") @db.Timestamptz(3)
+  deliveredAt    DateTime?      @map("delivered_at") @db.Timestamptz(3)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order  Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  events ShipmentEvent[]
+
+  @@unique([orderId], map: "shipments_one_active_per_order", where: raw("is_active"))
+  /// Not unique: the RedX sandbox hands out the same tracking id for every parcel.
+  @@index([courier, trackingId])
+  @@index([orderId, createdAt])
+  @@index([isActive, lastSyncedAt])
+  @@map("shipments")
+}
+
+model ShipmentEvent {
+  id            String              @id @default(uuid()) @db.Uuid
+  shipmentId    String              @map("shipment_id") @db.Uuid
+  /// Null for a courier tracking message that carries no status code (RedX /parcel/track entries).
+  status        ShipmentStatus?
+  courierStatus String?             @map("courier_status") @db.VarChar(64)
+  messageEn     String?             @map("message_en") @db.VarChar(500)
+  messageBn     String?             @map("message_bn") @db.VarChar(500)
+  source        ShipmentEventSource
+  /// SHA-256 of courier status + message + time: the same update arriving by webhook and by polling is stored once.
+  dedupeKey     String              @map("dedupe_key") @db.VarChar(64)
+  occurredAt    DateTime            @map("occurred_at") @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([shipmentId, dedupeKey])
+  @@index([shipmentId, occurredAt])
+  @@map("shipment_events")
 }

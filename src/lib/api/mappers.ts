@@ -18,6 +18,8 @@ import type {
   ProductAttribute,
   ProductVariant,
   Review,
+  ShipmentInfo,
+  ShipmentStatus,
   VariantOptionDefinition,
 } from "@/types";
 import type {
@@ -37,6 +39,7 @@ import type {
   ReviewDto,
   SessionDto,
   SessionUserDto,
+  ShipmentDto,
   ShippingMethodDto,
   SiteContentDto,
   SuggestionsDto,
@@ -434,6 +437,37 @@ export function mapOrder(dto: OrderDto): Order {
     ...(dto.couponCode ? { couponCode: dto.couponCode } : {}),
     createdAt: dto.placedAt ?? dto.createdAt,
     timeline: mapTimeline(dto),
+    ...(dto.shipment !== undefined ? { shipment: mapShipment(dto.shipment) } : {}),
+  };
+}
+
+const SHIPMENT_STATUSES: readonly ShipmentStatus[] = [
+  "CREATED",
+  "PICKUP_PENDING",
+  "IN_TRANSIT",
+  "OUT_FOR_DELIVERY",
+  "HOLD",
+  "DELIVERED",
+  "PARTIALLY_DELIVERED",
+  "RETURNING",
+  "RETURNED",
+  "CANCELLED",
+  "UNKNOWN",
+];
+const shipmentStatus = (s: string | null | undefined): ShipmentStatus =>
+  (SHIPMENT_STATUSES as readonly string[]).includes(s ?? "") ? (s as ShipmentStatus) : "UNKNOWN";
+
+export function mapShipment(dto: ShipmentDto | null | undefined): ShipmentInfo | null {
+  if (!dto) return null;
+  return {
+    courier: dto.courier,
+    courierName: dto.courierName,
+    trackingId: dto.trackingId,
+    sandbox: Boolean(dto.sandbox),
+    status: shipmentStatus(dto.status),
+    statusLabel: dto.statusLabel,
+    updatedAt: dto.updatedAt,
+    events: (dto.events ?? []).map((e) => ({ status: e.status ? shipmentStatus(e.status) : null, label: e.label, at: e.at })),
   };
 }
 
@@ -459,6 +493,7 @@ export function mapTrackedOrder(dto: TrackedOrderDto): Order {
     total: toNumber(dto.total),
     createdAt: placed,
     timeline: mapTimeline({ ...dto, createdAt: placed }),
+    ...(dto.shipment !== undefined ? { shipment: mapShipment(dto.shipment) } : {}),
   };
 }
 

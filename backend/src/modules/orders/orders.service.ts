@@ -22,6 +22,7 @@ import { findAccessibleOrder, LOOKUP_PATTERN, orderNotFound } from "./order-acce
 import { INVOICE_SHOP_KEYS, shopFromSettings, toInvoiceView, type InvoiceShop, type InvoiceView } from "./order-invoice";
 import { lockOrder, transitionOrder } from "./order-transitions";
 import { orderInclude, toOrderView, toTrackingView, type OrderRow, type OrderView } from "./order-view";
+import { shipmentInclude } from "../courier/domain/shipment-view";
 import { ordersConfig, type OrdersConfig } from "./orders.config";
 
 /** Default for the `orderMaxOpenPerPhone` business setting (also the registry default). */
@@ -577,11 +578,44 @@ export class OrdersService {
         statusHistory: { orderBy: { createdAt: "asc" } },
         items: { select: { quantity: true } },
         addresses: { where: { type: "SHIPPING" }, select: { phone: true } },
+        shipments: { include: shipmentInclude, orderBy: { createdAt: "desc" } },
       },
     });
     const phones = row ? [row.customerPhone, ...row.addresses.map((a) => a.phone)] : [];
     if (!row || !phones.includes(phone)) throw notFound;
     return toTrackingView(row as unknown as OrderRow);
+  }
+
+  /**
+   * Live-update subscription check (RealtimeGateway): the same proof as public tracking (order number + phone), or the
+   * signed-in owner of the order. Returns the tracking view, or null when the caller may not follow this order.
+   */
+  async trackingForSubscriber(orderNumber: string, proof: { phone?: string; userId?: string }) {
+    const row = await this.trackingRow(orderNumber);
+    if (!row) return null;
+    const phones = [row.customerPhone, ...row.addresses.map((a) => a.phone)];
+    const ok = (proof.userId && row.userId === proof.userId) || (proof.phone && phones.includes(proof.phone));
+    return ok ? toTrackingView(row as unknown as OrderRow) : null;
+  }
+
+  /** Tracking view without an access check: only for pushing to sockets that already passed trackingForSubscriber. */
+  async trackingForInternal(orderNumber: string) {
+    const row = await this.trackingRow(orderNumber);
+    return row ? toTrackingView(row as unknown as OrderRow) : null;
+  }
+
+  private async trackingRow(orderNumber: string) {
+    const n = normalizeOrderNumber(orderNumber);
+    if (!LOOKUP_PATTERN.test(n)) return null;
+    return this.prisma.order.findUnique({
+      where: { orderNumber: n },
+      include: {
+        statusHistory: { orderBy: { createdAt: "asc" } },
+        items: { select: { quantity: true } },
+        addresses: { where: { type: "SHIPPING" }, select: { phone: true } },
+        shipments: { include: shipmentInclude, orderBy: { createdAt: "desc" } },
+      },
+    });
   }
 
   // ───────────── payments glue ─────────────

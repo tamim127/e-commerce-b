@@ -194,6 +194,16 @@ services:
       SSLCOMMERZ_STORE_PASSWORD: ${SSLCOMMERZ_STORE_PASSWORD:-}
       SSLCOMMERZ_SANDBOX: "true"
       SSLCOMMERZ_ALLOW_LIVE: "false"
+      # Couriers (owner instruction 2026-12-25): RedX SANDBOX only, hard-coded here like SSLCommerz. Steadfast is the
+      # owner's real, verified account with no sandbox, so booking is hard-coded OFF (status reads only). Tokens come
+      # from .env.live and are never printed. Empty = that courier shows as "not configured" in the admin panel.
+      REDX_SANDBOX: "true"
+      REDX_SANDBOX_TOKEN: ${REDX_SANDBOX_TOKEN:-}
+      REDX_WEBHOOK_TOKEN: ${REDX_WEBHOOK_TOKEN:-}
+      STEADFAST_API_KEY: ${STEADFAST_API_KEY:-}
+      STEADFAST_SECRET_KEY: ${STEADFAST_SECRET_KEY:-}
+      STEADFAST_CREATE_ENABLED: "false"
+      STEADFAST_WEBHOOK_TOKEN: ${STEADFAST_WEBHOOK_TOKEN:-}
     read_only: true
     tmpfs: ["/tmp"]
     volumes:

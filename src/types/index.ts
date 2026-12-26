@@ -195,6 +195,33 @@ export interface Order {
   couponCode?: string;
   createdAt: string;
   timeline: { status: OrderStatus; at: string; note: string }[];
+  /** Courier parcel (API mode only): null/absent before the shop books one. */
+  shipment?: ShipmentInfo | null;
+}
+
+export type ShipmentStatus =
+  | "CREATED"
+  | "PICKUP_PENDING"
+  | "IN_TRANSIT"
+  | "OUT_FOR_DELIVERY"
+  | "HOLD"
+  | "DELIVERED"
+  | "PARTIALLY_DELIVERED"
+  | "RETURNING"
+  | "RETURNED"
+  | "CANCELLED"
+  | "UNKNOWN";
+
+export interface ShipmentInfo {
+  courier: "REDX" | "STEADFAST" | (string & {});
+  courierName: string;
+  trackingId: string;
+  /** Booked on the courier test system (never picked up). */
+  sandbox: boolean;
+  status: ShipmentStatus;
+  statusLabel: string;
+  updatedAt: string;
+  events: { status: ShipmentStatus | null; label: string; at: string }[];
 }
 
 export type CouponType = "percent" | "fixed" | "delivery";

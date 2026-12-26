@@ -2,11 +2,13 @@ import { Inject, Injectable, Logger, type OnApplicationShutdown, type OnModuleIn
 import { randomUUID } from "node:crypto";
 import { RedisService } from "../../common/redis/redis.service";
 import { appConfig, type AppConfig } from "../../config/app.config";
+import { courierConfig, type CourierConfig } from "../courier/courier.config";
+import { CourierService } from "../courier/courier.service";
 import { OrdersService } from "../orders/orders.service";
 import { ordersConfig, type OrdersConfig } from "../orders/orders.config";
 import { RetentionService } from "./retention.service";
 
-export type JobName = "expire-unpaid" | "cod-auto-cancel" | "retention";
+export type JobName = "expire-unpaid" | "cod-auto-cancel" | "retention" | "courier-sync";
 
 const RETENTION_INTERVAL_MS = 6 * 3_600_000;
 
@@ -17,6 +19,7 @@ const RETENTION_INTERVAL_MS = 6 * 3_600_000;
  *
  * - expire-unpaid: cancels prepaid orders whose payment window passed (stock released), every ORDER_JOBS_INTERVAL_MINUTES.
  * - cod-auto-cancel: owner setting `codAutoCancelHours` (default OFF).
+ * - courier-sync: re-reads active courier parcels not updated within COURIER_SYNC_INTERVAL_MINUTES (webhook safety net).
  * - retention: purges expired sessions/tokens, idempotency keys, abandoned guest carts, old outbox rows, every 6 h.
  */
 @Injectable()
@@ -29,9 +32,11 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
   constructor(
     private readonly orders: OrdersService,
     private readonly retention: RetentionService,
+    private readonly courier: CourierService,
     private readonly redis: RedisService,
     @Inject(appConfig.KEY) private readonly app: AppConfig,
     @Inject(ordersConfig.KEY) private readonly ordersCfg: OrdersConfig,
+    @Inject(courierConfig.KEY) private readonly courierCfg: CourierConfig,
   ) {}
 
   onModuleInit(): void {
@@ -42,6 +47,8 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
     this.every("expire-unpaid", this.ordersCfg.jobsIntervalMs, 30_000);
     this.every("cod-auto-cancel", this.ordersCfg.jobsIntervalMs, 45_000);
     this.every("retention", RETENTION_INTERVAL_MS, 120_000);
+    // Half the staleness window, so a parcel is re-read at most ~1.5 intervals after its last update.
+    this.every("courier-sync", Math.max(60_000, Math.round(this.courierCfg.syncIntervalMs / 2)), 60_000);
     this.logger.log(
       `background jobs scheduled (orders every ${Math.round(this.ordersCfg.jobsIntervalMs / 60_000)} min, retention every 6 h)`,
     );
@@ -65,6 +72,8 @@ export class JobsService implements OnModuleInit, OnApplicationShutdown {
           return await this.orders.autoCancelUnconfirmedCod();
         case "retention":
           return await this.retention.run();
+        case "courier-sync":
+          return await this.courier.syncDue();
       }
     } finally {
       await this.release(name);

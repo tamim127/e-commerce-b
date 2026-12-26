@@ -2,6 +2,13 @@ import type { Prisma } from "../../generated/prisma/client";
 import { paisaToTaka, toPaisa } from "../checkout/domain/totals";
 import { isOrderCancellableByCustomer, ORDER_STATUS_LABELS_BN, type OrderStatusValue } from "./domain/order-state-machine";
 import { maskName } from "./domain/security";
+import {
+  currentShipment,
+  shipmentInclude,
+  toPublicShipmentView,
+  type PublicShipmentView,
+  type ShipmentRow,
+} from "../courier/domain/shipment-view";
 
 export const orderInclude = {
   items: { orderBy: { createdAt: "asc" as const } },
@@ -9,6 +16,7 @@ export const orderInclude = {
   statusHistory: { orderBy: { createdAt: "asc" as const } },
   payments: { orderBy: { createdAt: "desc" as const } },
   refunds: { orderBy: { createdAt: "asc" as const } },
+  shipments: { include: shipmentInclude, orderBy: { createdAt: "desc" as const } },
 } satisfies Prisma.OrderInclude;
 
 export type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
@@ -79,6 +87,8 @@ export interface OrderView {
   createdAt: string;
   timeline: Array<{ status: string; at: string; note: string | null }>;
   payment: PaymentView | null;
+  /** Courier parcel (active, else latest); null before booking. */
+  shipment: PublicShipmentView | null;
 }
 
 export interface AdminOrderView extends OrderView {
@@ -183,6 +193,7 @@ export function toOrderView(row: OrderRow): OrderView {
     createdAt: row.createdAt.toISOString(),
     timeline: row.statusHistory.map((h) => ({ status: h.toStatus, at: h.createdAt.toISOString(), note: h.note })),
     payment: row.payments[0] ? payment(row.payments[0]) : null,
+    shipment: shipmentFor(row.shipments),
   };
 }
 
@@ -227,7 +238,7 @@ export function toTrackingView(
     | "shippingMethodName"
     | "statusHistory"
     | "items"
-  >,
+  > & { shipments?: ShipmentRow[] },
 ) {
   const status = row.status as OrderStatusValue;
   return {
@@ -242,5 +253,12 @@ export function toTrackingView(
     /** Grand total in Taka (number); same value as OrderView.total. No line prices are exposed. */
     total: taka(row.grandTotal),
     timeline: row.statusHistory.map((h) => ({ status: h.toStatus, at: h.createdAt.toISOString(), note: h.note })),
+    shipment: shipmentFor(row.shipments ?? []),
   };
+}
+
+/** Courier parcel shown to the customer: the active one, else the latest (null before booking). */
+function shipmentFor(rows: readonly ShipmentRow[]): PublicShipmentView | null {
+  const s = currentShipment(rows);
+  return s ? toPublicShipmentView(s) : null;
 }

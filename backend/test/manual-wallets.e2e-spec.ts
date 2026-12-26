@@ -70,7 +70,10 @@ describe("manual wallet payments (e2e)", () => {
   const setSettings = (body: object) => admin.put(`${API}/admin/settings`).send(body);
   const methods = async () => {
     const res = await t.http().get(`${API}/payments/methods`).expect(200);
-    return Object.fromEntries(res.body.map((m: { method: string }) => [m.method, m])) as Record<string, any>;
+    return Object.fromEntries(res.body.map((m: { method: string }) => [m.method, m])) as Record<
+      string,
+      Record<string, unknown> & { advance?: { mode: string; wallets: Array<{ method: string }> }; manual?: { receiver: string } }
+    >;
   };
 
   beforeAll(async () => {
@@ -116,8 +119,8 @@ describe("manual wallet payments (e2e)", () => {
       );
       const after = await methods();
       expect(after.bkash).toMatchObject({ enabled: true, manual: { receiver: "01712345678", accountType: "personal" } });
-      expect(after.nagad.manual.receiver).toBe("01812345678");
-      expect(after.rocket.manual.receiver).toBe("017123456789");
+      expect(after.nagad.manual?.receiver).toBe("01812345678");
+      expect(after.rocket.manual?.receiver).toBe("017123456789");
       expect(Object.keys(after).slice(0, 4)).toEqual(["cod", "bkash", "nagad", "rocket"]);
 
       await setSettings({ walletNagadNumber: "" }).expect(200);
@@ -297,7 +300,7 @@ describe("manual wallet payments (e2e)", () => {
       await setSettings({ codAdvanceMode: "delivery" }).expect(200);
       const m = await methods();
       expect(m.cod.advance).toMatchObject({ mode: "delivery" });
-      expect(m.cod.advance.wallets.map((w: { method: string }) => w.method)).toEqual(["bkash", "nagad", "rocket"]);
+      expect(m.cod.advance?.wallets.map((w: { method: string }) => w.method)).toEqual(["bkash", "nagad", "rocket"]);
 
       const agent2 = await guestWith([{ productId: p.id, quantity: 1 }]);
       const missing = await place(agent2, orderBody()).expect(400);

@@ -61,6 +61,7 @@ export const PUBLIC_ROUTES = new Set<string>([
   "POST /orders/track",
   "GET /payments/methods",
   "POST /payments/initiate",
+  "POST /payments/proof",
   "POST /payments/webhooks/{provider}",
   "POST /courier/webhooks/redx",
   "POST /courier/webhooks/steadfast",

@@ -143,7 +143,11 @@ export function slugify(text: string): string {
 }
 
 /** Categories ordered as a tree with depth, for indented <select> options. */
-export function categoryOptions(categories: AdminCategory[], excludeId?: string): { value: string; label: string; depth: number }[] {
+export function categoryOptions(
+  categories: AdminCategory[],
+  excludeId?: string,
+  inactiveText = " (নিষ্ক্রিয়)",
+): { value: string; label: string; depth: number }[] {
   const byParent = new Map<string | null, AdminCategory[]>();
   for (const c of categories) {
     const key = c.parentId && categories.some((p) => p.id === c.parentId) ? c.parentId : null;
@@ -153,7 +157,7 @@ export function categoryOptions(categories: AdminCategory[], excludeId?: string)
   const walk = (parent: string | null, depth: number) => {
     for (const c of (byParent.get(parent) ?? []).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))) {
       if (c.id === excludeId) continue;
-      out.push({ value: c.id, label: `${"— ".repeat(depth)}${c.name}${c.isActive ? "" : " (নিষ্ক্রিয়)"}`, depth });
+      out.push({ value: c.id, label: `${"— ".repeat(depth)}${c.name}${c.isActive ? "" : inactiveText}`, depth });
       walk(c.id, depth + 1);
     }
   };

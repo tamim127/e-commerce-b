@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { loadProductsBySlugs } from "@/lib/api/features-a13.actions";
 import { toast } from "@/lib/toast";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 import { useRecentlyViewedStore } from "@/stores/recently-viewed-store";
 import type { Product } from "@/types";
@@ -25,6 +26,7 @@ interface RecentlyViewedProps {
  */
 export function RecentlyViewed({ excludeSlug, className }: RecentlyViewedProps) {
   const hydrated = useIsHydrated();
+  const { pick } = useLocale();
   const allSlugs = useRecentlyViewedStore((s) => s.slugs);
   const clear = useRecentlyViewedStore((s) => s.clear);
   const slugs = allSlugs.filter((slug) => slug !== excludeSlug);
@@ -55,17 +57,17 @@ export function RecentlyViewed({ excludeSlug, className }: RecentlyViewedProps) 
   function handleClear() {
     const previous = useRecentlyViewedStore.getState().slugs;
     clear();
-    toast("সম্প্রতি দেখা তালিকা মুছে ফেলা হয়েছে", {
-      action: { label: "ফিরিয়ে আনুন", onClick: () => useRecentlyViewedStore.setState({ slugs: previous }) },
+    toast(pick("সম্প্রতি দেখা তালিকা মুছে ফেলা হয়েছে", "Recently viewed list cleared"), {
+      action: { label: pick("ফিরিয়ে আনুন", "Undo"), onClick: () => useRecentlyViewedStore.setState({ slugs: previous }) },
     });
   }
 
   return (
     <section aria-labelledby="recently-viewed-title" data-testid="recently-viewed" className={cn("mt-14", className)}>
       <SectionHeading
-        eyebrow="সম্প্রতি দেখা"
-        title="আপনি সম্প্রতি যা দেখেছেন"
-        subtitle="শুধু এই ডিভাইসে সংরক্ষিত"
+        eyebrow={pick("সম্প্রতি দেখা", "Recently viewed")}
+        title={pick("আপনি সম্প্রতি যা দেখেছেন", "Products you looked at recently")}
+        subtitle={pick("শুধু এই ডিভাইসে সংরক্ষিত", "Saved on this device only")}
         action={
           <button
             type="button"
@@ -73,12 +75,12 @@ export function RecentlyViewed({ excludeSlug, className }: RecentlyViewedProps) 
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-ink-600 transition hover:bg-ink-100 hover:text-danger"
           >
             <Trash2 className="size-4" aria-hidden />
-            মুছে ফেলুন
+            {pick("মুছে ফেলুন", "Clear")}
           </button>
         }
       />
       <h2 id="recently-viewed-title" className="sr-only">
-        সম্প্রতি দেখা পণ্য
+        {pick("সম্প্রতি দেখা পণ্য", "Recently viewed products")}
       </h2>
       {loading && products.length === 0 ? (
         <div aria-busy="true">
@@ -88,7 +90,7 @@ export function RecentlyViewed({ excludeSlug, className }: RecentlyViewedProps) 
             ))}
           </ProductGrid>
           <span className="sr-only" role="status">
-            লোড হচ্ছে…
+            {pick("লোড হচ্ছে…", "Loading…")}
           </span>
         </div>
       ) : (

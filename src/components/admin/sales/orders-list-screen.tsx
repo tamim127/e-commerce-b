@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { count, dateTime, ORDER_STATUS, PAYMENT_PROVIDER, PAYMENT_STATUS, statusOf, taka } from "@/lib/admin/format";
+import { ORDER_STATUS, PAYMENT_PROVIDER, PAYMENT_STATUS } from "@/lib/admin/format";
 import { dhakaDayEndIso, dhakaDayStartIso, ORDER_STATUSES, PAYMENT_STATUSES, type AdminOrderListItem } from "@/lib/admin/sales-types";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
 import { useDebounced } from "@/lib/admin/use-debounced";
 import { riskFlagsOf } from "@/lib/admin/v2";
+import { useAdminI18n } from "../admin-i18n";
 import { RequirePermission } from "../require-permission";
 import { Card, FilterSelect, PageHeader, Pagination, QueryBoundary, SearchBox, StatusBadge, Table, Td, Th, Toolbar } from "../ui";
 
@@ -34,6 +35,7 @@ function OrdersList() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
+  const { pick, tx, count, taka, dateTime, status: badge } = useAdminI18n();
 
   const debouncedQ = useDebounced(q);
   const rangeInvalid = Boolean(from && to && from > to);
@@ -55,26 +57,37 @@ function OrdersList() {
 
   return (
     <>
-      <PageHeader title="অর্ডার" description={data ? `মোট ${count(data.total)}টি অর্ডার` : undefined} />
+      <PageHeader title={pick("অর্ডার", "Orders")} description={data ? pick(`মোট ${count(data.total)}টি অর্ডার`, `${count(data.total)} orders`) : undefined} />
       <Card>
         <Toolbar>
-          <SearchBox value={q} onChange={reset(setQ)} placeholder="অর্ডার নম্বর, নাম, ইমেইল বা ফোন" label="অর্ডার খুঁজুন" />
+          <SearchBox
+            value={q}
+            onChange={reset(setQ)}
+            placeholder={pick("অর্ডার নম্বর, নাম, ইমেইল বা ফোন", "Order number, name, email or phone")}
+            label={pick("অর্ডার খুঁজুন", "Search orders")}
+          />
           <FilterSelect
-            label="অবস্থা"
+            label={pick("অবস্থা", "Status")}
             value={status}
             onChange={reset(setStatus)}
-            options={[{ value: "", label: "সব" }, ...ORDER_STATUSES.map((s) => ({ value: s, label: statusOf(ORDER_STATUS, s).label }))]}
+            options={[{ value: "", label: pick("সব", "All") }, ...ORDER_STATUSES.map((s) => ({ value: s, label: tx(ORDER_STATUS[s]?.label ?? s) }))]}
           />
           <FilterSelect
-            label="পেমেন্ট"
+            label={pick("পেমেন্ট", "Payment")}
             value={paymentStatus}
             onChange={reset(setPaymentStatus)}
-            options={[{ value: "", label: "সব" }, ...PAYMENT_STATUSES.map((s) => ({ value: s, label: statusOf(PAYMENT_STATUS, s).label }))]}
+            options={[{ value: "", label: pick("সব", "All") }, ...PAYMENT_STATUSES.map((s) => ({ value: s, label: tx(PAYMENT_STATUS[s]?.label ?? s) }))]}
           />
           <div className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
-            <label htmlFor="orders-from">থেকে</label>
-            <input id="orders-from" type="date" value={from} onChange={(e) => reset(setFrom)(e.target.value)} className="rounded-lg border border-input bg-white px-2 py-1.5 text-sm" />
-            <label htmlFor="orders-to">পর্যন্ত</label>
+            <label htmlFor="orders-from">{pick("থেকে", "From")}</label>
+            <input
+              id="orders-from"
+              type="date"
+              value={from}
+              onChange={(e) => reset(setFrom)(e.target.value)}
+              className="rounded-lg border border-input bg-white px-2 py-1.5 text-sm"
+            />
+            <label htmlFor="orders-to">{pick("পর্যন্ত", "To")}</label>
             <input
               id="orders-to"
               type="date"
@@ -98,13 +111,13 @@ function OrdersList() {
                 setPage(1);
               }}
             >
-              ফিল্টার মুছুন
+              {pick("ফিল্টার মুছুন", "Clear filters")}
             </Button>
           ) : null}
         </Toolbar>
         {rangeInvalid ? (
           <p id="orders-range-error" role="alert" className="mb-3 text-xs text-rose-700">
-            শেষের তারিখ শুরুর তারিখের পরে হতে হবে।
+            {pick("শেষের তারিখ শুরুর তারিখের পরে হতে হবে।", "The end date must be after the start date.")}
           </p>
         ) : null}
 
@@ -113,20 +126,20 @@ function OrdersList() {
           error={error}
           empty={data ? data.items.length === 0 : undefined}
           onRetry={reload}
-          emptyTitle={filtered ? "এই ফিল্টারে কোনো অর্ডার নেই" : "এখনো কোনো অর্ডার আসেনি"}
+          emptyTitle={filtered ? pick("এই ফিল্টারে কোনো অর্ডার নেই", "No orders match this filter") : pick("এখনো কোনো অর্ডার আসেনি", "No orders yet")}
         >
           {data ? (
             <>
-              <Table label="অর্ডারের তালিকা">
+              <Table label={pick("অর্ডারের তালিকা", "Orders list")}>
                 <thead>
                   <tr>
-                    <Th>অর্ডার</Th>
-                    <Th>গ্রাহক</Th>
-                    <Th>তারিখ</Th>
-                    <Th>অবস্থা</Th>
-                    <Th>পেমেন্ট</Th>
-                    <Th className="text-right">পণ্য</Th>
-                    <Th className="text-right">মোট</Th>
+                    <Th>{pick("অর্ডার", "Order")}</Th>
+                    <Th>{pick("গ্রাহক", "Customer")}</Th>
+                    <Th>{pick("তারিখ", "Date")}</Th>
+                    <Th>{pick("অবস্থা", "Status")}</Th>
+                    <Th>{pick("পেমেন্ট", "Payment")}</Th>
+                    <Th className="text-right">{pick("পণ্য", "Items")}</Th>
+                    <Th className="text-right">{pick("মোট", "Total")}</Th>
                   </tr>
                 </thead>
                 <tbody aria-busy={loading || undefined}>
@@ -141,21 +154,21 @@ function OrdersList() {
                         <p className="font-medium">{o.customerName}</p>
                         <p className="text-xs text-ink-500">
                           {o.customerPhone}
-                          {o.isGuest ? " · অতিথি" : ""}
+                          {o.isGuest ? pick(" · অতিথি", " · Guest") : ""}
                         </p>
                         {riskFlagsOf(o).length > 0 ? (
                           <p className="mt-1">
-                            <StatusBadge tone="warning" label={`সতর্কতা: ${count(riskFlagsOf(o).length)}`} />
+                            <StatusBadge tone="warning" label={pick(`সতর্কতা: ${count(riskFlagsOf(o).length)}`, `Alerts: ${count(riskFlagsOf(o).length)}`)} />
                           </p>
                         ) : null}
                       </Td>
                       <Td className="whitespace-nowrap">{dateTime(o.placedAt)}</Td>
                       <Td>
-                        <StatusBadge {...statusOf(ORDER_STATUS, o.status)} />
+                        <StatusBadge {...badge(ORDER_STATUS, o.status)} />
                       </Td>
                       <Td>
-                        <StatusBadge {...statusOf(PAYMENT_STATUS, o.paymentStatus)} />
-                        <p className="mt-0.5 text-xs text-ink-500">{PAYMENT_PROVIDER[o.paymentProvider] ?? o.paymentProvider}</p>
+                        <StatusBadge {...badge(PAYMENT_STATUS, o.paymentStatus)} />
+                        <p className="mt-0.5 text-xs text-ink-500">{tx(PAYMENT_PROVIDER[o.paymentProvider] ?? o.paymentProvider)}</p>
                       </Td>
                       <Td className="text-right tabular-nums">{count(o.itemCount)}</Td>
                       <Td className="text-right tabular-nums">{taka(o.total)}</Td>

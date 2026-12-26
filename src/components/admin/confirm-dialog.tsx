@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/admin/use-api";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { InlineError } from "./ui";
 
 /**
@@ -16,7 +17,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "নিশ্চিত করুন",
+  confirmLabel,
   destructive = true,
   onConfirm,
   children,
@@ -32,6 +33,7 @@ export function ConfirmDialog({
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { pick } = useLocale();
 
   async function run() {
     setPending(true);
@@ -64,11 +66,11 @@ export function ConfirmDialog({
         <InlineError message={error} />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-            বাতিল
+            {pick("বাতিল", "Cancel")}
           </Button>
           <Button variant={destructive ? "destructive" : "default"} onClick={run} disabled={pending} aria-busy={pending}>
             {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            {confirmLabel}
+            {confirmLabel ?? pick("নিশ্চিত করুন", "Confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

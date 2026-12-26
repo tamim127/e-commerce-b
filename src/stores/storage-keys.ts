@@ -2,6 +2,7 @@
 export const STORAGE_KEYS = {
   auth: "kroybela-auth",
   cart: "kroybela-cart",
+  locale: "kroybela-locale",
   orders: "kroybela-orders",
   recentlyViewed: "kroybela-recently-viewed",
   wishlist: "kroybela-wishlist",

@@ -1,8 +1,8 @@
 "use client";
 
 import { useId } from "react";
-import { count, taka } from "@/lib/admin/format";
 import { toBengaliDigits } from "@/lib/format";
+import { useAdminI18n } from "./admin-i18n";
 
 export interface TrendPoint {
   date: string;
@@ -22,15 +22,18 @@ function niceMax(v: number): number {
   return step * mag;
 }
 
-const shortDate = (d: string) => toBengaliDigits(`${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`);
-
 /**
  * Dependency-free SVG chart: net revenue bars per Asia/Dhaka day (left scale) and an orders line (right scale). A visually hidden table carries the same data
  * for screen readers and keyboard users.
  */
 export function SalesChart({ points }: { points: TrendPoint[] }) {
   const titleId = useId();
-  const max = niceMax(Math.max(0, ...points.map((p) => p.revenue)));
+  const { pick, count, taka, locale } = useAdminI18n();
+  const shortDate = (d: string) => {
+    const label = `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`;
+    return locale === "en" ? label : toBengaliDigits(label);
+  };
+  const max =niceMax(Math.max(0, ...points.map((p) => p.revenue)));
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
   const slot = innerW / Math.max(1, points.length);
@@ -46,7 +49,7 @@ export function SalesChart({ points }: { points: TrendPoint[] }) {
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-labelledby={titleId}>
-        <title id={titleId}>দৈনিক নিট আয় ও অর্ডারের চার্ট</title>
+        <title id={titleId}>{pick("দৈনিক নিট আয় ও অর্ডারের চার্ট", "Daily net revenue and orders chart")}</title>
         {ticks.map((t) => {
           const y = PAD.top + innerH - (t / max) * innerH;
           return (
@@ -64,7 +67,7 @@ export function SalesChart({ points }: { points: TrendPoint[] }) {
           return (
             <g key={p.date}>
               <rect x={x} y={PAD.top + innerH - h} width={barW} height={Math.max(0, h)} rx={2} fill="var(--color-brand-500)">
-                <title>{`${shortDate(p.date)}: ${taka(p.revenue)}, ${count(p.orders)}টি অর্ডার`}</title>
+                <title>{pick(`${shortDate(p.date)}: ${taka(p.revenue)}, ${count(p.orders)}টি অর্ডার`, `${shortDate(p.date)}: ${taka(p.revenue)}, ${count(p.orders)} orders`)}</title>
               </rect>
               {i % labelEvery === 0 || i === points.length - 1 ? (
                 <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--color-ink-500)">
@@ -86,20 +89,20 @@ export function SalesChart({ points }: { points: TrendPoint[] }) {
       </svg>
       <div className="mt-2 flex flex-wrap gap-4 text-xs text-ink-600" aria-hidden>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-sm bg-brand-500" /> নিট আয় (বাম স্কেল)
+          <span className="size-3 rounded-sm bg-brand-500" /> {pick("নিট আয় (বাম স্কেল)", "Net revenue (left scale)")}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 bg-amber-600" /> অর্ডার (ডান স্কেল)
+          <span className="h-0.5 w-4 bg-amber-600" /> {pick("অর্ডার (ডান স্কেল)", "Orders (right scale)")}
         </span>
       </div>
       <figcaption className="sr-only">
         <table>
-          <caption>দৈনিক অর্ডার ও নিট আয়</caption>
+          <caption>{pick("দৈনিক অর্ডার ও নিট আয়", "Daily orders and net revenue")}</caption>
           <thead>
             <tr>
-              <th scope="col">তারিখ</th>
-              <th scope="col">অর্ডার</th>
-              <th scope="col">নিট আয়</th>
+              <th scope="col">{pick("তারিখ", "Date")}</th>
+              <th scope="col">{pick("অর্ডার", "Orders")}</th>
+              <th scope="col">{pick("নিট আয়", "Net revenue")}</th>
             </tr>
           </thead>
           <tbody>

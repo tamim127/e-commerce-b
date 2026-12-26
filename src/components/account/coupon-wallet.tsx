@@ -11,10 +11,11 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 import { isAbortError } from "@/lib/api/client";
 import { couponWalletApi, type WalletCoupon } from "@/lib/api/features-a08";
-import { formatDateBn } from "@/lib/date";
-import { formatPrice } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { errorMessage } from "@/services/backend.service";
+import { useLocale } from "@/lib/i18n/use-locale";
+import type { Locale } from "@/stores/locale-store";
+import { countText, dateText, priceText } from "./locale-format";
 
 type ViewState =
   | { status: "loading" }
@@ -22,15 +23,16 @@ type ViewState =
   | { status: "error"; message: string }
   | { status: "ready"; coupons: WalletCoupon[] };
 
-function offerText(c: WalletCoupon): string {
-  if (c.type === "percent") return `${c.value}% ছাড়`;
-  if (c.type === "fixed") return `${formatPrice(c.value)} ছাড়`;
-  if (c.type === "free_shipping") return "ফ্রি ডেলিভারি";
+function offerText(c: WalletCoupon, locale: Locale): string {
+  if (c.type === "percent") return locale === "en" ? `${countText(c.value, "en")}% off` : `${c.value}% ছাড়`;
+  if (c.type === "fixed") return locale === "en" ? `${priceText(c.value, "en")} off` : `${priceText(c.value, "bn")} ছাড়`;
+  if (c.type === "free_shipping") return locale === "en" ? "Free delivery" : "ফ্রি ডেলিভারি";
   return c.title;
 }
 
 /** Feature #15: the coupons the customer can use, applicable ones first. The best one is applied at checkout. */
 export function CouponWallet() {
+  const { locale, pick } = useLocale();
   const ready = useAuthReady();
   const [state, setState] = useState<ViewState>({ status: "loading" });
 
@@ -58,8 +60,8 @@ export function CouponWallet() {
   if (state.status === "unavailable") {
     return (
       <EmptyState
-        title="কুপন তালিকা এখন দেখানো যাচ্ছে না"
-        description="সুবিধাটি এখনো চালু হয়নি বা সাময়িকভাবে বন্ধ আছে। কার্টে কুপন কোড লিখেও ছাড় নিতে পারেন।"
+        title={pick("কুপন তালিকা এখন দেখানো যাচ্ছে না", "Coupon list is unavailable right now")}
+        description={pick("সুবিধাটি এখনো চালু হয়নি বা সাময়িকভাবে বন্ধ আছে। কার্টে কুপন কোড লিখেও ছাড় নিতে পারেন।", "This feature is not live yet or is paused for now. You can still enter a coupon code in your cart to get a discount.")}
       />
     );
   }
@@ -67,11 +69,11 @@ export function CouponWallet() {
     return (
       <EmptyState
         icon={Ticket}
-        title="এখন কোনো কুপন নেই"
-        description="নতুন অফার পেলে এখানে দেখা যাবে।"
+        title={pick("এখন কোনো কুপন নেই", "No coupons right now")}
+        description={pick("নতুন অফার পেলে এখানে দেখা যাবে।", "New offers will appear here.")}
         action={
           <Button render={<Link href="/categories" />} variant="outline">
-            কেনাকাটা করুন
+            {pick("কেনাকাটা করুন", "Shop now")}
           </Button>
         }
       />
@@ -81,8 +83,8 @@ export function CouponWallet() {
   return (
     <div className="space-y-4">
       <SectionHeading
-        title="আমার কুপন"
-        subtitle="আপনার বর্তমান কার্ট অনুযায়ী প্রযোজ্য কুপন আগে দেখানো হয়েছে।"
+        title={pick("আমার কুপন", "My coupons")}
+        subtitle={pick("আপনার বর্তমান কার্ট অনুযায়ী প্রযোজ্য কুপন আগে দেখানো হয়েছে।", "Coupons that apply to your current cart are shown first.")}
       />
       <ul className="grid gap-4 sm:grid-cols-2">
         {state.coupons.map((coupon) => (
@@ -96,7 +98,7 @@ export function CouponWallet() {
                   {coupon.code}
                 </p>
                 <p className="text-sm font-semibold text-ink-900">
-                  {offerText(coupon)}
+                  {offerText(coupon, locale)}
                 </p>
                 <p className="text-xs text-ink-600">{coupon.title}</p>
               </div>
@@ -105,23 +107,23 @@ export function CouponWallet() {
                 size="sm"
                 onClick={() => {
                   void navigator.clipboard?.writeText(coupon.code).then(
-                    () => toast(`কপি হয়েছে: ${coupon.code}`),
-                    () => toast.error("কপি করা যায়নি"),
+                    () => toast(pick(`কপি হয়েছে: ${coupon.code}`, `Copied: ${coupon.code}`)),
+                    () => toast.error(pick("কপি করা যায়নি", "Could not copy")),
                   );
                 }}
               >
-                কপি
+                {pick("কপি", "Copy")}
               </Button>
             </div>
             <dl className="mt-3 space-y-1 text-xs text-ink-600">
               {coupon.minSubtotal ? (
-                <div>ন্যূনতম কেনাকাটা: {formatPrice(coupon.minSubtotal)}</div>
+                <div>{pick("ন্যূনতম কেনাকাটা: ", "Minimum spend: ")}{priceText(coupon.minSubtotal, locale)}</div>
               ) : null}
               {coupon.maxDiscount ? (
-                <div>সর্বোচ্চ ছাড়: {formatPrice(coupon.maxDiscount)}</div>
+                <div>{pick("সর্বোচ্চ ছাড়: ", "Maximum discount: ")}{priceText(coupon.maxDiscount, locale)}</div>
               ) : null}
               {coupon.endsAt ? (
-                <div>মেয়াদ: {formatDateBn(coupon.endsAt)} পর্যন্ত</div>
+                <div>{pick(`মেয়াদ: ${dateText(coupon.endsAt, "bn")} পর্যন্ত`, `Valid until ${dateText(coupon.endsAt, "en")}`)}</div>
               ) : null}
             </dl>
             <p
@@ -129,9 +131,9 @@ export function CouponWallet() {
             >
               {coupon.applicable
                 ? coupon.estimatedDiscount > 0
-                  ? `এই কার্টে ছাড় হবে ${formatPrice(coupon.estimatedDiscount)}`
-                  : "এই কার্টে প্রযোজ্য"
-                : (coupon.reason ?? "এই কার্টে প্রযোজ্য নয়")}
+                  ? pick(`এই কার্টে ছাড় হবে ${priceText(coupon.estimatedDiscount, "bn")}`, `Discount on this cart: ${priceText(coupon.estimatedDiscount, "en")}`)
+                  : pick("এই কার্টে প্রযোজ্য", "Applies to this cart")
+                : (coupon.reason ?? pick("এই কার্টে প্রযোজ্য নয়", "Does not apply to this cart"))}
             </p>
           </li>
         ))}

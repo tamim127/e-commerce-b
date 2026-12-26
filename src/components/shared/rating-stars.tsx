@@ -1,6 +1,9 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { formatCount, toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { localCount, localDigits } from "./locale-digits";
 
 interface RatingStarsProps {
   rating: number;
@@ -23,6 +26,7 @@ export function ratingFillVars(rating: number): CSSProperties {
  * ~30 fewer DOM nodes per rating (product grids render dozens of these).
  */
 export function RatingStars({ rating, reviewsCount, size = "sm", className }: RatingStarsProps) {
+  const { locale, pick } = useLocale();
   const clamped = Math.max(0, Math.min(5, rating));
 
   return (
@@ -31,10 +35,13 @@ export function RatingStars({ rating, reviewsCount, size = "sm", className }: Ra
         className={cn("rating-stars", size === "md" && "rating-stars-md")}
         style={ratingFillVars(rating)}
         role="img"
-        aria-label={`৫ এর মধ্যে ${toBengaliDigits(clamped.toFixed(1))} রেটিং`}
+        aria-label={pick(
+          `৫ এর মধ্যে ${localDigits(clamped.toFixed(1), locale)} রেটিং`,
+          `${localDigits(clamped.toFixed(1), locale)} out of 5 rating`,
+        )}
       />
       {reviewsCount !== undefined ? (
-        <span className="text-xs text-ink-500">({formatCount(reviewsCount)})</span>
+        <span className="text-xs text-ink-500">({localCount(reviewsCount, locale)})</span>
       ) : null}
     </div>
   );

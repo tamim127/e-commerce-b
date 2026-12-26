@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { localDigits } from "./locale-digits";
+import type { Bilingual } from "./localized-text";
 import { cn } from "@/lib/utils";
 
 export interface FlipCountdownProps {
@@ -10,9 +12,9 @@ export interface FlipCountdownProps {
   /** Called once when the countdown reaches zero (e.g. hide the deal or refetch). */
   onExpire?: () => void;
   /** Visible label before the digits, e.g. "অফার শেষ হতে বাকি". Also used in the accessible name. */
-  label?: string;
+  label?: string | Bilingual;
   /** Accessible name only (no visible label), for layouts that show their own heading above the digits. */
-  accessibleLabel?: string;
+  accessibleLabel?: string | Bilingual;
   /** "auto" shows the day unit only while at least one day is left. */
   showDays?: boolean | "auto";
   size?: "sm" | "md" | "lg";
@@ -35,7 +37,12 @@ export function remainingParts(endsAt: number, now: number): Parts {
   return { days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600), minutes: Math.floor((s % 3600) / 60), seconds: s % 60, total };
 }
 
-const UNIT_LABELS = { days: "দিন", hours: "ঘণ্টা", minutes: "মিনিট", seconds: "সেকেন্ড" } as const;
+const UNIT_LABELS = {
+  days: { bn: "দিন", en: "Days" },
+  hours: { bn: "ঘণ্টা", en: "Hours" },
+  minutes: { bn: "মিনিট", en: "Minutes" },
+  seconds: { bn: "সেকেন্ড", en: "Seconds" },
+} as const;
 
 const SIZE = {
   sm: { box: "h-7 w-5 text-sm", colon: "text-sm pt-1", unit: "text-[10px]", gap: "gap-0.5" },
@@ -50,7 +57,10 @@ const SIZE = {
  * Accessible name: `label` + remaining time, updated once a minute (not every second) to avoid chatter.
  */
 export function FlipCountdown({ endsAt, onExpire, label, accessibleLabel, showDays = "auto", size = "md", tone = "light", className }: FlipCountdownProps) {
-  const name = label || accessibleLabel;
+  const { locale, pick } = useLocale();
+  const text = (value: string | Bilingual | undefined) => (typeof value === "string" || value === undefined ? value : pick(value.bn, value.en));
+  const labelText = text(label);
+  const name = labelText || text(accessibleLabel);
   const end = typeof endsAt === "number" ? endsAt : new Date(endsAt).getTime();
   const [now, setNow] = useState<number | null>(null);
   const expiredRef = useRef(false);
@@ -85,14 +95,16 @@ export function FlipCountdown({ endsAt, onExpire, label, accessibleLabel, showDa
   const units = (withDays ? ["days", "hours", "minutes", "seconds"] : ["hours", "minutes", "seconds"]) as (keyof typeof UNIT_LABELS)[];
   const sz = SIZE[size];
   const spoken = parts
-    ? `${name ? `${name}: ` : ""}${withDays ? `${toBengaliDigits(parts.days)} দিন ` : ""}${toBengaliDigits(parts.hours)} ঘণ্টা ${toBengaliDigits(parts.minutes)} মিনিট`
+    ? `${name ? `${name}: ` : ""}${
+        withDays ? `${localDigits(parts.days, locale)} ${pick("দিন", "days")} ` : ""
+      }${localDigits(parts.hours, locale)} ${pick("ঘণ্টা", "hours")} ${localDigits(parts.minutes, locale)} ${pick("মিনিট", "minutes")}`
     : name ?? "";
   // Announce at minute granularity only.
   const spokenKey = parts ? Math.floor(parts.total / 60000) : -1;
 
   return (
     <div className={cn("inline-flex items-center gap-2", className)} data-testid="flip-countdown">
-      {label ? <span className={cn("text-sm font-medium", tone === "dark" ? "text-white/90" : "text-ink-700")}>{label}</span> : null}
+      {labelText ? <span className={cn("text-sm font-medium", tone === "dark" ? "text-white/90" : "text-ink-700")}>{labelText}</span> : null}
       <div role="timer" aria-label={spoken} data-minute={spokenKey} className={cn("flex items-start", sz.gap)}>
         {units.map((unit, index) => (
           <div key={unit} className={cn("flex items-start", sz.gap)}>
@@ -103,12 +115,12 @@ export function FlipCountdown({ endsAt, onExpire, label, accessibleLabel, showDa
             ) : null}
             <div className="flex flex-col items-center">
               <div className={cn("flex", sz.gap)} aria-hidden>
-                {pad(parts?.[unit]).map((digit, i) => (
+                {pad(parts?.[unit], locale).map((digit, i) => (
                   <FlipDigit key={i} digit={digit} placeholder={parts === null} className={sz.box} tone={tone} />
                 ))}
               </div>
               <span aria-hidden className={cn("mt-0.5", sz.unit, tone === "dark" ? "text-white/80" : "text-ink-500")}>
-                {UNIT_LABELS[unit]}
+                {pick(UNIT_LABELS[unit].bn, UNIT_LABELS[unit].en)}
               </span>
             </div>
           </div>
@@ -118,8 +130,8 @@ export function FlipCountdown({ endsAt, onExpire, label, accessibleLabel, showDa
   );
 }
 
-function pad(value: number | undefined): string[] {
-  return toBengaliDigits(String(value ?? 0).padStart(2, "0")).split("");
+function pad(value: number | undefined, locale: "bn" | "en"): string[] {
+  return localDigits(String(value ?? 0).padStart(2, "0"), locale).split("");
 }
 
 function FlipDigit({ digit, placeholder, className, tone }: { digit: string; placeholder: boolean; className: string; tone: "light" | "dark" }) {

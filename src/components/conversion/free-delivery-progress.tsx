@@ -2,6 +2,7 @@
 
 import { PartyPopper, Truck } from "lucide-react";
 import { formatPrice, toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { freeDeliveryProgress } from "@/lib/conversion/free-delivery";
 import { festivalStyle } from "@/lib/conversion/festival";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,9 @@ import { useFeatureSettings } from "./use-feature-settings";
 export function FreeDeliveryProgress({ subtotal, className }: { subtotal: number; className?: string }) {
   const { settings, ready } = useFeatureSettings();
   const progress = freeDeliveryProgress(subtotal, settings.freeDeliveryThreshold);
+  const { locale, pick } = useLocale();
+  const money = (amount: number) => formatPrice(amount, { bengaliDigits: locale === "en" ? false : undefined });
+  const num = (n: number) => (locale === "en" ? String(n) : toBengaliDigits(n));
 
   if (!ready) return <div className={cn("h-[4.25rem] rounded-xl bg-ink-50", className)} aria-hidden />;
   if (progress.state === "off" || progress.state === "empty") return null;
@@ -36,22 +40,27 @@ export function FreeDeliveryProgress({ subtotal, className }: { subtotal: number
         )}
         {unlocked ? (
           <span>
-            <strong className="font-semibold">অভিনন্দন!</strong> আপনার অর্ডারে <strong className="font-semibold text-brand-700">ফ্রি ডেলিভারি</strong> প্রযোজ্য।
+            <strong className="font-semibold">{pick("অভিনন্দন!", "Congratulations!")}</strong> {pick("আপনার অর্ডারে", "Your order qualifies for")}{" "}
+            <strong className="font-semibold text-brand-700">{pick("ফ্রি ডেলিভারি", "free delivery")}</strong> {pick("প্রযোজ্য।", "")}
           </span>
         ) : (
           <span>
-            আর <strong className="font-bold text-promo-700">{formatPrice(progress.remaining)}</strong> কিনলেই{" "}
-            <strong className="font-semibold">ফ্রি ডেলিভারি</strong>
+            {pick("আর", "Spend")} <strong className="font-bold text-promo-700">{money(progress.remaining)}</strong> {pick("কিনলেই", "more for")}{" "}
+            <strong className="font-semibold">{pick("ফ্রি ডেলিভারি", "free delivery")}</strong>
           </span>
         )}
       </p>
       <div
         role="progressbar"
-        aria-label="ফ্রি ডেলিভারির অগ্রগতি"
+        aria-label={pick("ফ্রি ডেলিভারির অগ্রগতি", "Free delivery progress")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress.percent}
-        aria-valuetext={unlocked ? "ফ্রি ডেলিভারি পাওয়া গেছে" : `${formatPrice(progress.threshold)} এর মধ্যে ${toBengaliDigits(progress.percent)}% পূর্ণ`}
+        aria-valuetext={
+          unlocked
+            ? pick("ফ্রি ডেলিভারি পাওয়া গেছে", "Free delivery unlocked")
+            : pick(`${money(progress.threshold)} এর মধ্যে ${num(progress.percent)}% পূর্ণ`, `${num(progress.percent)}% of the way to ${money(progress.threshold)}`)
+        }
         className="mt-2 h-2 overflow-hidden rounded-full bg-white/80 ring-1 ring-black/5"
       >
         <div

@@ -6,11 +6,12 @@ import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api/client";
-import { count, dateOnly, dateTime, ORDER_STATUS, PAYMENT_STATUS, statusOf, taka, USER_STATUS } from "@/lib/admin/format";
+import { ORDER_STATUS, PAYMENT_STATUS, USER_STATUS } from "@/lib/admin/format";
 import type { CustomerDetail, CustomerListItem } from "@/lib/admin/sales-types";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
 import { useDebounced } from "@/lib/admin/use-debounced";
 import { toast } from "@/lib/toast";
+import { useAdminI18n } from "../admin-i18n";
 import { useCan } from "../admin-context";
 import { ConfirmDialog } from "../confirm-dialog";
 import { RequirePermission } from "../require-permission";
@@ -51,10 +52,14 @@ function CustomersList() {
   const debouncedQ = useDebounced(q);
   const { data, error, loading, reload } = useApiQuery<Page<CustomerListItem>>("/admin/customers", { q: debouncedQ.trim(), status, sort, page, pageSize: 20 });
   const filtered = Boolean(q || status);
+  const { pick, count, dateOnly, dateTime, status: badge } = useAdminI18n();
 
   return (
     <>
-      <PageHeader title="গ্রাহক" description={data ? `মোট ${count(data.total)} জন` : undefined} />
+      <PageHeader
+        title={pick("গ্রাহক", "Customers")}
+        description={data ? pick(`মোট ${count(data.total)} জন`, `${count(data.total)} customers`) : undefined}
+      />
       <Card>
         <Toolbar>
           <SearchBox
@@ -63,31 +68,31 @@ function CustomersList() {
               setQ(v);
               setPage(1);
             }}
-            placeholder="নাম, ইমেইল বা ফোন"
-            label="গ্রাহক খুঁজুন"
+            placeholder={pick("নাম, ইমেইল বা ফোন", "Name, email or phone")}
+            label={pick("গ্রাহক খুঁজুন", "Search customers")}
           />
           <FilterSelect
-            label="অবস্থা"
+            label={pick("অবস্থা", "Status")}
             value={status}
             onChange={(v) => {
               setStatus(v);
               setPage(1);
             }}
             options={[
-              { value: "", label: "সব" },
-              { value: "ACTIVE", label: "সক্রিয়" },
-              { value: "SUSPENDED", label: "স্থগিত" },
+              { value: "", label: pick("সব", "All") },
+              { value: "ACTIVE", label: pick("সক্রিয়", "Active") },
+              { value: "SUSPENDED", label: pick("স্থগিত", "Suspended") },
             ]}
           />
           <FilterSelect
-            label="সাজান"
+            label={pick("সাজান", "Sort")}
             value={sort}
             onChange={setSort}
             options={[
-              { value: "-createdAt", label: "নতুন আগে" },
-              { value: "createdAt", label: "পুরনো আগে" },
-              { value: "fullName", label: "নাম (ক-হ)" },
-              { value: "email", label: "ইমেইল" },
+              { value: "-createdAt", label: pick("নতুন আগে", "Newest first") },
+              { value: "createdAt", label: pick("পুরনো আগে", "Oldest first") },
+              { value: "fullName", label: pick("নাম (ক-হ)", "Name (A–Z)") },
+              { value: "email", label: pick("ইমেইল", "Email") },
             ]}
           />
         </Toolbar>
@@ -96,19 +101,23 @@ function CustomersList() {
           error={error}
           empty={data ? data.items.length === 0 : undefined}
           onRetry={reload}
-          emptyTitle={filtered ? "এই ফিল্টারে কোনো গ্রাহক নেই" : "এখনো কোনো গ্রাহক নিবন্ধন করেননি"}
+          emptyTitle={
+            filtered
+              ? pick("এই ফিল্টারে কোনো গ্রাহক নেই", "No customers match this filter")
+              : pick("এখনো কোনো গ্রাহক নিবন্ধন করেননি", "No customers have registered yet")
+          }
         >
           {data ? (
             <>
-              <Table label="গ্রাহকের তালিকা">
+              <Table label={pick("গ্রাহকের তালিকা", "Customers list")}>
                 <thead>
                   <tr>
-                    <Th>নাম</Th>
-                    <Th>যোগাযোগ</Th>
-                    <Th>অবস্থা</Th>
-                    <Th className="text-right">অর্ডার</Th>
-                    <Th>নিবন্ধন</Th>
-                    <Th>সর্বশেষ লগইন</Th>
+                    <Th>{pick("নাম", "Name")}</Th>
+                    <Th>{pick("যোগাযোগ", "Contact")}</Th>
+                    <Th>{pick("অবস্থা", "Status")}</Th>
+                    <Th className="text-right">{pick("অর্ডার", "Orders")}</Th>
+                    <Th>{pick("নিবন্ধন", "Registered")}</Th>
+                    <Th>{pick("সর্বশেষ লগইন", "Last login")}</Th>
                   </tr>
                 </thead>
                 <tbody aria-busy={loading || undefined}>
@@ -123,11 +132,11 @@ function CustomersList() {
                         <p>{c.email}</p>
                         <p className="text-xs text-ink-500">
                           {c.phone ?? "—"}
-                          {c.emailVerified ? "" : " · ইমেইল যাচাই হয়নি"}
+                          {c.emailVerified ? "" : pick(" · ইমেইল যাচাই হয়নি", " · email not verified")}
                         </p>
                       </Td>
                       <Td>
-                        <StatusBadge {...statusOf(USER_STATUS, c.status)} />
+                        <StatusBadge {...badge(USER_STATUS, c.status)} />
                       </Td>
                       <Td className="text-right tabular-nums">{count(c.orderCount)}</Td>
                       <Td className="whitespace-nowrap">{dateOnly(c.createdAt)}</Td>
@@ -162,10 +171,11 @@ function CustomerDetailView() {
   const canOrders = useCan("orders:read");
   const [confirm, setConfirm] = useState(false);
   const [reason, setReason] = useState("");
+  const { pick, count, taka, dateTime, status: badge } = useAdminI18n();
 
   const back = (
     <Link href="/admin/customers" className="mb-3 inline-flex items-center gap-1 text-sm text-ink-600 hover:text-ink-900">
-      <ArrowLeft className="size-4" aria-hidden /> সব গ্রাহক
+      <ArrowLeft className="size-4" aria-hidden /> {pick("সব গ্রাহক", "All customers")}
     </Link>
   );
   if (error) {
@@ -188,39 +198,42 @@ function CustomerDetailView() {
       {back}
       <PageHeader
         title={c.fullName}
-        description={<StatusBadge {...statusOf(USER_STATUS, c.status)} />}
+        description={<StatusBadge {...badge(USER_STATUS, c.status)} />}
         actions={
           canWrite && (c.status === "ACTIVE" || c.status === "SUSPENDED") ? (
             <Button variant={suspending ? "destructive" : "default"} onClick={() => setConfirm(true)}>
-              {suspending ? "অ্যাকাউন্ট স্থগিত করুন" : "অ্যাকাউন্ট সক্রিয় করুন"}
+              {suspending ? pick("অ্যাকাউন্ট স্থগিত করুন", "Suspend account") : pick("অ্যাকাউন্ট সক্রিয় করুন", "Activate account")}
             </Button>
           ) : null
         }
       />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5">
-          <Card title="তথ্য">
+          <Card title={pick("তথ্য", "Details")}>
             <DefinitionList
               items={[
-                { label: "ইমেইল", value: `${c.email}${c.emailVerified ? " (যাচাইকৃত)" : " (যাচাই হয়নি)"}` },
-                { label: "ফোন", value: c.phone ?? "—" },
-                { label: "রোল", value: c.roles.join(", ") || "—" },
-                { label: "মোট অর্ডার", value: count(c.orderCount) },
-                { label: "নিবন্ধন", value: dateTime(c.createdAt) },
-                { label: "সর্বশেষ লগইন", value: dateTime(c.lastLoginAt) },
+                {
+                  label: pick("ইমেইল", "Email"),
+                  value: `${c.email}${c.emailVerified ? pick(" (যাচাইকৃত)", " (verified)") : pick(" (যাচাই হয়নি)", " (not verified)")}`,
+                },
+                { label: pick("ফোন", "Phone"), value: c.phone ?? "—" },
+                { label: pick("রোল", "Role"), value: c.roles.join(", ") || "—" },
+                { label: pick("মোট অর্ডার", "Total orders"), value: count(c.orderCount) },
+                { label: pick("নিবন্ধন", "Registered"), value: dateTime(c.createdAt) },
+                { label: pick("সর্বশেষ লগইন", "Last login"), value: dateTime(c.lastLoginAt) },
               ]}
             />
           </Card>
-          <Card title="ঠিকানা">
+          <Card title={pick("ঠিকানা", "Addresses")}>
             {c.addresses.length === 0 ? (
-              <p className="text-sm text-ink-500">কোনো ঠিকানা সংরক্ষিত নেই।</p>
+              <p className="text-sm text-ink-500">{pick("কোনো ঠিকানা সংরক্ষিত নেই।", "No saved addresses.")}</p>
             ) : (
               <ul className="flex flex-col gap-3 text-sm">
                 {c.addresses.map((a) => (
                   <li key={a.id} className="rounded-lg border border-border p-3">
                     <p className="font-medium">
                       {a.label}
-                      {a.isDefault ? <span className="ml-2 text-xs text-brand-700">ডিফল্ট</span> : null}
+                      {a.isDefault ? <span className="ml-2 text-xs text-brand-700">{pick("ডিফল্ট", "Default")}</span> : null}
                     </p>
                     <p className="text-ink-700">
                       {a.fullName}, {a.phone}
@@ -232,18 +245,18 @@ function CustomerDetailView() {
             )}
           </Card>
         </div>
-        <Card title="অর্ডারের ইতিহাস" className="lg:col-span-2">
+        <Card title={pick("অর্ডারের ইতিহাস", "Order history")} className="lg:col-span-2">
           {c.recentOrders.length === 0 ? (
-            <EmptyState title="এই গ্রাহকের কোনো অর্ডার নেই" />
+            <EmptyState title={pick("এই গ্রাহকের কোনো অর্ডার নেই", "This customer has no orders")} />
           ) : (
-            <Table label="গ্রাহকের অর্ডার">
+            <Table label={pick("গ্রাহকের অর্ডার", "Customer orders")}>
               <thead>
                 <tr>
-                  <Th>অর্ডার</Th>
-                  <Th>তারিখ</Th>
-                  <Th>অবস্থা</Th>
-                  <Th>পেমেন্ট</Th>
-                  <Th className="text-right">মোট</Th>
+                  <Th>{pick("অর্ডার", "Order")}</Th>
+                  <Th>{pick("তারিখ", "Date")}</Th>
+                  <Th>{pick("অবস্থা", "Status")}</Th>
+                  <Th>{pick("পেমেন্ট", "Payment")}</Th>
+                  <Th className="text-right">{pick("মোট", "Total")}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -260,10 +273,10 @@ function CustomerDetailView() {
                     </Td>
                     <Td className="whitespace-nowrap">{dateTime(o.createdAt)}</Td>
                     <Td>
-                      <StatusBadge {...statusOf(ORDER_STATUS, o.status)} />
+                      <StatusBadge {...badge(ORDER_STATUS, o.status)} />
                     </Td>
                     <Td>
-                      <StatusBadge {...statusOf(PAYMENT_STATUS, o.paymentStatus)} />
+                      <StatusBadge {...badge(PAYMENT_STATUS, o.paymentStatus)} />
                     </Td>
                     <Td className="text-right tabular-nums">{taka(o.grandTotal)}</Td>
                   </tr>
@@ -274,7 +287,7 @@ function CustomerDetailView() {
           {c.orderCount > c.recentOrders.length && canOrders ? (
             <p className="mt-3 text-sm">
               <Link href={`/admin/orders?q=${encodeURIComponent(c.email)}`} className="text-brand-700 hover:underline">
-                সব {count(c.orderCount)}টি অর্ডার দেখুন
+                {pick(`সব ${count(c.orderCount)}টি অর্ডার দেখুন`, `View all ${count(c.orderCount)} orders`)}
               </Link>
             </p>
           ) : null}
@@ -285,21 +298,33 @@ function CustomerDetailView() {
         open={confirm}
         onOpenChange={setConfirm}
         destructive={suspending}
-        title={suspending ? "অ্যাকাউন্ট স্থগিত করবেন?" : "অ্যাকাউন্ট সক্রিয় করবেন?"}
+        title={suspending ? pick("অ্যাকাউন্ট স্থগিত করবেন?", "Suspend this account?") : pick("অ্যাকাউন্ট সক্রিয় করবেন?", "Activate this account?")}
         description={
           suspending
-            ? `${c.fullName} আর লগইন করতে পারবেন না এবং তাঁর সব সক্রিয় সেশন বন্ধ হয়ে যাবে। পরে আবার সক্রিয় করা যাবে।`
-            : `${c.fullName} আবার লগইন ও অর্ডার করতে পারবেন।`
+            ? pick(
+                `${c.fullName} আর লগইন করতে পারবেন না এবং তাঁর সব সক্রিয় সেশন বন্ধ হয়ে যাবে। পরে আবার সক্রিয় করা যাবে।`,
+                `${c.fullName} will no longer be able to log in, and all their active sessions will end. You can reactivate the account later.`,
+              )
+            : pick(`${c.fullName} আবার লগইন ও অর্ডার করতে পারবেন।`, `${c.fullName} will be able to log in and order again.`)
         }
-        confirmLabel={suspending ? "স্থগিত করুন" : "সক্রিয় করুন"}
+        confirmLabel={suspending ? pick("স্থগিত করুন", "Suspend") : pick("সক্রিয় করুন", "Activate")}
         onConfirm={async () => {
-          await apiFetch(`/admin/customers/${encodeURIComponent(c.id)}/status`, { method: "PATCH", json: { status: nextStatus, reason: reason.trim() || undefined } });
-          toast.success(suspending ? "অ্যাকাউন্ট স্থগিত হয়েছে।" : "অ্যাকাউন্ট সক্রিয় হয়েছে।");
+          await apiFetch(`/admin/customers/${encodeURIComponent(c.id)}/status`, {
+            method: "PATCH",
+            json: { status: nextStatus, reason: reason.trim() || undefined },
+          });
+          toast.success(suspending ? pick("অ্যাকাউন্ট স্থগিত হয়েছে।", "Account suspended.") : pick("অ্যাকাউন্ট সক্রিয় হয়েছে।", "Account activated."));
           setReason("");
           reload();
         }}
       >
-        <TextAreaField label="কারণ (অডিট লগে সংরক্ষিত হবে)" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={2} />
+        <TextAreaField
+          label={pick("কারণ (অডিট লগে সংরক্ষিত হবে)", "Reason (saved in the audit log)")}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          maxLength={500}
+          rows={2}
+        />
       </ConfirmDialog>
     </>
   );

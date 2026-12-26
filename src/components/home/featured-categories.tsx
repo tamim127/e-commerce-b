@@ -2,6 +2,7 @@ import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { getTopCategories } from "@/services/catalog.service";
+import { LocalizedText } from "@/components/shared/localized-text";
 
 /** Every top-level category: a swipeable rail on phones, one row on wide screens. */
 export async function FeaturedCategories() {
@@ -9,14 +10,16 @@ export async function FeaturedCategories() {
   return (
     <section aria-labelledby="featured-categories-title" className="container-page mt-14">
       <SectionHeading
-        title="ক্যাটাগরি অনুযায়ী কেনাকাটা"
+        title={<LocalizedText bn="ক্যাটাগরি অনুযায়ী কেনাকাটা" en="Shop by category" />}
         action={
           <Link href="/categories" className="text-sm font-semibold text-brand-700 hover:underline">
-            সব ক্যাটাগরি →
+            <LocalizedText bn="সব ক্যাটাগরি →" en="All categories →" />
           </Link>
         }
       />
-      <h2 id="featured-categories-title" className="sr-only">ক্যাটাগরি</h2>
+      <h2 id="featured-categories-title" className="sr-only">
+        <LocalizedText bn="ক্যাটাগরি" en="Categories" />
+      </h2>
       <ul className="scrollbar-hide -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 xl:mx-0 xl:grid xl:grid-cols-11 xl:gap-4 xl:overflow-visible xl:px-0">
         {categories.map((category) => (
           <li key={category.id} className="w-28 shrink-0 snap-start xl:w-auto">

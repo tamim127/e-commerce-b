@@ -7,7 +7,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { ACCOUNT_LINKS, UTILITY_LINKS } from "@/config/navigation";
 import { SITE_CONFIG } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/lib/i18n/use-locale";
 import type { CategoryTree } from "./main-navigation";
+import { navLinkLabelEn } from "./nav-labels";
 
 export function MobileNavigationSheet({
   categories,
@@ -22,27 +24,28 @@ export function MobileNavigationSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const setOpen = onOpenChange;
+  const { pick } = useLocale();
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto p-0">
         <SheetHeader className="border-b border-ink-100 p-5">
           <SheetTitle className="text-lg font-bold text-brand-700">{SITE_CONFIG.name}</SheetTitle>
-          <SheetDescription>ক্যাটাগরি ও অ্যাকাউন্ট</SheetDescription>
+          <SheetDescription>{pick("ক্যাটাগরি ও অ্যাকাউন্ট", "Categories and account")}</SheetDescription>
         </SheetHeader>
 
         <div className="p-3">
-          <p className="px-3 pt-2 pb-1 text-xs font-semibold text-ink-500 uppercase">ক্যাটাগরি</p>
-          <Suspense fallback={<p className="px-3 py-3 text-sm text-ink-500">লোড হচ্ছে…</p>}>
+          <p className="px-3 pt-2 pb-1 text-xs font-semibold text-ink-500 uppercase">{pick("ক্যাটাগরি", "Categories")}</p>
+          <Suspense fallback={<p className="px-3 py-3 text-sm text-ink-500">{pick("লোড হচ্ছে…", "Loading…")}</p>}>
             <CategoryList categories={categories} onNavigate={() => setOpen(false)} />
           </Suspense>
 
-          <p className="px-3 pt-5 pb-1 text-xs font-semibold text-ink-500 uppercase">আরও</p>
+          <p className="px-3 pt-5 pb-1 text-xs font-semibold text-ink-500 uppercase">{pick("আরও", "More")}</p>
           <ul>
             {[...UTILITY_LINKS, ...ACCOUNT_LINKS].map((link) => (
               <li key={link.href + link.label}>
                 <Link prefetch={false} href={link.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 text-sm text-ink-700 hover:bg-ink-50">
-                  {link.label}
+                  {pick(link.label, navLinkLabelEn(link))}
                 </Link>
               </li>
             ))}
@@ -72,6 +75,7 @@ function SupportPhoneLink({ phone }: { phone: string | Promise<string> }) {
 /** Category tree; `categories` may still be streaming from the server (a promise), so the menu button never waits for it. */
 function CategoryList({ categories, onNavigate }: { categories: CategoryTree[] | Promise<CategoryTree[]>; onNavigate: () => void }) {
   const list = Array.isArray(categories) ? categories : use(categories);
+  const { pick } = useLocale();
   const [expanded, setExpanded] = useState<string | null>(null);
   return (
     <ul>
@@ -81,13 +85,13 @@ function CategoryList({ categories, onNavigate }: { categories: CategoryTree[] |
           <li key={category.id}>
             <div className="flex items-center">
               <Link prefetch={false} href={`/category/${category.slug}`} onClick={onNavigate} className="flex-1 rounded-lg px-3 py-3 text-sm font-medium text-ink-800 hover:bg-ink-50">
-                {category.name}
+                {pick(category.name, category.nameEn)}
               </Link>
               {category.children.length > 0 ? (
                 <button
                   type="button"
                   aria-expanded={isExpanded}
-                  aria-label={`${category.name} উপ-ক্যাটাগরি`}
+                  aria-label={pick(`${category.name} উপ-ক্যাটাগরি`, `${category.nameEn} subcategories`)}
                   onClick={() => setExpanded(isExpanded ? null : category.id)}
                   className="rounded-lg p-3 text-ink-400 hover:bg-ink-50"
                 >
@@ -100,7 +104,7 @@ function CategoryList({ categories, onNavigate }: { categories: CategoryTree[] |
                 {category.children.map((child) => (
                   <li key={child.id}>
                     <Link prefetch={false} href={`/category/${child.slug}`} onClick={onNavigate} className="block rounded-lg px-3 py-2 text-sm text-ink-600 hover:bg-brand-50 hover:text-brand-700">
-                      {child.name}
+                      {pick(child.name, child.nameEn)}
                     </Link>
                   </li>
                 ))}

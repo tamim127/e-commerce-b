@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
-import { formatCount, formatPrice, toBengaliDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { localCount, localDigits } from "@/components/shared/locale-digits";
+import { useLocale } from "@/lib/i18n/use-locale";
 import type { MegaCategory } from "@/lib/mega-menu";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/types";
@@ -25,6 +27,21 @@ function isKeyboardFocus(element: Element): boolean {
 }
 
 /** Wait before opening or switching, so the pointer crossing the bar does not flash panels. */
+/** Short English labels for the one-line category bar (the full English names are longer than the Bengali ones). */
+const SHORT_EN: Record<string, string> = {
+  fashion: "Fashion",
+  electronics: "Electronics",
+  "home-living": "Home & Living",
+  "home-decor": "Decor",
+  kitchen: "Kitchen",
+  beauty: "Beauty",
+  grocery: "Grocery",
+  sports: "Sports",
+  books: "Books",
+  "baby-kids": "Baby & Kids",
+  gifts: "Gifts",
+};
+
 const OPEN_DELAY = 90;
 const SWITCH_DELAY = 50;
 const CLOSE_DELAY = 200;
@@ -35,6 +52,7 @@ const CLOSE_DELAY = 200;
  */
 export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
   const [open, setOpen] = useState(false);
+  const { locale, pick } = useLocale();
   const [activeId, setActiveId] = useState(categories[0]?.id ?? "");
   const pathname = usePathname();
   const currentSlug = pathname.startsWith("/category/") ? pathname.split("/")[2] : null;
@@ -120,12 +138,12 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
   return (
     <nav
       ref={rootRef}
-      aria-label="প্রধান নেভিগেশন"
+      aria-label={pick("প্রধান নেভিগেশন", "Main navigation")}
       className="relative hidden xl:block"
       onMouseEnter={clearTimer}
       onMouseLeave={() => later(() => setOpen(false), CLOSE_DELAY)}
     >
-      <ul className="flex flex-wrap items-center gap-x-1">
+      <ul className="scrollbar-hide flex flex-nowrap items-center gap-x-1 overflow-x-auto">
         <li>
           <button
             type="button"
@@ -138,7 +156,7 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
             className="flex items-center gap-2 whitespace-nowrap rounded-lg bg-brand-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-800"
           >
             <LayoutGrid className="size-4" aria-hidden />
-            সব ক্যাটাগরি
+            {pick("সব ক্যাটাগরি", "All categories")}
             <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
           </button>
         </li>
@@ -162,14 +180,14 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
                 open && activeId === category.id ? "bg-ink-100 text-brand-700" : isCurrent(category) ? "bg-brand-50 font-semibold text-brand-800" : "text-ink-700",
               )}
             >
-              {category.name}
+              {pick(category.name, SHORT_EN[category.slug] ?? category.nameEn)}
             </Link>
           </li>
         ))}
       </ul>
 
       {open && active ? (
-        <div id="mega-panel" role="region" aria-label="ক্যাটাগরি মেনু" className="absolute top-full right-0 left-0 z-40 pt-2 animate-fade-up">
+        <div id="mega-panel" role="region" aria-label={pick("ক্যাটাগরি মেনু", "Category menu")} className="absolute top-full right-0 left-0 z-40 pt-2 animate-fade-up">
           <div className="grid grid-cols-[17rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-white bg-white/95 shadow-2xl shadow-ink-900/15 backdrop-blur-2xl">
             <div className="flex max-h-[34rem] flex-col border-r border-ink-200/70 bg-ink-50 p-3">
               <ul ref={railRef} onKeyDown={onRailKeyDown} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
@@ -188,9 +206,9 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
                           isActive ? "bg-white text-brand-800 shadow-card" : "text-ink-700 hover:bg-white/60",
                         )}
                       >
-                        <span className="truncate">{category.name}</span>
+                        <span className="truncate">{pick(category.name, category.nameEn)}</span>
                         <span className="flex shrink-0 items-center gap-1 text-xs text-ink-500">
-                          {formatCount(category.count)}
+                          {localCount(category.count, locale)}
                           <ChevronRight className={cn("size-3.5 transition", isActive ? "text-brand-700" : "text-ink-300")} aria-hidden />
                         </span>
                       </Link>
@@ -199,7 +217,7 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
                 })}
               </ul>
               <Link href="/categories" onClick={close} className="mt-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-brand-700 hover:bg-white/60">
-                সব ক্যাটাগরি দেখুন →
+                {pick("সব ক্যাটাগরি দেখুন →", "View all categories →")}
               </Link>
             </div>
 
@@ -207,20 +225,20 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-medium text-ink-500">{active.nameEn}</p>
-                  <h3 className="mt-0.5 text-xl font-bold text-ink-900">{active.name}</h3>
-                  <p className="mt-1 text-sm text-ink-600">{formatCount(active.count)}টি পণ্য</p>
+                  <h3 className="mt-0.5 text-xl font-bold text-ink-900">{pick(active.name, active.nameEn)}</h3>
+                  <p className="mt-1 text-sm text-ink-600">{pick(`${localCount(active.count, "bn")}টি পণ্য`, `${localCount(active.count, "en")} products`)}</p>
                 </div>
                 <Link
                   href={`/category/${active.slug}`}
                   onClick={close}
                   className="shrink-0 rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-white"
                 >
-                  সব পণ্য দেখুন →
+                  {pick("সব পণ্য দেখুন →", "View all products →")}
                 </Link>
               </div>
 
               {active.subcategories.length > 0 ? (
-                <ul className="mt-4 flex flex-wrap gap-2" aria-label="উপ-ক্যাটাগরি">
+                <ul className="mt-4 flex flex-wrap gap-2" aria-label={pick("উপ-ক্যাটাগরি", "Subcategories")}>
                   {active.subcategories.map((sub) => (
                     <li key={sub.id}>
                       <Link
@@ -228,8 +246,8 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
                         onClick={close}
                         className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-sm text-ink-800 transition hover:border-brand-300 hover:bg-white hover:text-brand-700"
                       >
-                        {sub.name}
-                        <span className="text-xs text-ink-500">{formatCount(sub.count)}</span>
+                        {pick(sub.name, sub.nameEn || sub.name)}
+                        <span className="text-xs text-ink-500">{localCount(sub.count, locale)}</span>
                       </Link>
                     </li>
                   ))}
@@ -238,7 +256,7 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
 
               {active.products.length > 0 ? (
                 <div className="mt-5">
-                  <p className="mb-3 text-sm font-semibold text-ink-900">জনপ্রিয় পণ্য</p>
+                  <p className="mb-3 text-sm font-semibold text-ink-900">{pick("জনপ্রিয় পণ্য", "Popular products")}</p>
                   <ul className="grid grid-cols-4 gap-4 2xl:grid-cols-5">
                     {active.products.map((product, index) => (
                       <li key={product.slug} className={cn(index === 4 && "hidden 2xl:block")}>
@@ -251,7 +269,7 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
                             <ProductImage src={product.image} alt="" fill sizes="180px" className="object-contain p-3 transition duration-500 group-hover:scale-105" />
                             {product.discount > 0 ? (
                               <span className="absolute top-1.5 left-1.5 rounded bg-promo-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                -{toBengaliDigits(product.discount)}%
+                                -{localDigits(product.discount, locale)}%
                               </span>
                             ) : null}
                           </span>
@@ -267,7 +285,7 @@ export function MainNavigation({ categories }: { categories: MegaCategory[] }) {
                 </div>
               ) : (
                 <p className="mt-8 rounded-xl border border-dashed border-ink-300 bg-white/50 px-5 py-8 text-center text-sm text-ink-600">
-                  এই ক্যাটাগরিতে এখনো কোনো পণ্য নেই। শিগগিরই নতুন পণ্য আসছে।
+                  {pick("এই ক্যাটাগরিতে এখনো কোনো পণ্য নেই। শিগগিরই নতুন পণ্য আসছে।", "No products in this category yet. New arrivals are on the way.")}
                 </p>
               )}
             </div>

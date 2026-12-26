@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import { errorMessage } from "@/lib/admin/use-api";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 
 export interface UploadedMedia {
@@ -48,12 +49,13 @@ export function ImageUploadField({
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const { pick } = useLocale();
 
   async function onFile(file: File | undefined) {
     if (!file) return;
     setUploadError(null);
     if (file.size > MAX_BYTES) {
-      setUploadError("ছবির আকার সর্বোচ্চ ৫ MB হতে পারে।");
+      setUploadError(pick("ছবির আকার সর্বোচ্চ ৫ MB হতে পারে।", "Image size can be up to 5 MB."));
       return;
     }
     setPending(true);
@@ -85,7 +87,7 @@ export function ImageUploadField({
           )}
           {pending ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/70">
-              <Loader2 className="size-5 animate-spin text-ink-600" aria-label="আপলোড হচ্ছে" />
+              <Loader2 className="size-5 animate-spin text-ink-600" aria-label={pick("আপলোড হচ্ছে", "Uploading")} />
             </div>
           ) : null}
         </div>
@@ -106,11 +108,11 @@ export function ImageUploadField({
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm font-medium text-ink-800 hover:bg-ink-100 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
           >
             <ImagePlus className="size-4" aria-hidden />
-            {value ? "ছবি বদলান" : "ছবি আপলোড"}
+            {value ? pick("ছবি বদলান", "Replace image") : pick("ছবি আপলোড", "Upload image")}
           </label>
           {value ? (
             <button type="button" onClick={() => onChange(null)} className="inline-flex items-center gap-1 text-sm text-rose-700 hover:underline" disabled={pending}>
-              <X className="size-3.5" aria-hidden /> সরান
+              <X className="size-3.5" aria-hidden /> {pick("সরান", "Remove")}
             </button>
           ) : null}
         </div>

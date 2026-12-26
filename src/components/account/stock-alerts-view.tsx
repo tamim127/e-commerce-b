@@ -12,9 +12,10 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 import { isAbortError } from "@/lib/api/client";
 import { stockAlertsApi, type StockAlert } from "@/lib/api/features-a08";
-import { formatDateBn } from "@/lib/date";
 import { toast } from "@/lib/toast";
 import { callApi, errorMessage } from "@/services/backend.service";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { dateText } from "./locale-format";
 
 type ViewState =
   | { status: "loading" }
@@ -24,6 +25,7 @@ type ViewState =
 
 /** Feature #16: the signed-in customer's back-in-stock alerts, with removal. */
 export function StockAlertsView() {
+  const { pick } = useLocale();
   const ready = useAuthReady();
   const [state, setState] = useState<ViewState>({ status: "loading" });
 
@@ -54,7 +56,7 @@ export function StockAlertsView() {
           ? { status: "ready", items: prev.items.filter((a) => a.id !== id) }
           : prev,
       );
-      toast("অ্যালার্ট বাতিল করা হয়েছে");
+      toast(pick("অ্যালার্ট বাতিল করা হয়েছে", "Alert removed"));
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -65,8 +67,8 @@ export function StockAlertsView() {
   if (state.status === "unavailable") {
     return (
       <EmptyState
-        title="স্টক অ্যালার্ট এখন দেখানো যাচ্ছে না"
-        description="সুবিধাটি এখনো চালু হয়নি বা সাময়িকভাবে বন্ধ আছে।"
+        title={pick("স্টক অ্যালার্ট এখন দেখানো যাচ্ছে না", "Stock alerts are unavailable right now")}
+        description={pick("সুবিধাটি এখনো চালু হয়নি বা সাময়িকভাবে বন্ধ আছে।", "This feature is not live yet or is paused for now.")}
       />
     );
   }
@@ -74,11 +76,11 @@ export function StockAlertsView() {
     return (
       <EmptyState
         icon={BellOff}
-        title="কোনো স্টক অ্যালার্ট নেই"
-        description="কোনো পণ্য স্টক শেষ থাকলে পণ্যের পাতায় 'স্টকে এলে জানান' চাপুন।"
+        title={pick("কোনো স্টক অ্যালার্ট নেই", "No stock alerts")}
+        description={pick("কোনো পণ্য স্টক শেষ থাকলে পণ্যের পাতায় 'স্টকে এলে জানান' চাপুন।", "If a product is out of stock, tap 'Notify me when back' on its page.")}
         action={
           <Button render={<Link href="/categories" />} variant="outline">
-            পণ্য দেখুন
+            {pick("পণ্য দেখুন", "View products")}
           </Button>
         }
       />
@@ -87,7 +89,7 @@ export function StockAlertsView() {
 
   return (
     <div className="space-y-4">
-      <SectionHeading title="স্টক অ্যালার্ট" />
+      <SectionHeading title={pick("স্টক অ্যালার্ট", "Stock alerts")} />
       <ul className="divide-y divide-ink-100 rounded-2xl glass">
         {state.items.map((alert) => (
           <li key={alert.id} className="flex items-center gap-4 p-4">
@@ -118,10 +120,10 @@ export function StockAlertsView() {
               ) : null}
               <p className="text-xs text-ink-500">
                 {alert.notified
-                  ? "স্টক ফিরেছে, ইমেইল পাঠানো হয়েছে"
+                  ? pick("স্টক ফিরেছে, ইমেইল পাঠানো হয়েছে", "Back in stock, email sent")
                   : alert.createdAt
-                    ? `যুক্ত হয়েছে ${formatDateBn(alert.createdAt)}`
-                    : "অপেক্ষায় আছে"}
+                    ? pick(`যুক্ত হয়েছে ${dateText(alert.createdAt, "bn")}`, `Added ${dateText(alert.createdAt, "en")}`)
+                    : pick("অপেক্ষায় আছে", "Waiting")}
               </p>
             </div>
             <Button
@@ -129,7 +131,7 @@ export function StockAlertsView() {
               onClick={() => void remove(alert.id)}
               className="shrink-0"
             >
-              বাতিল
+              {pick("বাতিল", "Remove")}
             </Button>
           </li>
         ))}

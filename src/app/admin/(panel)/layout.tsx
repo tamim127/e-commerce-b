@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { LocalizedText } from "@/components/admin/localized-text";
 import { getAdminSession } from "@/lib/admin/session";
 import { isStaff } from "@/lib/admin/permissions";
 
@@ -21,15 +22,26 @@ export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
 async function AdminGate({ children }: { children: React.ReactNode }) {
   const session = await getAdminSession();
   if (session.kind === "unauthenticated") redirect("/admin/login");
-  if (session.kind === "unavailable") return <GateMessage title="অ্যাডমিন প্যানেল এখন খোলা যাচ্ছে না" message={session.message} />;
+  if (session.kind === "unavailable")
+    return (
+      <GateMessage
+        title={<LocalizedText bn="অ্যাডমিন প্যানেল এখন খোলা যাচ্ছে না" en="The admin panel cannot be opened right now" />}
+        message={session.message}
+      />
+    );
   if (!isStaff(session.user)) {
     return (
       <GateMessage
-        title="অনুমতি নেই"
-        message="এই অ্যাকাউন্ট দিয়ে অ্যাডমিন প্যানেলে প্রবেশের অনুমতি নেই। স্টাফ অ্যাকাউন্ট দিয়ে লগইন করুন।"
+        title={<LocalizedText bn="অনুমতি নেই" en="Access denied" />}
+        message={
+          <LocalizedText
+            bn="এই অ্যাকাউন্ট দিয়ে অ্যাডমিন প্যানেলে প্রবেশের অনুমতি নেই। স্টাফ অ্যাকাউন্ট দিয়ে লগইন করুন।"
+            en="This account does not have access to the admin panel. Log in with a staff account."
+          />
+        }
         action={
           <Link href="/admin/login" className="text-sm font-medium text-brand-700 underline underline-offset-4">
-            অন্য অ্যাকাউন্টে লগইন
+            <LocalizedText bn="অন্য অ্যাকাউন্টে লগইন" en="Log in with another account" />
           </Link>
         }
       />
@@ -38,7 +50,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   return <AdminShell user={session.user}>{children}</AdminShell>;
 }
 
-function GateMessage({ title, message, action }: { title: string; message: string; action?: React.ReactNode }) {
+function GateMessage({ title, message, action }: { title: React.ReactNode; message: React.ReactNode; action?: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
       <div role="alert" className="max-w-md rounded-xl border border-border bg-white p-6 text-center shadow-card">
@@ -57,7 +69,7 @@ function ShellSkeleton() {
       <div className="flex flex-1 flex-col">
         <div className="h-14 border-b border-border bg-white" />
         <div role="status" className="p-6 text-sm text-ink-500">
-          লোড হচ্ছে…
+          <LocalizedText bn="লোড হচ্ছে…" en="Loading…" />
         </div>
       </div>
     </div>

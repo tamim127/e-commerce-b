@@ -13,7 +13,8 @@ import { flyToCart } from "@/components/shared/motion/motion";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { loadQuickViewProduct } from "@/lib/api/features-a13.actions";
-import { formatCount, toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { localCount, localDigits } from "@/components/shared/locale-digits";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { defaultSelection, resolveVariant, type VariantSelection } from "@/lib/variants";
@@ -26,6 +27,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "missing" }
 export function QuickViewDialog({ slug, open, onOpenChange }: { slug: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const { pick } = useLocale();
   const needsLoad = open && state.status !== "ready" && state.status !== "missing";
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function QuickViewDialog({ slug, open, onOpenChange }: { slug: string; op
           <QuickViewBody product={state.product} onDone={() => onOpenChange(false)} />
         ) : (
           <div className="grid gap-5 p-5 sm:grid-cols-2" aria-busy={state.status === "loading"}>
-            <DialogTitle className="sr-only">দ্রুত দেখা</DialogTitle>
+            <DialogTitle className="sr-only">{pick("দ্রুত দেখা", "Quick view")}</DialogTitle>
             {state.status === "loading" ? (
               <>
                 <LoadingSkeleton className="aspect-square w-full rounded-2xl" />
@@ -61,13 +63,13 @@ export function QuickViewDialog({ slug, open, onOpenChange }: { slug: string; op
                   <LoadingSkeleton className="h-9 w-1/2" />
                   <LoadingSkeleton className="h-12 w-full" />
                   <p className="sr-only" role="status">
-                    লোড হচ্ছে…
+                    {pick("লোড হচ্ছে…", "Loading…")}
                   </p>
                 </div>
               </>
             ) : (
               <div className="col-span-full py-10 text-center" role="alert">
-                <p className="text-base font-semibold text-ink-900">{state.status === "missing" ? "পণ্যটি এখন আর পাওয়া যাচ্ছে না।" : "পণ্যের তথ্য আনা যায়নি।"}</p>
+                <p className="text-base font-semibold text-ink-900">{state.status === "missing" ? pick("পণ্যটি এখন আর পাওয়া যাচ্ছে না।", "This product is no longer available.") : pick("পণ্যের তথ্য আনা যায়নি।", "Could not load the product.")}</p>
                 {state.status === "error" ? (
                   <Button
                     type="button"
@@ -78,7 +80,7 @@ export function QuickViewDialog({ slug, open, onOpenChange }: { slug: string; op
                       setAttempt((n) => n + 1);
                     }}
                   >
-                    আবার চেষ্টা করুন
+                    {pick("আবার চেষ্টা করুন", "Try again")}
                   </Button>
                 ) : null}
               </div>
@@ -95,6 +97,7 @@ function QuickViewBody({ product, onDone }: { product: Product; onDone: () => vo
   const addItem = useCartStore((s) => s.addItem);
   const [selection, setSelection] = useState<VariantSelection>(() => defaultSelection(product));
   const [imageIndex, setImageIndex] = useState(0);
+  const { locale, pick } = useLocale();
 
   const hasVariants = product.variantOptions.length > 0;
   const variant = resolveVariant(product, selection);
@@ -112,15 +115,16 @@ function QuickViewBody({ product, onDone }: { product: Product; onDone: () => vo
   function addToCart(event: MouseEvent<HTMLButtonElement>) {
     if (incomplete) {
       const missing = product.variantOptions.find((o) => !selection[o.key]);
-      toast.error(`${missing?.label ?? "অপশন"} বেছে নিন`);
+      const optionLabel = missing?.label ?? pick("অপশন", "option");
+      toast.error(pick(`${optionLabel} বেছে নিন`, `Choose ${optionLabel}`));
       return;
     }
     if (outOfStock) return;
     addItem(product.id, variant?.id ?? null, 1);
     void flyToCart(event.currentTarget);
-    toast.success("কার্টে যোগ হয়েছে", {
+    toast.success(pick("কার্টে যোগ হয়েছে", "Added to cart"), {
       description: product.name,
-      action: { label: "কার্ট দেখুন", onClick: () => router.push("/cart") },
+      action: { label: pick("কার্ট দেখুন", "View cart"), onClick: () => router.push("/cart") },
     });
     onDone();
   }
@@ -132,14 +136,14 @@ function QuickViewBody({ product, onDone }: { product: Product; onDone: () => vo
           <ProductImage key={image} src={image} alt={product.name} fill sizes="(min-width: 640px) 360px, 90vw" className="object-cover" />
         </div>
         {images.length > 1 ? (
-          <ul className="scrollbar-hide flex gap-2 overflow-x-auto" aria-label="ছবির তালিকা">
+          <ul className="scrollbar-hide flex gap-2 overflow-x-auto" aria-label={pick("ছবির তালিকা", "Image list")}>
             {images.slice(0, 6).map((src, i) => (
               <li key={src + i} className="shrink-0">
                 <button
                   type="button"
                   onClick={() => setImageIndex(i)}
                   aria-pressed={i === imageIndex}
-                  aria-label={`ছবি ${toBengaliDigits(i + 1)}`}
+                  aria-label={pick(`ছবি ${localDigits(i + 1, locale)}`, `Image ${localDigits(i + 1, locale)}`)}
                   className={cn("relative block size-14 overflow-hidden rounded-lg border-2 bg-white/70", i === imageIndex ? "border-brand-600" : "border-transparent")}
                 >
                   <ProductImage src={src} alt="" fill sizes="56px" className="object-cover" />
@@ -156,14 +160,20 @@ function QuickViewBody({ product, onDone }: { product: Product; onDone: () => vo
           <DialogTitle className="text-xl leading-snug font-bold text-ink-900">{product.name}</DialogTitle>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <RatingStars rating={product.rating} />
-            <span className="text-ink-500">{formatCount(product.reviewsCount)} টি রিভিউ</span>
+            <span className="text-ink-500">{pick(`${localCount(product.reviewsCount, "bn")} টি রিভিউ`, `${localCount(product.reviewsCount, "en")} reviews`)}</span>
           </div>
         </div>
 
         <div className="rounded-2xl bg-white/50 p-3">
           <ProductPrice price={price} compareAtPrice={compareAt} sale={sale} size="lg" />
           <p role="status" className={cn("mt-1.5 text-sm font-semibold", outOfStock ? "text-danger" : stock <= 5 && !incomplete ? "text-promo-700" : "text-brand-700")}>
-            {incomplete ? "অপশন বেছে নিলে স্টক দেখা যাবে" : outOfStock ? "স্টকে নেই" : stock <= 5 ? `শুধু ${formatCount(stock)}টি বাকি আছে` : "স্টকে আছে"}
+            {incomplete
+              ? pick("অপশন বেছে নিলে স্টক দেখা যাবে", "Choose options to see stock")
+              : outOfStock
+                ? pick("স্টকে নেই", "Out of stock")
+                : stock <= 5
+                  ? pick(`শুধু ${localCount(stock, "bn")}টি বাকি আছে`, `Only ${localCount(stock, "en")} left`)
+                  : pick("স্টকে আছে", "In stock")}
           </p>
         </div>
 
@@ -174,14 +184,14 @@ function QuickViewBody({ product, onDone }: { product: Product; onDone: () => vo
         <div className="mt-auto grid gap-2 pt-1">
           <Button type="button" data-testid="quick-view-add" onClick={addToCart} disabled={outOfStock} className="h-12 gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
             <ShoppingBag className="size-5" aria-hidden />
-            {outOfStock ? "স্টকে নেই" : "কার্টে যোগ করুন"}
+            {outOfStock ? pick("স্টকে নেই", "Out of stock") : pick("কার্টে যোগ করুন", "Add to cart")}
           </Button>
           <Link
             href={`/product/${product.slug}`}
             onClick={onDone}
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
           >
-            পুরো বিবরণ দেখুন
+            {pick("পুরো বিবরণ দেখুন", "View full details")}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>

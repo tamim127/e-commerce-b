@@ -29,7 +29,7 @@ import { useFeatureSettings } from "@/components/conversion/use-feature-settings
 import { z } from "@/lib/zod";
 import { ApiError } from "@/types/api";
 import {
-  addressSchema,
+  buildAddressSchema,
   checkoutSchema,
   checkoutTotals,
   DELIVERY_OPTIONS,
@@ -37,6 +37,8 @@ import {
   type CheckoutValues,
 } from "@/lib/checkout";
 import { formatCount, formatPrice } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { paymentOptionText } from "./payment-labels";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/stores/auth-store";
 import { useCartStore } from "@/stores/cart-store";
@@ -44,15 +46,21 @@ import { useOrdersStore } from "@/stores/orders-store";
 import type { Customer, Order, Product } from "@/types";
 import { cn } from "@/lib/utils";
 
-/** Production form: delivery/payment are the API's method ids; no simulated wallet/card fields are collected. */
-const apiCheckoutSchema = addressSchema.extend({
-  email: z.email("সঠিক ইমেইল ঠিকানা লিখুন"),
-  deliveryMethod: z.string().min(1, "ডেলিভারি পদ্ধতি বেছে নিন"),
-  paymentMethod: z.string().min(1, "পেমেন্ট পদ্ধতি বেছে নিন"),
-  walletNumber: z.string(),
-  cardLast4: z.string(),
-  cardholderName: z.string(),
-});
+/**
+ * Production form: delivery/payment are the API's method ids; no simulated wallet/card fields are collected.
+ * Built per language so the validation messages follow the language switch.
+ */
+function apiCheckoutSchema(locale: "bn" | "en") {
+  const en = locale === "en";
+  return buildAddressSchema(locale).extend({
+    email: z.email(en ? "Enter a valid email address" : "সঠিক ইমেইল ঠিকানা লিখুন"),
+    deliveryMethod: z.string().min(1, en ? "Choose a delivery method" : "ডেলিভারি পদ্ধতি বেছে নিন"),
+    paymentMethod: z.string().min(1, en ? "Choose a payment method" : "পেমেন্ট পদ্ধতি বেছে নিন"),
+    walletNumber: z.string(),
+    cardLast4: z.string(),
+    cardholderName: z.string(),
+  });
+}
 
 /** Form values in both modes (demo narrows delivery/payment to its fixed option lists). */
 type FormValues = Omit<CheckoutValues, "deliveryMethod" | "paymentMethod"> & { deliveryMethod: string; paymentMethod: string };
@@ -67,6 +75,7 @@ const FORM_FIELDS = ["fullName", "phone", "email", "division", "district", "upaz
 export function CheckoutView({ products }: { products: Product[] }) {
   const hydrated = useIsHydrated();
   const authReady = useAuthReady();
+  const { pick } = useLocale();
   const items = useCartStore((s) => s.items);
   const couponCode = useCartStore((s) => s.couponCode);
   const server = useCartStore((s) => s.server);
@@ -97,7 +106,7 @@ export function CheckoutView({ products }: { products: Product[] }) {
     return (
       <div className="space-y-3">
         <FormError message={optionsError ?? syncError ?? undefined} />
-        <Button variant="outline" onClick={() => window.location.reload()}>আবার চেষ্টা করুন</Button>
+        <Button variant="outline" onClick={() => window.location.reload()}>{pick("আবার চেষ্টা করুন", "Try again")}</Button>
       </div>
     );
   }
@@ -116,9 +125,9 @@ export function CheckoutView({ products }: { products: Product[] }) {
     return (
       <EmptyState
         icon={ShoppingBag}
-        title="চেকআউট করার মতো পণ্য নেই"
-        description="কার্টে পণ্য যোগ করে আবার চেষ্টা করুন।"
-        action={<Button render={<Link href="/categories" />} className="bg-brand-600 text-white hover:bg-brand-700">কেনাকাটা শুরু করুন</Button>}
+        title={pick("চেকআউট করার মতো পণ্য নেই", "No items to check out")}
+        description={pick("কার্টে পণ্য যোগ করে আবার চেষ্টা করুন।", "Add items to your cart and try again.")}
+        action={<Button render={<Link href="/categories" />} className="bg-brand-600 text-white hover:bg-brand-700">{pick("কেনাকাটা শুরু করুন", "Start shopping")}</Button>}
       />
     );
   }
@@ -128,9 +137,9 @@ export function CheckoutView({ products }: { products: Product[] }) {
     return (
       <EmptyState
         icon={ShoppingBag}
-        title="কার্টের কিছু পণ্যে পরিবর্তন হয়েছে"
-        description="স্টক বা দামের পরিবর্তন দেখে নিন, তারপর চেকআউট করুন।"
-        action={<Button render={<Link href="/cart" />} className="bg-brand-600 text-white hover:bg-brand-700">কার্ট দেখুন</Button>}
+        title={pick("কার্টের কিছু পণ্যে পরিবর্তন হয়েছে", "Some items in your cart have changed")}
+        description={pick("স্টক বা দামের পরিবর্তন দেখে নিন, তারপর চেকআউট করুন।", "Check the stock and price changes, then check out.")}
+        action={<Button render={<Link href="/cart" />} className="bg-brand-600 text-white hover:bg-brand-700">{pick("কার্ট দেখুন", "View cart")}</Button>}
       />
     );
   }
@@ -147,9 +156,13 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
   const storeOrder = useOrdersStore((s) => s.placeOrder);
   const defaultAddress = user?.addresses.find((a) => a.isDefault) ?? user?.addresses[0];
   const attemptKeys = useMemo(() => createAttemptKeys(), []);
+  const { locale, pick } = useLocale();
+  const money = (amount: number) => formatPrice(amount, { bengaliDigits: locale === "en" ? false : undefined });
+  const fmtCount = (n: number) => (locale === "en" ? new Intl.NumberFormat("en-IN").format(n) : formatCount(n));
+  const apiSchema = useMemo(() => apiCheckoutSchema(locale), [locale]);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(IS_DEMO ? checkoutSchema : apiCheckoutSchema) as never,
+    resolver: zodResolver(IS_DEMO ? checkoutSchema : apiSchema) as never,
     defaultValues: {
       fullName: defaultAddress?.fullName ?? user?.fullName ?? "",
       phone: defaultAddress?.phone ?? user?.phone ?? "",
@@ -196,7 +209,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
       }
       storeOrder(order);
       clearCart();
-      toast.success("ডেমো অর্ডার (প্রকৃত অর্ডার নয়)", { description: `অর্ডার নম্বর: ${order.orderNumber}` });
+      toast.success(pick("ডেমো অর্ডার (প্রকৃত অর্ডার নয়)", "Demo order (not a real order)"), { description: `${pick("অর্ডার নম্বর", "Order number")}: ${order.orderNumber}` });
       router.push(`/checkout/success?order=${encodeURIComponent(order.orderNumber)}`);
       return;
     }
@@ -217,7 +230,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
       // The API emptied the server cart when it created the order; mirror that locally.
       useCartStore.setState({ items: [], couponCode: null, server: null });
       void refreshFromServer();
-      toast.success("অর্ডার সফলভাবে দেওয়া হয়েছে", { description: `অর্ডার নম্বর: ${order.orderNumber}` });
+      toast.success(pick("অর্ডার সফলভাবে দেওয়া হয়েছে", "Order placed successfully"), { description: `${pick("অর্ডার নম্বর", "Order number")}: ${order.orderNumber}` });
       const successUrl = `/checkout/success?order=${encodeURIComponent(order.orderNumber)}`;
       if (values.paymentMethod.toLowerCase() !== "cod") {
         try {
@@ -257,10 +270,10 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
         <div className="space-y-6">
           <section aria-labelledby="customer-title" className="rounded-2xl glass p-5 sm:p-6">
             <h2 id="customer-title" className="flex items-center gap-2 text-base font-bold text-ink-900">
-              <UserRound className="size-5 text-brand-600" aria-hidden /> গ্রাহকের তথ্য
+              <UserRound className="size-5 text-brand-600" aria-hidden /> {pick("গ্রাহকের তথ্য", "Customer details")}
             </h2>
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField id="email" label="ইমেইল" required error={form.formState.errors.email?.message} className="sm:col-span-2">
+              <FormField id="email" label={pick("ইমেইল", "Email")} required error={form.formState.errors.email?.message} className="sm:col-span-2">
                 <Input id="email" type="email" autoComplete="email" aria-invalid={Boolean(form.formState.errors.email)} {...form.register("email")} />
               </FormField>
             </div>
@@ -268,7 +281,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
 
           <section aria-labelledby="address-title" className="rounded-2xl glass p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="address-title" className="text-base font-bold text-ink-900">ডেলিভারি ঠিকানা</h2>
+              <h2 id="address-title" className="text-base font-bold text-ink-900">{pick("ডেলিভারি ঠিকানা", "Delivery address")}</h2>
               {savedAddresses.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {savedAddresses.map((address) => (
@@ -282,7 +295,7 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
                         form.setValue("district", address.district);
                         form.setValue("upazila", address.upazila);
                         form.setValue("addressLine", address.addressLine);
-                        toast(`“${address.label}” ঠিকানা ব্যবহার করা হয়েছে`);
+                        toast(pick(`“${address.label}” ঠিকানা ব্যবহার করা হয়েছে`, `Using the “${address.label}” address`));
                       }}
                       className="rounded-full border border-ink-200 px-3 py-1 text-xs font-medium text-ink-700 transition hover:border-brand-400 hover:text-brand-700"
                     >
@@ -298,22 +311,30 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
           </section>
 
           <section aria-labelledby="delivery-title" className="rounded-2xl glass p-5 sm:p-6">
-            <h2 id="delivery-title" className="text-base font-bold text-ink-900">ডেলিভারি পদ্ধতি</h2>
-            <div className="mt-4 grid gap-3" role="radiogroup" aria-label="ডেলিভারি পদ্ধতি">
+            <h2 id="delivery-title" className="text-base font-bold text-ink-900">{pick("ডেলিভারি পদ্ধতি", "Delivery method")}</h2>
+            <div className="mt-4 grid gap-3" role="radiogroup" aria-label={pick("ডেলিভারি পদ্ধতি", "Delivery method")}>
               {options.delivery.map((option) => (
                 <OptionCard
                   key={option.value}
                   name="deliveryMethod"
                   value={option.value}
                   label={option.label}
-                  description={option.value === "standard" ? standardDeliveryDescription(freeDeliveryThreshold) : option.description}
+                  description={
+                    option.value === "standard"
+                      ? locale === "en"
+                        ? freeDeliveryThreshold === null
+                          ? "2–5 working days"
+                          : `2–5 working days · Free over ${money(freeDeliveryThreshold)}`
+                        : standardDeliveryDescription(freeDeliveryThreshold)
+                      : option.description
+                  }
                   price={
                     IS_DEMO
-                      ? formatPrice(checkoutTotals(lines, couponCode, option.value as CheckoutValues["deliveryMethod"], new Date(), freeDeliveryThreshold).shipping)
+                      ? money(checkoutTotals(lines, couponCode, option.value as CheckoutValues["deliveryMethod"], new Date(), freeDeliveryThreshold).shipping)
                       : option.value === deliveryMethod && quote.value
-                        ? formatPrice(quote.value.shipping)
+                        ? money(quote.value.shipping)
                         : option.fee !== undefined
-                          ? formatPrice(option.fee)
+                          ? money(option.fee)
                           : undefined
                   }
                   register={form.register}
@@ -324,15 +345,15 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
           </section>
 
           <section aria-labelledby="payment-title" className="rounded-2xl glass p-5 sm:p-6">
-            <h2 id="payment-title" className="text-base font-bold text-ink-900">পেমেন্ট পদ্ধতি</h2>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="পেমেন্ট পদ্ধতি">
+            <h2 id="payment-title" className="text-base font-bold text-ink-900">{pick("পেমেন্ট পদ্ধতি", "Payment method")}</h2>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label={pick("পেমেন্ট পদ্ধতি", "Payment method")}>
               {options.payment.map((option) => (
                 <OptionCard
                   key={option.value}
                   name="paymentMethod"
                   value={option.value}
-                  label={option.label}
-                  description={option.description}
+                  label={paymentOptionText(option.value, "label", option.label, locale)}
+                  description={paymentOptionText(option.value, "description", option.description, locale)}
                   register={form.register}
                   checked={paymentMethod === option.value}
                 />
@@ -341,7 +362,13 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
 
             {IS_DEMO && (paymentMethod === "bkash" || paymentMethod === "nagad") ? (
               <div className="mt-5 rounded-xl bg-white/50 p-4">
-                <FormField id="walletNumber" label={`${paymentMethod === "bkash" ? "bKash" : "Nagad"} নম্বর`} required error={form.formState.errors.walletNumber?.message} hint="এটি শুধু সিমুলেশনের জন্য। কোনো টাকা কাটা হবে না।">
+                <FormField
+                  id="walletNumber"
+                  label={pick(`${paymentMethod === "bkash" ? "bKash" : "Nagad"} নম্বর`, `${paymentMethod === "bkash" ? "bKash" : "Nagad"} number`)}
+                  required
+                  error={form.formState.errors.walletNumber?.message}
+                  hint={pick("এটি শুধু সিমুলেশনের জন্য। কোনো টাকা কাটা হবে না।", "This is for simulation only. No money will be taken.")}
+                >
                   <Input id="walletNumber" type="tel" inputMode="tel" aria-invalid={Boolean(form.formState.errors.walletNumber)} {...form.register("walletNumber")} />
                 </FormField>
               </div>
@@ -350,12 +377,12 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
             {IS_DEMO && paymentMethod === "card" ? (
               <div className="mt-5 grid gap-4 rounded-xl bg-white/50 p-4 sm:grid-cols-2">
                 <p className="text-xs text-ink-600 sm:col-span-2">
-                  কার্ড পেমেন্ট শুধু সিমুলেশন। পূর্ণ কার্ড নম্বর নেওয়া বা সংরক্ষণ করা হয় না।
+                  {pick("কার্ড পেমেন্ট শুধু সিমুলেশন। পূর্ণ কার্ড নম্বর নেওয়া বা সংরক্ষণ করা হয় না।", "Card payment is simulation only. Full card numbers are not taken or stored.")}
                 </p>
-                <FormField id="cardholderName" label="কার্ডধারীর নাম" required error={form.formState.errors.cardholderName?.message}>
+                <FormField id="cardholderName" label={pick("কার্ডধারীর নাম", "Cardholder name")} required error={form.formState.errors.cardholderName?.message}>
                   <Input id="cardholderName" autoComplete="cc-name" aria-invalid={Boolean(form.formState.errors.cardholderName)} {...form.register("cardholderName")} />
                 </FormField>
-                <FormField id="cardLast4" label="কার্ডের শেষ ৪ সংখ্যা" required error={form.formState.errors.cardLast4?.message}>
+                <FormField id="cardLast4" label={pick("কার্ডের শেষ ৪ সংখ্যা", "Last 4 digits of card")} required error={form.formState.errors.cardLast4?.message}>
                   <Input id="cardLast4" inputMode="numeric" maxLength={4} aria-invalid={Boolean(form.formState.errors.cardLast4)} {...form.register("cardLast4")} />
                 </FormField>
               </div>
@@ -365,30 +392,30 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
 
         <aside className="space-y-4 lg:sticky lg:top-40">
           <section aria-labelledby="order-summary-title" className="rounded-2xl glass p-5 ">
-            <h2 id="order-summary-title" className="text-base font-bold text-ink-900">অর্ডার সারাংশ</h2>
+            <h2 id="order-summary-title" className="text-base font-bold text-ink-900">{pick("অর্ডার সারাংশ", "Order summary")}</h2>
             <ul className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
               {lines.map((line) => (
                 <li key={line.lineId} className="flex items-start justify-between gap-3 text-sm">
                   <span className="min-w-0">
                     <span className="line-clamp-2 font-medium text-ink-800">{line.product.name}</span>
                     {line.optionLabel ? <span className="block text-xs text-ink-500">{line.optionLabel}</span> : null}
-                    <span className="text-xs text-ink-500">{formatCount(line.quantity)} × {formatPrice(line.unitPrice)}</span>
+                    <span className="text-xs text-ink-500">{fmtCount(line.quantity)} × {money(line.unitPrice)}</span>
                   </span>
-                  <span className="font-semibold text-ink-900">{formatPrice(line.lineTotal)}</span>
+                  <span className="font-semibold text-ink-900">{money(line.lineTotal)}</span>
                 </li>
               ))}
             </ul>
             <dl className="mt-5 space-y-2 border-t border-ink-100 pt-4 text-sm">
-              <div className="flex justify-between"><dt className="text-ink-600">সাবটোটাল</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-ink-600">ছাড়{totals.couponCode ? ` (${totals.couponCode})` : ""}</dt><dd className={totals.discount ? "text-brand-700" : ""}>{totals.discount ? `− ${formatPrice(totals.discount)}` : formatPrice(0)}</dd></div>
-              <div className="flex justify-between"><dt className="text-ink-600">ডেলিভারি</dt><dd className={shippingKnown && totals.shipping === 0 ? "text-brand-700" : ""}>{!shippingKnown ? "ঠিকানা দিলে হিসাব হবে" : totals.shipping === 0 ? "ফ্রি" : formatPrice(totals.shipping)}</dd></div>
-              {quote.value?.tax ? <div className="flex justify-between"><dt className="text-ink-600">ভ্যাট/কর</dt><dd>{formatPrice(quote.value.tax)}</dd></div> : null}
+              <div className="flex justify-between"><dt className="text-ink-600">{pick("সাবটোটাল", "Subtotal")}</dt><dd>{money(totals.subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-600">{pick("ছাড়", "Discount")}{totals.couponCode ? ` (${totals.couponCode})` : ""}</dt><dd className={totals.discount ? "text-brand-700" : ""}>{totals.discount ? `− ${money(totals.discount)}` : money(0)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-600">{pick("ডেলিভারি", "Delivery")}</dt><dd className={shippingKnown && totals.shipping === 0 ? "text-brand-700" : ""}>{!shippingKnown ? pick("ঠিকানা দিলে হিসাব হবে", "Calculated once you add an address") : totals.shipping === 0 ? pick("ফ্রি", "Free") : money(totals.shipping)}</dd></div>
+              {quote.value?.tax ? <div className="flex justify-between"><dt className="text-ink-600">{pick("ভ্যাট/কর", "VAT / tax")}</dt><dd>{money(quote.value.tax)}</dd></div> : null}
             </dl>
             <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-4">
-              <span className="font-semibold text-ink-900">মোট</span>
-              <span className="text-xl font-bold text-ink-900">{formatPrice(totals.total)}</span>
+              <span className="font-semibold text-ink-900">{pick("মোট", "Total")}</span>
+              <span className="text-xl font-bold text-ink-900">{money(totals.total)}</span>
             </div>
-            {totals.couponError ? <p className="mt-3 text-xs text-promo-700">{totals.couponError} — কুপনটি বাদ দেওয়া হয়েছে।</p> : null}
+            {totals.couponError ? <p className="mt-3 text-xs text-promo-700">{totals.couponError} {pick("— কুপনটি বাদ দেওয়া হয়েছে।", "— the coupon was removed.")}</p> : null}
             {quote.value?.issues.map((issue) => <p key={issue} className="mt-3 text-xs text-promo-700" role="status">{issue}</p>)}
             {quote.error ? <p className="mt-3 text-xs text-danger" role="alert">{quote.error}</p> : null}
           </section>
@@ -397,9 +424,9 @@ function CheckoutForm({ lines, couponCode, user, options }: { lines: ResolvedLin
 
           <Button type="submit" data-testid="place-order" disabled={form.formState.isSubmitting || (!IS_DEMO && (quote.loading || Boolean(quote.value?.blocked)))} className="h-12 w-full gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
             <Lock className="size-4" aria-hidden />
-            {form.formState.isSubmitting ? "অর্ডার দেওয়া হচ্ছে…" : `অর্ডার নিশ্চিত করুন · ${formatPrice(totals.total)}`}
+            {form.formState.isSubmitting ? pick("অর্ডার দেওয়া হচ্ছে…", "Placing your order…") : pick(`অর্ডার নিশ্চিত করুন · ${money(totals.total)}`, `Confirm order · ${money(totals.total)}`)}
           </Button>
-          <p className="text-center text-xs text-ink-500">অর্ডার দেওয়ার মাধ্যমে আপনি আমাদের শর্তাবলি মেনে নিচ্ছেন।</p>
+          <p className="text-center text-xs text-ink-500">{pick("অর্ডার দেওয়ার মাধ্যমে আপনি আমাদের শর্তাবলি মেনে নিচ্ছেন।", "By placing your order you agree to our terms and conditions.")}</p>
         </aside>
       </form>
     </FormProvider>

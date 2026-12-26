@@ -6,7 +6,8 @@ import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
 import { ProductImage } from "@/components/shared/product-image";
 import { Dialog, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { clampPan, stepIndex, swipeDirection } from "@/lib/discovery";
-import { toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { localDigits } from "@/components/shared/locale-digits";
 import { cn } from "@/lib/utils";
 
 const MAX_SCALE = 4;
@@ -44,6 +45,7 @@ export function GalleryViewer({ open, onOpenChange, images, alt, index, onIndexC
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragX, setDragX] = useState(0);
   const [gesturing, setGesturing] = useState(false);
+  const { locale, pick } = useLocale();
   const stageRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const lastTap = useRef<{ time: number; x: number; y: number } | null>(null);
@@ -211,26 +213,26 @@ export function GalleryViewer({ open, onOpenChange, images, alt, index, onIndexC
           onKeyDown={onKeyDown}
           className="fixed inset-0 z-50 flex flex-col text-white outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none"
         >
-          <DialogPrimitive.Title className="sr-only">{alt}: ছবি বড় করে দেখা</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="sr-only">{pick(`${alt}: ছবি বড় করে দেখা`, `${alt}: enlarged image`)}</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">
-            ডানে-বামে সোয়াইপ বা তীর চিহ্ন দিয়ে ছবি বদলান। দুই আঙুলে বা ডাবল-ট্যাপে জুম করুন। বন্ধ করতে Escape চাপুন।
+            {pick("ডানে-বামে সোয়াইপ বা তীর চিহ্ন দিয়ে ছবি বদলান। দুই আঙুলে বা ডাবল-ট্যাপে জুম করুন। বন্ধ করতে Escape চাপুন।", "Swipe left or right or use the arrow keys to change image. Pinch or double-tap to zoom. Press Escape to close.")}
           </DialogPrimitive.Description>
 
           <div className="flex items-center justify-between gap-3 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2 sm:px-5">
             <p className="min-w-0 truncate text-sm font-medium" aria-live="polite">
               <span className="tabular-nums">
-                {toBengaliDigits(index + 1)} / {toBengaliDigits(count)}
+                {localDigits(index + 1, locale)} / {localDigits(count, locale)}
               </span>
               <span className="ml-3 hidden text-white/70 sm:inline">{alt}</span>
             </p>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => zoomTo(scale - 0.75)} disabled={scale <= 1} aria-label="ছোট করুন" className={iconButton}>
+              <button type="button" onClick={() => zoomTo(scale - 0.75)} disabled={scale <= 1} aria-label={pick("ছোট করুন", "Zoom out")} className={iconButton}>
                 <Minus className="size-5" aria-hidden />
               </button>
-              <button type="button" onClick={() => zoomTo(scale + 0.75)} disabled={scale >= MAX_SCALE} aria-label="বড় করুন" className={iconButton}>
+              <button type="button" onClick={() => zoomTo(scale + 0.75)} disabled={scale >= MAX_SCALE} aria-label={pick("বড় করুন", "Zoom in")} className={iconButton}>
                 <Plus className="size-5" aria-hidden />
               </button>
-              <DialogPrimitive.Close aria-label="বন্ধ করুন" className={iconButton}>
+              <DialogPrimitive.Close aria-label={pick("বন্ধ করুন", "Close")} className={iconButton}>
                 <X className="size-5" aria-hidden />
               </DialogPrimitive.Close>
             </div>
@@ -250,16 +252,16 @@ export function GalleryViewer({ open, onOpenChange, images, alt, index, onIndexC
                 className={cn("absolute inset-2 sm:inset-6", !gesturing && "motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out")}
                 style={{ transform: `translate3d(${pan.x + dragX}px, ${pan.y}px, 0) scale(${scale})` }}
               >
-                <ProductImage key={src} src={src} alt={`${alt} — ছবি ${toBengaliDigits(index + 1)}`} fill sizes="100vw" draggable={false} className="object-contain" />
+                <ProductImage key={src} src={src} alt={pick(`${alt} — ছবি ${localDigits(index + 1, locale)}`, `${alt} — image ${localDigits(index + 1, locale)}`)} fill sizes="100vw" draggable={false} className="object-contain" />
               </div>
             </div>
 
             {count > 1 ? (
               <>
-                <button type="button" onClick={() => go(-1)} aria-label="আগের ছবি" className={cn(iconButton, "absolute top-1/2 left-2 -translate-y-1/2 bg-black/40 sm:left-5 sm:size-12")}>
+                <button type="button" onClick={() => go(-1)} aria-label={pick("আগের ছবি", "Previous image")} className={cn(iconButton, "absolute top-1/2 left-2 -translate-y-1/2 bg-black/40 sm:left-5 sm:size-12")}>
                   <ChevronLeft className="size-6" aria-hidden />
                 </button>
-                <button type="button" onClick={() => go(1)} aria-label="পরের ছবি" className={cn(iconButton, "absolute top-1/2 right-2 -translate-y-1/2 bg-black/40 sm:right-5 sm:size-12")}>
+                <button type="button" onClick={() => go(1)} aria-label={pick("পরের ছবি", "Next image")} className={cn(iconButton, "absolute top-1/2 right-2 -translate-y-1/2 bg-black/40 sm:right-5 sm:size-12")}>
                   <ChevronRight className="size-6" aria-hidden />
                 </button>
               </>
@@ -267,13 +269,13 @@ export function GalleryViewer({ open, onOpenChange, images, alt, index, onIndexC
           </div>
 
           {count > 1 ? (
-            <ul className="scrollbar-hide flex justify-start gap-2 overflow-x-auto px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:justify-center" aria-label="ছবির তালিকা">
+            <ul className="scrollbar-hide flex justify-start gap-2 overflow-x-auto px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:justify-center" aria-label={pick("ছবির তালিকা", "Image list")}>
               {images.map((image, i) => (
                 <li key={image + i} className="shrink-0">
                   <button
                     type="button"
                     onClick={() => onIndexChange(i)}
-                    aria-label={`ছবি ${toBengaliDigits(i + 1)}`}
+                    aria-label={pick(`ছবি ${localDigits(i + 1, locale)}`, `Image ${localDigits(i + 1, locale)}`)}
                     aria-current={i === index ? "true" : undefined}
                     className={cn(
                       "relative block size-14 overflow-hidden rounded-lg border-2 bg-white/10 transition",

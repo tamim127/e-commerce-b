@@ -6,6 +6,7 @@ import { getSiteInfo } from "@/services/content.service";
 import type { CategoryTree } from "./main-navigation";
 import { AnnouncementBar } from "./announcement-bar";
 import { HeaderActions } from "./header-actions";
+import { LocaleToggle } from "./locale-toggle";
 import { Logo } from "./logo";
 import { MainNavigation } from "./main-navigation";
 import { MobileNavigation } from "./mobile-navigation";
@@ -71,6 +72,10 @@ export function SiteHeader() {
         {/* The menu button renders immediately; the category tree and support phone stream in as promises that only the drawer reads. */}
         <MobileNavigation categories={loadCategoryTree()} supportPhone={loadSupportPhone()} />
         <Logo priority />
+        {/* Phones have no header-actions row, so the language switch sits here on small screens. */}
+        <div className="ml-auto md:hidden">
+          <LocaleToggle />
+        </div>
         <div className="hidden flex-1 md:block">
           <SearchBar />
         </div>

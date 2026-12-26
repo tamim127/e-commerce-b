@@ -6,10 +6,10 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api/client";
-import { count } from "@/lib/admin/format";
 import { useApiQuery } from "@/lib/admin/use-api";
 import { useMutation } from "@/lib/admin/use-mutation";
 import { toast } from "@/lib/toast";
+import { useAdminI18n } from "../admin-i18n";
 import { useCan } from "../admin-context";
 import { ConfirmDialog } from "../confirm-dialog";
 import { ImageUploadField } from "../image-upload";
@@ -27,19 +27,20 @@ function BrandDialog({ brand, onClose, onSaved }: { brand: AdminBrand | null; on
   const [isActive, setIsActive] = useState(brand?.isActive ?? true);
   const [local, setLocal] = useState<Record<string, string>>({});
   const m = useMutation();
+  const { pick } = useAdminI18n();
   const errors = { ...m.fieldErrors, ...local };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const v: Record<string, string> = {};
-    if (!name.trim()) v.name = "নাম দিন।";
-    if (!SLUG_RE.test(slug)) v.slug = "স্লাগে শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও হাইফেন চলবে।";
+    if (!name.trim()) v.name = pick("নাম দিন।", "Enter a name.");
+    if (!SLUG_RE.test(slug)) v.slug = pick("স্লাগে শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও হাইফেন চলবে।", "The slug can only contain lowercase English letters, digits and hyphens.");
     setLocal(v);
     if (Object.keys(v).length) return;
     const payload = { name: name.trim(), slug, description: description.trim() || undefined, ...(logo && logo !== brand?.logo ? { logo } : {}), isFeatured, isActive };
     const ok = await m.run(
       () => (brand ? apiFetch(`/admin/brands/${brand.id}`, { method: "PATCH", json: payload }) : apiFetch("/admin/brands", { method: "POST", json: payload })),
-      brand ? "ব্র্যান্ড হালনাগাদ হয়েছে" : "ব্র্যান্ড তৈরি হয়েছে",
+      brand ? pick("ব্র্যান্ড হালনাগাদ হয়েছে", "Brand updated") : pick("ব্র্যান্ড তৈরি হয়েছে", "Brand created"),
     );
     if (ok !== undefined) {
       onSaved();
@@ -51,11 +52,11 @@ function BrandDialog({ brand, onClose, onSaved }: { brand: AdminBrand | null; on
     <Dialog open onOpenChange={(o) => (!o && !m.pending ? onClose() : undefined)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{brand ? "ব্র্যান্ড সম্পাদনা" : "নতুন ব্র্যান্ড"}</DialogTitle>
+          <DialogTitle>{brand ? pick("ব্র্যান্ড সম্পাদনা", "Edit brand") : pick("নতুন ব্র্যান্ড", "New brand")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <TextField
-            label="নাম"
+            label={pick("নাম", "Name")}
             required
             value={name}
             maxLength={120}
@@ -66,7 +67,7 @@ function BrandDialog({ brand, onClose, onSaved }: { brand: AdminBrand | null; on
             error={errors.name}
           />
           <TextField
-            label="স্লাগ"
+            label={pick("স্লাগ", "Slug")}
             required
             value={slug}
             maxLength={120}
@@ -76,17 +77,31 @@ function BrandDialog({ brand, onClose, onSaved }: { brand: AdminBrand | null; on
             }}
             error={errors.slug}
           />
-          <TextAreaField label="বিবরণ" rows={3} value={description} maxLength={5000} onChange={(e) => setDescription(e.target.value)} error={errors.description} />
-          <ImageUploadField label="লোগো" value={logo} onChange={setLogo} error={errors.logo} alt={name} hint={brand?.logo && !logo ? "লোগো সরালে বর্তমান লোগো অপরিবর্তিত থাকবে" : undefined} />
-          <CheckboxField label="বিশেষ ব্র্যান্ড" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />
-          <CheckboxField label="সক্রিয়" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+          <TextAreaField
+            label={pick("বিবরণ", "Description")}
+            rows={3}
+            value={description}
+            maxLength={5000}
+            onChange={(e) => setDescription(e.target.value)}
+            error={errors.description}
+          />
+          <ImageUploadField
+            label={pick("লোগো", "Logo")}
+            value={logo}
+            onChange={setLogo}
+            error={errors.logo}
+            alt={name}
+            hint={brand?.logo && !logo ? pick("লোগো সরালে বর্তমান লোগো অপরিবর্তিত থাকবে", "Removing the logo keeps the current one unchanged") : undefined}
+          />
+          <CheckboxField label={pick("বিশেষ ব্র্যান্ড", "Featured brand")} checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />
+          <CheckboxField label={pick("সক্রিয়", "Active")} checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
           <InlineError message={m.error} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={m.pending}>
-              বাতিল
+              {pick("বাতিল", "Cancel")}
             </Button>
             <Button type="submit" disabled={m.pending} aria-busy={m.pending}>
-              সংরক্ষণ করুন
+              {pick("সংরক্ষণ করুন", "Save")}
             </Button>
           </div>
         </form>
@@ -101,38 +116,45 @@ function Brands() {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<{ brand: AdminBrand | null } | null>(null);
   const [deleting, setDeleting] = useState<AdminBrand | null>(null);
+  const { pick, count } = useAdminI18n();
   const items = (list.data?.items ?? []).filter((b) => !q.trim() || `${b.name} ${b.slug}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <>
       <PageHeader
-        title="ব্র্যান্ড"
-        description={list.data ? `মোট ${count(list.data.items.length)}টি` : undefined}
+        title={pick("ব্র্যান্ড", "Brands")}
+        description={list.data ? pick(`মোট ${count(list.data.items.length)}টি`, `${count(list.data.items.length)} total`) : undefined}
         actions={
           canWrite ? (
             <Button onClick={() => setEditing({ brand: null })}>
-              <Plus aria-hidden /> নতুন ব্র্যান্ড
+              <Plus aria-hidden /> {pick("নতুন ব্র্যান্ড", "New brand")}
             </Button>
           ) : null
         }
       />
       <Card>
         <Toolbar>
-          <SearchBox value={q} onChange={setQ} label="ব্র্যান্ড খুঁজুন" />
+          <SearchBox value={q} onChange={setQ} label={pick("ব্র্যান্ড খুঁজুন", "Search brands")} />
         </Toolbar>
-        <QueryBoundary loading={list.loading} error={list.error} empty={list.data ? items.length === 0 : undefined} onRetry={list.reload} emptyTitle={q ? "কিছু পাওয়া যায়নি" : "এখনো কোনো ব্র্যান্ড নেই"}>
-          <Table label="ব্র্যান্ডের তালিকা">
+        <QueryBoundary
+          loading={list.loading}
+          error={list.error}
+          empty={list.data ? items.length === 0 : undefined}
+          onRetry={list.reload}
+          emptyTitle={q ? pick("কিছু পাওয়া যায়নি", "No results found") : pick("এখনো কোনো ব্র্যান্ড নেই", "No brands yet")}
+        >
+          <Table label={pick("ব্র্যান্ডের তালিকা", "Brands list")}>
             <thead>
               <tr>
                 <Th className="w-14">
-                  <span className="sr-only">লোগো</span>
+                  <span className="sr-only">{pick("লোগো", "Logo")}</span>
                 </Th>
-                <Th>নাম</Th>
-                <Th>স্লাগ</Th>
-                <Th className="text-right">পণ্য</Th>
-                <Th>অবস্থা</Th>
+                <Th>{pick("নাম", "Name")}</Th>
+                <Th>{pick("স্লাগ", "Slug")}</Th>
+                <Th className="text-right">{pick("পণ্য", "Products")}</Th>
+                <Th>{pick("অবস্থা", "Status")}</Th>
                 <Th>
-                  <span className="sr-only">কাজ</span>
+                  <span className="sr-only">{pick("কাজ", "Action")}</span>
                 </Th>
               </tr>
             </thead>
@@ -146,18 +168,29 @@ function Brands() {
                   </Td>
                   <Td className="font-medium">
                     {b.name}
-                    {b.isFeatured ? <span className="ml-1 text-xs text-ink-500">· বিশেষ</span> : null}
+                    {b.isFeatured ? <span className="ml-1 text-xs text-ink-500">{pick("· বিশেষ", "· Featured")}</span> : null}
                   </Td>
                   <Td className="text-ink-600">{b.slug}</Td>
                   <Td className="text-right tabular-nums">{count(b.productCount)}</Td>
-                  <Td>{b.isActive ? <StatusBadge tone="success" label="সক্রিয়" /> : <StatusBadge label="নিষ্ক্রিয়" />}</Td>
+                  <Td>
+                    {b.isActive ? (
+                      <StatusBadge tone="success" label={pick("সক্রিয়", "Active")} />
+                    ) : (
+                      <StatusBadge label={pick("নিষ্ক্রিয়", "Inactive")} />
+                    )}
+                  </Td>
                   <Td className="text-right whitespace-nowrap">
                     {canWrite ? (
                       <>
-                        <Button size="icon-sm" variant="ghost" onClick={() => setEditing({ brand: b })} aria-label={`${b.name} সম্পাদনা`}>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => setEditing({ brand: b })}
+                          aria-label={pick(`${b.name} সম্পাদনা`, `Edit ${b.name}`)}
+                        >
                           <Pencil aria-hidden />
                         </Button>
-                        <Button size="icon-sm" variant="ghost" onClick={() => setDeleting(b)} aria-label={`${b.name} মুছুন`}>
+                        <Button size="icon-sm" variant="ghost" onClick={() => setDeleting(b)} aria-label={pick(`${b.name} মুছুন`, `Delete ${b.name}`)}>
                           <Trash2 aria-hidden />
                         </Button>
                       </>
@@ -173,13 +206,16 @@ function Brands() {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => (!o ? setDeleting(null) : undefined)}
-        title={`“${deleting?.name ?? ""}” মুছে ফেলবেন?`}
-        description="এই ব্র্যান্ডের পণ্য থাকলে সার্ভার মুছতে দেবে না। এই কাজ ফেরত নেওয়া যাবে না।"
-        confirmLabel="মুছে ফেলুন"
+        title={pick(`“${deleting?.name ?? ""}” মুছে ফেলবেন?`, `Delete “${deleting?.name ?? ""}”?`)}
+        description={pick(
+          "এই ব্র্যান্ডের পণ্য থাকলে সার্ভার মুছতে দেবে না। এই কাজ ফেরত নেওয়া যাবে না।",
+          "The server will not delete a brand that still has products. This cannot be undone.",
+        )}
+        confirmLabel={pick("মুছে ফেলুন", "Delete")}
         onConfirm={async () => {
           if (!deleting) return;
           await apiFetch(`/admin/brands/${deleting.id}`, { method: "DELETE" });
-          toast.success("ব্র্যান্ড মুছে ফেলা হয়েছে");
+          toast.success(pick("ব্র্যান্ড মুছে ফেলা হয়েছে", "Brand deleted"));
           list.reload();
         }}
       />

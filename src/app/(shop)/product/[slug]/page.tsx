@@ -18,6 +18,7 @@ import { ReviewForm } from "@/components/reviews/review-form";
 import { SITE_CONFIG } from "@/config/site";
 import { IS_DEMO } from "@/config/app-mode";
 import { formatCount } from "@/lib/format";
+import { LocalizedText } from "@/components/shared/localized-text";
 import {
   getAllCategories,
   getAllProducts,
@@ -66,7 +67,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const parent = category?.parentId ? categories.find((c) => c.id === category.parentId) : undefined;
   const brand = { name: product.brandName };
 
-  const crumbs: BreadcrumbItem[] = [{ label: "হোম", href: "/" }];
+  const crumbs: BreadcrumbItem[] = [{ label: { bn: "হোম", en: "Home" }, href: "/" }];
   if (parent) crumbs.push({ label: parent.name, href: `/category/${parent.slug}` });
   if (category) crumbs.push({ label: category.name, href: `/category/${category.slug}` });
   crumbs.push({ label: product.name });
@@ -90,8 +91,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-12">
           <section id="description" aria-labelledby="description-title" className="scroll-mt-40">
-            <SectionHeading title="পণ্যের বিবরণ" />
-            <h2 id="description-title" className="sr-only">পণ্যের বিবরণ</h2>
+            <SectionHeading title={<LocalizedText bn="পণ্যের বিবরণ" en="Product description" />} />
+            <h2 id="description-title" className="sr-only"><LocalizedText bn="পণ্যের বিবরণ" en="Product description" /></h2>
             <div className="rounded-2xl glass p-6 text-[15px] leading-relaxed text-ink-700 ">
               <p>{product.description}</p>
               {product.tags.length > 0 ? (
@@ -109,8 +110,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </section>
 
           <section id="specifications" aria-labelledby="specs-title" className="scroll-mt-40">
-            <SectionHeading title="স্পেসিফিকেশন" />
-            <h2 id="specs-title" className="sr-only">স্পেসিফিকেশন</h2>
+            <SectionHeading title={<LocalizedText bn="স্পেসিফিকেশন" en="Specifications" />} />
+            <h2 id="specs-title" className="sr-only"><LocalizedText bn="স্পেসিফিকেশন" en="Specifications" /></h2>
             <ProductSpecs product={product} brandName={brand?.name} />
           </section>
 
@@ -121,16 +122,20 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
         <aside className="space-y-4 lg:sticky lg:top-40 lg:self-start">
           <div className="rounded-2xl glass p-5 ">
-            <p className="text-sm font-semibold text-ink-900">এক নজরে</p>
+            <p className="text-sm font-semibold text-ink-900"><LocalizedText bn="এক নজরে" en="At a glance" /></p>
             <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between gap-4"><dt className="text-ink-500">ক্যাটাগরি</dt><dd className="text-right font-medium">{category?.name ?? "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink-500"><LocalizedText bn="ক্যাটাগরি" en="Category" /></dt><dd className="text-right font-medium">{category?.name ?? "—"}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-ink-500">SKU</dt><dd className="font-mono text-xs">{product.variants[0]?.sku ?? product.id.toUpperCase()}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-ink-500">রিভিউ</dt><dd className="font-medium">{formatCount(product.reviewsCount)}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-ink-500"><LocalizedText bn="রিভিউ" en="Reviews" /></dt><dd className="font-medium"><LocalizedText bn={formatCount(product.reviewsCount)} en={new Intl.NumberFormat("en-IN").format(product.reviewsCount)} /></dd></div>
             </dl>
           </div>
           <div className="rounded-2xl bg-brand-50 p-5 text-sm text-brand-900">
-            <p className="font-semibold">প্রশ্ন আছে?</p>
-            <p className="mt-1 text-brand-800">{site.supportPhone ? `${site.supportPhone} নম্বরে কল করুন, অথবা ` : ""} <Link prefetch={false} href="/contact" className="font-semibold underline underline-offset-4">যোগাযোগ পাতায়</Link> যান।</p>
+            <p className="font-semibold"><LocalizedText bn="প্রশ্ন আছে?" en="Questions?" /></p>
+            <p className="mt-1 text-brand-800">
+              {site.supportPhone ? <LocalizedText bn={`${site.supportPhone} নম্বরে কল করুন, অথবা `} en={`Call ${site.supportPhone} or `} /> : null}
+              <Link prefetch={false} href="/contact" className="font-semibold underline underline-offset-4"><LocalizedText bn="যোগাযোগ পাতায়" en="contact us" /></Link>
+              <LocalizedText bn=" যান।" en=" for help." />
+            </p>
           </div>
         </aside>
       </div>
@@ -149,8 +154,8 @@ async function ReviewsSection({ product }: { product: Product }) {
   const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : product.rating;
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-40">
-      <SectionHeading title="গ্রাহকের রিভিউ" subtitle="ক্রেতাদের অভিজ্ঞতা" />
-      <h2 id="reviews-title" className="sr-only">গ্রাহকের রিভিউ</h2>
+      <SectionHeading title={<LocalizedText bn="গ্রাহকের রিভিউ" en="Customer reviews" />} subtitle={<LocalizedText bn="ক্রেতাদের অভিজ্ঞতা" en="What shoppers say" />} />
+      <h2 id="reviews-title" className="sr-only"><LocalizedText bn="গ্রাহকের রিভিউ" en="Customer reviews" /></h2>
       <ProductReviews reviews={reviews} average={average} total={product.reviewsCount} />
       {IS_DEMO ? null : <ReviewForm productSlug={product.slug} productName={product.name} />}
     </section>
@@ -162,8 +167,8 @@ async function RelatedSection({ product }: { product: Product }) {
   if (related.length === 0) return null;
   return (
     <section aria-labelledby="related-title" className="mt-14">
-      <SectionHeading eyebrow="আরও পণ্য" title="এর সাথে মানানসই" />
-      <h2 id="related-title" className="sr-only">সম্পর্কিত পণ্য</h2>
+      <SectionHeading eyebrow={<LocalizedText bn="আরও পণ্য" en="More products" />} title={<LocalizedText bn="এর সাথে মানানসই" en="You may also like" />} />
+      <h2 id="related-title" className="sr-only"><LocalizedText bn="সম্পর্কিত পণ্য" en="Related products" /></h2>
       <ProductGrid>
         {related.map((item) => (
           <ProductCard key={item.id} product={item} />

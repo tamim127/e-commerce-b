@@ -1,4 +1,7 @@
+"use client";
+
 import { ProductImage } from "@/components/shared/product-image";
+import { useLocale } from "@/lib/i18n/use-locale";
 import Link from "next/link";
 import { CATEGORIES } from "@/data/categories";
 import type { Product } from "@/types";
@@ -22,6 +25,8 @@ interface ProductCardProps {
 
 /** Shopping card used in every product grid. Server-rendered; interactive buttons arrive in Phase 5. */
 export function ProductCard({ product, className, priority = false, eager = false, headingLevel = 3 }: ProductCardProps) {
+  const { locale, pick } = useLocale();
+  const num = (n: number) => (locale === "en" ? new Intl.NumberFormat("en-IN").format(n) : formatCount(n));
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const brandName = product.brandName;
   const categoryName = product.categoryName ?? CATEGORIES.find((c) => c.id === product.categoryId)?.name;
@@ -64,7 +69,11 @@ export function ProductCard({ product, className, priority = false, eager = fals
         <div className="mt-auto pt-2">
           <ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} sale={sale} />
           <p className={cn("mt-1 text-[11px]", outOfStock ? "text-danger" : lowStock ? "text-promo-700" : "text-brand-700")}>
-            {outOfStock ? "স্টকে নেই" : lowStock ? `মাত্র ${formatCount(product.stock)}টি বাকি` : `${toBengaliDigits(product.deliveryDays)} দিনে ডেলিভারি`}
+            {outOfStock
+              ? pick("স্টকে নেই", "Out of stock")
+              : lowStock
+                ? pick(`মাত্র ${num(product.stock)}টি বাকি`, `Only ${num(product.stock)} left`)
+                : pick(`${toBengaliDigits(product.deliveryDays)} দিনে ডেলিভারি`, `Delivery in ${product.deliveryDays} days`)}
           </p>
         </div>
       </div>

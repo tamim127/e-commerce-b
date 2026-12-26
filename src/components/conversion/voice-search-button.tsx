@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Mic, MicOff, X } from "lucide-react";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 import {
   getSpeechRecognition,
@@ -16,7 +17,20 @@ const noopSubscribe = () => () => {};
 const useVoiceSupported = () =>
   useSyncExternalStore(noopSubscribe, () => getSpeechRecognition(window) !== null, () => false);
 
-type Status = { kind: "idle" } | { kind: "listening"; heard: string } | { kind: "error"; message: string };
+/** English wording of the recogniser errors; the Bengali text comes from lib/conversion/voice-search. */
+const VOICE_ERROR_EN: Record<keyof typeof VOICE_ERROR_MESSAGES, string> = {
+  denied: "Microphone permission was not given. Allow it from the lock icon next to the address bar.",
+  "no-speech": "Nothing was heard. Tap the mic and speak again.",
+  "no-mic": "No microphone was found.",
+  network: "Connection problem, voice search could not run.",
+  language: "Bangla voice search is not supported in this browser. Type to search.",
+  unknown: "Voice search could not run. Please try again.",
+};
+
+type Status =
+  | { kind: "idle" }
+  | { kind: "listening"; heard: string }
+  | { kind: "error"; message: keyof typeof VOICE_ERROR_MESSAGES };
 
 /**
  * Bangla voice search (Features v2 #6). Renders nothing where the Web Speech API is missing (Firefox, older
@@ -24,6 +38,7 @@ type Status = { kind: "idle" } | { kind: "listening"; heard: string } | { kind: 
  */
 export function VoiceSearchButton({ onInterim, onFinal }: { onInterim: (text: string) => void; onFinal: (text: string) => void }) {
   const supported = useVoiceSupported();
+  const { pick } = useLocale();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const recognition = useRef<SpeechRecognitionLike | null>(null);
   const finished = useRef(false);
@@ -78,11 +93,11 @@ export function VoiceSearchButton({ onInterim, onFinal }: { onInterim: (text: st
     rec.onerror = (event) => {
       const kind = voiceErrorKind(event.error);
       finished.current = true;
-      setStatus(kind === "aborted" ? { kind: "idle" } : { kind: "error", message: VOICE_ERROR_MESSAGES[kind] });
+      setStatus(kind === "aborted" ? { kind: "idle" } : { kind: "error", message: kind });
     };
     rec.onend = () => {
       recognition.current = null;
-      if (!finished.current) setStatus({ kind: "error", message: VOICE_ERROR_MESSAGES["no-speech"] });
+      if (!finished.current) setStatus({ kind: "error", message: "no-speech" });
     };
     recognition.current = rec;
     setStatus({ kind: "listening", heard: "" });
@@ -90,7 +105,7 @@ export function VoiceSearchButton({ onInterim, onFinal }: { onInterim: (text: st
       rec.start();
     } catch {
       recognition.current = null;
-      setStatus({ kind: "error", message: VOICE_ERROR_MESSAGES.unknown });
+      setStatus({ kind: "error", message: "unknown" });
     }
   }
 
@@ -112,8 +127,8 @@ export function VoiceSearchButton({ onInterim, onFinal }: { onInterim: (text: st
         data-testid="voice-search"
         onClick={toggle}
         aria-pressed={listening}
-        aria-label={listening ? "ভয়েস সার্চ বন্ধ করুন" : "বাংলায় বলে খুঁজুন"}
-        title={listening ? "শোনা বন্ধ করুন" : "বাংলায় বলে খুঁজুন"}
+        aria-label={listening ? pick("ভয়েস সার্চ বন্ধ করুন", "Stop voice search") : pick("বাংলায় বলে খুঁজুন", "Voice search (Bangla)")}
+        title={listening ? pick("শোনা বন্ধ করুন", "Stop listening") : pick("বাংলায় বলে খুঁজুন", "Voice search (Bangla)")}
         className={cn(
           "relative mr-1 flex size-9 shrink-0 items-center justify-center rounded-full transition active:scale-95",
           listening ? "bg-promo-600 text-white" : status.kind === "error" ? "text-danger hover:bg-ink-100" : "text-ink-500 hover:bg-brand-50 hover:text-brand-700",
@@ -142,16 +157,16 @@ export function VoiceSearchButton({ onInterim, onFinal }: { onInterim: (text: st
                 ))}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">শুনছি… বাংলায় পণ্যের নাম বলুন</span>
-                {status.heard ? <span className="mt-0.5 block truncate text-ink-200">“{status.heard}”</span> : <span className="mt-0.5 block text-xs text-ink-300">থামাতে Esc চাপুন বা আবার মাইকে চাপুন</span>}
+                <span className="block font-semibold">{pick("শুনছি… বাংলায় পণ্যের নাম বলুন", "Listening… say the product name in Bangla")}</span>
+                {status.heard ? <span className="mt-0.5 block truncate text-ink-200">“{status.heard}”</span> : <span className="mt-0.5 block text-xs text-ink-300">{pick("থামাতে Esc চাপুন বা আবার মাইকে চাপুন", "Press Esc or tap the mic again to stop")}</span>}
               </span>
               <style>{`@keyframes kb-voice{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}`}</style>
             </>
           ) : (
             <>
               <MicOff className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
-              <span className="min-w-0 flex-1">{status.message}</span>
-              <button type="button" onClick={() => setStatus({ kind: "idle" })} aria-label="বার্তা বন্ধ করুন" className="-m-1 flex size-7 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100">
+              <span className="min-w-0 flex-1">{pick(VOICE_ERROR_MESSAGES[status.message], VOICE_ERROR_EN[status.message])}</span>
+              <button type="button" onClick={() => setStatus({ kind: "idle" })} aria-label={pick("বার্তা বন্ধ করুন", "Dismiss message")} className="-m-1 flex size-7 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100">
                 <X className="size-4" aria-hidden />
               </button>
             </>

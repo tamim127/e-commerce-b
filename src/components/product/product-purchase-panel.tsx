@@ -10,6 +10,7 @@ import { flyToCart } from "@/components/shared/motion/motion";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { formatCount, toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { defaultSelection, resolveVariant, type VariantSelection } from "@/lib/variants";
 import { MAX_QUANTITY, useCartStore } from "@/stores/cart-store";
 import type { Product } from "@/types";
@@ -28,6 +29,9 @@ interface ProductPurchasePanelProps {
 /** Everything the buyer acts on: options, quantity, stock, cart and wishlist. */
 export function ProductPurchasePanel({ product, brandName, categoryName }: ProductPurchasePanelProps) {
   const router = useRouter();
+  const { locale, pick } = useLocale();
+  const num = (n: number) => (locale === "en" ? String(n) : toBengaliDigits(n));
+  const fmtCount = (n: number) => (locale === "en" ? new Intl.NumberFormat("en-IN").format(n) : formatCount(n));
   const addItem = useCartStore((s) => s.addItem);
   const [selection, setSelection] = useState<VariantSelection>(() => defaultSelection(product));
   const [quantity, setQuantity] = useState(1);
@@ -56,11 +60,12 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
   function ensureReady(): boolean {
     if (incomplete) {
       const missing = product.variantOptions.find((o) => !selection[o.key]);
-      toast.error(`${missing?.label ?? "অপশন"} বেছে নিন`);
+      const optionLabel = missing?.label ?? pick("অপশন", "option");
+      toast.error(pick(`${optionLabel} বেছে নিন`, `Please select ${optionLabel}`));
       return false;
     }
     if (outOfStock) {
-      toast.error("এই পণ্যটি বর্তমানে স্টকে নেই");
+      toast.error(pick("এই পণ্যটি বর্তমানে স্টকে নেই", "This product is currently out of stock"));
       return false;
     }
     return true;
@@ -70,9 +75,9 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
     if (!ensureReady()) return;
     addItem(product.id, variant?.id ?? null, quantity);
     void flyToCart(event?.currentTarget ?? null);
-    toast.success("কার্টে যোগ হয়েছে", {
-      description: `${product.name} × ${toBengaliDigits(quantity)}`,
-      action: { label: "কার্ট দেখুন", onClick: () => router.push("/cart") },
+    toast.success(pick("কার্টে যোগ হয়েছে", "Added to cart"), {
+      description: `${product.name} × ${num(quantity)}`,
+      action: { label: pick("কার্ট দেখুন", "View cart"), onClick: () => router.push("/cart") },
     });
   }
 
@@ -91,13 +96,13 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
         <h1 className="text-2xl leading-tight font-bold tracking-tight text-ink-900 sm:text-3xl">{product.name}</h1>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <RatingStars rating={product.rating} size="md" />
-          <span className="text-ink-500">{formatCount(product.reviewsCount)} টি রিভিউ</span>
+          <span className="text-ink-500">{pick(`${fmtCount(product.reviewsCount)} টি রিভিউ`, `${fmtCount(product.reviewsCount)} reviews`)}</span>
         </div>
       </div>
 
       <div className="rounded-2xl bg-white/50 p-4">
         <ProductPrice price={price} compareAtPrice={compareAt} sale={sale} size="lg" />
-        {sale && saleLive ? <SaleCountdown endsAt={sale.endsAt} label="সেল শেষ হতে বাকি" size="sm" className="mt-3 flex-wrap" /> : null}
+        {sale && saleLive ? <SaleCountdown endsAt={sale.endsAt} label={pick("সেল শেষ হতে বাকি", "Sale ends in")} size="sm" className="mt-3 flex-wrap" /> : null}
         <p
           className={
             outOfStock
@@ -109,55 +114,55 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
           role="status"
         >
           {outOfStock
-            ? "স্টকে নেই"
+            ? pick("স্টকে নেই", "Out of stock")
             : incomplete
-              ? "অপশন বেছে নিলে স্টক দেখা যাবে"
+              ? pick("অপশন বেছে নিলে স্টক দেখা যাবে", "Choose options to see stock")
               : stock <= 5
-                ? `শুধু ${formatCount(stock)}টি বাকি আছে`
-                : `স্টকে আছে (${formatCount(stock)}টি)`}
+                ? pick(`শুধু ${fmtCount(stock)}টি বাকি আছে`, `Only ${fmtCount(stock)} left`)
+                : pick(`স্টকে আছে (${fmtCount(stock)}টি)`, `In stock (${fmtCount(stock)})`)}
         </p>
       </div>
 
       {hasVariants ? <VariantPicker product={product} selection={selection} onChange={choose} /> : null}
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-ink-900">পরিমাণ</p>
+        <p className="text-sm font-semibold text-ink-900">{pick("পরিমাণ", "Quantity")}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center rounded-xl border border-ink-200 bg-white/70" role="group" aria-label="পরিমাণ">
+          <div className="inline-flex items-center rounded-xl border border-ink-200 bg-white/70" role="group" aria-label={pick("পরিমাণ", "Quantity")}>
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               disabled={quantity <= 1 || outOfStock}
-              aria-label="পরিমাণ কমান"
+              aria-label={pick("পরিমাণ কমান", "Decrease quantity")}
               className="flex size-11 items-center justify-center text-ink-700 transition hover:text-brand-700 disabled:opacity-40"
             >
               <Minus className="size-4" aria-hidden />
             </button>
             <output aria-live="polite" className="min-w-10 text-center text-sm font-semibold tabular-nums">
-              {toBengaliDigits(quantity)}
+              {num(quantity)}
             </output>
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
               disabled={quantity >= maxQuantity || outOfStock}
-              aria-label="পরিমাণ বাড়ান"
+              aria-label={pick("পরিমাণ বাড়ান", "Increase quantity")}
               className="flex size-11 items-center justify-center text-ink-700 transition hover:text-brand-700 disabled:opacity-40"
             >
               <Plus className="size-4" aria-hidden />
             </button>
           </div>
-          <p className="text-xs text-ink-500">সর্বোচ্চ {toBengaliDigits(maxQuantity)}টি</p>
+          <p className="text-xs text-ink-500">{pick(`সর্বোচ্চ ${num(maxQuantity)}টি`, `Max ${num(maxQuantity)}`)}</p>
         </div>
       </div>
 
       <div ref={buyRef} className="grid grid-cols-2 gap-3">
         <Button type="button" data-testid="add-to-cart" onClick={addToCart} disabled={outOfStock} className="h-12 gap-2 bg-brand-600 text-base text-white hover:bg-brand-700">
           <ShoppingBag className="size-5" aria-hidden />
-          কার্টে যোগ করুন
+          {pick("কার্টে যোগ করুন", "Add to cart")}
         </Button>
         <Button type="button" onClick={buyNow} disabled={outOfStock} className="h-12 gap-2 bg-promo-700 text-base text-white hover:bg-promo-800">
           <Zap className="size-5" aria-hidden />
-          এখনই কিনুন
+          {pick("এখনই কিনুন", "Buy now")}
         </Button>
       </div>
       {/* Feature #16: back-in-stock alert (A08). Only for an out-of-stock product or a chosen out-of-stock variant. */}
@@ -183,13 +188,15 @@ export function ProductPurchasePanel({ product, brandName, categoryName }: Produ
         <li className="flex gap-3">
           <RotateCcw className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
           <span>
-            <strong className="font-semibold text-ink-900">রিটার্ন:</strong> ৭ দিনের মধ্যে অক্ষত অবস্থায় পণ্য ফেরত দেওয়া যাবে।
+            <strong className="font-semibold text-ink-900">{pick("রিটার্ন:", "Returns:")}</strong>{" "}
+            {pick("৭ দিনের মধ্যে অক্ষত অবস্থায় পণ্য ফেরত দেওয়া যাবে।", "Items can be returned in original condition within 7 days.")}
           </span>
         </li>
         <li className="flex gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
           <span>
-            <strong className="font-semibold text-ink-900">নিরাপদ পেমেন্ট:</strong> ক্যাশ অন ডেলিভারি, bKash, Nagad ও কার্ড।
+            <strong className="font-semibold text-ink-900">{pick("নিরাপদ পেমেন্ট:", "Secure payment:")}</strong>{" "}
+            {pick("ক্যাশ অন ডেলিভারি, bKash, Nagad ও কার্ড।", "Cash on delivery, bKash, Nagad and cards.")}
           </span>
         </li>
       </ul>

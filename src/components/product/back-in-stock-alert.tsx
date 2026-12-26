@@ -19,6 +19,7 @@ import { isMissingEndpoint, stockAlertsApi } from "@/lib/api/features-a08";
 import { toast } from "@/lib/toast";
 import { callApi, errorMessage } from "@/services/backend.service";
 import { useAuthStore } from "@/stores/auth-store";
+import { useLocale } from "@/lib/i18n/use-locale";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,6 +35,7 @@ export function BackInStockAlert({
   productId: string;
   variantId?: string | null;
 }) {
+  const { pick } = useLocale();
   const user = useAuthStore((s) => s.user);
   const signedIn = useAuthStore((s) => s.status === "authenticated");
   const [open, setOpen] = useState(false);
@@ -48,7 +50,7 @@ export function BackInStockAlert({
     event.preventDefault();
     const value = email.trim();
     if (!signedIn && !EMAIL_PATTERN.test(value)) {
-      setError("সঠিক ইমেইল ঠিকানা লিখুন");
+      setError(pick("সঠিক ইমেইল ঠিকানা লিখুন", "Please enter a valid email address"));
       return;
     }
     setPending(true);
@@ -61,11 +63,11 @@ export function BackInStockAlert({
         }),
       );
       setDone(true);
-      toast.success("স্টক এলে আপনাকে ইমেইলে জানানো হবে");
+      toast.success(pick("স্টক এলে আপনাকে ইমেইলে জানানো হবে", "We will email you when it is back in stock"));
       setOpen(false);
     } catch (err) {
       setError(
-        isMissingEndpoint(err) ? "এই সুবিধাটি এখনো চালু হয়নি" : errorMessage(err),
+        isMissingEndpoint(err) ? pick("এই সুবিধাটি এখনো চালু হয়নি", "This feature is not available yet") : errorMessage(err),
       );
     } finally {
       setPending(false);
@@ -75,7 +77,7 @@ export function BackInStockAlert({
   if (done) {
     return (
       <p className="flex items-center gap-2 text-sm text-brand-800">
-        <BellRing className="size-4" aria-hidden /> স্টক এলে আপনাকে জানানো হবে
+        <BellRing className="size-4" aria-hidden /> {pick("স্টক এলে আপনাকে জানানো হবে", "We will let you know when it is back in stock")}
       </p>
     );
   }
@@ -89,22 +91,28 @@ export function BackInStockAlert({
         className="h-12 w-full gap-2 text-base"
       >
         <BellRing className="size-4" aria-hidden />
-        স্টকে এলে জানান
+        {pick("স্টকে এলে জানান", "Notify me when back in stock")}
       </Button>
       <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
         <DialogContent className="sm:max-w-md">
           <form onSubmit={submit} noValidate className="space-y-4">
             <DialogHeader>
-              <DialogTitle>স্টকে এলে জানান</DialogTitle>
+              <DialogTitle>{pick("স্টকে এলে জানান", "Notify me when back in stock")}</DialogTitle>
               <DialogDescription>
                 {signedIn
-                  ? `স্টক ফিরে এলে ${user?.email ?? "আপনার ইমেইলে"} একটি বার্তা পাঠানো হবে।`
-                  : "স্টক ফিরে এলে এই ইমেইলে একটি বার্তা পাঠানো হবে। অন্য কোনো বিজ্ঞপ্তি পাঠানো হবে না।"}
+                  ? pick(
+                      `স্টক ফিরে এলে ${user?.email ?? "আপনার ইমেইলে"} একটি বার্তা পাঠানো হবে।`,
+                      `We will send a message to ${user?.email ?? "your email"} when it is back in stock.`,
+                    )
+                  : pick(
+                      "স্টক ফিরে এলে এই ইমেইলে একটি বার্তা পাঠানো হবে। অন্য কোনো বিজ্ঞপ্তি পাঠানো হবে না।",
+                      "We will send one message to this email when it is back in stock. No other notifications will be sent.",
+                    )}
               </DialogDescription>
             </DialogHeader>
             {signedIn ? null : (
               <div className="space-y-1.5">
-                <Label htmlFor="stock-alert-email">ইমেইল</Label>
+                <Label htmlFor="stock-alert-email">{pick("ইমেইল", "Email")}</Label>
                 <Input
                   id="stock-alert-email"
                   type="email"
@@ -121,7 +129,7 @@ export function BackInStockAlert({
                 disabled={pending}
                 className="bg-brand-600 text-white hover:bg-brand-700"
               >
-                {pending ? "অপেক্ষা করুন…" : "জানিয়ে দিন"}
+                {pending ? pick("অপেক্ষা করুন…", "Please wait…") : pick("জানিয়ে দিন", "Notify me")}
               </Button>
             </DialogFooter>
           </form>

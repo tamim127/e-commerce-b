@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { localCount } from "@/components/shared/locale-digits";
+import { LocalizedText } from "@/components/shared/localized-text";
 import { ProductImage } from "@/components/shared/product-image";
 import { formatCount, toBengaliDigits } from "@/lib/format";
 import { formatSaleEnd, salePhotos } from "@/lib/sale";
 import { getActiveSale } from "@/services/promotions.service";
+import { formatSaleEndEn, saleHeadlineEn } from "./sale-copy";
 import { SaleConfetti } from "./sale-confetti";
 import { SaleCountdown, SaleGate } from "./sale-live";
 
@@ -19,9 +22,10 @@ export async function SaleHero() {
   const sale = await getActiveSale();
   if (!sale) return null;
   const { headline, summary } = sale;
+  const headlineEn = saleHeadlineEn(summary);
   const photos = salePhotos(sale.products, 3);
   const uniform = summary.minPercent === summary.maxPercent;
-  const sticker = `-${toBengaliDigits(summary.maxPercent)}%`;
+  const sticker = { bn: `-${toBengaliDigits(summary.maxPercent)}%`, en: `-${summary.maxPercent}%` };
   const subtitle = sale.subtitle ?? sale.title;
 
   return (
@@ -40,22 +44,30 @@ export async function SaleHero() {
             </p>
 
             <h2 id="sale-hero-title" className="mt-4" data-testid="sale-hero-headline">
-              <span className="block text-2xl font-bold text-amber-100 sm:text-3xl">{headline.lead}</span>
+              <span className="block text-2xl font-bold text-amber-100 sm:text-3xl">
+                <LocalizedText bn={headline.lead} en={headlineEn.lead} />
+              </span>
               <span className="mt-1 flex flex-wrap items-end gap-x-3 gap-y-1">
                 <span className="kb-sale-percent text-[clamp(4.25rem,17vw,8.75rem)] leading-[0.85] font-black tracking-tight text-white">
-                  {headline.percent}
+                  <LocalizedText bn={headline.percent} en={headlineEn.percent} />
                 </span>
-                <span className="pb-1 text-4xl font-extrabold text-amber-200 sm:pb-2 sm:text-5xl lg:text-6xl">{headline.tail}</span>
+                <span className="pb-1 text-4xl font-extrabold text-amber-200 sm:pb-2 sm:text-5xl lg:text-6xl">
+                  <LocalizedText bn={headline.tail} en={headlineEn.tail} />
+                </span>
               </span>
             </h2>
 
             {subtitle ? <p className="mt-4 max-w-xl text-base text-white/90 sm:text-lg">{subtitle}</p> : null}
 
             <div className="mt-6 inline-flex max-w-full flex-col gap-2 rounded-2xl bg-black/25 p-3 ring-1 ring-white/15 backdrop-blur-sm sm:p-4">
-              <p className="text-sm font-semibold text-white/90">সেল শেষ হতে বাকি</p>
-              <SaleCountdown endsAt={sale.endsAt} accessibleLabel="সেল শেষ হতে বাকি" showDays="auto" size="md" tone="dark" className="sm:hidden" />
-              <SaleCountdown endsAt={sale.endsAt} accessibleLabel="সেল শেষ হতে বাকি" showDays="auto" size="lg" tone="dark" className="hidden sm:inline-flex" />
-              <p className="text-xs text-white/80">শেষ হবে {formatSaleEnd(sale.endsAt)}</p>
+              <p className="text-sm font-semibold text-white/90">
+                <LocalizedText bn="সেল শেষ হতে বাকি" en="Sale ends in" />
+              </p>
+              <SaleCountdown endsAt={sale.endsAt} accessibleLabel={{ bn: "সেল শেষ হতে বাকি", en: "Sale ends in" }} showDays="auto" size="md" tone="dark" className="sm:hidden" />
+              <SaleCountdown endsAt={sale.endsAt} accessibleLabel={{ bn: "সেল শেষ হতে বাকি", en: "Sale ends in" }} showDays="auto" size="lg" tone="dark" className="hidden sm:inline-flex" />
+              <p className="text-xs text-white/80">
+                <LocalizedText bn={`শেষ হবে ${formatSaleEnd(sale.endsAt)}`} en={`Ends ${formatSaleEndEn(sale.endsAt)}`} />
+              </p>
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -65,10 +77,15 @@ export async function SaleHero() {
                 data-testid="sale-hero-cta"
                 className="group inline-flex min-h-13 items-center gap-2 rounded-xl bg-amber-300 px-7 text-lg font-extrabold text-ink-900 shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] transition hover:bg-amber-200 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                সেলের সব পণ্য দেখুন
+                <LocalizedText bn="সেলের সব পণ্য দেখুন" en="Shop all sale items" />
                 <ArrowRight className="size-5 transition group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              <p className="text-sm font-medium text-white/90">{formatCount(summary.productCount)}টি পণ্যে ছাড় চলছে</p>
+              <p className="text-sm font-medium text-white/90">
+                <LocalizedText
+                  bn={`${formatCount(summary.productCount)}টি পণ্যে ছাড় চলছে`}
+                  en={`Discounts on ${localCount(summary.productCount, "en")} products`}
+                />
+              </p>
             </div>
           </div>
 
@@ -93,7 +110,7 @@ export async function SaleHero() {
               ))}
               {uniform ? (
                 <div className="kb-sale-sticker absolute top-0 right-[10%] z-30 flex size-20 rotate-12 items-center justify-center rounded-full bg-amber-300 text-xl font-black text-ink-900 shadow-lg ring-4 ring-white sm:size-24 sm:text-2xl">
-                  {sticker}
+                  <LocalizedText bn={sticker.bn} en={sticker.en} />
                 </div>
               ) : null}
             </div>

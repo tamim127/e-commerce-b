@@ -3,6 +3,7 @@ import { IS_DEMO } from "@/config/app-mode";
 import { DEMO_TESTIMONIALS } from "@/config/demo";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { LocalizedText } from "@/components/shared/localized-text";
 
 
 
@@ -11,8 +12,13 @@ export function Testimonials() {
   if (!IS_DEMO) return null;
   return (
     <section aria-labelledby="testimonials-title" className="container-page mt-12">
-      <SectionHeading eyebrow="নমুনা মতামত (ডেমো)" title="গ্রাহকরা কী বলছেন" />
-      <h2 id="testimonials-title" className="sr-only">গ্রাহকদের মতামত</h2>
+      <SectionHeading
+        eyebrow={<LocalizedText bn="নমুনা মতামত (ডেমো)" en="Sample reviews (demo)" />}
+        title={<LocalizedText bn="গ্রাহকরা কী বলছেন" en="What customers say" />}
+      />
+      <h2 id="testimonials-title" className="sr-only">
+        <LocalizedText bn="গ্রাহকদের মতামত" en="Customer reviews" />
+      </h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {DEMO_TESTIMONIALS.map((item) => (
           <figure key={item.name} className="flex flex-col rounded-2xl glass p-6 ">

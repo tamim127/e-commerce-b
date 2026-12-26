@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { WifiOff } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useLocale } from "@/lib/i18n/use-locale";
 
 /**
  * Tells the shopper the connection dropped, so failed actions are not mistaken for site errors.
@@ -12,6 +13,7 @@ import { useOnlineStatus } from "@/hooks/use-online-status";
 export function OfflineBanner() {
   const online = useOnlineStatus();
   const [blocked, setBlocked] = useState(false);
+  const { pick } = useLocale();
 
   useEffect(() => {
     const reset = () => setBlocked(false);
@@ -40,7 +42,15 @@ export function OfflineBanner() {
     <div role="status" className="sticky top-0 z-[60] flex items-center justify-center gap-2 bg-ink-900 px-4 py-2 text-center text-sm text-white">
       <WifiOff className="size-4 shrink-0" aria-hidden />
       <span>
-        {blocked ? "ইন্টারনেট সংযোগ নেই, তাই পাতাটি খোলা যায়নি। সংযোগ ফিরে এলে আবার চেষ্টা করুন।" : "আপনি অফলাইনে আছেন। সংযোগ ফিরে এলে আবার চেষ্টা করুন; কার্টের তথ্য এই ডিভাইসে সংরক্ষিত আছে।"}
+        {blocked
+          ? pick(
+              "ইন্টারনেট সংযোগ নেই, তাই পাতাটি খোলা যায়নি। সংযোগ ফিরে এলে আবার চেষ্টা করুন।",
+              "No internet connection, so the page could not open. Try again when you are back online.",
+            )
+          : pick(
+              "আপনি অফলাইনে আছেন। সংযোগ ফিরে এলে আবার চেষ্টা করুন; কার্টের তথ্য এই ডিভাইসে সংরক্ষিত আছে।",
+              "You are offline. Try again when you reconnect; your cart is saved on this device.",
+            )}
       </span>
     </div>
   );

@@ -17,6 +17,7 @@ export interface MegaProduct {
 }
 
 export interface MegaSubcategory {
+  nameEn?: string;
   id: string;
   slug: string;
   name: string;
@@ -58,6 +59,7 @@ export async function getMegaMenuData(topCategories: Category[]): Promise<MegaCa
         id: sub.id,
         slug: sub.slug,
         name: sub.name,
+        nameEn: sub.nameEn,
         count: products.filter((p) => p.categoryId === sub.id).length,
       })),
       products: ranked.slice(0, PRODUCTS_PER_CATEGORY).map((p) => ({

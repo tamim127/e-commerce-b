@@ -8,7 +8,9 @@ import { ProductImage } from "@/components/shared/product-image";
 import { flyToCart } from "@/components/shared/motion/motion";
 import { Button } from "@/components/ui/button";
 import { bundleLine, bundleTotals } from "@/lib/discovery";
-import { formatPrice, toBengaliDigits } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { localDigits } from "@/components/shared/locale-digits";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/stores/cart-store";
@@ -24,13 +26,14 @@ interface BoughtTogetherBundleProps {
 /** Bundle picker: tick the items, see the combined price, add them all to the cart in one tap. */
 export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleProps) {
   const router = useRouter();
+  const { locale, pick } = useLocale();
   const addItem = useCartStore((s) => s.addItem);
   const lines = useMemo(() => products.map(bundleLine), [products]);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(lines.filter((l) => l.purchasable).map((l) => l.product.id)));
   const { total, compareTotal, count } = bundleTotals(lines, selected);
   const purchasableCount = lines.filter((l) => l.purchasable).length;
   const allSelected = count === purchasableCount;
-  const title = source === "orders" ? "প্রায়ই একসাথে কেনা হয়" : "এর সাথে নিতে পারেন";
+  const title = source === "orders" ? pick("প্রায়ই একসাথে কেনা হয়", "Often bought together") : pick("এর সাথে নিতে পারেন", "You may also like");
 
   function toggle(id: string) {
     setSelected((current) => {
@@ -46,9 +49,9 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
     if (chosen.length === 0) return;
     for (const line of chosen) addItem(line.product.id, line.variant?.id ?? null, 1);
     void flyToCart(event.currentTarget);
-    toast.success(`${toBengaliDigits(chosen.length)}টি পণ্য কার্টে যোগ হয়েছে`, {
+    toast.success(pick(`${localDigits(chosen.length, locale)}টি পণ্য কার্টে যোগ হয়েছে`, `${localDigits(chosen.length, locale)} products added to cart`), {
       description: chosen.map((l) => l.product.name).join(", "),
-      action: { label: "কার্ট দেখুন", onClick: () => router.push("/cart") },
+      action: { label: pick("কার্ট দেখুন", "View cart"), onClick: () => router.push("/cart") },
     });
   }
 
@@ -57,10 +60,10 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
       <h2 id="bought-together-title" className="text-xl font-bold tracking-tight text-ink-900 sm:text-2xl">
         {title}
       </h2>
-      {source === "suggested" ? <p className="mt-1 text-sm text-ink-500">একই ধরনের পণ্য থেকে বাছাই করা</p> : null}
+      {source === "suggested" ? <p className="mt-1 text-sm text-ink-500">{pick("একই ধরনের পণ্য থেকে বাছাই করা", "Picked from similar products")}</p> : null}
 
       <div className="mt-5 flex flex-col gap-6">
-        <ol className="flex items-center gap-2 overflow-x-auto pb-1 sm:gap-3" aria-label="পণ্যের সেট">
+        <ol className="flex items-center gap-2 overflow-x-auto pb-1 sm:gap-3" aria-label={pick("পণ্যের সেট", "Product set")}>
           {lines.map((line, i) => (
             <Fragment key={line.product.id}>
               {i > 0 ? (
@@ -119,11 +122,11 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
                     </span>
                     <span className="min-w-0 flex-1 text-sm">
                       <span className="line-clamp-1 font-medium text-ink-900">
-                        {i === 0 ? <span className="mr-1 text-brand-700">এই পণ্য:</span> : null}
+                        {i === 0 ? <span className="mr-1 text-brand-700">{pick("এই পণ্য:", "This item:")}</span> : null}
                         {line.product.name}
                       </span>
                       {line.optionLabel ? <span className="block text-xs text-ink-500">{line.optionLabel}</span> : null}
-                      {!line.purchasable ? <span className="block text-xs text-danger">স্টকে নেই</span> : null}
+                      {!line.purchasable ? <span className="block text-xs text-danger">{pick("স্টকে নেই", "Out of stock")}</span> : null}
                     </span>
                     <span className="shrink-0 text-right text-sm font-semibold text-ink-900 tabular-nums">
                       {formatPrice(line.price)}
@@ -138,7 +141,7 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
 
         <div className="rounded-2xl bg-white/60 p-4">
           <p className="text-sm text-ink-600">
-            {toBengaliDigits(count)}টি পণ্যের মোট দাম
+            {pick(`${localDigits(count, locale)}টি পণ্যের মোট দাম`, `Total for ${localDigits(count, locale)} products`)}
           </p>
           <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2" aria-live="polite">
             <span className="text-2xl font-bold text-ink-900 tabular-nums" data-testid="bought-together-total">
@@ -154,9 +157,11 @@ export function BoughtTogetherBundle({ products, source }: BoughtTogetherBundleP
             className="mt-3 h-12 w-full gap-2 bg-brand-600 px-3 text-sm text-white hover:bg-brand-700"
           >
             <ShoppingBag className="size-4 shrink-0" aria-hidden />
-            {allSelected ? "সব একসাথে কার্টে যোগ করুন" : `${toBengaliDigits(count)}টি কার্টে যোগ করুন`}
+            {allSelected
+              ? pick("সব একসাথে কার্টে যোগ করুন", "Add all to cart")
+              : pick(`${localDigits(count, locale)}টি কার্টে যোগ করুন`, `Add ${localDigits(count, locale)} to cart`)}
           </Button>
-          <p className="mt-2 text-xs text-ink-500">চূড়ান্ত দাম কার্ট ও চেকআউটে হিসাব হবে।</p>
+          <p className="mt-2 text-xs text-ink-500">{pick("চূড়ান্ত দাম কার্ট ও চেকআউটে হিসাব হবে।", "Final price is calculated in the cart and at checkout.")}</p>
         </div>
         </div>
       </div>

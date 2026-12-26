@@ -1,6 +1,9 @@
+"use client";
+
 import { ProductImage } from "@/components/shared/product-image";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/config/site";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 
 /** Intrinsic size of public/brand/kroybela-logo.png (tagline removed). */
@@ -12,10 +15,11 @@ const LOGO_HEIGHT = 480;
  * backgrounds (`inverted`) the logo sits on a white plate to stay legible.
  */
 export function Logo({ className, inverted = false, priority = false }: { className?: string; inverted?: boolean; priority?: boolean }) {
+  const { pick } = useLocale();
   return (
     <Link
       href="/"
-      aria-label={`${SITE_CONFIG.name} — হোমপেজ`}
+      aria-label={pick(`${SITE_CONFIG.name} — হোমপেজ`, `${SITE_CONFIG.nameEn} — Home`)}
       className={cn("inline-flex shrink-0 items-center", inverted && "rounded-xl bg-white px-3 py-2", className)}
     >
       <ProductImage

@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useAdminI18n } from "../admin-i18n";
 import { useCan } from "../admin-context";
 import { RequirePermission } from "../require-permission";
 import { Card, PageHeader } from "../ui";
@@ -12,11 +13,11 @@ import { TodayDealPanel } from "./today-deal-panel";
 
 type Tab = "coupons" | "flash-sales" | "banners" | "deal";
 
-const TABS: { id: Tab; label: string; perm: string }[] = [
-  { id: "coupons", label: "কুপন", perm: "coupons:write" },
-  { id: "flash-sales", label: "ফ্ল্যাশ সেল", perm: "campaigns:write" },
-  { id: "banners", label: "প্রচারণা ব্যানার", perm: "campaigns:write" },
-  { id: "deal", label: "আজকের ডিল", perm: "campaigns:write" },
+const TABS: { id: Tab; label: string; labelEn: string; perm: string }[] = [
+  { id: "coupons", label: "কুপন", labelEn: "Coupons", perm: "coupons:write" },
+  { id: "flash-sales", label: "ফ্ল্যাশ সেল", labelEn: "Flash sales", perm: "campaigns:write" },
+  { id: "banners", label: "প্রচারণা ব্যানার", labelEn: "Promo banners", perm: "campaigns:write" },
+  { id: "deal", label: "আজকের ডিল", labelEn: "Today's deal", perm: "campaigns:write" },
 ];
 
 export function MarketingScreen() {
@@ -28,6 +29,7 @@ export function MarketingScreen() {
 }
 
 function Marketing() {
+  const { pick } = useAdminI18n();
   const canCoupons = useCan("coupons:write");
   const canCampaigns = useCan("campaigns:write");
   const tabs = TABS.filter((t) => (t.perm === "coupons:write" ? canCoupons : canCampaigns));
@@ -45,8 +47,14 @@ function Marketing() {
 
   return (
     <>
-      <PageHeader title="মার্কেটিং" description="কুপন, ফ্ল্যাশ সেল ও প্রচারণা ব্যানার। হোম পেজের হিরো ব্যানার কনটেন্ট অংশে পরিচালিত হয়।" />
-      <div role="tablist" aria-label="মার্কেটিং বিভাগ" className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
+      <PageHeader
+        title={pick("মার্কেটিং", "Marketing")}
+        description={pick(
+          "কুপন, ফ্ল্যাশ সেল ও প্রচারণা ব্যানার। হোম পেজের হিরো ব্যানার কনটেন্ট অংশে পরিচালিত হয়।",
+          "Coupons, flash sales and promo banners. The home page hero banner is managed under Content.",
+        )}
+      />
+      <div role="tablist" aria-label={pick("মার্কেটিং বিভাগ", "Marketing sections")} className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
         {tabs.map((t, i) => (
           <button
             key={t.id}
@@ -63,7 +71,7 @@ function Marketing() {
               active === t.id ? "border-brand-600 text-brand-800" : "border-transparent text-ink-600 hover:text-ink-900",
             )}
           >
-            {t.label}
+            {pick(t.label, t.labelEn)}
           </button>
         ))}
       </div>

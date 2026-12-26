@@ -12,18 +12,21 @@ import { RatingStars } from "@/components/shared/rating-stars";
 import { useConfirmClick } from "@/hooks/use-confirm-click";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { formatCount } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useCartStore } from "@/stores/cart-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
 import type { Product } from "@/types";
 
 export function WishlistView({ products }: { products: Product[] }) {
   const hydrated = useIsHydrated();
+  const { locale, pick } = useLocale();
+  const fmtCount = (n: number) => (locale === "en" ? new Intl.NumberFormat("en-IN").format(n) : formatCount(n));
   const productIds = useWishlistStore((s) => s.productIds);
   const removeFromWishlist = useWishlistStore((s) => s.remove);
   const clearWishlist = useWishlistStore((s) => s.clear);
   const clearConfirm = useConfirmClick(() => {
     clearWishlist();
-    toast("উইশলিস্ট খালি করা হয়েছে");
+    toast(pick("উইশলিস্ট খালি করা হয়েছে", "Wishlist cleared"));
   });
   const addToCart = useCartStore((s) => s.addItem);
 
@@ -44,11 +47,11 @@ export function WishlistView({ products }: { products: Product[] }) {
     return (
       <EmptyState
         icon={Heart}
-        title="উইশলিস্ট খালি"
-        description="পছন্দের পণ্যে হার্ট চিহ্নে ক্লিক করে এখানে জমা রাখুন।"
+        title={pick("উইশলিস্ট খালি", "Your wishlist is empty")}
+        description={pick("পছন্দের পণ্যে হার্ট চিহ্নে ক্লিক করে এখানে জমা রাখুন।", "Tap the heart on products you like to save them here.")}
         action={
           <Button render={<Link href="/categories" />} className="bg-brand-600 text-white hover:bg-brand-700">
-            পণ্য দেখুন
+            {pick("পণ্য দেখুন", "Browse products")}
           </Button>
         }
       />
@@ -58,9 +61,9 @@ export function WishlistView({ products }: { products: Product[] }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink-600">{formatCount(items.length)}টি পণ্য সংরক্ষিত</p>
+        <p className="text-sm text-ink-600">{pick(`${fmtCount(items.length)}টি পণ্য সংরক্ষিত`, `${fmtCount(items.length)} items saved`)}</p>
         <button type="button" onClick={clearConfirm.onClick} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 transition hover:text-danger">
-          <Trash2 className="size-4" aria-hidden /> {clearConfirm.armed ? "নিশ্চিত? আবার চাপুন" : "সব মুছুন"}
+          <Trash2 className="size-4" aria-hidden /> {clearConfirm.armed ? pick("নিশ্চিত? আবার চাপুন", "Sure? Tap again") : pick("সব মুছুন", "Clear all")}
         </button>
       </div>
 
@@ -86,32 +89,32 @@ export function WishlistView({ products }: { products: Product[] }) {
                   sale={product.sale ? { listPrice: product.sale.listPrice, endsAt: product.sale.endsAt } : undefined}
                 />
                 <p className={outOfStock ? "text-xs font-semibold text-danger" : "text-xs font-semibold text-brand-700"}>
-                  {outOfStock ? "স্টকে নেই" : "স্টকে আছে"}
+                  {outOfStock ? pick("স্টকে নেই", "Out of stock") : pick("স্টকে আছে", "In stock")}
                 </p>
                 <div className="mt-auto flex gap-2 pt-3">
                   {hasOptions ? (
                     <Button render={<Link href={`/product/${product.slug}`} />} className="h-10 flex-1 bg-brand-600 text-white hover:bg-brand-700">
-                      অপশন বেছে নিন
+                      {pick("অপশন বেছে নিন", "Choose options")}
                     </Button>
                   ) : (
                     <Button
                       disabled={outOfStock}
                       onClick={() => {
                         addToCart(product.id, null, 1);
-                        toast.success("কার্টে যোগ হয়েছে", { description: product.name });
+                        toast.success(pick("কার্টে যোগ হয়েছে", "Added to cart"), { description: product.name });
                       }}
                       className="h-10 flex-1 gap-1.5 bg-brand-600 text-white hover:bg-brand-700"
                     >
-                      <ShoppingBag className="size-4" aria-hidden /> কার্টে যোগ
+                      <ShoppingBag className="size-4" aria-hidden /> {pick("কার্টে যোগ", "Add to cart")}
                     </Button>
                   )}
                   <button
                     type="button"
                     onClick={() => {
                       removeFromWishlist(product.id);
-                      toast(`${product.name} উইশলিস্ট থেকে সরানো হয়েছে`);
+                      toast(pick(`${product.name} উইশলিস্ট থেকে সরানো হয়েছে`, `Removed ${product.name} from wishlist`));
                     }}
-                    aria-label={`${product.name} উইশলিস্ট থেকে সরান`}
+                    aria-label={pick(`${product.name} উইশলিস্ট থেকে সরান`, `Remove ${product.name} from wishlist`)}
                     className="flex size-10 items-center justify-center rounded-xl border border-ink-200 text-ink-500 transition hover:border-danger hover:text-danger"
                   >
                     <Trash2 className="size-4" aria-hidden />

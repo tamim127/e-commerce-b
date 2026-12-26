@@ -3,10 +3,10 @@ import { PackageOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface EmptyStateProps {
-  title: string;
+  title: React.ReactNode;
   /** Use 1 when the empty state is the page's only heading. */
   headingLevel?: 1 | 2;
-  description?: string;
+  description?: React.ReactNode;
   icon?: LucideIcon;
   action?: React.ReactNode;
   className?: string;

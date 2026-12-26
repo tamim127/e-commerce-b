@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export interface ProductTab {
   id: string;
-  label: string;
+  label: React.ReactNode;
   panel: React.ReactNode;
 }
 

@@ -19,14 +19,24 @@ export function normalizePhone(raw: string): string {
 /** Required Bangladeshi mobile number; normalised before the pattern check. */
 export const bdPhone = (message: string) => z.string().trim().transform(normalizePhone).pipe(z.string().regex(BD_PHONE, message));
 
-export const addressSchema = z.object({
-  fullName: z.string().trim().min(2, "পূর্ণ নাম লিখুন").max(80, "নামটি অনেক লম্বা"),
-  phone: bdPhone("সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)"),
-  division: z.string().min(1, "বিভাগ বেছে নিন"),
-  district: z.string().min(1, "জেলা বেছে নিন"),
-  upazila: z.string().min(1, "উপজেলা/থানা বেছে নিন"),
-  addressLine: z.string().trim().min(10, "সম্পূর্ণ ঠিকানা লিখুন (এলাকা, রাস্তা, বাড়ি নম্বর)").max(200, "ঠিকানাটি অনেক লম্বা"),
-});
+/** Address form schema; validation messages follow the language switch. */
+export function buildAddressSchema(locale: "bn" | "en") {
+  const p = (bn: string, en: string) => (locale === "en" ? en : bn);
+  return z.object({
+    fullName: z.string().trim().min(2, p("পূর্ণ নাম লিখুন", "Enter your full name")).max(80, p("নামটি অনেক লম্বা", "Name is too long")),
+    phone: bdPhone(p("সঠিক মোবাইল নম্বর লিখুন (01XXXXXXXXX)", "Enter a valid mobile number (01XXXXXXXXX)")),
+    division: z.string().min(1, p("বিভাগ বেছে নিন", "Choose a division")),
+    district: z.string().min(1, p("জেলা বেছে নিন", "Choose a district")),
+    upazila: z.string().min(1, p("উপজেলা/থানা বেছে নিন", "Choose an upazila/thana")),
+    addressLine: z
+      .string()
+      .trim()
+      .min(10, p("সম্পূর্ণ ঠিকানা লিখুন (এলাকা, রাস্তা, বাড়ি নম্বর)", "Enter the full address (area, road, house number)"))
+      .max(200, p("ঠিকানাটি অনেক লম্বা", "Address is too long")),
+  });
+}
+
+export const addressSchema = buildAddressSchema("bn");
 
 export type AddressFormValues = z.infer<typeof addressSchema>;
 

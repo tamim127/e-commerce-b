@@ -6,7 +6,8 @@ import { useRef } from "react";
 import { Home, LayoutGrid, Search, ShoppingCart, User } from "lucide-react";
 import { useBumpOnIncrease } from "@/components/shared/motion/motion";
 import { useIsHydrated } from "@/hooks/use-hydrated";
-import { formatCount } from "@/lib/format";
+import { localCount } from "@/components/shared/locale-digits";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { selectCartCount, useCartStore } from "@/stores/cart-store";
@@ -17,6 +18,7 @@ export const MOBILE_TAB_BAR_HIDDEN_ON = ["/product/", "/checkout", "/login", "/r
 /** App-style bottom navigation for phones. Hidden from `md` up, where the header carries these links. */
 export function MobileTabBar() {
   const pathname = usePathname();
+  const { locale, pick } = useLocale();
   const hydrated = useIsHydrated();
   const cartCount = useCartStore((s) => selectCartCount(s.items));
   const user = useAuthStore((s) => s.user);
@@ -31,19 +33,19 @@ export function MobileTabBar() {
 
   return (
     <nav
-      aria-label="মোবাইল নেভিগেশন"
+      aria-label={pick("মোবাইল নেভিগেশন", "Mobile navigation")}
       className="glass-bar fixed inset-x-0 bottom-0 z-50 border-t border-ink-200/60 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5 items-end px-2">
-        <Tab href="/" label="হোম" icon={Home} active={isActive("/")} />
-        <Tab href="/categories" label="ক্যাটাগরি" icon={LayoutGrid} active={isActive("/categories") || isActive("/category")} />
+        <Tab href="/" label={pick("হোম", "Home")} icon={Home} active={isActive("/")} />
+        <Tab href="/categories" label={pick("ক্যাটাগরি", "Categories")} icon={LayoutGrid} active={isActive("/categories") || isActive("/category")} />
         <li className="flex justify-center">
           <Link
             prefetch={false}
             href="/cart"
             ref={cartRef}
             data-cart-target
-            aria-label={`কার্ট, ${formatCount(cart)}টি পণ্য`}
+            aria-label={pick(`কার্ট, ${localCount(cart, "bn")}টি পণ্য`, `Cart, ${localCount(cart, "en")} products`)}
             aria-current={isActive("/cart") ? "page" : undefined}
             className={cn(
               "relative -mt-5 flex size-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-float ring-4 ring-white/80 transition active:scale-95",
@@ -53,13 +55,13 @@ export function MobileTabBar() {
             <ShoppingCart className="size-6" aria-hidden />
             {cart > 0 ? (
               <span data-count-badge className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-promo-700 px-1 text-[11px] leading-5 font-bold text-white ring-2 ring-white" aria-hidden>
-                {formatCount(cart)}
+                {localCount(cart, locale)}
               </span>
             ) : null}
           </Link>
         </li>
         <SearchTab />
-        <Tab href={accountHref} label={hydrated && user ? "অ্যাকাউন্ট" : "লগইন"} icon={User} active={isActive("/account") || isActive("/login")} />
+        <Tab href={accountHref} label={hydrated && user ? pick("অ্যাকাউন্ট", "Account") : pick("লগইন", "Log in")} icon={User} active={isActive("/account") || isActive("/login")} />
       </ul>
     </nav>
   );
@@ -78,6 +80,7 @@ function Tab({
   active: boolean;
   badge?: number;
 }) {
+  const { locale } = useLocale();
   return (
     <li>
       <Link
@@ -90,7 +93,7 @@ function Tab({
           <Icon className="size-[22px]" aria-hidden />
           {badge > 0 ? (
             <span className="absolute top-0 right-1 flex min-w-4 items-center justify-center rounded-full bg-promo-700 px-1 text-[10px] leading-4 font-bold text-white" aria-hidden>
-              {formatCount(badge)}
+              {localCount(badge, locale)}
             </span>
           ) : null}
         </span>
@@ -105,6 +108,7 @@ function Tab({
  * navigates to /search when none is visible. The wishlist moved to the mobile menu and account pages.
  */
 function SearchTab() {
+  const { pick } = useLocale();
   const router = useRouter();
   function openSearch() {
     const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('[data-testid="search-input"]'));
@@ -127,7 +131,7 @@ function SearchTab() {
         <span className="relative flex h-7 w-12 max-w-full items-center justify-center rounded-full">
           <Search className="size-[22px]" aria-hidden />
         </span>
-        খুঁজুন
+        {pick("খুঁজুন", "Search")}
       </button>
     </li>
   );

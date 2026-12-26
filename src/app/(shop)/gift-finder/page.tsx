@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GiftFinderPanel } from "@/components/gift-finder/gift-finder-panel";
-import { Breadcrumb } from "@/components/shared/breadcrumb";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 import { parseGiftParams, recommendGifts } from "@/lib/gift-finder";
 import { getAllCategories, getAllProducts } from "@/services/catalog.service";
+import { GiftFinderShell } from "./gift-finder-view";
 
 export const metadata: Metadata = {
   title: "উপহার খুঁজুন",
@@ -15,12 +15,11 @@ export const metadata: Metadata = {
 
 export default function GiftFinderPage({ searchParams }: PageProps<"/gift-finder">) {
   return (
-    <main className="container-page flex-1 py-8">
-      <Breadcrumb items={[{ label: "হোম", href: "/" }, { label: "উপহার খুঁজুন" }]} />
+    <GiftFinderShell>
       <Suspense fallback={<LoadingSkeleton className="mt-6 h-96 w-full" />}>
         <GiftFinderContent searchParams={searchParams} />
       </Suspense>
-    </main>
+    </GiftFinderShell>
   );
 }
 

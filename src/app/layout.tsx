@@ -1,20 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Bangla } from "next/font/google";
+import { Hind_Siliguri, Inter } from "next/font/google";
 import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { SITE_CONFIG } from "@/config/site";
 import "./globals.css";
 
 /**
- * Anek Bangla (owner request 2026-12-23: a more beautiful Bangla font; TL decision). Variable font: one file per
- * subset covers every weight the UI uses (400/500 body, 600/700/800 headings), so weight 800 (font-extrabold) is a
- * real face instead of synthetic bold (BUG-043). Only the wght axis is loaded (the wdth axis is not used).
+ * Typography pair (owner request 2026-12-26): Hind Siliguri for Bengali text, Inter for English. Hind Siliguri has
+ * the cleaner Bengali letterforms and spacing for body copy; Inter is a neutral, highly legible Latin face. Both are
+ * loaded with the weights the UI uses (400 body, 500 medium, 600/700 headings).
  */
-const bengaliFont = Anek_Bangla({
+const bengaliFont = Hind_Siliguri({
   subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-bn",
-  // "swap" always shows Anek Bangla once it arrives. With "optional" a slow first visit (e.g. through the tunnel)
-  // kept the system Bengali font for the whole view, which looked like a different site. next/font adds a
-  // metric-matched fallback face, so the swap causes little layout shift.
+  display: "swap",
+});
+
+const englishFont = Inter({
+  subsets: ["latin"],
+  variable: "--font-en",
   display: "swap",
 });
 
@@ -41,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={SITE_CONFIG.locale} className={`${bengaliFont.variable} h-full`}>
+    <html lang={SITE_CONFIG.locale} className={`${bengaliFont.variable} ${englishFont.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         {children}
         <LazyToaster />

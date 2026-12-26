@@ -5,10 +5,10 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api/client";
-import { count } from "@/lib/admin/format";
 import { useApiQuery } from "@/lib/admin/use-api";
 import { useMutation } from "@/lib/admin/use-mutation";
 import { toast } from "@/lib/toast";
+import { useAdminI18n } from "../admin-i18n";
 import { useCan } from "../admin-context";
 import { ConfirmDialog } from "../confirm-dialog";
 import { ImageUploadField } from "../image-upload";
@@ -44,20 +44,33 @@ const toDraft = (c: AdminCategory | null): CategoryDraft => ({
   seoDescription: c?.seoDescription ?? "",
 });
 
-function CategoryDialog({ category, all, open, onClose, onSaved }: { category: AdminCategory | null; all: AdminCategory[]; open: boolean; onClose: () => void; onSaved: () => void }) {
+function CategoryDialog({
+  category,
+  all,
+  open,
+  onClose,
+  onSaved,
+}: {
+  category: AdminCategory | null;
+  all: AdminCategory[];
+  open: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const [d, setD] = useState<CategoryDraft>(() => toDraft(category));
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
   const [local, setLocal] = useState<Record<string, string>>({});
   const m = useMutation();
+  const { pick } = useAdminI18n();
   const errors = { ...m.fieldErrors, ...local };
   const set = <K extends keyof CategoryDraft>(k: K, v: CategoryDraft[K]) => setD((x) => ({ ...x, [k]: v }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const v: Record<string, string> = {};
-    if (!d.name.trim()) v.name = "নাম দিন।";
-    if (!SLUG_RE.test(d.slug)) v.slug = "স্লাগে শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও হাইফেন চলবে।";
-    if (!/^\d+$/.test(d.order.trim())) v.order = "পূর্ণসংখ্যা দিন।";
+    if (!d.name.trim()) v.name = pick("নাম দিন।", "Enter a name.");
+    if (!SLUG_RE.test(d.slug)) v.slug = pick("স্লাগে শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও হাইফেন চলবে।", "The slug can only contain lowercase English letters, digits and hyphens.");
+    if (!/^\d+$/.test(d.order.trim())) v.order = pick("পূর্ণসংখ্যা দিন।", "Enter a whole number.");
     setLocal(v);
     if (Object.keys(v).length) return;
     const payload = {
@@ -78,8 +91,11 @@ function CategoryDialog({ category, all, open, onClose, onSaved }: { category: A
       seoDescription: d.seoDescription.trim() || undefined,
     };
     const ok = await m.run(
-      () => (category ? apiFetch(`/admin/categories/${category.id}`, { method: "PATCH", json: payload }) : apiFetch("/admin/categories", { method: "POST", json: payload })),
-      category ? "ক্যাটাগরি হালনাগাদ হয়েছে" : "ক্যাটাগরি তৈরি হয়েছে",
+      () =>
+        category
+          ? apiFetch(`/admin/categories/${category.id}`, { method: "PATCH", json: payload })
+          : apiFetch("/admin/categories", { method: "POST", json: payload }),
+      category ? pick("ক্যাটাগরি হালনাগাদ হয়েছে", "Category updated") : pick("ক্যাটাগরি তৈরি হয়েছে", "Category created"),
     );
     if (ok !== undefined) {
       onSaved();
@@ -91,12 +107,19 @@ function CategoryDialog({ category, all, open, onClose, onSaved }: { category: A
     <Dialog open={open} onOpenChange={(o) => (!o && !m.pending ? onClose() : undefined)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{category ? "ক্যাটাগরি সম্পাদনা" : "নতুন ক্যাটাগরি"}</DialogTitle>
+          <DialogTitle>{category ? pick("ক্যাটাগরি সম্পাদনা", "Edit category") : pick("নতুন ক্যাটাগরি", "New category")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label="নাম (বাংলা)" required value={d.name} maxLength={120} onChange={(e) => set("name", e.target.value)} error={errors.name} />
           <TextField
-            label="নাম (ইংরেজি)"
+            label={pick("নাম (বাংলা)", "Name (Bengali)")}
+            required
+            value={d.name}
+            maxLength={120}
+            onChange={(e) => set("name", e.target.value)}
+            error={errors.name}
+          />
+          <TextField
+            label={pick("নাম (ইংরেজি)", "Name (English)")}
             value={d.nameEn}
             maxLength={120}
             onChange={(e) => {
@@ -106,7 +129,7 @@ function CategoryDialog({ category, all, open, onClose, onSaved }: { category: A
             error={errors.nameEn}
           />
           <TextField
-            label="স্লাগ"
+            label={pick("স্লাগ", "Slug")}
             required
             value={d.slug}
             maxLength={120}
@@ -118,30 +141,71 @@ function CategoryDialog({ category, all, open, onClose, onSaved }: { category: A
             hint={d.slug ? `/category/${d.slug}` : undefined}
           />
           <SelectField
-            label="মূল ক্যাটাগরি"
+            label={pick("মূল ক্যাটাগরি", "Parent category")}
             value={d.parentId}
             onChange={(e) => set("parentId", e.target.value)}
-            options={[{ value: "", label: "— শীর্ষ স্তর —" }, ...categoryOptions(all, category?.id)]}
+            options={[
+              { value: "", label: pick("— শীর্ষ স্তর —", "— Top level —") },
+              ...categoryOptions(all, category?.id, pick(" (নিষ্ক্রিয়)", " (inactive)")),
+            ]}
             error={errors.parentId}
           />
-          <TextField label="ক্রম" inputMode="numeric" value={d.order} onChange={(e) => set("order", e.target.value)} error={errors.order} hint="ছোট সংখ্যা আগে দেখাবে" />
-          <TextField label="ফিল্টার অ্যাট্রিবিউট" value={d.filterableAttributes} onChange={(e) => set("filterableAttributes", e.target.value)} hint="কী, কমা দিয়ে (যেমন fabric, size)" error={errors.filterableAttributes} />
-          <TextAreaField label="বিবরণ" className="sm:col-span-2" rows={3} value={d.description} maxLength={5000} onChange={(e) => set("description", e.target.value)} error={errors.description} />
+          <TextField
+            label={pick("ক্রম", "Order")}
+            inputMode="numeric"
+            value={d.order}
+            onChange={(e) => set("order", e.target.value)}
+            error={errors.order}
+            hint={pick("ছোট সংখ্যা আগে দেখাবে", "Lower numbers appear first")}
+          />
+          <TextField
+            label={pick("ফিল্টার অ্যাট্রিবিউট", "Filter attributes")}
+            value={d.filterableAttributes}
+            onChange={(e) => set("filterableAttributes", e.target.value)}
+            hint={pick("কী, কমা দিয়ে (যেমন fabric, size)", "Keys, separated by commas (e.g. fabric, size)")}
+            error={errors.filterableAttributes}
+          />
+          <TextAreaField
+            label={pick("বিবরণ", "Description")}
+            className="sm:col-span-2"
+            rows={3}
+            value={d.description}
+            maxLength={5000}
+            onChange={(e) => set("description", e.target.value)}
+            error={errors.description}
+          />
           <div className="sm:col-span-2">
-            <ImageUploadField label="ছবি" value={d.image} onChange={(url) => set("image", url)} error={errors.image} alt={d.name} hint={category?.image && !d.image ? "ছবি সরালে বর্তমান ছবি অপরিবর্তিত থাকবে" : undefined} />
+            <ImageUploadField
+              label={pick("ছবি", "Image")}
+              value={d.image}
+              onChange={(url) => set("image", url)}
+              error={errors.image}
+              alt={d.name}
+              hint={category?.image && !d.image ? pick("ছবি সরালে বর্তমান ছবি অপরিবর্তিত থাকবে", "Removing the image keeps the current one unchanged") : undefined}
+            />
           </div>
-          <TextField label="SEO শিরোনাম" value={d.seoTitle} maxLength={160} onChange={(e) => set("seoTitle", e.target.value)} error={errors.seoTitle} />
-          <TextField label="SEO বিবরণ" value={d.seoDescription} maxLength={320} onChange={(e) => set("seoDescription", e.target.value)} error={errors.seoDescription} />
-          <CheckboxField label="সক্রিয় (স্টোরে দেখাবে)" checked={d.isActive} onChange={(e) => set("isActive", e.target.checked)} />
+          <TextField label={pick("SEO শিরোনাম", "SEO title")} value={d.seoTitle} maxLength={160} onChange={(e) => set("seoTitle", e.target.value)} error={errors.seoTitle} />
+          <TextField
+            label={pick("SEO বিবরণ", "SEO description")}
+            value={d.seoDescription}
+            maxLength={320}
+            onChange={(e) => set("seoDescription", e.target.value)}
+            error={errors.seoDescription}
+          />
+          <CheckboxField
+            label={pick("সক্রিয় (স্টোরে দেখাবে)", "Active (shown on the store)")}
+            checked={d.isActive}
+            onChange={(e) => set("isActive", e.target.checked)}
+          />
           <div className="sm:col-span-2">
             <InlineError message={m.error} />
           </div>
           <div className="flex justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={m.pending}>
-              বাতিল
+              {pick("বাতিল", "Cancel")}
             </Button>
             <Button type="submit" disabled={m.pending} aria-busy={m.pending}>
-              সংরক্ষণ করুন
+              {pick("সংরক্ষণ করুন", "Save")}
             </Button>
           </div>
         </form>
@@ -156,40 +220,47 @@ function Categories() {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<{ category: AdminCategory | null } | null>(null);
   const [deleting, setDeleting] = useState<AdminCategory | null>(null);
+  const { pick, count } = useAdminI18n();
 
   const all = list.data?.items ?? [];
   const byId = new Map(all.map((c) => [c.id, c]));
-  const ordered = categoryOptions(all)
+  const ordered = categoryOptions(all, undefined, pick(" (নিষ্ক্রিয়)", " (inactive)"))
     .map((o) => ({ ...o, c: byId.get(o.value)! }))
     .filter((o) => !q.trim() || `${o.c.name} ${o.c.nameEn ?? ""} ${o.c.slug}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <>
       <PageHeader
-        title="ক্যাটাগরি"
-        description={list.data ? `মোট ${count(all.length)}টি` : undefined}
+        title={pick("ক্যাটাগরি", "Categories")}
+        description={list.data ? pick(`মোট ${count(all.length)}টি`, `${count(all.length)} total`) : undefined}
         actions={
           canWrite ? (
             <Button onClick={() => setEditing({ category: null })}>
-              <Plus aria-hidden /> নতুন ক্যাটাগরি
+              <Plus aria-hidden /> {pick("নতুন ক্যাটাগরি", "New category")}
             </Button>
           ) : null
         }
       />
       <Card>
         <Toolbar>
-          <SearchBox value={q} onChange={setQ} label="ক্যাটাগরি খুঁজুন" />
+          <SearchBox value={q} onChange={setQ} label={pick("ক্যাটাগরি খুঁজুন", "Search categories")} />
         </Toolbar>
-        <QueryBoundary loading={list.loading} error={list.error} empty={list.data ? ordered.length === 0 : undefined} onRetry={list.reload} emptyTitle={q ? "কিছু পাওয়া যায়নি" : "এখনো কোনো ক্যাটাগরি নেই"}>
-          <Table label="ক্যাটাগরির তালিকা">
+        <QueryBoundary
+          loading={list.loading}
+          error={list.error}
+          empty={list.data ? ordered.length === 0 : undefined}
+          onRetry={list.reload}
+          emptyTitle={q ? pick("কিছু পাওয়া যায়নি", "No results found") : pick("এখনো কোনো ক্যাটাগরি নেই", "No categories yet")}
+        >
+          <Table label={pick("ক্যাটাগরির তালিকা", "Categories list")}>
             <thead>
               <tr>
-                <Th>নাম</Th>
-                <Th>স্লাগ</Th>
-                <Th className="text-right">পণ্য</Th>
-                <Th>অবস্থা</Th>
+                <Th>{pick("নাম", "Name")}</Th>
+                <Th>{pick("স্লাগ", "Slug")}</Th>
+                <Th className="text-right">{pick("পণ্য", "Products")}</Th>
+                <Th>{pick("অবস্থা", "Status")}</Th>
                 <Th>
-                  <span className="sr-only">কাজ</span>
+                  <span className="sr-only">{pick("কাজ", "Action")}</span>
                 </Th>
               </tr>
             </thead>
@@ -204,14 +275,25 @@ function Categories() {
                   </Td>
                   <Td className="text-ink-600">{c.slug}</Td>
                   <Td className="text-right tabular-nums">{count(c.productCount)}</Td>
-                  <Td>{c.isActive ? <StatusBadge tone="success" label="সক্রিয়" /> : <StatusBadge label="নিষ্ক্রিয়" />}</Td>
+                  <Td>
+                    {c.isActive ? (
+                      <StatusBadge tone="success" label={pick("সক্রিয়", "Active")} />
+                    ) : (
+                      <StatusBadge label={pick("নিষ্ক্রিয়", "Inactive")} />
+                    )}
+                  </Td>
                   <Td className="text-right whitespace-nowrap">
                     {canWrite ? (
                       <>
-                        <Button size="icon-sm" variant="ghost" onClick={() => setEditing({ category: c })} aria-label={`${c.name} সম্পাদনা`}>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          onClick={() => setEditing({ category: c })}
+                          aria-label={pick(`${c.name} সম্পাদনা`, `Edit ${c.name}`)}
+                        >
                           <Pencil aria-hidden />
                         </Button>
-                        <Button size="icon-sm" variant="ghost" onClick={() => setDeleting(c)} aria-label={`${c.name} মুছুন`}>
+                        <Button size="icon-sm" variant="ghost" onClick={() => setDeleting(c)} aria-label={pick(`${c.name} মুছুন`, `Delete ${c.name}`)}>
                           <Trash2 aria-hidden />
                         </Button>
                       </>
@@ -224,17 +306,29 @@ function Categories() {
         </QueryBoundary>
       </Card>
 
-      {editing ? <CategoryDialog key={editing.category?.id ?? "new"} category={editing.category} all={all} open onClose={() => setEditing(null)} onSaved={list.reload} /> : null}
+      {editing ? (
+        <CategoryDialog
+          key={editing.category?.id ?? "new"}
+          category={editing.category}
+          all={all}
+          open
+          onClose={() => setEditing(null)}
+          onSaved={list.reload}
+        />
+      ) : null}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => (!o ? setDeleting(null) : undefined)}
-        title={`“${deleting?.name ?? ""}” মুছে ফেলবেন?`}
-        description="উপ-ক্যাটাগরি বা পণ্য থাকলে মোছা যাবে না; আগে সেগুলো সরান। এই কাজ ফেরত নেওয়া যাবে না।"
-        confirmLabel="মুছে ফেলুন"
+        title={pick(`“${deleting?.name ?? ""}” মুছে ফেলবেন?`, `Delete “${deleting?.name ?? ""}”?`)}
+        description={pick(
+          "উপ-ক্যাটাগরি বা পণ্য থাকলে মোছা যাবে না; আগে সেগুলো সরান। এই কাজ ফেরত নেওয়া যাবে না।",
+          "A category with subcategories or products cannot be deleted; move them first. This cannot be undone.",
+        )}
+        confirmLabel={pick("মুছে ফেলুন", "Delete")}
         onConfirm={async () => {
           if (!deleting) return;
           await apiFetch(`/admin/categories/${deleting.id}`, { method: "DELETE" });
-          toast.success("ক্যাটাগরি মুছে ফেলা হয়েছে");
+          toast.success(pick("ক্যাটাগরি মুছে ফেলা হয়েছে", "Category deleted"));
           list.reload();
         }}
       />

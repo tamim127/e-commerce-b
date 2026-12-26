@@ -7,6 +7,7 @@ import { Check, Copy, Gift, X } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { WELCOME_OFFER_DWELL_MS, isWelcomeOfferPath, markShown, readLastShown, shouldShowWelcomeOffer, storageAvailable } from "@/lib/conversion/welcome-offer";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { useFeatureSettings } from "./use-feature-settings";
 
 function localStore(): Storage | null {
@@ -35,6 +36,7 @@ export default function WelcomeOfferPopup() {
   const [copied, setCopied] = useState(false);
   const decided = useRef(false);
   const titleId = useId();
+  const { pick } = useLocale();
   const offer = settings.welcomeOffer;
   const onAllowedPage = isWelcomeOfferPath(pathname);
 
@@ -130,11 +132,11 @@ export default function WelcomeOfferPopup() {
             <button
               type="button"
               onClick={copyCode}
-              aria-label="কুপন কোড কপি করুন"
+              aria-label={pick("কুপন কোড কপি করুন", "Copy coupon code")}
               className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-ink-200 px-2.5 text-xs font-medium text-ink-800 transition hover:bg-ink-50 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
             >
               {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-              {copied ? "কপি হয়েছে" : "কপি"}
+              {copied ? pick("কপি হয়েছে", "Copied") : pick("কপি", "Copy")}
             </button>
             <Link
               href="/categories"
@@ -142,7 +144,7 @@ export default function WelcomeOfferPopup() {
               onClick={() => setOpen(false)}
               className="inline-flex min-h-9 items-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              কেনাকাটা করুন
+              {pick("কেনাকাটা করুন", "Shop now")}
             </Link>
           </div>
         </div>
@@ -150,7 +152,7 @@ export default function WelcomeOfferPopup() {
       <button
         type="button"
         onClick={() => setOpen(false)}
-        aria-label="অফার বন্ধ করুন"
+        aria-label={pick("অফার বন্ধ করুন", "Close offer")}
         data-testid="welcome-offer-close"
         className="absolute top-1.5 right-1.5 flex size-9 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-100 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
       >

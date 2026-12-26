@@ -5,6 +5,9 @@ import { ChevronDown, MapPin, Truck } from "lucide-react";
 import { useIsHydrated } from "@/hooks/use-hydrated";
 import { BD_DIVISIONS, DISTRICT_STORAGE_KEY, estimateDelivery, readDistrict, saveDistrict } from "@/lib/conversion/delivery-estimate";
 import { useFeatureSettings } from "./use-feature-settings";
+import { useLocale } from "@/lib/i18n/use-locale";
+
+const enDayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
 
 const safeLocalStorage = () => {
   try {
@@ -42,7 +45,16 @@ export function DeliveryEstimate() {
   // "now" is fixed per mount; the estimate is a day-level figure.
   const [now] = useState(() => new Date());
   const estimate = estimateDelivery(district, settings.deliveryEstimates, now);
-  const zoneLabel = estimate.zone === "insideDhaka" ? "ঢাকার ভেতরে" : "ঢাকার বাইরে";
+  const { pick } = useLocale();
+  const zoneLabel = estimate.zone === "insideDhaka" ? pick("ঢাকার ভেতরে", "Inside Dhaka") : pick("ঢাকার বাইরে", "Outside Dhaka");
+  // English wording of the same range (the Bengali text comes from lib/conversion/delivery-estimate).
+  const enFrom = new Date(now.getTime() + estimate.range.minDays * 24 * 60 * 60 * 1000);
+  const enTo = new Date(now.getTime() + estimate.range.maxDays * 24 * 60 * 60 * 1000);
+  const enDays =
+    estimate.range.minDays === estimate.range.maxDays
+      ? `${estimate.range.maxDays} ${estimate.range.maxDays === 1 ? "day" : "days"}`
+      : `${estimate.range.minDays}–${estimate.range.maxDays} days`;
+  const enDate = enFrom.getTime() === enTo.getTime() ? enDayFormat.format(enFrom) : `${enDayFormat.format(enFrom)} – ${enDayFormat.format(enTo)}`;
 
   function choose(next: string) {
     saveDistrict(safeLocalStorage(), next);
@@ -54,9 +66,9 @@ export function DeliveryEstimate() {
       <Truck className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <strong className="font-semibold text-ink-900">ডেলিভারি:</strong>
+          <strong className="font-semibold text-ink-900">{pick("ডেলিভারি:", "Delivery:")}</strong>
           <label htmlFor={selectId} className="sr-only">
-            আপনার জেলা বেছে নিন
+            {pick("আপনার জেলা বেছে নিন", "Choose your district")}
           </label>
           <span className="relative inline-flex items-center">
             <MapPin className="pointer-events-none absolute left-2.5 size-3.5 text-brand-700" aria-hidden />
@@ -67,7 +79,7 @@ export function DeliveryEstimate() {
               className="h-11 min-w-0 appearance-none rounded-lg border border-ink-200 bg-white/80 py-1 pr-8 pl-7 text-sm font-semibold text-ink-900 transition hover:border-brand-400 focus-visible:border-brand-500 md:h-9"
             >
               {BD_DIVISIONS.map((division) => (
-                <optgroup key={division.name} label={`${division.name} বিভাগ`}>
+                <optgroup key={division.name} label={pick(`${division.name} বিভাগ`, `${division.name} division`)}>
                   {division.districts.map((name) => (
                     <option key={name} value={name}>
                       {name}
@@ -80,11 +92,11 @@ export function DeliveryEstimate() {
           </span>
         </div>
         <p className="mt-1.5 leading-relaxed" aria-live="polite">
-          {zoneLabel} <strong className="font-semibold text-ink-900">{estimate.daysText}</strong>
+          {zoneLabel} <strong className="font-semibold text-ink-900">{pick(estimate.daysText, enDays)}</strong>
           {hydrated ? (
             <>
               {" "}
-              · আনুমানিক <strong className="font-semibold text-brand-700">{estimate.dateText}</strong> এর মধ্যে পৌঁছাবে
+              · {pick("আনুমানিক", "Estimated to arrive by")} <strong className="font-semibold text-brand-700">{pick(estimate.dateText, enDate)}</strong>{pick(" এর মধ্যে পৌঁছাবে", "")}
             </>
           ) : null}
         </p>

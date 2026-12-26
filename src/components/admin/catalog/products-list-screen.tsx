@@ -5,8 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { count, dateTime, PRODUCT_STATUS, statusOf, taka } from "@/lib/admin/format";
+import { PRODUCT_STATUS } from "@/lib/admin/format";
 import { useApiQuery, type Page } from "@/lib/admin/use-api";
+import { useAdminI18n } from "../admin-i18n";
 import { useCan } from "../admin-context";
 import { RequirePermission } from "../require-permission";
 import { Card, FilterSelect, PageHeader, Pagination, QueryBoundary, SearchBox, StatusBadge, Table, Td, Th, Toolbar } from "../ui";
@@ -24,6 +25,7 @@ function ProductsList() {
   const [sort, setSort] = useState("-updatedAt");
   const [page, setPage] = useState(1);
   const debouncedQ = useDebounced(q);
+  const { pick, tx, count, taka, dateTime, status: badge } = useAdminI18n();
 
   const categories = useApiQuery<{ items: AdminCategory[] }>("/admin/categories");
   const list = useApiQuery<Page<AdminProduct>>("/admin/products", {
@@ -45,52 +47,60 @@ function ProductsList() {
   return (
     <>
       <PageHeader
-        title="পণ্য"
-        description={data ? `মোট ${count(data.total)}টি পণ্য` : undefined}
+        title={pick("পণ্য", "Products")}
+        description={data ? pick(`মোট ${count(data.total)}টি পণ্য`, `${count(data.total)} products`) : undefined}
         actions={
           canWrite ? (
             <Button render={<Link href="/admin/products/new" />}>
-              <Plus aria-hidden /> নতুন পণ্য
+              <Plus aria-hidden /> {pick("নতুন পণ্য", "New product")}
             </Button>
           ) : null
         }
       />
       <Card>
         <Toolbar>
-          <SearchBox value={q} onChange={resetPage(setQ)} placeholder="নাম, স্লাগ বা SKU দিয়ে খুঁজুন" label="পণ্য খুঁজুন" />
+          <SearchBox
+            value={q}
+            onChange={resetPage(setQ)}
+            placeholder={pick("নাম, স্লাগ বা SKU দিয়ে খুঁজুন", "Search by name, slug or SKU")}
+            label={pick("পণ্য খুঁজুন", "Search products")}
+          />
           <FilterSelect
-            label="অবস্থা"
+            label={pick("অবস্থা", "Status")}
             value={status}
             onChange={resetPage(setStatus)}
-            options={[{ value: "", label: "সব" }, ...Object.entries(PRODUCT_STATUS).map(([value, s]) => ({ value, label: s.label }))]}
+            options={[{ value: "", label: pick("সব", "All") }, ...Object.entries(PRODUCT_STATUS).map(([value, s]) => ({ value, label: tx(s.label) }))]}
           />
           <FilterSelect
-            label="ক্যাটাগরি"
+            label={pick("ক্যাটাগরি", "Category")}
             value={categoryId}
             onChange={resetPage(setCategoryId)}
-            options={[{ value: "", label: "সব" }, ...categoryOptions(categories.data?.items ?? [])]}
-          />
-          <FilterSelect
-            label="সাজান"
-            value={sort}
-            onChange={resetPage(setSort)}
             options={[
-              { value: "-updatedAt", label: "সর্বশেষ হালনাগাদ" },
-              { value: "-createdAt", label: "নতুন আগে" },
-              { value: "name", label: "নাম (অ-ঔ)" },
-              { value: "price", label: "দাম (কম থেকে বেশি)" },
-              { value: "-price", label: "দাম (বেশি থেকে কম)" },
-              { value: "stock", label: "স্টক (কম আগে)" },
-              { value: "-soldCount", label: "বেশি বিক্রিত" },
+              { value: "", label: pick("সব", "All") },
+              ...categoryOptions(categories.data?.items ?? [], undefined, pick(" (নিষ্ক্রিয়)", " (inactive)")),
             ]}
           />
           <FilterSelect
-            label="দেখান"
+            label={pick("সাজান", "Sort")}
+            value={sort}
+            onChange={resetPage(setSort)}
+            options={[
+              { value: "-updatedAt", label: pick("সর্বশেষ হালনাগাদ", "Recently updated") },
+              { value: "-createdAt", label: pick("নতুন আগে", "Newest first") },
+              { value: "name", label: pick("নাম (অ-ঔ)", "Name (A–Z)") },
+              { value: "price", label: pick("দাম (কম থেকে বেশি)", "Price (low to high)") },
+              { value: "-price", label: pick("দাম (বেশি থেকে কম)", "Price (high to low)") },
+              { value: "stock", label: pick("স্টক (কম আগে)", "Stock (lowest first)") },
+              { value: "-soldCount", label: pick("বেশি বিক্রিত", "Best selling") },
+            ]}
+          />
+          <FilterSelect
+            label={pick("দেখান", "Show")}
             value={view}
             onChange={(v) => resetPage(setView)(v as "live" | "deleted")}
             options={[
-              { value: "live", label: "চালু পণ্য" },
-              { value: "deleted", label: "মুছে ফেলা পণ্য" },
+              { value: "live", label: pick("চালু পণ্য", "Active products") },
+              { value: "deleted", label: pick("মুছে ফেলা পণ্য", "Deleted products") },
             ]}
           />
         </Toolbar>
@@ -99,34 +109,40 @@ function ProductsList() {
           error={list.error}
           empty={data ? data.items.length === 0 : undefined}
           onRetry={list.reload}
-          emptyTitle={debouncedQ || status || categoryId ? "এই ফিল্টারে কোনো পণ্য নেই" : view === "deleted" ? "মুছে ফেলা কোনো পণ্য নেই" : "এখনো কোনো পণ্য যোগ করা হয়নি"}
+          emptyTitle={
+            debouncedQ || status || categoryId
+              ? pick("এই ফিল্টারে কোনো পণ্য নেই", "No products match this filter")
+              : view === "deleted"
+                ? pick("মুছে ফেলা কোনো পণ্য নেই", "No deleted products")
+                : pick("এখনো কোনো পণ্য যোগ করা হয়নি", "No products added yet")
+          }
           emptyAction={
             canWrite && view === "live" && !debouncedQ ? (
               <Button render={<Link href="/admin/products/new" />} variant="outline">
-                <Plus aria-hidden /> প্রথম পণ্য যোগ করুন
+                <Plus aria-hidden /> {pick("প্রথম পণ্য যোগ করুন", "Add your first product")}
               </Button>
             ) : undefined
           }
         >
           {data ? (
             <>
-              <Table label="পণ্যের তালিকা">
+              <Table label={pick("পণ্যের তালিকা", "Products list")}>
                 <thead>
                   <tr>
                     <Th className="w-14">
-                      <span className="sr-only">ছবি</span>
+                      <span className="sr-only">{pick("ছবি", "Image")}</span>
                     </Th>
-                    <Th>পণ্য</Th>
-                    <Th>ক্যাটাগরি</Th>
-                    <Th className="text-right">দাম</Th>
-                    <Th className="text-right">স্টক</Th>
-                    <Th>অবস্থা</Th>
-                    <Th>হালনাগাদ</Th>
+                    <Th>{pick("পণ্য", "Product")}</Th>
+                    <Th>{pick("ক্যাটাগরি", "Category")}</Th>
+                    <Th className="text-right">{pick("দাম", "Price")}</Th>
+                    <Th className="text-right">{pick("স্টক", "Stock")}</Th>
+                    <Th>{pick("অবস্থা", "Status")}</Th>
+                    <Th>{pick("হালনাগাদ", "Updated")}</Th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.items.map((p) => {
-                    const s = statusOf(PRODUCT_STATUS, p.status);
+                    const s = badge(PRODUCT_STATUS, p.status);
                     const img = p.images[0]?.url;
                     return (
                       <tr key={p.id} className="hover:bg-ink-50">
@@ -141,7 +157,9 @@ function ProductsList() {
                           </Link>
                           <p className="text-xs text-ink-500">
                             {p.sku ?? p.slug}
-                            {p.variants.length > 0 ? ` · ${count(p.variants.filter((v) => v.isActive).length)}টি ভ্যারিয়েন্ট` : ""}
+                            {p.variants.length > 0
+                              ? pick(` · ${count(p.variants.filter((v) => v.isActive).length)}টি ভ্যারিয়েন্ট`, ` · ${count(p.variants.filter((v) => v.isActive).length)} variants`)
+                              : ""}
                           </p>
                         </Td>
                         <Td>{p.category?.name ?? "—"}</Td>
@@ -151,7 +169,7 @@ function ProductsList() {
                         </Td>
                         <Td>
                           <StatusBadge {...s} />
-                          {p.isFeatured ? <span className="ml-1 text-xs text-ink-500">· বিশেষ</span> : null}
+                          {p.isFeatured ? <span className="ml-1 text-xs text-ink-500">{pick("· বিশেষ", "· Featured")}</span> : null}
                         </Td>
                         <Td className="whitespace-nowrap text-ink-600">{dateTime(p.updatedAt)}</Td>
                       </tr>

@@ -6,7 +6,8 @@ import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { stepIndex } from "@/lib/discovery";
-import { toBengaliDigits } from "@/lib/format";
+import { formatCount, toBengaliDigits } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 
 // The fullscreen viewer (dialog + gesture code) loads the first time the gallery is hovered, focused or opened.
@@ -30,6 +31,8 @@ export function ProductGallery({ images: rawImages, alt }: ProductGalleryProps) 
   const [viewerLoaded, setViewerLoaded] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const { locale, pick } = useLocale();
+  const num = (n: number) => (locale === "en" ? new Intl.NumberFormat("en-IN").format(n) : formatCount(n));
 
   function scrollToSlide(i: number) {
     const track = trackRef.current;
@@ -79,8 +82,8 @@ export function ProductGallery({ images: rawImages, alt }: ProductGalleryProps) 
       <div
         className="group/gallery relative min-w-0 flex-1"
         role="region"
-        aria-roledescription="ছবির গ্যালারি"
-        aria-label={`${alt} — ছবি`}
+        aria-roledescription={pick("ছবির গ্যালারি", "Image gallery")}
+        aria-label={pick(`${alt} — ছবি`, `${alt} — images`)}
         onKeyDown={onKeyDown}
         onPointerEnter={() => setViewerLoaded(true)}
         onFocus={() => setViewerLoaded(true)}
@@ -100,7 +103,7 @@ export function ProductGallery({ images: rawImages, alt }: ProductGalleryProps) 
               onMouseLeave={() => setZoom(null)}
               tabIndex={i === index ? 0 : -1}
               aria-hidden={i === index ? undefined : true}
-              aria-label={`${alt} — ছবি ${toBengaliDigits(i + 1)}, বড় করে দেখুন`}
+              aria-label={pick(`${alt} — ছবি ${toBengaliDigits(i + 1)}, বড় করে দেখুন`, `${alt} — image ${i + 1}, view larger`)}
               data-testid={i === index ? "gallery-main" : undefined}
               className="relative block aspect-square w-full shrink-0 cursor-zoom-in snap-center snap-always overflow-hidden"
             >
@@ -121,10 +124,10 @@ export function ProductGallery({ images: rawImages, alt }: ProductGalleryProps) 
 
         {count > 1 ? (
           <>
-            <button type="button" onClick={() => show(stepIndex(index, -1, count))} aria-label="আগের ছবি" className={cn(navButton, "left-3 hidden sm:flex")}>
+            <button type="button" onClick={() => show(stepIndex(index, -1, count))} aria-label={pick("আগের ছবি", "Previous image")} className={cn(navButton, "left-3 hidden sm:flex")}>
               <ChevronLeft className="size-5" aria-hidden />
             </button>
-            <button type="button" onClick={() => show(stepIndex(index, 1, count))} aria-label="পরের ছবি" className={cn(navButton, "right-3 hidden sm:flex")}>
+            <button type="button" onClick={() => show(stepIndex(index, 1, count))} aria-label={pick("পরের ছবি", "Next image")} className={cn(navButton, "right-3 hidden sm:flex")}>
               <ChevronRight className="size-5" aria-hidden />
             </button>
             <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 md:hidden" aria-hidden>
@@ -133,7 +136,7 @@ export function ProductGallery({ images: rawImages, alt }: ProductGalleryProps) 
               ))}
             </div>
             <p className="sr-only" aria-live="polite">
-              ছবি {toBengaliDigits(index + 1)} / {toBengaliDigits(count)}
+              {pick(`ছবি ${toBengaliDigits(index + 1)} / ${toBengaliDigits(count)}`, `Image ${num(index + 1)} of ${num(count)}`)}
             </p>
           </>
         ) : null}
@@ -141,7 +144,7 @@ export function ProductGallery({ images: rawImages, alt }: ProductGalleryProps) 
         <button
           type="button"
           onClick={openViewer}
-          aria-label="পূর্ণ পর্দায় দেখুন"
+          aria-label={pick("পূর্ণ পর্দায় দেখুন", "View fullscreen")}
           className="absolute right-3 bottom-3 z-10 flex size-11 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-sm transition hover:bg-white hover:text-brand-700"
         >
           <Expand className="size-4" aria-hidden />
@@ -149,14 +152,14 @@ export function ProductGallery({ images: rawImages, alt }: ProductGalleryProps) 
       </div>
 
       {count > 1 ? (
-        <ul className="scrollbar-hide flex gap-2 overflow-x-auto md:max-h-[34rem] md:flex-col md:overflow-y-auto" aria-label="ছবির তালিকা">
+        <ul className="scrollbar-hide flex gap-2 overflow-x-auto md:max-h-[34rem] md:flex-col md:overflow-y-auto" aria-label={pick("ছবির তালিকা", "Image list")}>
           {images.map((src, i) => (
             <li key={src + i} className="shrink-0">
               <button
                 type="button"
                 onClick={() => show(i)}
                 aria-pressed={i === index}
-                aria-label={`ছবি ${toBengaliDigits(i + 1)}`}
+                aria-label={pick(`ছবি ${toBengaliDigits(i + 1)}`, `Image ${i + 1}`)}
                 className={cn(
                   "relative block size-16 overflow-hidden rounded-xl border-2 bg-white/70 transition sm:size-20",
                   i === index ? "border-brand-600" : "border-transparent hover:border-ink-200",

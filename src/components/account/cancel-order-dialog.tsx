@@ -16,6 +16,7 @@ import { orderActionsApi } from "@/lib/api/features-a08";
 import { toast } from "@/lib/toast";
 import { callApi, errorMessage } from "@/services/backend.service";
 import type { Order } from "@/types";
+import { useLocale } from "@/lib/i18n/use-locale";
 
 interface CancelOrderDialogProps {
   orderNumber: string;
@@ -35,6 +36,7 @@ export function CancelOrderDialog({
   onCancelled,
   className,
 }: CancelOrderDialogProps) {
+  const { pick } = useLocale();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
@@ -56,7 +58,7 @@ export function CancelOrderDialog({
       invalidateOrders();
       setOpen(false);
       onCancelled(order);
-      toast("অর্ডারটি বাতিল করা হয়েছে");
+      toast(pick("অর্ডারটি বাতিল করা হয়েছে", "Order cancelled"));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -71,16 +73,17 @@ export function CancelOrderDialog({
         onClick={() => setOpen(true)}
         className={className ?? "w-full text-danger hover:text-danger"}
       >
-        অর্ডার বাতিল করুন
+        {pick("অর্ডার বাতিল করুন", "Cancel order")}
       </Button>
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>অর্ডার {orderNumber} বাতিল করবেন?</DialogTitle>
+            <DialogTitle>{pick(`অর্ডার ${orderNumber} বাতিল করবেন?`, `Cancel order ${orderNumber}?`)}</DialogTitle>
             <DialogDescription>
-              শুধু প্রসেসিংয়ের আগের অর্ডার বাতিল করা যায়। পণ্যের স্টক ও কুপন ব্যবহার
-              ফেরত দেওয়া হবে। অনলাইনে টাকা পরিশোধ করা থাকলে ফেরতের অনুরোধ আমাদের
-              টিমের কাছে যাবে।
+              {pick(
+                "শুধু প্রসেসিংয়ের আগের অর্ডার বাতিল করা যায়। পণ্যের স্টক ও কুপন ব্যবহার ফেরত দেওয়া হবে। অনলাইনে টাকা পরিশোধ করা থাকলে ফেরতের অনুরোধ আমাদের টিমের কাছে যাবে।",
+                "Only orders that are not yet being processed can be cancelled. Stock and coupon use will be restored. If you paid online, a refund request will go to our team.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -88,7 +91,7 @@ export function CancelOrderDialog({
               htmlFor={`cancel-reason-${orderNumber}`}
               className="text-sm font-medium text-ink-800"
             >
-              বাতিলের কারণ (ঐচ্ছিক)
+              {pick("বাতিলের কারণ (ঐচ্ছিক)", "Reason for cancelling (optional)")}
             </label>
             <textarea
               id={`cancel-reason-${orderNumber}`}
@@ -106,14 +109,14 @@ export function CancelOrderDialog({
               onClick={() => close(false)}
               disabled={pending}
             >
-              না, রাখুন
+              {pick("না, রাখুন", "No, keep it")}
             </Button>
             <Button
               onClick={() => void submit()}
               disabled={pending}
               className="bg-danger text-white hover:bg-danger/90"
             >
-              {pending ? "বাতিল হচ্ছে…" : "হ্যাঁ, বাতিল করুন"}
+              {pending ? pick("বাতিল হচ্ছে…", "Cancelling…") : pick("হ্যাঁ, বাতিল করুন", "Yes, cancel it")}
             </Button>
           </DialogFooter>
         </DialogContent>

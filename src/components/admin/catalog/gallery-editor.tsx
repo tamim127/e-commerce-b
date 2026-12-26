@@ -5,6 +5,8 @@ import Image from "next/image";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/admin/use-api";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { toBengaliDigits } from "@/lib/format";
 import { uploadImage } from "../image-upload";
 
 export interface GalleryImage {
@@ -22,17 +24,19 @@ export function GalleryEditor({ images, onChange, error, defaultAlt }: { images:
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const { pick, locale } = useLocale();
+  const num = (n: number) => (locale === "en" ? String(n) : toBengaliDigits(n));
 
   async function onFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     setUploadError(null);
     const room = MAX_IMAGES - images.length;
     const list = Array.from(files).slice(0, Math.max(0, room));
-    if (list.length < files.length) setUploadError(`সর্বোচ্চ ${MAX_IMAGES}টি ছবি রাখা যাবে।`);
+    if (list.length < files.length) setUploadError(pick(`সর্বোচ্চ ${num(MAX_IMAGES)}টি ছবি রাখা যাবে।`, `You can add up to ${MAX_IMAGES} images.`));
     let next = images;
     for (const file of list) {
       if (file.size > MAX_BYTES) {
-        setUploadError(`"${file.name}" ৫ MB-এর বেশি, তাই বাদ দেওয়া হয়েছে।`);
+        setUploadError(pick(`"${file.name}" ৫ MB-এর বেশি, তাই বাদ দেওয়া হয়েছে।`, `"${file.name}" is over 5 MB, so it was skipped.`));
         continue;
       }
       setPending((n) => n + 1);
@@ -60,17 +64,21 @@ export function GalleryEditor({ images, onChange, error, defaultAlt }: { images:
   const shownError = uploadError ?? error;
   return (
     <div className="flex flex-col gap-3">
-      {images.length === 0 ? <p className="text-sm text-ink-500">এখনো কোনো ছবি নেই। প্রকাশের আগে অন্তত একটি ছবি লাগবে।</p> : null}
+      {images.length === 0 ? (
+        <p className="text-sm text-ink-500">
+          {pick("এখনো কোনো ছবি নেই। প্রকাশের আগে অন্তত একটি ছবি লাগবে।", "No images yet. At least one image is needed before publishing.")}
+        </p>
+      ) : null}
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {images.map((img, i) => (
           <li key={`${img.url}-${i}`} className="flex gap-3 rounded-lg border border-border p-2">
             <div className="relative size-20 shrink-0 overflow-hidden rounded-md bg-ink-100">
               <Image src={img.url} alt="" fill unoptimized sizes="80px" className="object-cover" />
-              {i === 0 ? <span className="absolute bottom-0 left-0 rounded-tr bg-ink-900/80 px-1 text-[10px] text-white">কভার</span> : null}
+              {i === 0 ? <span className="absolute bottom-0 left-0 rounded-tr bg-ink-900/80 px-1 text-[10px] text-white">{pick("কভার", "Cover")}</span> : null}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <label className="text-xs text-ink-600" htmlFor={`${id}-alt-${i}`}>
-                বিকল্প লেখা (ছবি {i + 1})
+                {pick(`বিকল্প লেখা (ছবি ${num(i + 1)})`, `Alt text (image ${i + 1})`)}
               </label>
               <input
                 id={`${id}-alt-${i}`}
@@ -80,13 +88,13 @@ export function GalleryEditor({ images, onChange, error, defaultAlt }: { images:
                 className="w-full rounded-md border border-input px-2 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <div className="flex gap-1">
-                <Button type="button" size="icon-xs" variant="outline" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`ছবি ${i + 1} আগে নিন`}>
+                <Button type="button" size="icon-xs" variant="outline" onClick={() => move(i, -1)} disabled={i === 0} aria-label={pick(`ছবি ${num(i + 1)} আগে নিন`, `Move image ${i + 1} earlier`)}>
                   <ArrowUp aria-hidden />
                 </Button>
-                <Button type="button" size="icon-xs" variant="outline" onClick={() => move(i, 1)} disabled={i === images.length - 1} aria-label={`ছবি ${i + 1} পরে নিন`}>
+                <Button type="button" size="icon-xs" variant="outline" onClick={() => move(i, 1)} disabled={i === images.length - 1} aria-label={pick(`ছবি ${num(i + 1)} পরে নিন`, `Move image ${i + 1} later`)}>
                   <ArrowDown aria-hidden />
                 </Button>
-                <Button type="button" size="icon-xs" variant="destructive" onClick={() => onChange(images.filter((_, k) => k !== i))} aria-label={`ছবি ${i + 1} সরান`}>
+                <Button type="button" size="icon-xs" variant="destructive" onClick={() => onChange(images.filter((_, k) => k !== i))} aria-label={pick(`ছবি ${num(i + 1)} সরান`, `Remove image ${i + 1}`)}>
                   <Trash2 aria-hidden />
                 </Button>
               </div>
@@ -110,9 +118,9 @@ export function GalleryEditor({ images, onChange, error, defaultAlt }: { images:
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm font-medium text-ink-800 hover:bg-ink-100 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
         >
           {pending > 0 ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ImagePlus className="size-4" aria-hidden />}
-          {pending > 0 ? "আপলোড হচ্ছে…" : "ছবি যোগ করুন"}
+          {pending > 0 ? pick("আপলোড হচ্ছে…", "Uploading…") : pick("ছবি যোগ করুন", "Add images")}
         </label>
-        <span className="ml-2 text-xs text-ink-500">JPG/PNG/WebP, প্রতিটি সর্বোচ্চ ৫ MB</span>
+        <span className="ml-2 text-xs text-ink-500">{pick("JPG/PNG/WebP, প্রতিটি সর্বোচ্চ ৫ MB", "JPG/PNG/WebP, up to 5 MB each")}</span>
       </div>
       {shownError ? (
         <p role="alert" className="text-xs text-rose-700">

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Camera, Mail, MapPin, Phone, Play } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { getSiteInfo, type SiteContent } from "@/services/content.service";
+import { SocialLink } from "./social-link";
 
 /*
  * Footer business information (socials + contact list) from getSiteInfo(): production reads `GET /content/site`
@@ -31,16 +32,9 @@ function SocialLinks({ socials }: { socials: Socials }) {
   return (
     <div className="flex gap-2">
       {items.map(({ label, href, icon: Icon }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${label} পেজ`}
-          className="flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:border-transparent hover:bg-brand-600"
-        >
+        <SocialLink key={label} href={href} label={label}>
           <Icon className="size-4" aria-hidden />
-        </a>
+        </SocialLink>
       ))}
     </div>
   );

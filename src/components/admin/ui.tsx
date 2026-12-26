@@ -4,8 +4,9 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { AlertTriangle, ChevronLeft, ChevronRight, Inbox, Loader2, RotateCw, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { count } from "@/lib/admin/format";
 import { errorMessage } from "@/lib/admin/use-api";
+import { useLocale } from "@/lib/i18n/use-locale";
+import { useAdminI18n } from "./admin-i18n";
 
 // ---------------- Layout ----------------
 
@@ -51,11 +52,12 @@ export function StatusBadge({ label, tone = "neutral" }: { label: string; tone?:
 
 // ---------------- States ----------------
 
-export function LoadingState({ label = "লোড হচ্ছে…" }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const { pick } = useLocale();
   return (
     <div role="status" aria-live="polite" className="flex items-center justify-center gap-2 py-12 text-sm text-ink-500">
       <Loader2 className="size-4 animate-spin" aria-hidden />
-      {label}
+      {label ?? pick("লোড হচ্ছে…", "Loading…")}
     </div>
   );
 }
@@ -72,13 +74,14 @@ export function EmptyState({ title, description, action }: { title: string; desc
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const { pick, tx } = useAdminI18n();
   return (
     <div role="alert" className="flex flex-col items-center justify-center gap-3 py-10 text-center">
       <AlertTriangle className="size-8 text-rose-600" aria-hidden />
-      <p className="max-w-md text-sm text-ink-700">{errorMessage(error)}</p>
+      <p className="max-w-md text-sm text-ink-700">{tx(errorMessage(error))}</p>
       {onRetry ? (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          <RotateCw aria-hidden /> আবার চেষ্টা করুন
+          <RotateCw aria-hidden /> {pick("আবার চেষ্টা করুন", "Try again")}
         </Button>
       ) : null}
     </div>
@@ -86,10 +89,11 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 }
 
 export function InlineError({ message }: { message?: string | null }) {
+  const { tx } = useAdminI18n();
   if (!message) return null;
   return (
     <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
-      {message}
+      {tx(message)}
     </p>
   );
 }
@@ -100,7 +104,7 @@ export function QueryBoundary({
   error,
   empty,
   onRetry,
-  emptyTitle = "কিছু পাওয়া যায়নি",
+  emptyTitle,
   emptyDescription,
   emptyAction,
   children,
@@ -114,9 +118,10 @@ export function QueryBoundary({
   emptyAction?: ReactNode;
   children: ReactNode;
 }) {
+  const { pick } = useLocale();
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
   if (loading && empty !== false) return <LoadingState />;
-  if (empty) return <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />;
+  if (empty) return <EmptyState title={emptyTitle ?? pick("কিছু পাওয়া যায়নি", "No results found")} description={emptyDescription} action={emptyAction} />;
   return <>{children}</>;
 }
 
@@ -247,15 +252,16 @@ export function CheckboxField({ label, hint, ...props }: { label: string; hint?:
 
 // ---------------- Toolbar & pagination ----------------
 
-export function SearchBox({ value, onChange, placeholder = "খুঁজুন…", label = "খুঁজুন" }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string }) {
+export function SearchBox({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string }) {
   const id = useId();
+  const { pick } = useLocale();
   return (
     <div className="relative w-full sm:max-w-xs">
       <label htmlFor={id} className="sr-only">
-        {label}
+        {label ?? pick("খুঁজুন", "Search")}
       </label>
       <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-      <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={cn(controlClass, "pl-8")} />
+      <input id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder ?? pick("খুঁজুন…", "Search…")} className={cn(controlClass, "pl-8")} />
     </div>
   );
 }
@@ -293,24 +299,25 @@ export function Toolbar({ children }: { children: ReactNode }) {
 }
 
 export function Pagination({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (p: number) => void }) {
+  const { pick, count: fmt } = useAdminI18n();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (total === 0) return null;
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
-    <nav aria-label="পৃষ্ঠা নির্বাচন" className="mt-4 flex flex-col items-center justify-between gap-2 text-sm text-ink-600 sm:flex-row">
+    <nav aria-label={pick("পৃষ্ঠা নির্বাচন", "Pagination")} className="mt-4 flex flex-col items-center justify-between gap-2 text-sm text-ink-600 sm:flex-row">
       <p>
-        মোট {count(total)}টির মধ্যে {count(from)}–{count(to)}
+        {pick(`মোট ${fmt(total)}টির মধ্যে ${fmt(from)}–${fmt(to)}`, `${fmt(from)}–${fmt(to)} of ${fmt(total)}`)}
       </p>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="আগের পৃষ্ঠা">
-          <ChevronLeft aria-hidden /> আগে
+        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label={pick("আগের পৃষ্ঠা", "Previous page")}>
+          <ChevronLeft aria-hidden /> {pick("আগে", "Previous")}
         </Button>
         <span aria-current="page">
-          {count(page)} / {count(pages)}
+          {fmt(page)} / {fmt(pages)}
         </span>
-        <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="পরের পৃষ্ঠা">
-          পরে <ChevronRight aria-hidden />
+        <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label={pick("পরের পৃষ্ঠা", "Next page")}>
+          {pick("পরে", "Next")} <ChevronRight aria-hidden />
         </Button>
       </div>
     </nav>

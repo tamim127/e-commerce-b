@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/shared/product-image";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { formatPrice } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/use-locale";
 import { cn } from "@/lib/utils";
 import { useBottomBarStore } from "./bottom-bar-store";
 
@@ -40,6 +41,8 @@ export interface StickyBuyBarProps {
  */
 export function StickyBuyBar({ targetRef, name, image, price, compareAtPrice, variantLabel, outOfStock, incomplete, onAdd, onBuy }: StickyBuyBarProps) {
   const reduced = useReducedMotion();
+  const { locale, pick } = useLocale();
+  const money = (amount: number) => formatPrice(amount, { bengaliDigits: locale === "en" ? false : undefined });
   const setBuyBarVisible = useBottomBarStore((s) => s.setBuyBarVisible);
   // null until the observer reports: the bar never flashes in before the first measurement.
   const [target, setTarget] = useState<{ inView: boolean; above: boolean } | null>(null);
@@ -97,31 +100,31 @@ export function StickyBuyBar({ targetRef, name, image, price, compareAtPrice, va
         ) : null}
         <div className="min-w-0 shrink-0 md:flex-1">
           <p className="hidden truncate text-sm font-semibold text-ink-900 md:block">{name}</p>
-          <p className="text-[11px] text-ink-500 md:hidden">মূল্য</p>
+          <p className="text-[11px] text-ink-500 md:hidden">{pick("মূল্য", "Price")}</p>
           <p className="flex items-baseline gap-2">
-            <span className="text-lg leading-tight font-bold text-ink-900">{formatPrice(price)}</span>
-            {hasDiscount ? <span className="hidden text-xs text-ink-400 line-through sm:inline">{formatPrice(compareAtPrice)}</span> : null}
+            <span className="text-lg leading-tight font-bold text-ink-900">{money(price)}</span>
+            {hasDiscount ? <span className="hidden text-xs text-ink-400 line-through sm:inline">{money(compareAtPrice)}</span> : null}
             {variantLabel ? <span className="hidden truncate text-xs text-ink-500 md:inline">{variantLabel}</span> : null}
           </p>
         </div>
         {outOfStock ? (
           <p className="flex h-12 flex-1 items-center justify-center rounded-xl bg-ink-100 text-sm font-semibold text-ink-600 md:max-w-xs" role="status">
-            স্টকে নেই
+            {pick("স্টকে নেই", "Out of stock")}
           </p>
         ) : incomplete ? (
           <Button type="button" onClick={chooseOptions} className="h-12 flex-1 gap-1.5 bg-brand-600 text-sm text-white hover:bg-brand-700 md:max-w-xs">
             <ListChecks className="size-4" aria-hidden />
-            অপশন বেছে নিন
+            {pick("অপশন বেছে নিন", "Choose options")}
           </Button>
         ) : (
           <div className="flex flex-1 gap-2 md:max-w-md md:flex-none">
             <Button type="button" data-testid="add-to-cart-sticky" onClick={onAdd} className="h-12 min-w-[6.5rem] flex-1 gap-1.5 bg-brand-600 text-sm text-white hover:bg-brand-700 md:px-6">
               <ShoppingBag className="size-4" aria-hidden />
-              কার্টে যোগ
+              {pick("কার্টে যোগ", "Add to cart")}
             </Button>
             <Button type="button" data-testid="buy-now-sticky" onClick={onBuy} className="h-12 min-w-[6.5rem] flex-1 gap-1.5 bg-promo-700 text-sm text-white hover:bg-promo-800 md:px-6">
               <Zap className="size-4" aria-hidden />
-              এখনই কিনুন
+              {pick("এখনই কিনুন", "Buy now")}
             </Button>
           </div>
         )}

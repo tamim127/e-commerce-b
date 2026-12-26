@@ -189,6 +189,19 @@ describe("A06 admin modules (e2e)", () => {
       expect(one.body.items).toHaveLength(1);
       await admin.get(`${API}/admin/dashboard/top-products?days=3`).expect(400);
       await support.get(`${API}/admin/dashboard/top-products`).expect(200);
+
+      const ins = await admin.get(`${API}/admin/dashboard/insights?days=7`).expect(200);
+      expect(ins.body.days).toBe(7);
+      const mix = Object.fromEntries(ins.body.statusMix.map((m: { status: string; orders: number }) => [m.status, m.orders]));
+      // Earlier tests in this suite also placed orders, so check the orders made here are counted.
+      expect(mix.CONFIRMED).toBeGreaterThanOrEqual(2);
+      expect(mix.PENDING_PAYMENT).toBeGreaterThanOrEqual(1);
+      expect(mix.CANCELLED).toBeGreaterThanOrEqual(1);
+      expect(ins.body.paymentMethods.find((p: { provider: string }) => p.provider === "COD").orders).toBeGreaterThanOrEqual(3);
+      expect(ins.body.categories.reduce((n: number, c: { units: number }) => n + c.units, 0)).toBeGreaterThanOrEqual(5);
+      expect(ins.body.kpis.orders).toMatchObject({ previous: 0, change: null });
+      await admin.get(`${API}/admin/dashboard/insights?days=5`).expect(400);
+      await customer.get(`${API}/admin/dashboard/insights`).expect(403);
     });
   });
 

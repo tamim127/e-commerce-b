@@ -12,9 +12,9 @@ import { useAdminI18n } from "./admin-i18n";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold text-ink-900 sm:text-2xl">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-[28px]">{title}</h1>
         {description ? <p className="mt-1 text-sm text-ink-500">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -22,12 +22,31 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({
+  title,
+  description,
+  actions,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className={cn("rounded-xl border border-border bg-card p-4 shadow-card sm:p-5", className)}>
+    <section className={cn("rounded-2xl border border-ink-200/60 bg-white p-4 shadow-[0_1px_2px_rgb(23_22_19/0.04),0_8px_24px_-16px_rgb(23_22_19/0.12)] sm:p-5", className)}>
       {title || actions ? (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          {title ? <h2 className="text-base font-semibold text-ink-900">{title}</h2> : <span />}
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          {title ? (
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>
+              {description ? <p className="mt-0.5 text-xs text-ink-500">{description}</p> : null}
+            </div>
+          ) : (
+            <span />
+          )}
           {actions}
         </div>
       ) : null}
@@ -39,15 +58,28 @@ export function Card({ title, actions, children, className }: { title?: ReactNod
 // ---------------- Status ----------------
 
 const TONES = {
-  neutral: "bg-ink-100 text-ink-700",
-  success: "bg-brand-50 text-brand-800",
-  warning: "bg-amber-50 text-amber-800",
-  danger: "bg-rose-50 text-rose-800",
-  info: "bg-sky-50 text-sky-800",
+  neutral: "bg-ink-100/80 text-ink-700 ring-ink-200",
+  success: "bg-brand-50 text-brand-800 ring-brand-200",
+  warning: "bg-amber-50 text-amber-800 ring-amber-200",
+  danger: "bg-rose-50 text-rose-800 ring-rose-200",
+  info: "bg-sky-50 text-sky-800 ring-sky-200",
+} as const;
+
+const DOTS = {
+  neutral: "bg-ink-400",
+  success: "bg-brand-500",
+  warning: "bg-amber-500",
+  danger: "bg-rose-500",
+  info: "bg-sky-500",
 } as const;
 
 export function StatusBadge({ label, tone = "neutral" }: { label: string; tone?: keyof typeof TONES }) {
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONES[tone])}>{label}</span>;
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset", TONES[tone])}>
+      <span className={cn("size-1.5 rounded-full", DOTS[tone])} aria-hidden />
+      {label}
+    </span>
+  );
 }
 
 // ---------------- States ----------------
@@ -329,7 +361,7 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
 export function Table({ children, label }: { children: ReactNode; label: string }) {
   return (
     <div className="-mx-4 overflow-x-auto sm:mx-0">
-      <table className="w-full min-w-[640px] border-collapse text-sm" aria-label={label}>
+      <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm [&_tbody_tr:hover_td]:bg-ink-50/60 [&_tbody_tr:last-child_td]:border-b-0" aria-label={label}>
         {children}
       </table>
     </div>
@@ -337,12 +369,16 @@ export function Table({ children, label }: { children: ReactNode; label: string 
 }
 
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {
-  return <th scope="col" className={cn("border-b border-border px-3 py-2 text-left text-xs font-semibold whitespace-nowrap text-ink-500", className)}>{children}</th>;
+  return (
+    <th scope="col" className={cn("border-b border-ink-200/70 bg-ink-50/70 px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap text-ink-500 uppercase first:rounded-l-lg last:rounded-r-lg", className)}>
+      {children}
+    </th>
+  );
 }
 
 export function Td({ children, className, colSpan }: { children?: ReactNode; className?: string; colSpan?: number }) {
   return (
-    <td colSpan={colSpan} className={cn("border-b border-border px-3 py-2.5 align-middle text-ink-800", className)}>
+    <td colSpan={colSpan} className={cn("border-b border-ink-100 px-3 py-3 align-middle text-ink-800 transition-colors", className)}>
       {children}
     </td>
   );

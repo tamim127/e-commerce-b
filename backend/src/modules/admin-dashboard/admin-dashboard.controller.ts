@@ -33,6 +33,21 @@ export class AdminDashboardController {
     return this.dashboard.salesTrend(days);
   }
 
+  @Get("dashboard/insights")
+  @RequirePermissions("dashboard:read")
+  @ApiQuery({ name: "days", required: false, enum: [...ALLOWED_TREND_DAYS] })
+  @ApiOperation({
+    summary: "Period KPIs with change against the previous period, order status mix, payment methods and revenue by category",
+  })
+  insights(@Query("days") daysRaw?: string) {
+    const days = daysRaw === undefined || daysRaw === "" ? 30 : Number(daysRaw);
+    if (!(ALLOWED_TREND_DAYS as readonly number[]).includes(days)) {
+      const message = "দিনের সংখ্যা ৭, ১৪, ৩০ বা ৯০ হতে হবে।";
+      throw new AppError(400, "VALIDATION_FAILED", message, { fieldErrors: { days: message } });
+    }
+    return this.dashboard.insights(days);
+  }
+
   @Get("dashboard/top-products")
   @RequirePermissions("dashboard:read")
   @ApiQuery({ name: "days", required: false, enum: [...ALLOWED_TREND_DAYS] })

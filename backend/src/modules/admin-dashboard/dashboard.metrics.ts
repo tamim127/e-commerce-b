@@ -57,3 +57,9 @@ export function fillTrend(range: string[], rows: TrendRow[]): TrendPoint[] {
 }
 
 export const ALLOWED_TREND_DAYS = [7, 14, 30, 90] as const;
+
+/** Percent change from `previous` to `current`, rounded to one decimal; null when there is no base to compare with. */
+export function pctChange(current: number, previous: number): number | null {
+  if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) return null;
+  return Math.round(((current - previous) / Math.abs(previous)) * 1000) / 10;
+}

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "@/prisma/prisma.service";
 import { toTaka } from "./admin-common";
-import { dhakaDayRange, dhakaStartOfDay, fillTrend, type TrendPoint } from "./dashboard.metrics";
+import { dhakaDayRange, dhakaStartOfDay, fillTrend, pctChange, type TrendPoint } from "./dashboard.metrics";
 
 /** Statuses that still need staff action. */
 const OPEN_ORDER_STATUSES = ["PENDING_PAYMENT", "CONFIRMED", "PROCESSING"] as const;
@@ -245,6 +245,65 @@ export class DashboardService {
         paymentProvider: o.paymentProvider,
         itemCount: o._count.items,
         placedAt: o.placedAt.toISOString(),
+      })),
+    };
+  }
+
+  /**
+   * Period insights for the last `days` Asia/Dhaka days against the `days` before them: revenue, counted orders,
+   * average order value and new customers with their change, plus the order status mix, payment methods and
+   * revenue by top-level category of the current period. Same revenue definition as revenue().
+   */
+  async insights(days: number, now = new Date()) {
+    const from = dhakaStartOfDay(now, days - 1);
+    const prevFrom = dhakaStartOfDay(now, days * 2 - 1);
+    const customerWhere = (gte: Date, lt?: Date) => ({
+      deletedAt: null,
+      createdAt: lt ? { gte, lt } : { gte },
+      roles: { some: { role: { name: "customer" } } },
+    });
+    const [cur, prev, newCustomers, prevCustomers, statusRows, paymentRows, categoryRows] = await Promise.all([
+      this.revenue(from),
+      this.revenue(prevFrom, from),
+      this.prisma.user.count({ where: customerWhere(from) }),
+      this.prisma.user.count({ where: customerWhere(prevFrom, from) }),
+      this.prisma.order.groupBy({ by: ["status"], where: { placedAt: { gte: from } }, _count: { _all: true } }),
+      this.prisma.$queryRaw<{ provider: string; orders: number; revenue: unknown }[]>`
+        SELECT o.payment_provider::text AS provider, COUNT(*)::int AS orders, COALESCE(SUM(o.grand_total), 0) AS revenue
+        FROM orders o
+        WHERE o.placed_at >= ${from} AND o.status NOT IN ('CANCELLED', 'RETURNED')
+        GROUP BY 1
+        ORDER BY 2 DESC`,
+      this.prisma.$queryRaw<{ id: string; name: string; nameEn: string | null; revenue: unknown; units: unknown }[]>`
+        SELECT top.id, top.name, top.name_en AS "nameEn", SUM(i.line_total) AS revenue, SUM(i.quantity) AS units
+        FROM order_items i
+        JOIN orders o ON o.id = i.order_id
+        JOIN products p ON p.id = i.product_id
+        JOIN categories c ON c.id = p.category_id
+        JOIN categories top ON top.id = COALESCE(c.parent_id, c.id)
+        WHERE o.placed_at >= ${from} AND o.status NOT IN ('PENDING_PAYMENT', 'CANCELLED', 'RETURNED')
+        GROUP BY top.id, top.name, top.name_en
+        ORDER BY 4 DESC
+        LIMIT 6`,
+    ]);
+    const aov = (r: RevenueSummary) => (r.orders > 0 ? Math.round((r.net / r.orders) * 100) / 100 : 0);
+    return {
+      days,
+      timezone: "Asia/Dhaka",
+      kpis: {
+        revenue: { value: cur.net, previous: prev.net, change: pctChange(cur.net, prev.net) },
+        orders: { value: cur.orders, previous: prev.orders, change: pctChange(cur.orders, prev.orders) },
+        averageOrderValue: { value: aov(cur), previous: aov(prev), change: pctChange(aov(cur), aov(prev)) },
+        newCustomers: { value: newCustomers, previous: prevCustomers, change: pctChange(newCustomers, prevCustomers) },
+      },
+      statusMix: statusRows.map((r) => ({ status: r.status, orders: r._count._all })).sort((a, b) => b.orders - a.orders),
+      paymentMethods: paymentRows.map((r) => ({ provider: r.provider, orders: Number(r.orders), revenue: toTaka(r.revenue) })),
+      categories: categoryRows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        nameEn: r.nameEn,
+        revenue: toTaka(r.revenue),
+        units: Number(r.units),
       })),
     };
   }

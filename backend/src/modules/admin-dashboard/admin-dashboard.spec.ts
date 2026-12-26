@@ -1,5 +1,5 @@
 import { csvCell, mapPrismaError, toCsv, toTaka, paging } from "./admin-common";
-import { dhakaDay, dhakaDayRange, dhakaStartOfDay, fillTrend } from "./dashboard.metrics";
+import { dhakaDay, dhakaDayRange, dhakaStartOfDay, fillTrend, pctChange } from "./dashboard.metrics";
 
 describe("dashboard.metrics", () => {
   it("dhakaDay uses UTC+6", () => {
@@ -25,6 +25,16 @@ describe("dashboard.metrics", () => {
       { date: "2026-12-21", orders: 0, revenue: 0 },
       { date: "2026-12-22", orders: 3, revenue: 1300.25 },
     ]);
+  });
+});
+
+describe("pctChange", () => {
+  it("returns the rounded percent change, or null without a base", () => {
+    expect(pctChange(150, 100)).toBe(50);
+    expect(pctChange(50, 100)).toBe(-50);
+    expect(pctChange(1, 3)).toBe(-66.7);
+    expect(pctChange(10, 0)).toBeNull();
+    expect(pctChange(0, 0)).toBeNull();
   });
 });
 
